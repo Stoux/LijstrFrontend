@@ -80,7 +80,7 @@ test.describe('show page', () => {
     expect(api.requestsTo('PUT', `/episodes/${epId}/opinion`).at(-1)?.body).toEqual({ t: 1 });
     expect(api.requestsTo('POST', `/titles/${show.id}/comments`).at(-1)?.body).toMatchObject({
       bodyMd: 'Wat een plot twist.',
-      episode: epId,
+      episodeId: epId,
     });
   });
 

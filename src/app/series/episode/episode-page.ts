@@ -29,7 +29,10 @@ import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 import { epCode, episodeHeat } from '../calc/series-display';
 import { FIXED_REACTIONS } from '../calc/series-scores';
 import { SeriesApi } from '../data/series-api';
-import type { EpisodeDetail, MyEpisode, ShowComment } from '../data/series-models';
+import type { EpisodeCell, EpisodeDetail, ShowComment } from '../data/series-models';
+
+/** Your take on the episode: the page's cell, then each write's answer. */
+type MyEpisodeView = Pick<EpisodeCell, 'seen' | 's' | 't' | 'reactions'>;
 import { HeatCellView } from '../ui/heat-cell';
 
 /**
@@ -80,7 +83,15 @@ export class EpisodePage {
     loader: ({ params }) => this.api.episodeComments(params.id, params.group, params.ep),
   });
 
-  protected readonly mine = linkedSignal<MyEpisode | null>(() => this.d()?.mine ?? null);
+  private readonly showRes = resource({
+    params: () => ({ id: this.id(), group: this.group.slug() }),
+    loader: ({ params }) => this.api.show(params.id, params.group),
+  });
+  protected readonly showTitle = computed(() =>
+    this.showRes.hasValue() ? (this.showRes.value()?.title.title ?? '') : '',
+  );
+
+  protected readonly mine = linkedSignal<MyEpisodeView | null>(() => this.d()?.mine ?? null);
   protected readonly revealed = signal(false);
   protected readonly spoiler = signal(false);
   private readonly posted = signal<ShowComment[]>([]);
@@ -141,8 +152,11 @@ export class EpisodePage {
   }
 
   protected async markSeen(): Promise<void> {
-    const r = await this.api.checkin(this.ep());
-    this.mine.set({ ...r.mine, watchId: r.watchId });
+    this.mine.set((await this.api.checkin(this.ep())).mine);
+  }
+
+  protected async rate(s: number | null): Promise<void> {
+    this.mine.set(await this.api.episodeOpinion(this.ep(), { s }));
   }
 
   protected async thumb(t: 1 | -1): Promise<void> {

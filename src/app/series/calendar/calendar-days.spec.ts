@@ -1,26 +1,32 @@
 import type { CalendarItem } from '../data/series-models';
 import { addDays, dayKey, groupByDay, itemDay, monthGrid, shiftMonth } from './calendar-days';
 
-const item = (at: string, allDay = false): CalendarItem => ({
+const item = (date: string, at: string | null = null): CalendarItem => ({
+  date,
   at,
-  allDay,
   kind: 'episode',
   layer: 'watching',
+  show: { id: 1, title: 'Fictional Show' },
+  ep: { id: 1, s: 1, e: 1 },
+  seen: false,
 });
 
 describe('calendar days', () => {
   it('keys days in Amsterdam', () => {
     // 23:30 UTC on the 12th is already the 13th in Amsterdam
     expect(dayKey(new Date('2026-12-12T23:30:00Z'))).toBe('2026-12-13');
-    expect(itemDay(item('2026-12-12T23:30:00Z'))).toBe('2026-12-13');
-    expect(itemDay(item('2026-12-12', true))).toBe('2026-12-12');
+    expect(itemDay(item('2026-12-12'))).toBe('2026-12-12');
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
     expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
   });
 
   it('groups per day and always shows today', () => {
     const groups = groupByDay(
-      [item('2026-12-14T20:00:00Z'), item('2026-12-10', true), item('2026-12-14T19:00:00Z')],
+      [
+        item('2026-12-14', '2026-12-14T20:00:00Z'),
+        item('2026-12-10'),
+        item('2026-12-14', '2026-12-14T19:00:00Z'),
+      ],
       '2026-12-12',
     );
     expect(groups.map((g) => g.key)).toEqual(['2026-12-10', '2026-12-12', '2026-12-14']);

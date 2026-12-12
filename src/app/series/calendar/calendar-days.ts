@@ -15,9 +15,14 @@ export function dayKey(date: Date): string {
   return KEY.format(date);
 }
 
-/** The day an item falls on: date-only items keep their date, timed ones their Amsterdam day. */
-export function itemDay(item: Pick<CalendarItem, 'at' | 'allDay'>): string {
-  return item.allDay ? item.at.slice(0, 10) : dayKey(new Date(item.at));
+/** The day an item falls on (the backend gives the Dutch air date). */
+export function itemDay(item: Pick<CalendarItem, 'date'>): string {
+  return item.date;
+}
+
+/** Within a day: timed items in time order, date-only ones first. */
+function sortKey(item: Pick<CalendarItem, 'date' | 'at'>): string {
+  return item.at ?? item.date;
 }
 
 /** "2026-12-12" plus n days. */
@@ -49,7 +54,7 @@ export function groupByDay(items: readonly CalendarItem[], today: string): DayGr
     group(itemDay(item)).items.push(item);
   }
   for (const g of groups.values()) {
-    g.items.sort((a, b) => a.at.localeCompare(b.at));
+    g.items.sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
   }
   return [...groups.values()].sort((a, b) => a.key.localeCompare(b.key));
 }

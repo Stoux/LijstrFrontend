@@ -17,6 +17,11 @@ export interface GetComments$Params {
  * User id whose entry the thread hangs on
  */
   on?: number;
+
+/**
+ * Episode id
+ */
+  episode?: number;
 }
 
 export function getComments(http: HttpClient, rootUrl: string, params: GetComments$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<Comment>>> {
@@ -25,6 +30,7 @@ export function getComments(http: HttpClient, rootUrl: string, params: GetCommen
     rb.path('id', params.id, {});
     rb.query('group', params.group, {});
     rb.query('on', params.on, {});
+    rb.query('episode', params.episode, {});
   }
 
   return http.request(

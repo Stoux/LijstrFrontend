@@ -24,6 +24,7 @@ import { episodeHeat } from '../calc/series-display';
 import { FIXED_REACTIONS, KIND_THUMBS, seasonScore, showsNumber } from '../calc/series-scores';
 import { SeriesApi } from '../data/series-api';
 import type {
+  EpisodeCell,
   EpisodeInfo,
   MyEpisode,
   SeasonDetail,
@@ -77,7 +78,7 @@ export class SeasonPage {
     this.seasonRes.hasValue() ? (this.seasonRes.value() ?? null) : null,
   );
   /** Your episodes, replaced in place by write answers. */
-  protected readonly mine = linkedSignal<MyEpisode[]>(() => this.season()?.mine ?? []);
+  protected readonly mine = linkedSignal<EpisodeCell[]>(() => this.season()?.mine ?? []);
   protected readonly editing = signal(false);
   protected readonly revealed = signal(new Set<string>());
 
@@ -107,15 +108,7 @@ export class SeasonPage {
     if (me !== null && map.has(me)) {
       const mine = new Map(map.get(me));
       for (const m of this.mine()) {
-        const prev = mine.get(m.e);
-        mine.set(m.e, {
-          ...(prev ?? { comment: false }),
-          e: m.e,
-          seen: m.seen,
-          s: m.s,
-          t: m.t,
-          reactions: m.reactions,
-        });
+        mine.set(m.e, { ...m, comment: m.comment || !!mine.get(m.e)?.comment });
       }
       map.set(me, mine);
     }
@@ -211,24 +204,35 @@ export class SeasonPage {
   }
 
   protected async markSeen(ep: EpisodeInfo): Promise<void> {
-    const r = await this.api.checkin(ep.id);
-    this.patch({ ...r.mine, watchId: r.watchId });
+    this.patch(ep, (await this.api.checkin(ep.id)).mine);
   }
 
   protected async thumb(ep: EpisodeInfo, t: 1 | -1): Promise<void> {
     const current = this.myByE().get(ep.e)?.t ?? null;
-    this.patch(await this.api.episodeOpinion(ep.id, { t: current === t ? null : t }));
+    this.patch(ep, await this.api.episodeOpinion(ep.id, { t: current === t ? null : t }));
+  }
+
+  protected async rate(ep: EpisodeInfo, s: number | null): Promise<void> {
+    this.patch(ep, await this.api.episodeOpinion(ep.id, { s }));
   }
 
   protected async react(ep: EpisodeInfo, emoji: string): Promise<void> {
     const on = !this.myByE().get(ep.e)?.reactions.includes(emoji);
-    this.patch(await this.api.reaction(ep.id, emoji, on));
+    this.patch(ep, await this.api.reaction(ep.id, emoji, on));
   }
 
-  private patch(next: MyEpisode): void {
+  private patch(ep: EpisodeInfo, next: MyEpisode): void {
     this.mine.update((list) => {
-      const rest = list.filter((m) => m.e !== next.e);
-      return [...rest, { ...list.find((m) => m.e === next.e), ...next }].sort((a, b) => a.e - b.e);
+      const prev = list.find((m) => m.e === ep.e);
+      const cell: EpisodeCell = {
+        e: ep.e,
+        seen: next.seen,
+        s: next.s,
+        t: next.t,
+        reactions: next.reactions,
+        comment: prev?.comment ?? false,
+      };
+      return [...list.filter((m) => m.e !== ep.e), cell].sort((a, b) => a.e - b.e);
     });
   }
 }

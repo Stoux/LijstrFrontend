@@ -3,8 +3,8 @@ import type {
   Bar,
   Ep,
   EpisodeDetail,
+  EpisodeCell,
   EpisodeInfo,
-  EpisodeTally,
   HeatRow,
   MyEpisode,
   MyShow,
@@ -18,9 +18,11 @@ import type {
   SeriesSnapshot,
   ShowDetail,
   ShowPerson,
-  ShowRunStatus,
+  Tally,
   UserRef,
 } from '../src/app/series/data/series-models';
+
+type ShowRunStatus = 'returning' | 'ended' | 'canceled';
 
 // Fictional shows and people only, from a seeded generator so screenshots stay put.
 const EXTRA: [number, string, string][] = [
@@ -252,20 +254,26 @@ function kindOf(v: Viewer, season: number): ScoreKind {
 }
 
 function opOf(show: WorldShow, v: Viewer): SeriesOp {
-  const bars: Bar[] = show.aired.map((_, i) => [
-    seenPct(show, v, i),
-    v.seasonScores[i],
-    kindOf(v, i),
-  ]);
+  const bars: Bar[] = show.aired.map((_, i) => ({
+    n: i + 1,
+    p: seenPct(show, v, i),
+    s: v.seasonScores[i],
+    k: kindOf(v, i),
+  }));
+  const p = progressOf(show, v);
   return {
     u: v.user.id,
     a: 'yes',
     s: v.seriesScore,
+    sx: v.seriesExplicit || null,
     r: !!v.review,
     d: v.lastAt.slice(0, 10),
-    p: progressOf(show, v),
+    t: p.text,
+    pct: p.pct,
+    seen: p.seen,
+    tier: p.tier,
+    st: p.status,
     bars,
-    ...(v.seriesExplicit ? { sx: true as const } : {}),
   };
 }
 
@@ -375,11 +383,12 @@ export function showDetail(show: WorldShow, viewerId: number | null): ShowDetail
       genres: show.genres.map((g) => GENRES[g]),
       cast: [{ personId: 1, tmdbId: 1, name: 'Ada Acteur', character: 'Inspecteur Vos' }],
       providers: [{ id: 8, name: 'Netflix', offer: 'flatrate' }],
-      status: show.status,
-      networks: show.networks.map((n) => NETWORKS[n]),
-      anthology: false,
-      order: 'aired',
+      crew: [],
+      videos: [],
     },
+    status: show.status,
+    anthology: false,
+    order: 'aired',
     group: { id: 1, slug: 'de-lijstr-og', name: 'De Lijstr OG' },
     lists: [],
     seasons,
@@ -433,6 +442,7 @@ export function myShowOf(show: WorldShow, viewerId: number): MyShow {
           },
         };
   return {
+    titleId: show.id,
     a: mine ? 'yes' : (show.answer ?? 'none'),
     w: false,
     status: progress.status,
@@ -442,7 +452,14 @@ export function myShowOf(show: WorldShow, viewerId: number): MyShow {
     seasonStates: [],
     rating:
       mine?.seriesExplicit && mine.seriesScore != null
-        ? { id: 1, at: mine.lastAt, s: mine.seriesScore, review: mine.review, spoiler: false }
+        ? {
+            id: 1,
+            at: mine.lastAt,
+            s: mine.seriesScore,
+            review: mine.review,
+            spoiler: false,
+            visibility: 'group',
+          }
         : null,
     earlier: [],
     seasonRatings: [],
@@ -510,6 +527,7 @@ export function seasonDetail(show: WorldShow, n: number, viewerId: number | null
   const start = show.aired.slice(0, n - 1).reduce((a, b) => a + b, 0);
   const episodes: EpisodeInfo[] = Array.from({ length: show.aired[n - 1] }, (_, i) => ({
     id: show.id * 10_000 + n * 100 + i + 1,
+    s: n,
     e: i + 1,
     name: `${EP_NAMES[i % EP_NAMES.length]}${i >= EP_NAMES.length ? ' ' + (Math.floor(i / 6) + 1) : ''}`,
     overview: 'Iemand verdwijnt, iemand anders weet meer dan hij zegt.',
@@ -537,7 +555,7 @@ export function seasonDetail(show: WorldShow, n: number, viewerId: number | null
         };
       }),
     }));
-  const tally: EpisodeTally[] = episodes.map((ep, i) => {
+  const tally: Tally[] = episodes.map((ep, i) => {
     const votes = show.viewers.filter((v) => seenBy(v, i)).map((v) => opinionOf(show, v, ep.id));
     const scores = votes.filter((o) => o.s != null).map((o) => o.s as number);
     return {
@@ -557,6 +575,7 @@ export function seasonDetail(show: WorldShow, n: number, viewerId: number | null
   return {
     season: showDetail(show, viewerId).seasons[n - 1],
     episodes,
+    people: show.viewers.filter((v) => v.seen > start).map((v) => v.user),
     cells,
     tally,
     reviews: reviewer
@@ -569,15 +588,16 @@ export function seasonDetail(show: WorldShow, n: number, viewerId: number | null
               s: reviewer.seasonScores[n - 1],
               review: 'Rustig begin, maar vanaf de tweede helft keek ik er elke avond naar uit.',
               spoiler: false,
+              visibility: 'group',
             },
-            replies: 0,
           },
         ]
       : [],
     mine: me
-      ? episodes.map((ep, i) => {
+      ? episodes.map((ep, i): EpisodeCell => {
           const o = opinionOf(show, me, ep.id);
-          return { e: ep.e, seen: seenBy(me, i), s: o.s, t: o.t, reactions: o.reactions };
+          const seen = seenBy(me, i);
+          return { e: ep.e, seen, s: o.s, t: o.t, reactions: o.reactions, comment: false };
         })
       : [],
   };
@@ -604,13 +624,14 @@ export function episodeDetail(
       comments: 0,
     };
   });
-  const mine = season.mine.find((m) => m.e === ep.e) ?? null;
+  const mine = season.mine?.find((m) => m.e === ep.e) ?? null;
+  const none: EpisodeCell = { e: ep.e, seen: false, reactions: [], comment: false };
   return {
+    showId: show.id,
     episode: { ...ep, s },
-    show: { id: show.id, title: show.title, poster: null, year: show.year },
     people,
-    tally: season.tally.find((t) => t.e === ep.e) as EpisodeTally,
-    mine: viewerId == null ? null : (mine ?? { e: ep.e, seen: false, reactions: [] }),
+    tally: season.tally.find((t) => t.e === ep.e) as Tally,
+    mine: viewerId == null ? null : (mine ?? none),
   };
 }
 
@@ -636,5 +657,5 @@ export function writeOpinion(
   }
   show.mineEps.set(episodeId, next);
   const seen = !!viewer && viewer.seen > episodeIndex(show, episodeId);
-  return { e: episodeId % 100, seen, ...next };
+  return { id: episodeId, seen, ...next };
 }

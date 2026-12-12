@@ -1,6 +1,6 @@
 /** How series numbers look: heatmap cells, season bars, progress lines (calculations.md §5-6). */
 import { formatScore, hue, round1 } from '../../shared/calc/scores';
-import type { Bar, Ep, HeatCell, Progress, ScoreKind } from '../data/series-models';
+import type { Bar, Ep, HeatCell, Progress, ProgressFields, ScoreKind } from '../data/series-models';
 import { KIND_CALCULATED, KIND_TENTATIVE, showsNumber } from './series-scores';
 
 export function epCode(ep: Pick<Ep, 's' | 'e'> | null | undefined): string {
@@ -64,7 +64,8 @@ export function heatView(
 export function episodeHeat(row: {
   seen: boolean;
   s?: number | null;
-  t?: 1 | -1 | null;
+  /** 1 thumbs up, -1 down */
+  t?: number | null;
   comment?: boolean;
 }): HeatView {
   const scored = row.s != null;
@@ -125,7 +126,7 @@ export function seasonBarStyle(bars: readonly Bar[], widths?: readonly number[])
   };
   const bounds: number[] = [];
   let pos = 0;
-  bars.forEach(([seenPct, score, k], i) => {
+  bars.forEach(({ p: seenPct, s: score, k }, i) => {
     const a = (pos / total) * 100;
     pos += weights[i];
     const b = (pos / total) * 100;
@@ -157,7 +158,7 @@ export type ProgressLine =
   { key: 'notStarted' } | { key: 'stoppedAt' | 'at' | 'vague'; text: string } | { key: 'done' };
 
 /** "niet begonnen" / "bij S6E24" / "gestopt bij S4E5" / "uitgekeken" / "~ losse afl.". */
-export function progressLine(p: Progress | null | undefined): ProgressLine {
+export function progressLine(p: ProgressFields | null | undefined): ProgressLine {
   if (!p || !p.text) {
     return { key: 'notStarted' };
   }
@@ -197,8 +198,8 @@ export function isCalculated(kind: ScoreKind): boolean {
  * Not started yet: only when the author flagged it, you want reviews to decide whether to start.
  */
 export function reviewGated(
-  mine: Progress | null | undefined,
-  theirs: Progress,
+  mine: ProgressFields | null | undefined,
+  theirs: ProgressFields,
   spoiler: boolean,
 ): boolean {
   if (!mine || mine.seen === 0) {

@@ -88,8 +88,8 @@ describe('series display', () => {
   it('paints a season bar as one gradient with gaps', () => {
     const style = seasonBarStyle(
       [
-        [100, 8, 1],
-        [50, null, 0],
+        { n: 1, p: 100, s: 8, k: 1 },
+        { n: 2, p: 50, s: null, k: 0 },
       ],
       [10, 10],
     );
@@ -99,7 +99,7 @@ describe('series display', () => {
     expect(style.mask).toContain('calc(50% - .5px)');
 
     // equal widths when aired counts are unknown; no gaps past 12 seasons
-    const many = seasonBarStyle(Array.from({ length: 15 }, () => [0, null, 0] as const));
+    const many = seasonBarStyle(Array.from({ length: 15 }, (_, i) => ({ n: i + 1, p: 0, k: 0 })));
     expect(many.mask).toBeNull();
     expect(seasonBarStyle([]).background).toBe('var(--surface-2)');
   });

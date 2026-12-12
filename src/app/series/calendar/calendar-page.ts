@@ -13,7 +13,6 @@ import {
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
-  lucideBookmark,
   lucideCalendar,
   lucideCheck,
   lucideChevronLeft,
@@ -21,8 +20,6 @@ import {
 } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { Api } from '../../core/api/api';
-import { setTitleState } from '../../core/api/fn/my-titles/set-title-state';
 import { Language } from '../../core/i18n/i18n';
 import { TMDB } from '../../films/list/cells';
 import { Checkin } from '../checkin/checkin';
@@ -44,14 +41,14 @@ const AHEAD = 45;
 /**
  * Kalender (OPEN-QUESTIONS §22): Lijst (default, opens on today with the last days above, goes
  * back in time) and Maand (tap a day = that day in the list). Aired episodes of shows you watch
- * get "SxEy gezien", film premières a Wil zien bookmark. Layers as chips / sidebar, iCal feed.
+ * get "SxEy gezien". Layers as chips / sidebar, iCal feed. Film premières follow once the
+ * calendar carries them.
  */
 @Component({
   selector: 'app-calendar-page',
   imports: [RouterLink, NgIcon, TranslocoDirective, HlmButtonImports, CheckinSheet, IcalPanel],
   providers: [
     provideIcons({
-      lucideBookmark,
       lucideCalendar,
       lucideCheck,
       lucideChevronLeft,
@@ -64,7 +61,6 @@ const AHEAD = 45;
 })
 export class CalendarPage {
   private readonly api = inject(SeriesApi);
-  private readonly titles = inject(Api);
   private readonly checkin = inject(Checkin);
   private readonly injector = inject(Injector);
   protected readonly language = inject(Language);
@@ -78,9 +74,8 @@ export class CalendarPage {
   protected readonly on = signal<ReadonlySet<CalendarLayer>>(new Set(LAYERS.map((l) => l.key)));
   protected readonly specials = signal(false);
   protected readonly icalOpen = signal(false);
-  /** Checked in or bookmarked here, before a reload says so. */
+  /** Checked in here, before a reload says so. */
   protected readonly seenHere = signal<ReadonlySet<number>>(new Set());
-  protected readonly wished = signal<ReadonlySet<number>>(new Set());
 
   protected readonly yesterday = computed(() => addDays(this.today(), -1));
   protected readonly tomorrow = computed(() => addDays(this.today(), 1));
@@ -184,13 +179,8 @@ export class CalendarPage {
     }
   }
 
-  protected title(item: CalendarItem): string {
-    return (item.kind === 'film' ? item.film?.title : item.show?.title) ?? '';
-  }
-
   protected poster(item: CalendarItem): string | null {
-    const p = item.kind === 'film' ? item.film?.poster : item.show?.poster;
-    return p ? `${TMDB}w92${p}` : null;
+    return item.show.poster ? `${TMDB}w92${item.show.poster}` : null;
   }
 
   protected code(item: CalendarItem): string {
@@ -198,14 +188,11 @@ export class CalendarPage {
   }
 
   protected link(item: CalendarItem): unknown[] {
-    if (item.kind === 'film') return ['/films', item.film?.id];
-    return item.ep
-      ? ['/series', item.show?.id, 'aflevering', item.ep.id]
-      : ['/series', item.show?.id];
+    return ['/series', item.show.id, 'aflevering', item.ep.id];
   }
 
   protected time(item: CalendarItem): string {
-    if (item.allDay) return '';
+    if (!item.at) return '';
     return new Date(item.at).toLocaleTimeString(this.language.current(), {
       hour: '2-digit',
       minute: '2-digit',
@@ -243,19 +230,15 @@ export class CalendarPage {
   }
 
   protected seen(item: CalendarItem): boolean {
-    return !!item.seen || (!!item.ep && this.seenHere().has(item.ep.id));
+    return item.seen || this.seenHere().has(item.ep.id);
   }
 
   protected canCheckIn(item: CalendarItem): boolean {
-    return (
-      item.kind !== 'film' && item.layer === 'watching' && this.aired(item) && !this.seen(item)
-    );
+    return item.layer === 'watching' && this.aired(item) && !this.seen(item);
   }
 
   protected async checkIn(item: CalendarItem): Promise<void> {
-    const ep = item.ep;
-    const show = item.show;
-    if (!ep || !show) return;
+    const { ep, show } = item;
     this.seenHere.update((s) => new Set([...s, ep.id]));
     try {
       await this.checkin.open({
@@ -267,13 +250,5 @@ export class CalendarPage {
       this.seenHere.update((s) => new Set([...s].filter((id) => id !== ep.id)));
       throw error;
     }
-  }
-
-  protected async wish(item: CalendarItem): Promise<void> {
-    const id = item.film?.id;
-    if (id == null) return;
-    const on = !this.wished().has(id);
-    await this.titles.invoke(setTitleState, { id, body: { w: on } });
-    this.wished.update((s) => (on ? new Set([...s, id]) : new Set([...s].filter((x) => x !== id))));
   }
 }

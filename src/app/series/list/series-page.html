@@ -290,17 +290,23 @@
             }
           </select>
         </label>
-        <label class="block">
-          <span class="label">{{ t('filters.network') }}</span>
-          <select #network class="input mt-1" (change)="setNumberFilter('network', network.value)">
-            <option value="">–</option>
-            @for (n of networkOptions(); track n.id) {
-              <option [value]="n.id" [selected]="state.filters().network === n.id">
-                {{ n.name }}
-              </option>
-            }
-          </select>
-        </label>
+        @if (networkOptions().length) {
+          <label class="block">
+            <span class="label">{{ t('filters.network') }}</span>
+            <select
+              #network
+              class="input mt-1"
+              (change)="setNumberFilter('network', network.value)"
+            >
+              <option value="">–</option>
+              @for (n of networkOptions(); track n.id) {
+                <option [value]="n.id" [selected]="state.filters().network === n.id">
+                  {{ n.name }}
+                </option>
+              }
+            </select>
+          </label>
+        }
         <label class="flex items-center gap-2 text-sm">
           <input
             type="checkbox"

@@ -155,7 +155,7 @@ export class ShowPage {
     const d = this.d();
     if (!d) return '';
     const start = d.title.year ?? '';
-    if (d.title.status === 'returning') return `${start}–`;
+    if (d.status === 'returning') return `${start}–`;
     const last = this.seasons().at(-1)?.airDate?.slice(0, 4);
     return last && String(start) !== last ? `${start}–${last}` : String(start);
   });
@@ -274,7 +274,7 @@ export class ShowPage {
   }
 
   protected async setSpecials(on: boolean): Promise<void> {
-    this.me.set(await this.api.settings(this.id(), { includeSpecials: on }));
+    this.me.set(await this.api.settings(this.id(), { includeSpecials: on ? 'on' : 'off' }));
     this.detail.reload();
   }
 

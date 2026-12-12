@@ -61,6 +61,8 @@ const HOWS: How[] = ['all', 'upto', 'ep', 'tv'];
 export class EntryModal implements OnInit {
   readonly show = input.required<ShowMeta>();
   readonly seasonInfo = input.required<readonly SeasonInfo[]>();
+  /** Still airing: "Kijk je nog?" also when you're at the end. */
+  readonly running = input(false);
   readonly answer = input<EntryAnswer>('');
   readonly closed = output<void>();
   readonly saved = output<void>();
@@ -83,7 +85,6 @@ export class EntryModal implements OnInit {
   private readonly posters = computed(
     () => new Map(this.seasonInfo().map((s) => [s.n, s.poster ?? null])),
   );
-  protected readonly running = computed(() => this.show().status === 'returning');
 
   /** 1 = Gezien?, 2 = Hoe ver; saved = the done screen. */
   protected readonly step = linkedSignal(() => (this.answer() === 'yes' ? 2 : 1));

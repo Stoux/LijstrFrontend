@@ -1,8 +1,15 @@
 import type { Route } from '@playwright/test';
 import type {
+  CalendarItem,
+  CalendarView,
+  CheckinResult,
+  Ep,
+  EpisodeGroup,
   SeriesSnapshot,
+  ShowCard,
   ShowComment,
   TimelineEvent,
+  UpNextItem,
   UserRef,
 } from '../src/app/series/data/series-models';
 import {
@@ -41,22 +48,16 @@ export class SeriesMock {
   icalUrl: string | null = null;
 
   /** Watching shows (and runs), first unseen episode, last watched first; the first 8. */
-  private upNext(viewerId: number) {
-    const items = [];
+  private upNext(viewerId: number): UpNextItem[] {
+    const items: UpNextItem[] = [];
     for (const show of this.world) {
       const mine = myShowOf(show, viewerId);
-      const card = {
-        id: show.id,
-        title: show.title,
-        poster: null,
-        backdrop: null,
-        year: show.year,
-      };
+      const card: ShowCard = { id: show.id, title: show.title, poster: null };
       if (mine.run?.progress.next) {
         const p = mine.run.progress;
         items.push({
           show: card,
-          ep: p.next,
+          ep: { ...(p.next as Ep), name: null },
           run: mine.run.id,
           behind: p.aired - p.seen,
           lastAt: `${TODAY}T21:00:00Z`,
@@ -66,7 +67,7 @@ export class SeriesMock {
       if (p.status === 'watching' && p.next) {
         items.push({
           show: card,
-          ep: p.next,
+          ep: { ...p.next, name: null },
           run: null,
           behind: p.aired - p.seen,
           lastAt: p.lastAt,
@@ -78,21 +79,21 @@ export class SeriesMock {
 
   /**
    * Two items a day across the range, relative to the browser's today: aired episodes of a show
-   * you watch (seen when over a week old), plus premieres, a returning show and a film.
+   * you watch (seen when over a week old), plus premieres and a show from reviewers.
    */
-  private calendar(from: string, to: string) {
+  private calendar(from: string, to: string): CalendarView {
     const watching = this.world.filter((s) => s.viewers.some((v) => v.user.id === 1 && !v.stopped));
     const today = new Date().toISOString().slice(0, 10);
-    const items = [];
-    const card = (s: WorldShow) => ({ id: s.id, title: s.title, poster: null, year: s.year });
+    const items: CalendarItem[] = [];
+    const card = (s: WorldShow): ShowCard => ({ id: s.id, title: s.title, poster: null });
     for (let d = new Date(`${from}T12:00:00Z`); d.toISOString().slice(0, 10) < to;) {
       const key = d.toISOString().slice(0, 10);
       const n = Math.floor(d.getTime() / 86_400_000);
       const show = watching[n % watching.length];
       const e = (n % 6) + 1;
       items.push({
+        date: key,
         at: `${key}T20:00:00Z`,
-        allDay: false,
         kind: 'episode',
         layer: 'watching',
         show: card(show),
@@ -102,22 +103,13 @@ export class SeriesMock {
       if (n % 3 === 0) {
         const other = this.world[(n * 7) % this.world.length];
         items.push({
-          at: key,
-          allDay: true,
+          date: key,
+          at: null,
           kind: n % 2 ? 'premiere' : 'episode',
           layer: n % 2 ? 'returning' : 'reviewers',
           show: card(other),
           ep: { id: other.id * 10_000 + 101, s: 1, e: 1, name: null },
           seen: false,
-        });
-      }
-      if (n % 5 === 0) {
-        items.push({
-          at: key,
-          allDay: true,
-          kind: 'film',
-          layer: 'wish',
-          film: { id: 9000 + (n % 50), title: 'Het Laatste Licht', poster: null, year: 2026 },
         });
       }
       d = new Date(d.getTime() + 86_400_000);
@@ -169,14 +161,15 @@ export class SeriesMock {
       const { progress } = checkIn(show, me, id, body['run'] === true);
       const season = Math.floor((id % 10_000) / 100);
       const last = id % 100 === show.aired[season - 1];
-      return {
+      const result: CheckinResult = {
         watchId: ++this.watchId,
-        mine: { e: id % 100, seen: true, reactions: [] },
+        mine: { id, seen: true, reactions: [] },
         progress,
         upNext: progress.next ?? null,
         finale: last ? { n: season, calculated: 7.6 } : null,
         seriesEnd: last && season === show.aired.length && show.status !== 'returning',
       };
+      return result;
     }
     if (method === 'DELETE' && /^\/watches\/\d+$/.test(path)) return undefined;
     if (method === 'GET' && path === '/me/up-next' && me) {
@@ -236,7 +229,7 @@ export class SeriesMock {
           String(body['bodyMd']),
           body['spoiler'] === true,
         );
-        if (body['onUser'] == null && body['episode'] == null) this.comments.push(c);
+        if (body['onUser'] == null && body['episodeId'] == null) this.comments.push(c);
         return c;
       }
       if (ctx.query.has('episode')) {
@@ -264,12 +257,26 @@ export class SeriesMock {
     const season = rest.match(/^\/seasons\/(\d+)$/);
     if (method === 'GET' && season) return seasonDetail(show, Number(season[1]), me?.id ?? null);
     if (method === 'GET' && rest === '/episode-groups') {
-      return [
-        { id: 'g-dvd', name: 'DVD-volgorde', type: 3, seasons: show.aired.length, episodes: 120 },
-        { id: 'g-story', name: 'Verhaalvolgorde', type: 4, seasons: 3, episodes: 118 },
+      const groups: EpisodeGroup[] = [
+        {
+          id: 'g-dvd',
+          name: 'DVD-volgorde',
+          type: 'dvd',
+          seasons: show.aired.length,
+          episodes: 120,
+        },
+        { id: 'g-story', name: 'Verhaalvolgorde', type: 'story', seasons: 3, episodes: 118 },
       ];
+      return groups;
     }
-    if (method === 'POST' && rest === '/episode-order-suggestions') return undefined;
+    if (method === 'POST' && rest === '/episode-order-suggestions') {
+      return {
+        id: 1,
+        groupId: String(body['groupId']),
+        currentOrder: 'aired',
+        createdAt: `${TODAY}T12:00:00Z`,
+      };
+    }
     if (!me) return NOT_SERIES;
     const mine = show.viewers.find((v) => v.user.id === me.id);
     if (method === 'PUT' && rest === '/seasons') {

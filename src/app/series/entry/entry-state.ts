@@ -3,7 +3,7 @@
  * for your status. A season is ✓ all, ~ some (don't know which), ? unsure, a number (up to that
  * episode) or none.
  */
-import type { SeasonStateKind } from '../data/series-models';
+import type { SeasonStateRequest } from '../../core/api/models';
 
 export type SeasonMark = 'all' | 'some' | 'unsure' | 'none' | number;
 export type SeasonMap = Readonly<Record<number, SeasonMark>>;
@@ -81,10 +81,7 @@ export function watchCase(
 }
 
 /** The `PUT /shows/{id}/seasons` states. */
-export function statesOf(
-  seasons: readonly EntrySeason[],
-  map: SeasonMap,
-): { n: number; state: SeasonStateKind; upto?: number }[] {
+export function statesOf(seasons: readonly EntrySeason[], map: SeasonMap): SeasonStateRequest[] {
   return seasons.map((s) => {
     const m = map[s.n] ?? 'none';
     return typeof m === 'number' ? { n: s.n, state: 'upto', upto: m } : { n: s.n, state: m };

@@ -76,7 +76,7 @@ export class IcalPanel {
   }
 
   protected async renew(): Promise<void> {
-    this.url.set((await this.api.newIcal()).url);
+    this.url.set((await this.api.newIcal()).url ?? null);
   }
 
   protected async stop(): Promise<void> {

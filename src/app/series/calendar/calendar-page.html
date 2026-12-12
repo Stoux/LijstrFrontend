@@ -124,13 +124,11 @@
                         }
                       </a>
                       <a class="min-w-0 flex-1" [routerLink]="link(it)">
-                        <span class="block truncate text-sm font-semibold">{{ title(it) }}</span>
+                        <span class="block truncate text-sm font-semibold">{{
+                          it.show.title
+                        }}</span>
                         <span class="text-muted-foreground block truncate text-xs">
-                          @if (it.kind === 'film') {
-                            {{ t('cinema') }}
-                          } @else {
-                            {{ code(it) }}{{ it.kind === 'premiere' ? ' · ' + t('premiere') : '' }}
-                          }
+                          {{ code(it) }}{{ it.kind === 'premiere' ? ' · ' + t('premiere') : '' }}
                           @if (time(it); as tm) {
                             · {{ tm }}
                           }
@@ -147,21 +145,10 @@
                         >
                           <ng-icon name="lucideCheck" size="12" /> {{ code(it) }}
                         </button>
-                      } @else if (it.kind !== 'film' && seen(it)) {
+                      } @else if (seen(it)) {
                         <span class="chip text-good shrink-0 py-0.5! text-[11px]!">
                           <ng-icon name="lucideCheck" size="11" /> {{ t('seen') }}
                         </span>
-                      } @else if (it.kind === 'film') {
-                        <button
-                          type="button"
-                          class="bg-secondary grid size-8 shrink-0 place-items-center rounded-full"
-                          [class.text-primary]="wished().has(it.film?.id ?? 0)"
-                          [attr.aria-pressed]="wished().has(it.film?.id ?? 0)"
-                          [attr.aria-label]="t('wish')"
-                          (click)="wish(it)"
-                        >
-                          <ng-icon name="lucideBookmark" size="14" />
-                        </button>
                       }
                     </div>
                   }
@@ -226,7 +213,7 @@
                           [style.background]="
                             'color-mix(in oklab, ' + layerOf(it).color + ' 14%, transparent)'
                           "
-                          >{{ title(it) }}{{ it.ep ? ' ' + it.ep.s + '×' + it.ep.e : '' }}</span
+                          >{{ it.show.title }} {{ it.ep.s }}×{{ it.ep.e }}</span
                         >
                       }
                       @if (list.length > 3) {

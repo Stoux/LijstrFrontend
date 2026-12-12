@@ -22,7 +22,7 @@ export interface PersonView {
 }
 
 export const barsOf = (cells: readonly HeatCell[] | null | undefined): Bar[] =>
-  (cells ?? []).map((c) => [c.seenPct, c.score ?? null, c.k]);
+  (cells ?? []).map((c) => ({ n: c.n, p: c.seenPct, s: c.score ?? null, k: c.k }));
 
 /** Everyone on the show page: you first, then scored (high to low), started, the rest. */
 export function peopleOf(

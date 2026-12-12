@@ -5,12 +5,17 @@ export interface CommentRequest {
   bodyMd: string;
 
   /**
+   * An episode of this show; absent = the discussion
+   */
+  episodeId?: (number | null);
+
+  /**
    * Whose entry this replies to; absent = the discussion
    */
   onUser?: (number | null);
 
   /**
-   * Discussion only: the top-level comment this answers
+   * Discussion and episodes: the top-level comment this answers
    */
   parentId?: (number | null);
   spoiler?: boolean;

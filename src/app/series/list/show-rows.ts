@@ -82,7 +82,7 @@ abstract class ShowRowBase {
           }
         </span>
         <span class="text-muted-foreground block truncate"
-          >{{ texts().status[rec().status] }}
+          >{{ texts().status[rec().status ?? ''] }}
           @if (nextAir()) {
             · {{ nextAir() }}
           }
@@ -154,7 +154,7 @@ export class ShowTableRow extends ShowRowBase {
           rec().title
         }}</span>
         <span class="text-muted-foreground block truncate text-xs leading-[18px]">
-          {{ texts().status[rec().status] }}
+          {{ texts().status[rec().status ?? ''] }}
           @if (nextAir()) {
             · {{ nextAir() }}
           }

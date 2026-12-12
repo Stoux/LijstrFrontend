@@ -66,7 +66,7 @@ test.describe('season and episode pages', () => {
     ).toBeVisible();
     expect(api.requestsTo('POST', `/titles/${LONG_SHOW}/comments`).at(-1)?.body).toMatchObject({
       bodyMd: 'Mooi gefilmd.',
-      episode: ep(3, 5),
+      episodeId: ep(3, 5),
     });
     await page.getByRole('link', { name: 'Volgende aflevering' }).click();
     await expect(page).toHaveURL(`${show}/aflevering/${ep(3, 6)}`);

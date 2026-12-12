@@ -140,6 +140,11 @@ export abstract class GroupListStore<
       : null;
   }
 
+  /** The next `open` revalidates, also within FRESH_MS (after writes that change others' rows). */
+  stale(): void {
+    this.checkedAt = 0;
+  }
+
   private reset(slug: string): void {
     this.slug.set(slug);
     this.records.set([]);

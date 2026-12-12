@@ -33,8 +33,7 @@
             }
             <div class="min-w-0 flex-1">
               <div class="label text-primary!">
-                {{ d.title.networks.join(', ') }}{{ d.title.networks.length ? ' · ' : ''
-                }}{{ years() }} · {{ t('seasonsCount', { n: seasons().length }) }}
+                {{ years() }} · {{ t('seasonsCount', { n: seasons().length }) }}
               </div>
               <h1 class="h-display mt-1 text-4xl lg:text-6xl" data-testid="show-title">
                 {{ d.title.title }}
@@ -216,7 +215,7 @@
                   <div class="text-muted-foreground mt-3 text-xs">
                     {{
                       t('orderLine', {
-                        order: d.title.order === 'aired' ? t('aired') : d.title.order,
+                        order: d.order === 'aired' ? t('aired') : d.order,
                       })
                     }}
                   </div>
@@ -348,7 +347,7 @@
           </div>
         } @else {
           <div class="text-muted-foreground text-sm">
-            {{ d.title.status === 'returning' ? t('next.unknown') : t('next.ended') }}
+            {{ d.status === 'returning' ? t('next.unknown') : t('next.ended') }}
           </div>
         }
       </section>
@@ -376,10 +375,8 @@
       <section>
         <h2 class="h-display mb-2 text-xl">{{ t('about.title') }}</h2>
         <dl class="grid grid-cols-[100px_1fr] gap-y-1 text-[13px]">
-          <dt class="text-muted-foreground">{{ t('about.network') }}</dt>
-          <dd>{{ d.title.networks.join(', ') || '–' }}</dd>
           <dt class="text-muted-foreground">{{ t('about.status') }}</dt>
-          <dd>{{ t('status.' + d.title.status) }}</dd>
+          <dd>{{ d.status ? t('status.' + d.status) : '–' }}</dd>
           <dt class="text-muted-foreground">{{ t('about.seasons') }}</dt>
           <dd>{{ t('about.seasonsLine', { n: seasons().length, e: totalEpisodes() }) }}</dd>
           <dt class="text-muted-foreground">{{ t('about.genres') }}</dt>
@@ -412,6 +409,7 @@
       <app-entry-modal
         [show]="d.title"
         [seasonInfo]="d.seasons"
+        [running]="d.status === 'returning'"
         [answer]="entry() ?? ''"
         (saved)="entrySaved()"
         (closed)="entryClosed()"
@@ -420,7 +418,7 @@
     @if (orderOpen()) {
       <app-order-dialog
         [showId]="id()"
-        [current]="d.title.order === 'aired' ? t('aired') : d.title.order"
+        [current]="d.order === 'aired' ? t('aired') : d.order"
         (closed)="orderOpen.set(false)"
       />
     }

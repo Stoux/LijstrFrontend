@@ -1,34 +1,35 @@
-import { dayOf } from '../../films/data/film-records';
-import type {
-  Answer,
-  Bar,
-  Progress,
-  SeriesOp,
-  SeriesRow,
-  SeriesSnapshot,
-  ShowRunStatus,
-  UserRef,
+import {
+  A_NONE,
+  F_WANT,
+  type MemberOps,
+  type Slots,
+  dayOf,
+  emptyOps,
+  slotsOf,
+  writeOp as writeMemberOp,
+} from '../../shared/data/member-ops';
+import {
+  type Bar,
+  type ProgressFields,
+  type SeriesOp,
+  type SeriesRow,
+  type SeriesSnapshot,
+  opProgress,
 } from './series-models';
 
-// Per member slot: answer code, series score x10 (0 = none), flags, last activity day, progress.
-export const A_NONE = 0;
-export const A_YES = 1;
-export const A_NO = 2;
-export const A_UNSURE = 3;
-const ANSWERS: Record<Answer, number> = { none: A_NONE, yes: A_YES, no: A_NO, unsure: A_UNSURE };
+export { A_NO, A_NONE, A_UNSURE, A_YES, F_REVIEW, F_WANT } from '../../shared/data/member-ops';
 
-export const F_WANT = 1;
-export const F_REVIEW = 2;
-export const F_EXPLICIT = 4;
+/** The series score is explicit (next to the shared want / review flags). */
+export const F_EXPLICIT = 8;
 
-export interface ShowRec {
-  readonly id: number;
+/** Per member slot on top of the shared ops: progress and season bars. */
+export interface ShowRec extends MemberOps {
   readonly title: string;
   readonly subtitle: string | null;
   readonly year: number | null;
   readonly poster: string | null;
   readonly imdb: number | null;
-  readonly status: ShowRunStatus;
+  readonly status: string | null;
   readonly networks: readonly number[];
   readonly genres: readonly number[];
   readonly seasons: number;
@@ -37,11 +38,7 @@ export interface ShowRec {
   readonly groupAvg: number | null;
   readonly groupN: number;
   readonly comments: number;
-  readonly a: Uint8Array;
-  readonly s: Uint8Array;
-  readonly f: Uint8Array;
-  readonly d: Uint16Array;
-  readonly p: (Progress | null)[];
+  readonly p: (ProgressFields | null)[];
   readonly bars: (readonly Bar[] | null)[];
   readonly sortTitle: string;
   readonly letter: string;
@@ -49,13 +46,14 @@ export interface ShowRec {
 
 const ARTICLE = /^(the|a|an|de|het|een|l'|le|la|les|der|die|das) /;
 
-function writeOp(rec: ShowRec, slot: number, op: SeriesOp): void {
-  rec.a[slot] = ANSWERS[op.a] ?? A_NONE;
-  rec.s[slot] = op.s == null ? 0 : Math.round(op.s * 10);
-  rec.f[slot] = (op.w ? F_WANT : 0) | (op.r ? F_REVIEW : 0) | (op.sx ? F_EXPLICIT : 0);
-  rec.d[slot] = Math.max(dayOf(op.d), dayOf(op.p?.lastAt));
-  rec.p[slot] = op.p?.text || op.p?.seen ? op.p : null;
-  rec.bars[slot] = op.bars?.length ? op.bars : null;
+function writeShowOp(rec: ShowRec, slot: number, op: SeriesOp): void {
+  writeMemberOp(rec, slot, { u: op.u, a: op.a, s: op.s, w: op.w, r: op.r, d: op.d });
+  if (op.sx) {
+    rec.f[slot] |= F_EXPLICIT;
+  }
+  const p = opProgress(op);
+  rec.p[slot] = p.text || p.seen ? p : null;
+  rec.bars[slot] = op.bars.length ? op.bars : null;
 }
 
 function recordOf(row: SeriesRow, slots: number, slotOf: ReadonlyMap<number, number>): ShowRec {
@@ -68,8 +66,8 @@ function recordOf(row: SeriesRow, slots: number, slotOf: ReadonlyMap<number, num
     year: row.year ?? null,
     poster: row.poster ?? null,
     imdb: row.imdb ?? null,
-    status: row.status,
-    networks: row.networks,
+    status: row.status ?? null,
+    networks: row.networks ?? [],
     genres: row.genres,
     seasons: row.seasons,
     nextAir: row.nextAir ?? null,
@@ -77,11 +75,8 @@ function recordOf(row: SeriesRow, slots: number, slotOf: ReadonlyMap<number, num
     groupAvg: row.groupAvg ?? null,
     groupN: row.groupN,
     comments: row.comments,
-    a: new Uint8Array(slots),
-    s: new Uint8Array(slots),
-    f: new Uint8Array(slots),
-    d: new Uint16Array(slots),
-    p: new Array<Progress | null>(slots).fill(null),
+    ...emptyOps(slots),
+    p: new Array<ProgressFields | null>(slots).fill(null),
     bars: new Array<readonly Bar[] | null>(slots).fill(null),
     sortTitle,
     letter: first >= 'A' && first <= 'Z' ? first : '#',
@@ -89,29 +84,23 @@ function recordOf(row: SeriesRow, slots: number, slotOf: ReadonlyMap<number, num
   for (const op of row.ops) {
     const slot = slotOf.get(op.u);
     if (slot !== undefined) {
-      writeOp(rec, slot, op);
+      writeShowOp(rec, slot, op);
     }
   }
   return rec;
 }
 
-export interface HydratedShows {
-  records: ShowRec[];
-  members: UserRef[];
-  slotOf: Map<number, number>;
-  viewerSlot: number;
-}
-
 /** Snapshot rows into records once; your own ops come from the snapshot too (as Films). */
-export function hydrateShows(snapshot: SeriesSnapshot, viewerId: number | null): HydratedShows {
-  const members = snapshot.members;
-  const slotOf = new Map(members.map((m, i) => [m.id, i]));
-  const viewerSlot = viewerId == null ? -1 : (slotOf.get(viewerId) ?? -1);
-  const records = snapshot.rows.map((row) => recordOf(row, members.length, slotOf));
-  return { records, members, slotOf, viewerSlot };
+export function hydrateShows(
+  snapshot: SeriesSnapshot,
+  viewerId: number | null,
+): Slots & { records: ShowRec[] } {
+  const slots = slotsOf(snapshot.members, viewerId);
+  const records = snapshot.rows.map((row) => recordOf(row, slots.members.length, slots.slotOf));
+  return { ...slots, records };
 }
 
-/** A copy of the record with one member's op replaced, so its row re-renders. */
+/** A copy of the record with one member's series op replaced, so its row re-renders. */
 export function withShowOp(rec: ShowRec, slot: number, op: SeriesOp): ShowRec {
   const copy: ShowRec = {
     ...rec,
@@ -122,7 +111,7 @@ export function withShowOp(rec: ShowRec, slot: number, op: SeriesOp): ShowRec {
     p: rec.p.slice(),
     bars: rec.bars.slice(),
   };
-  writeOp(copy, slot, op);
+  writeShowOp(copy, slot, op);
   return copy;
 }
 
