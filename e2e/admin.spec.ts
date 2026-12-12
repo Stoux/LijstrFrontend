@@ -30,7 +30,7 @@ test('admin creates an invite for the group and revokes the old one', async ({ p
   await invites.getByRole('button', { name: 'Link maken' }).click();
 
   await expect(invites.getByTestId('invite-link')).toHaveValue(
-    'http://localhost:4300/uitnodiging/nieuw2',
+    'http://localhost:4300/uitnodiging/nieuw3',
   );
   expect(api.requestsTo('POST', '/admin/invites').at(-1)?.body).toEqual({
     groupId: 1,

@@ -45,9 +45,10 @@ export function daysLeft(expiresAt: string, now = Date.now()): number {
   template: `
     <section
       *transloco="let t; prefix: 'admin.invites'"
-      class="grid gap-6 md:grid-cols-2"
+      class="grid grid-cols-1 gap-6 md:grid-cols-2 [&>*]:min-w-0"
       data-testid="admin-invites"
     >
+      <!-- min-w-0 above: a long e-mail in the list must truncate, not widen the column -->
       <form [formRoot]="f" class="card space-y-3 p-5">
         <div class="font-semibold">{{ t('new') }}</div>
         <app-form-error [state]="f()" />
@@ -118,8 +119,8 @@ export function daysLeft(expiresAt: string, now = Date.now()): number {
       <div>
         <div class="label mb-2">{{ t('list') }}</div>
         @for (invite of inviteList(); track invite.id) {
-          <div class="flex items-center gap-3 border-b py-2 text-sm">
-            <span class="min-w-0 flex-1 truncate">{{
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 border-b py-2 text-sm">
+            <span class="min-w-0 flex-1 basis-40 truncate">{{
               invite.email ?? (multiGroup() && invite.group ? invite.group.name : t('invite'))
             }}</span>
             <span class="text-muted-foreground shrink-0 text-xs">
@@ -133,26 +134,28 @@ export function daysLeft(expiresAt: string, now = Date.now()): number {
               }
             </span>
             @if (invite.status === 'pending') {
-              <button
-                type="button"
-                class="text-muted-foreground"
-                [attr.aria-label]="t('copy')"
-                (click)="copy(invite)"
-              >
-                <ng-icon name="lucideCopy" size="12" />
-              </button>
-              @if (invite.email) {
+              <span class="flex shrink-0 items-center gap-3">
                 <button
                   type="button"
-                  class="text-muted-foreground text-xs"
-                  (click)="resend(invite)"
+                  class="text-muted-foreground"
+                  [attr.aria-label]="t('copy')"
+                  (click)="copy(invite)"
                 >
-                  {{ t('resend') }}
+                  <ng-icon name="lucideCopy" size="12" />
                 </button>
-              }
-              <button type="button" class="text-bad text-xs" (click)="revoke(invite)">
-                {{ t('revoke') }}
-              </button>
+                @if (invite.email) {
+                  <button
+                    type="button"
+                    class="text-muted-foreground text-xs"
+                    (click)="resend(invite)"
+                  >
+                    {{ t('resend') }}
+                  </button>
+                }
+                <button type="button" class="text-bad text-xs" (click)="revoke(invite)">
+                  {{ t('revoke') }}
+                </button>
+              </span>
             }
           </div>
         } @empty {

@@ -110,6 +110,17 @@ export class MockApi {
       expiresAt: '2026-12-22T10:00:00Z',
       status: 'pending',
     },
+    {
+      // a long address keeps the 390 px pass honest (it once widened the page)
+      id: 2,
+      url: 'http://localhost:4300/uitnodiging/oldtoken2',
+      group: { id: 1, slug: OG.slug, name: OG.name },
+      email: 'iemand.met.een.lange.naam@voorbeeld-domein.nl',
+      forExistingUser: false,
+      createdAt: '2026-12-09T10:00:00Z',
+      expiresAt: '2026-12-23T10:00:00Z',
+      status: 'pending',
+    },
   ];
   passkeys: Passkey[] = [];
   inviteStates: Record<string, InviteState> = {
