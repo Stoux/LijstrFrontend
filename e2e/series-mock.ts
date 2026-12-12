@@ -110,7 +110,24 @@ export class SeriesMock {
       }
       return NOT_SERIES;
     }
-    if (/^\/titles\/\d+\/comments$/.test(path)) {
+    // shared title routes: only for series ids, films answer the rest
+    const title = path.match(/^\/titles\/(\d+)\/(comments|timeline|state)$/);
+    if (!title || !this.show(Number(title[1]))) {
+      return NOT_SERIES;
+    }
+    if (title[2] === 'state' && method === 'PUT') {
+      const show = this.show(Number(title[1])) as WorldShow;
+      if (body['a']) show.answer = body['a'] as WorldShow['answer'];
+      return {
+        titleId: show.id,
+        a: show.answer ?? 'none',
+        w: body['w'] === true,
+        watches: [],
+        earlier: [],
+        noScoreOk: false,
+      };
+    }
+    if (title[2] === 'comments') {
       if (method === 'POST' && me) {
         const c = this.comment(
           this.comments.length + 1,
@@ -129,7 +146,7 @@ export class SeriesMock {
       }
       return this.comments;
     }
-    if (method === 'GET' && /^\/titles\/\d+\/timeline$/.test(path)) {
+    if (method === 'GET' && title[2] === 'timeline') {
       return this.timeline();
     }
     return NOT_SERIES;
@@ -154,6 +171,22 @@ export class SeriesMock {
     if (method === 'POST' && rest === '/episode-order-suggestions') return undefined;
     if (!me) return NOT_SERIES;
     const mine = show.viewers.find((v) => v.user.id === me.id);
+    if (method === 'PUT' && rest === '/seasons') {
+      const states = (body['states'] as { n: number; state: string; upto?: number }[]) ?? [];
+      // contiguous ✓ / t/m from S1 become episodes seen in order
+      let seen = 0;
+      for (const st of states) {
+        if (st.state === 'all') seen += show.aired[st.n - 1] ?? 0;
+        else if (st.state === 'upto') {
+          seen += st.upto ?? 0;
+          break;
+        } else break;
+      }
+      checkIn(show, me, show.id * 10_000 + 101, false);
+      const v = show.viewers.find((x) => x.user.id === me.id);
+      if (v) v.seen = seen;
+      return myShowOf(show, me.id);
+    }
     if (method === 'PUT' && rest === '/settings') {
       if (mine && 'status' in body) mine.stopped = body['status'] === 'stopped';
       return myShowOf(show, me.id);

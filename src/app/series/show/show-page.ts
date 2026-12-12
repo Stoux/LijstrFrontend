@@ -28,6 +28,7 @@ import { seriesScore } from '../calc/series-scores';
 import { Checkin } from '../checkin/checkin';
 import { CheckinSheet } from '../checkin/checkin-sheet';
 import { SeriesApi } from '../data/series-api';
+import { EntryModal } from '../entry/entry-modal';
 import type { Ep, MyShow, ShowDetail, ShowStatus } from '../data/series-models';
 import { ShowStore } from '../data/show-store';
 import { SeasonBar } from '../ui/season-bar';
@@ -64,6 +65,7 @@ const WIDE = '(min-width: 64rem)';
     ShowTimeline,
     OrderDialog,
     CheckinSheet,
+    EntryModal,
   ],
   providers: [provideIcons({ lucideCalendar, lucideEllipsis })],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -294,4 +296,20 @@ export class ShowPage {
   protected openEntry(answer: EntryAnswer): void {
     this.entry.set(answer);
   }
+
+  /** The page refreshes once the modal closes, so it doesn't change under it. */
+  protected entrySaved(): void {
+    this.entryDirty = true;
+  }
+
+  protected entryClosed(): void {
+    this.entry.set(null);
+    if (this.entryDirty) {
+      this.entryDirty = false;
+      this.store.stale();
+      this.detail.reload();
+    }
+  }
+
+  private entryDirty = false;
 }

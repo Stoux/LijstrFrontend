@@ -408,6 +408,15 @@
       </section>
     </ng-template>
 
+    @if (entry() !== null) {
+      <app-entry-modal
+        [show]="d.title"
+        [seasonInfo]="d.seasons"
+        [answer]="entry() ?? ''"
+        (saved)="entrySaved()"
+        (closed)="entryClosed()"
+      />
+    }
     @if (orderOpen()) {
       <app-order-dialog
         [showId]="id()"

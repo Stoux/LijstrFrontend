@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { totalAired } from './series-fixture';
+import { LONG_SHOW, totalAired } from './series-fixture';
 import type { MockApi } from './mock-api';
 
 /** A show where the viewer (Robin, id 1) is somewhere in the middle and still watching. */
@@ -15,7 +15,7 @@ function watchingShow(api: MockApi) {
 function finishedShow(api: MockApi) {
   const show = api.series.world.find((s) => {
     const me = s.viewers.find((v) => v.user.id === 1);
-    return me && me.seen >= totalAired(s) && s.id > 3;
+    return me && me.seen >= totalAired(s) && s.id > LONG_SHOW + 2;
   });
   if (!show) throw new Error('fixture has no finished show');
   return show;
@@ -26,7 +26,7 @@ test.describe('show page', () => {
     page,
     consoleErrors,
   }) => {
-    await page.goto('/series/1');
+    await page.goto(`/series/${LONG_SHOW}`);
     await expect(page.getByTestId('show-title')).toHaveText('Lantern Precinct');
     const heat = page.getByTestId('heatmap');
     await expect(heat.getByRole('button', { name: 'S16', exact: true })).toBeAttached();
@@ -39,7 +39,7 @@ test.describe('show page', () => {
   });
 
   test('switches tabs: seasons, discussion and timeline', async ({ page }) => {
-    await page.goto('/series/1');
+    await page.goto(`/series/${LONG_SHOW}`);
     await page.getByRole('tab', { name: /Seizoenen/ }).click();
     await expect(page.getByTestId('seasons-tab').getByText('Seizoen 16')).toBeVisible();
     await page.getByRole('tab', { name: /Discussie/ }).click();
@@ -138,14 +138,16 @@ test.describe('show page', () => {
   });
 
   test('suggests another episode order from the ⋯ menu', async ({ page, api }) => {
-    await page.goto('/series/1');
+    await page.goto(`/series/${LONG_SHOW}`);
     await page.getByTestId('show-more').click();
     await page.getByRole('menuitem', { name: 'Afleveringsvolgorde voorstellen' }).click();
     const dialog = page.getByTestId('order-dialog');
     await dialog.getByText('DVD-volgorde').click();
     await dialog.getByRole('button', { name: 'Voorstellen' }).click();
     await expect(page.getByText('Voorgesteld, een admin kijkt ernaar')).toBeVisible();
-    expect(api.requestsTo('POST', '/shows/1/episode-order-suggestions').at(-1)?.body).toEqual({
+    expect(
+      api.requestsTo('POST', `/shows/${LONG_SHOW}/episode-order-suggestions`).at(-1)?.body,
+    ).toEqual({
       groupId: 'g-dvd',
     });
   });

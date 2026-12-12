@@ -62,6 +62,10 @@ const GENRES: Record<string, string> = {
 };
 
 export const TODAY = '2026-12-12';
+/** Show ids start here, clear of the film fixture's title ids on the shared /titles routes. */
+export const SERIES_BASE = 5000;
+/** The 16-season long runner. */
+export const LONG_SHOW = SERIES_BASE + 1;
 const DAY = 86_400_000;
 const todayMs = Date.parse(TODAY);
 const isoDay = (daysAgo: number) => new Date(todayMs - daysAgo * DAY).toISOString().slice(0, 10);
@@ -181,7 +185,7 @@ export function seriesWorld(people: UserRef[], count = 220): WorldShow[] {
       });
     }
     shows.push({
-      id,
+      id: SERIES_BASE + id,
       title:
         id === 1
           ? 'Lantern Precinct'
@@ -289,7 +293,7 @@ export function seriesSnapshot(world: WorldShow[], people: UserRef[]): SeriesSna
           show.status === 'returning'
             ? { s: nextSeason, e: show.aired[nextSeason - 1] + 1, at: '2026-12-20T20:00:00Z' }
             : null,
-        addedAt: isoDay(show.id * 3),
+        addedAt: isoDay((show.id - SERIES_BASE) * 3),
         groupAvg: scored.length
           ? r1(scored.reduce((a, v) => a + (v.seriesScore ?? 0), 0) / scored.length)
           : null,
