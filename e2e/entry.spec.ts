@@ -24,11 +24,23 @@ test.describe('whole series at once (stappen)', () => {
     await modal.getByRole('button', { name: 'T/m een seizoen' }).click();
     await modal.getByTestId('entry-upto').getByRole('button', { name: 'S2' }).click();
     await expect(modal.getByTestId('entry-summary')).toHaveText('t/m S2');
-    await expect(modal.getByTestId('entry-save')).toHaveCount(0);
+    await expect(modal.getByTestId('entry-next')).toHaveCount(0);
     await modal.getByRole('button', { name: /Gestopt/ }).click();
+    await modal.getByTestId('entry-next').click();
+
+    // 3 Cijfer, 4 Review: the same as the films log
+    const score = modal.getByTestId('entry-score');
+    await score.getByRole('button', { name: '+1' }).click();
+    await expect(score.getByTestId('score-value')).toHaveText('8.0');
+    await score.getByRole('button', { name: 'Verder' }).click();
+    await modal.getByRole('textbox', { name: 'Review' }).fill('Sterk begin, daarna zakte het in.');
     await modal.getByTestId('entry-save').click();
 
     await expect(modal.getByTestId('entry-done')).toContainText('t/m S2 · ⏸ gestopt');
+    expect(api.requestsTo('POST', `/shows/${show.id}/log`).at(-1)?.body).toEqual({
+      mode: 'new',
+      rating: { s: 8, review: 'Sterk begin, daarna zakte het in.', spoiler: false },
+    });
     const states = (
       api.requestsTo('PUT', `/shows/${show.id}/seasons`).at(-1)?.body as {
         states: { n: number; state: string }[];
@@ -56,10 +68,14 @@ test.describe('whole series at once (stappen)', () => {
     await strip.getByRole('button', { name: 'S3: weet niet of gezien' }).click();
     await expect(page.getByTestId('entry-summary')).toHaveText('1 ✓ · 1 ~ · 1 ?');
     // S1 seen and later seasons aired: "kijk je nog?" needs an answer first
-    await expect(page.getByTestId('entry-save')).toHaveCount(0);
+    await expect(page.getByTestId('entry-next')).toHaveCount(0);
     await page.getByRole('button', { name: /Ja, in Up next/ }).click();
+    await page.getByTestId('entry-next').click();
+    await page.getByRole('button', { name: 'Ja, zonder cijfer' }).click();
     await page.getByTestId('entry-save').click();
     await expect(page.getByTestId('entry-done')).toBeVisible();
+    // no score, no review: no rating written
+    expect(api.requestsTo('POST', `/shows/${show.id}/log`)).toHaveLength(0);
   });
 
   test('Nee saves the answer right away', async ({ page, api }) => {

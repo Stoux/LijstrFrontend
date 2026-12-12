@@ -14,6 +14,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { Notifier } from '../../core/notify/notifier';
 import { TMDB } from '../../films/list/cells';
 import { formatScore } from '../../shared/calc/scores';
+import { ScoreInput } from '../../shared/ui/score-input';
 import { epCode } from '../calc/series-display';
 import { FIXED_REACTIONS } from '../calc/series-scores';
 import { SeriesApi } from '../data/series-api';
@@ -28,7 +29,7 @@ type Step = 'ep' | 'season' | 'show';
  */
 @Component({
   selector: 'app-checkin-sheet',
-  imports: [RouterLink, NgIcon, TranslocoDirective, HlmButtonImports],
+  imports: [RouterLink, NgIcon, TranslocoDirective, HlmButtonImports, ScoreInput],
   providers: [provideIcons({ lucideCheck, lucidePlus, lucideX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'checkin.current() && close()' },
@@ -143,13 +144,29 @@ type Step = 'ep' | 'season' | 'show';
                 (change)="pickFree($any($event.target).value)"
               />
             </div>
-            @if (!noteOpen()) {
+            @if (scoreOpen()) {
+              <app-score-input
+                class="mt-4"
+                mode="quick"
+                [label]="t('scoreLabel', { code: code() })"
+                [(value)]="epScore"
+              />
+            }
+            @if (!scoreOpen() || !noteOpen()) {
               <div class="mt-3 flex gap-2">
-                <button type="button" class="chip py-1.5!" (click)="noteOpen.set(true)">
-                  <ng-icon name="lucidePlus" size="12" /> {{ t('note') }}
-                </button>
+                @if (!scoreOpen()) {
+                  <button type="button" class="chip py-1.5!" (click)="scoreOpen.set(true)">
+                    <ng-icon name="lucidePlus" size="12" /> {{ t('score') }}
+                  </button>
+                }
+                @if (!noteOpen()) {
+                  <button type="button" class="chip py-1.5!" (click)="noteOpen.set(true)">
+                    <ng-icon name="lucidePlus" size="12" /> {{ t('note') }}
+                  </button>
+                }
               </div>
-            } @else {
+            }
+            @if (noteOpen()) {
               <div class="mt-4">
                 <textarea
                   rows="3"
@@ -199,6 +216,12 @@ type Step = 'ep' | 'season' | 'show';
                 {{ t('calculated', { s: format(calc) }) }}
               }
             </p>
+            <app-score-input
+              class="mt-4"
+              mode="quick"
+              [label]="step() === 'season' ? t('seasonAsk') : t('showAsk')"
+              [(value)]="finaleScore"
+            />
             <a
               class="link mt-3 inline-block text-sm"
               [routerLink]="
@@ -209,8 +232,15 @@ type Step = 'ep' | 'season' | 'show';
               (click)="close()"
               >{{ t('rateOnPage') }}</a
             >
-            <button hlmBtn type="button" class="mt-5 w-full" (click)="rateNext()">
-              {{ queue().length > 1 ? t('nextShow') : t('done') }}
+            <button
+              hlmBtn
+              type="button"
+              class="mt-5 w-full"
+              [disabled]="saving()"
+              (click)="rateNext()"
+              data-testid="checkin-finale-done"
+            >
+              {{ remaining().length > 1 ? t('nextShow') : t('done') }}
             </button>
           }
         </div>
@@ -232,6 +262,9 @@ export class CheckinSheet {
   protected readonly comment = signal('');
   protected readonly spoiler = signal(false);
   protected readonly noteOpen = signal(false);
+  protected readonly scoreOpen = signal(false);
+  protected readonly epScore = signal<number | null>(null);
+  protected readonly finaleScore = signal<number | null>(null);
   protected readonly saving = signal(false);
 
   protected readonly code = computed(() => epCode(this.checkin.current()?.ep));
@@ -241,13 +274,14 @@ export class CheckinSheet {
     if (!r) return [];
     return [...(r.finale ? ['season' as const] : []), ...(r.seriesEnd ? ['show' as const] : [])];
   });
-  private readonly remaining = signal<Step[]>([]);
+  protected readonly remaining = signal<Step[]>([]);
   protected readonly free = computed(() => {
     const r = this.reaction();
     return !!r && !(FIXED_REACTIONS as readonly string[]).includes(r);
   });
   protected readonly summary = computed(() =>
     [
+      this.epScore() === null ? '' : formatScore(this.epScore()),
       this.thumb() === 1 ? '👍' : this.thumb() === -1 ? '👎' : '',
       this.reaction() ?? '',
       this.comment().trim() ? '💬' : '',
@@ -266,6 +300,9 @@ export class CheckinSheet {
       this.comment.set('');
       this.spoiler.set(false);
       this.noteOpen.set(false);
+      this.scoreOpen.set(false);
+      this.epScore.set(null);
+      this.finaleScore.set(null);
     });
   }
 
@@ -301,8 +338,15 @@ export class CheckinSheet {
     this.saving.set(true);
     try {
       const writes: Promise<unknown>[] = [];
-      if (this.thumb() !== null) {
-        writes.push(this.api.episodeOpinion(c.ep.id, { t: this.thumb() }));
+      const t = this.thumb();
+      const s = this.epScore();
+      if (t !== null || s !== null) {
+        writes.push(
+          this.api.episodeOpinion(c.ep.id, {
+            ...(t === null ? {} : { t }),
+            ...(s === null ? {} : { s }),
+          }),
+        );
       }
       const reaction = this.reaction();
       if (reaction) {
@@ -330,9 +374,25 @@ export class CheckinSheet {
     }
   }
 
-  protected rateNext(): void {
+  /** Saves the season / series score when you gave one (a new version, never over a review). */
+  protected async rateNext(): Promise<void> {
+    const c = this.checkin.current();
+    const s = this.finaleScore();
+    if (c && s !== null) {
+      this.saving.set(true);
+      try {
+        await this.api.log(c.show.id, {
+          mode: 'new',
+          rating: { s },
+          season: this.step() === 'season' ? c.result.finale?.n : null,
+        });
+      } finally {
+        this.saving.set(false);
+      }
+    }
     const rest = this.remaining().slice(1);
     this.remaining.set(rest);
+    this.finaleScore.set(null);
     if (rest.length) {
       this.step.set(rest[0]);
     } else {

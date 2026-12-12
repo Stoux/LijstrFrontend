@@ -34,7 +34,7 @@
       <!-- step dots -->
       <div class="flex gap-1.5">
         @for (
-          s of ans() === 'yes' || !ans() ? ['seen', 'how'] : ['seen'];
+          s of ans() === 'yes' || !ans() ? ['seen', 'how', 'score', 'review'] : ['seen'];
           track s;
           let i = $index
         ) {
@@ -129,7 +129,7 @@
             </button>
           </div>
         </div>
-      } @else {
+      } @else if (step() === 2) {
         <div class="mt-4">
           <div class="text-sm font-semibold">{{ t('how') }}</div>
           <div class="mt-2 grid grid-cols-2 gap-2">
@@ -354,13 +354,65 @@
               hlmBtn
               type="button"
               class="mt-4 w-full"
+              (click)="step.set(3)"
+              data-testid="entry-next"
+            >
+              {{ t('next') }}
+            </button>
+          }
+        </div>
+      } @else if (step() === 3) {
+        <div class="mt-4 text-center" data-testid="entry-score">
+          <div class="text-muted-foreground mb-3 text-sm">{{ t('scoreAsk') }}</div>
+          <app-score-input [label]="t('scoreAsk')" [(value)]="score" />
+          <div class="mt-5 grid grid-cols-2 gap-2">
+            <button hlmBtn variant="secondary" type="button" (click)="step.set(2)">
+              ← {{ t('back') }}
+            </button>
+            <button hlmBtn type="button" [disabled]="score() === null" (click)="step.set(4)">
+              {{ t('next') }}
+            </button>
+          </div>
+          <button type="button" class="link mt-3 text-sm" (click)="noScore()">
+            {{ t('noScore') }}
+          </button>
+        </div>
+      } @else {
+        <div class="mt-4" data-testid="entry-review">
+          <div class="text-sm font-semibold">
+            {{ t('reviewAsk') }}
+            @if (score() !== null) {
+              <span class="num ml-1" [style.color]="scoreColor(score())">{{
+                format(score())
+              }}</span>
+            }
+          </div>
+          <textarea
+            rows="4"
+            class="input mt-2 resize-none"
+            [placeholder]="t('reviewPlaceholder')"
+            [attr.aria-label]="t('review')"
+            [value]="review()"
+            (input)="review.set($any($event.target).value)"
+          ></textarea>
+          <label class="text-muted-foreground mt-2 flex items-center gap-2 text-xs">
+            <input type="checkbox" [checked]="spoiler()" (change)="spoiler.set(!spoiler())" />
+            {{ t('spoiler') }}
+          </label>
+          <div class="mt-4 grid grid-cols-2 gap-2">
+            <button hlmBtn variant="secondary" type="button" (click)="step.set(3)">
+              ← {{ t('back') }}
+            </button>
+            <button
+              hlmBtn
+              type="button"
               [disabled]="saving()"
               (click)="save()"
               data-testid="entry-save"
             >
               {{ t('save') }}
             </button>
-          }
+          </div>
         </div>
       }
     </div>

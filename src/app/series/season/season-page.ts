@@ -19,6 +19,7 @@ import { CurrentGroup } from '../../core/auth/current-group';
 import { Language } from '../../core/i18n/i18n';
 import { memberColor, TMDB } from '../../films/list/cells';
 import { formatScore, scoreColor } from '../../shared/calc/scores';
+import { ScoreInput } from '../../shared/ui/score-input';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 import { episodeHeat } from '../calc/series-display';
 import { FIXED_REACTIONS, KIND_THUMBS, seasonScore, showsNumber } from '../calc/series-scores';
@@ -46,7 +47,15 @@ interface Who {
  */
 @Component({
   selector: 'app-season-page',
-  imports: [RouterLink, NgIcon, TranslocoDirective, HlmButtonImports, ShortDatePipe, HeatCellView],
+  imports: [
+    RouterLink,
+    NgIcon,
+    TranslocoDirective,
+    HlmButtonImports,
+    ShortDatePipe,
+    HeatCellView,
+    ScoreInput,
+  ],
   providers: [provideIcons({ lucideArrowLeft, lucideCheck, lucidePencil })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -80,6 +89,11 @@ export class SeasonPage {
   /** Your episodes, replaced in place by write answers. */
   protected readonly mine = linkedSignal<EpisodeCell[]>(() => this.season()?.mine ?? []);
   protected readonly editing = signal(false);
+  /** The episode whose score editor is open in Invullen. */
+  protected readonly scoring = signal<number | null>(null);
+  protected readonly seasonRating = signal(false);
+  protected readonly draft = signal<number | null>(null);
+  protected readonly saving = signal(false);
   protected readonly revealed = signal(new Set<string>());
 
   protected readonly meId = computed(() => this.auth.me()?.id ?? null);
@@ -212,8 +226,37 @@ export class SeasonPage {
     this.patch(ep, await this.api.episodeOpinion(ep.id, { t: current === t ? null : t }));
   }
 
+  protected openScore(e: number, current: number | null): void {
+    this.draft.set(current);
+    this.scoring.set(this.scoring() === e ? null : e);
+  }
+
   protected async rate(ep: EpisodeInfo, s: number | null): Promise<void> {
     this.patch(ep, await this.api.episodeOpinion(ep.id, { s }));
+    this.scoring.set(null);
+  }
+
+  protected openSeasonRating(): void {
+    this.scoring.set(null);
+    this.draft.set(this.myRating()?.s ?? this.myScoreShown() ?? null);
+    this.seasonRating.set(true);
+  }
+
+  /** Your own season score; an existing review stays as it is. */
+  protected async rateSeason(s: number | null): Promise<void> {
+    const current = this.myRating();
+    this.saving.set(true);
+    try {
+      await this.api.log(this.id(), {
+        mode: current ? 'edit' : 'new',
+        rating: { s, review: current?.review ?? null, spoiler: current?.spoiler ?? false },
+        season: this.n(),
+      });
+      this.seasonRating.set(false);
+      this.showRes.reload();
+    } finally {
+      this.saving.set(false);
+    }
   }
 
   protected async react(ep: EpisodeInfo, emoji: string): Promise<void> {

@@ -1,6 +1,18 @@
 {
   "title": "Series",
   "intro": "Series, seasons and who is where.",
+  "profile": {
+    "title": "Series",
+    "tile": {
+      "shows": "Series",
+      "episodes": "Episodes",
+      "finished": "Finished",
+      "avg": "Avg. score"
+    },
+    "watching": "Watching now",
+    "none": "No series yet.",
+    "more": "Show more ({{ n }})"
+  },
   "upNext": {
     "title": "Up next",
     "all": "All",
@@ -60,7 +72,15 @@
   "entry": {
     "title": "Fill in: {{ title }}",
     "close": "Close",
-    "step": { "seen": "Seen?", "how": "How far" },
+    "step": { "seen": "Seen?", "how": "How far", "score": "Score", "review": "Review" },
+    "next": "Next",
+    "back": "Back",
+    "scoreAsk": "What score do you give the series?",
+    "noScore": "Yes, without a score",
+    "reviewAsk": "Review (optional)",
+    "review": "Review",
+    "reviewPlaceholder": "What did you think?",
+    "spoiler": "Contains spoilers",
     "seenIt": "Have you seen this?",
     "yes": "Yes",
     "unsure": "Don't remember",
@@ -126,6 +146,8 @@
     "good": "Good",
     "meh": "Meh",
     "moreEmoji": "Other emoji",
+    "score": "Score",
+    "scoreLabel": "Score for {{ code }}",
     "note": "Comment",
     "notePlaceholder": "Comment on this episode (optional). Can be long.",
     "spoiler": "Spoiler for later episodes",
@@ -144,6 +166,14 @@
     "saved": "{{ code }} seen"
   },
   "season": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "clear": "Clear",
+    "rate": "Rate",
+    "changeScore": "Change score",
+    "scoreChip": "score",
+    "scoreFor": "Score for {{ code }}",
+    "seasonScore": "Score for season {{ n }}",
     "title": "Season {{ n }}",
     "seasons": "Seasons",
     "episodes": "{{ n }} episodes",
@@ -178,6 +208,9 @@
     "failed": "This season won't load. Try again in a bit."
   },
   "episode": {
+    "scoreLabel": "Score for {{ code }}",
+    "saveScore": "Save score",
+    "clear": "Clear",
     "season": "Season {{ n }}",
     "prev": "Previous episode",
     "next": "Next episode",

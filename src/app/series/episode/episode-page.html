@@ -189,6 +189,25 @@
                   </button>
                 }
               </div>
+              <div data-testid="episode-score">
+                <app-score-input [label]="t('scoreLabel', { code: code() })" [(value)]="draft" />
+                <div class="mt-3 flex justify-end gap-2">
+                  @if ((mine()?.s ?? null) !== null) {
+                    <button hlmBtn variant="ghost" size="sm" type="button" (click)="rate(null)">
+                      {{ t('clear') }}
+                    </button>
+                  }
+                  <button
+                    hlmBtn
+                    size="sm"
+                    type="button"
+                    [disabled]="draft() === null || draft() === (mine()?.s ?? null)"
+                    (click)="rate(draft())"
+                  >
+                    {{ t('saveScore') }}
+                  </button>
+                </div>
+              </div>
               <div class="flex gap-2">
                 <button
                   type="button"
