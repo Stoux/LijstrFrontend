@@ -93,11 +93,10 @@
       "reminder_quiet": "Nothing of {{ title }} for a while. Stopped?",
       "reminder_season": "{{ title }} season {{ n }} finished. Season score?",
       "behind": "You're {{ n }} films behind.",
-      "group_member": "joined {{ group }}",
+      "group_member": "joined your group",
       "group_title_added": "added to the group list:",
-      "yir_ready": "Your Year in Review is ready."
+      "yir_ready": "Your Year in Review {{ n }} is ready."
     },
-    "mine": "you: “{{ text }}”",
     "reply": "Reply",
     "replyTo": "Reply to {{ name }}…",
     "replied": "Reply posted",

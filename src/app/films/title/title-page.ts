@@ -29,6 +29,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { Api } from '../../core/api/api';
 import { addToGroupList } from '../../core/api/fn/films/add-to-group-list';
 import { removeFromGroupList } from '../../core/api/fn/films/remove-from-group-list';
+import { addListItem } from '../../core/api/fn/lists/add-list-item';
+import { removeListItem } from '../../core/api/fn/lists/remove-list-item';
 import { getTitle } from '../../core/api/fn/titles/get-title';
 import type {
   Answer,
@@ -165,6 +167,9 @@ export class TitlePage {
     return this.data()?.lists.find((l) => l.group.slug === slug)?.onList ?? false;
   });
 
+  /** Your own lists (and group lists you may edit) with "already on it", optimistic toggles. */
+  protected readonly myLists = linkedSignal(() => this.data()?.myLists ?? []);
+
   protected readonly year = computed(() => this.meta()?.year ?? null);
   protected readonly runtime = computed(() => {
     const minutes = this.meta()?.runtime;
@@ -280,6 +285,26 @@ export class TitlePage {
       await this.api.invoke(call, { slug, titleId: this.id() }, apiContext({ quiet: true }));
     } catch {
       this.onList.set(was);
+      this.notifier.error(this.transloco.translate('writes.failed'));
+    }
+  }
+
+  protected async toggleMyList(listId: number): Promise<void> {
+    const was = this.myLists().find((l) => l.id === listId)?.onList ?? false;
+    const flip = (on: boolean) =>
+      this.myLists.update((lists) =>
+        lists.map((l) => (l.id === listId ? { ...l, onList: on } : l)),
+      );
+    flip(!was);
+    try {
+      const context = apiContext({ quiet: true });
+      if (was) {
+        await this.api.invoke(removeListItem, { id: listId, titleId: this.id() }, context);
+      } else {
+        await this.api.invoke(addListItem, { id: listId, body: { titleId: this.id() } }, context);
+      }
+    } catch {
+      flip(was);
       this.notifier.error(this.transloco.translate('writes.failed'));
     }
   }

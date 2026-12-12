@@ -1,4 +1,154 @@
 {
   "title": "Filmavond",
-  "intro": "Samen een film kiezen."
+  "start": {
+    "intro": "Samen een film kiezen: iedereen swipet hetzelfde deck op z'n eigen telefoon, een match is als iedereen 🍿 zegt.",
+    "new": "Filmavond starten",
+    "codeLabel": "Of doe mee met een code",
+    "codePlaceholder": "KAAS-42",
+    "join": "Meedoen",
+    "together": "Samen kijken",
+    "togetherText": "Wat jullie willen zien en nog niemand zag, zonder live sessie."
+  },
+  "code": "Code {{ code }}",
+  "copyLink": "Link delen",
+  "copied": "Link gekopieerd",
+  "notFound": "Deze filmavond bestaat niet (meer). Check de code.",
+  "join": {
+    "title": "Doe mee met de filmavond",
+    "member": "Je doet mee als {{ name }}.",
+    "button": "Meedoen",
+    "guestText": "Geen account nodig: kies een naam en swipe mee. Na de avond is je gastaccount weg.",
+    "nameLabel": "Je naam",
+    "guestButton": "Meedoen als gast",
+    "login": "Heb je een account? Log in",
+    "over": "Deze filmavond is al afgelopen."
+  },
+  "steps": { "lobby": "Lobby", "questions": "Vragen", "swiping": "Swipen", "done": "Uitslag" },
+  "lobby": {
+    "title": "In de lobby",
+    "share": "Deel de link of de code. Met de link kan ook iemand zonder account mee swipen (als gast, zonder bladwijzers of cijfers).",
+    "host": "host",
+    "guest": "gast",
+    "you": "Jij",
+    "online": "is er",
+    "away": "even weg",
+    "start": "Start met {{ n }} mensen",
+    "waitStart": "Wacht op minstens één persoon",
+    "waitHost": "Wachten tot de host start…",
+    "late": "Later binnenkomen kan ook: die krijgt de vragen en swipet het deck vanaf het begin.",
+    "leave": "Weggaan"
+  },
+  "q": {
+    "count": "Vraag {{ i }} van {{ n }}",
+    "done": "Al klaar:",
+    "prev": "Vorige",
+    "next": "Volgende",
+    "finish": "Klaar",
+    "swipe": "Swipen maar",
+    "waitHost": "Klaar! Wachten tot de host het deck start…",
+    "combined": "Samen (strengste keuze wint)",
+    "seen": {
+      "t": "Al gezien?",
+      "s": "Mag er iets langskomen dat iemand van jullie al zag?",
+      "new": "Alleen nieuw",
+      "newSub": "Niemand van ons zag het",
+      "good": "Mag, als het goed was",
+      "goodSub": "Gezien én 7,5 of hoger: rewatch",
+      "any": "Maakt niet uit"
+    },
+    "genres": { "t": "Waar heb je zin in?", "s": "Meerdere kan. Niks kiezen = alles." },
+    "noGenres": { "t": "Waar heb je echt geen zin in?", "s": "Dit komt dan voor niemand langs." },
+    "length": {
+      "t": "Hoe lang?",
+      "s": "Het is al laat, of juist niet.",
+      "short": "Kort",
+      "shortSub": "Onder 1u45",
+      "normal": "Normaal",
+      "normalSub": "Onder 2u15",
+      "long": "Lang mag",
+      "longSub": "Epos? Kom maar op"
+    },
+    "where": {
+      "t": "Waar kijken we?",
+      "now": "Wat we nu kunnen kijken",
+      "nowSub": "Streaming in NL of op de server",
+      "any": "Maakt niet uit",
+      "anySub": "Ook bios of huren"
+    },
+    "sum": {
+      "seen": "Al gezien",
+      "genres": "Genre",
+      "noGenres": "Geen",
+      "length": "Lengte",
+      "where": "Waar",
+      "all": "alles"
+    }
+  },
+  "genre": {
+    "28": "Actie",
+    "35": "Komedie",
+    "18": "Drama",
+    "878": "Sci-fi",
+    "53": "Thriller",
+    "27": "Horror",
+    "16": "Animatie",
+    "10749": "Romantiek",
+    "80": "Misdaad"
+  },
+  "swipe": {
+    "yes": "Ja",
+    "no": "Nee",
+    "yesStamp": "🍿 JA",
+    "noStamp": "NEE",
+    "keys": "← nee · → ja",
+    "more": "Meer zoeken…",
+    "empty": "Niks meer dat bij jullie past. Kies uit de matches of de bijna-lijst.",
+    "matches": "Matches",
+    "noMatches": "Nog niks waar iedereen ja op zei.",
+    "allYes": "alle ja",
+    "almost": "Bijna",
+    "almostText": "Iedereen op één na zei ja.",
+    "almostYes": "{{ yes }}/{{ n }} ja",
+    "pick": "Kies",
+    "stop": "Stoppen, uitslag",
+    "minutes": "{{ n }} min"
+  },
+  "match": {
+    "title": "Match!",
+    "text": "Iedereen zei ja.",
+    "pick": "Dit wordt 'm",
+    "waitHost": "De host kiest of jullie verder swipen.",
+    "keep": "Verder swipen"
+  },
+  "done": {
+    "tonight": "Vanavond",
+    "with": "met {{ names }}",
+    "log": "Na afloop: samen gezien loggen",
+    "logged": "Gelogd als samen gezien",
+    "logText": "Loggen zet \"Gezien met\" voor iedereen klaar, die krijgen een \"{{ name }} denkt dat je 'm zag\".",
+    "guestText": "Als gast log je niks; maak een account om je cijfers te bewaren.",
+    "noPick": "Geen film gekozen deze keer.",
+    "results": "Uitslag",
+    "others": "Andere matches",
+    "yesOf": "{{ yes }}/{{ n }} ja",
+    "again": "Nieuwe filmavond"
+  },
+  "together": {
+    "title": "Samen kijken 🍿",
+    "intro": "Wat jullie willen zien en nog niemand van jullie zag. Geen planning, gewoon een shortlist.",
+    "startNight": "🍿 Filmavond starten",
+    "with": "Met",
+    "you": "Jij",
+    "everyone": "Iedereen",
+    "only": "alleen",
+    "combos": "Combinaties",
+    "hint": "Tik op een getal om die titels te zien. Het midden is wat iedereen wil.",
+    "tooMany": "Met meer dan 4 mensen past het niet meer in een Venn. Hieronder alle combinaties.",
+    "headingAll": "Iedereen wil ze zien, daarna de rest",
+    "headingClosest": "Niemand wil precies hetzelfde. Dichtstbij:",
+    "showAll": "Alles",
+    "emptyTitle": "Geen overlap",
+    "emptyText": "Niemand van jullie heeft hier iets op Wil zien dat de rest nog niet zag. Haal iemand weg, of start een filmavond: dan swipen jullie ook buiten de bladwijzers.",
+    "imdb": "IMDb"
+  }
 }

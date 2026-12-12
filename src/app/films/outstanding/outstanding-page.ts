@@ -143,7 +143,8 @@ export class OutstandingPage {
       .sort((a, b) => a.name.localeCompare(b.name)),
   );
   protected readonly loading = computed(
-    () => this.outstanding.isLoading() || (!this.store.loaded() && !this.store.failed()),
+    // the queues need the whole list, not the first-paint head
+    () => this.outstanding.isLoading() || (!this.store.complete() && !this.store.failed()),
   );
 
   constructor() {
@@ -154,7 +155,7 @@ export class OutstandingPage {
       }
     });
     effect(() => {
-      if (this.focus() && this.store.loaded() && this.outstanding.hasValue()) {
+      if (this.focus() && this.store.complete() && this.outstanding.hasValue()) {
         untracked(() => this.focusOpen.set(true));
       }
     });

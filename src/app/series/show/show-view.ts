@@ -23,15 +23,9 @@ export interface PersonView {
   gated: boolean;
   /** Their season scores / reviews; gated until you finished that season. */
   seasons: { season: PersonSeason; gated: boolean }[];
-  /** For reactions on their series score / review (M5). */
+  /** For reactions on their series score / review. */
   ratingId: number | null;
   reactions: Reaction[];
-}
-
-/** M5 adds these to `ShowPerson`; optional until the spec has them. */
-interface WithReactions {
-  ratingId?: number | null;
-  reactions?: Reaction[] | null;
 }
 
 export const barsOf = (cells: readonly HeatCell[] | null | undefined): Bar[] =>
@@ -71,8 +65,8 @@ export function peopleOf(
       seasons: (person.seasons ?? [])
         .filter((s) => s.review || s.s != null)
         .map((season) => ({ season, gated: !isMe && !myDone.has(season.n) })),
-      ratingId: (person as WithReactions).ratingId ?? null,
-      reactions: (person as WithReactions).reactions ?? [],
+      ratingId: person.ratingId ?? null,
+      reactions: person.reactions,
     };
   });
   const me = views.filter((v) => v.isMe);

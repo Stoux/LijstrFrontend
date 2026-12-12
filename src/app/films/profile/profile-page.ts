@@ -6,6 +6,7 @@ import {
   inject,
   input,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -20,7 +21,7 @@ import { ProfileFilms } from './profile-films';
 
 /**
  * A profile, films and series: `/account` is yours, `/profiel/:username` anyone's you may see.
- * The name comes from your session or the group's members (the views have no user block).
+ * The name comes from your session, else the views' user block (the group's members until then).
  */
 @Component({
   selector: 'app-profile-page',
@@ -37,7 +38,12 @@ import { ProfileFilms } from './profile-films';
           }
           <div class="min-w-0 flex-1">
             <h1 class="h-display text-4xl">{{ w.displayName }}</h1>
-            <div class="text-muted-foreground text-sm">&#64;{{ w.username }}</div>
+            <div class="text-muted-foreground text-sm">
+              &#64;{{ w.username }}
+              @if (films.user()?.profilePublic === false) {
+                · <span data-testid="profile-private">{{ t('private') }}</span>
+              }
+            </div>
           </div>
           @if (self()) {
             <a
@@ -52,7 +58,7 @@ import { ProfileFilms } from './profile-films';
             </a>
           }
         </header>
-        <app-profile-films class="mt-4" [username]="w.username" [self]="self()" />
+        <app-profile-films #films class="mt-4" [username]="w.username" [self]="self()" />
       }
     </div>
   `,
@@ -64,6 +70,7 @@ export class ProfilePage {
   private readonly auth = inject(Auth);
   private readonly store = inject(FilmStore);
   private readonly group = inject(CurrentGroup);
+  private readonly filmsView = viewChild(ProfileFilms);
 
   protected readonly self = computed(() => {
     const name = this.username();
@@ -77,8 +84,10 @@ export class ProfilePage {
         : null;
     }
     const username = this.username() as string;
+    // the view's user block once it's in; the group's members until then
+    const fromView = this.filmsView()?.user()?.user;
     const member = this.store.members().find((m) => m.username === username);
-    return member ?? { id: 0, username, displayName: username, initials: '' };
+    return fromView ?? member ?? { id: 0, username, displayName: username, initials: '' };
   });
 
   constructor() {

@@ -9,7 +9,7 @@ import { Auth } from '../../core/auth/auth';
 import { apiContext } from '../../core/http/api-context';
 import { Language } from '../../core/i18n/i18n';
 import { TitleWrites, type TitleStateListener } from '../titles/title-writes';
-import { type MemberOps, type Slots, opAt, opOf, withOp } from './member-ops';
+import { type MemberOps, type Slots, opAt, opOf, withOp, writeOp } from './member-ops';
 
 interface CachedSnapshot<S> {
   schema: number;
@@ -52,6 +52,12 @@ export abstract class GroupListStore<
   /** Rows into records, plus anything else the subclass keeps from the snapshot. */
   protected abstract hydrate(snapshot: S, viewerId: number | null): Slots & { records: R[] };
 
+  /** A small "newest rows only" snapshot for the first paint without cache. */
+  protected headUrl?(slug: string): string;
+
+  /** Your own op per title id from the overlay, fresher than the shared snapshot's. */
+  protected ownOps?(overlay: O): Readonly<Record<string, Op>>;
+
   readonly slug = signal<string | null>(null);
   readonly members = signal<readonly UserRef[]>([]);
   readonly records = signal<readonly R[]>([]);
@@ -62,6 +68,8 @@ export abstract class GroupListStore<
   readonly failed = signal(false);
 
   readonly loaded = computed(() => this.records().length > 0);
+  /** The whole list is in (not just the first-paint head): queues and counts can trust it. */
+  readonly complete = signal(false);
   readonly pins = computed(() => this.overlay()?.pins ?? []);
 
   private slotOf = new Map<number, number>();
@@ -148,6 +156,7 @@ export abstract class GroupListStore<
   private reset(slug: string): void {
     this.slug.set(slug);
     this.records.set([]);
+    this.complete.set(false);
     this.overlay.set(null);
     this.etag = null;
     this.checkedAt = 0;
@@ -166,6 +175,21 @@ export abstract class GroupListStore<
         this.take(cached.body, this.overlay());
       }
     }
+    let full = false;
+    const headUrl = this.loaded() ? null : this.headUrl?.(slug);
+    if (headUrl) {
+      // first paint from the newest rows while the whole list is on its way
+      void firstValueFrom(
+        this.http.get<S>(headUrl, { context: apiContext({ quiet: true, noRecovery: true }) }),
+      )
+        .then((head) => {
+          if (!full && !this.loaded() && this.slug() === slug) {
+            this.take(head, this.overlay());
+            this.complete.set(false);
+          }
+        })
+        .catch(() => undefined);
+    }
     const pinsBefore = this.pinsChanged;
     const [snapshot, fetched] = await Promise.all([
       this.fetchSnapshot(slug, context),
@@ -177,13 +201,40 @@ export abstract class GroupListStore<
       fetched && current && pinsBefore !== this.pinsChanged
         ? { ...fetched, pins: current.pins }
         : fetched;
+    full = true;
     this.failed.set(false);
     this.checkedAt = Date.now();
     if (snapshot) {
       this.take(snapshot, overlay);
     } else if (overlay) {
       this.overlay.set(overlay);
+      this.records.update((list) => this.withOwnOps(list, overlay, true));
     }
+  }
+
+  /**
+   * Your ops from the overlay into your slot. `copy` makes new objects for the rows that change
+   * (records already on screen); fresh records from a snapshot are written in place.
+   */
+  private withOwnOps(records: readonly R[], overlay: O | null, copy: boolean): readonly R[] {
+    const mine = overlay ? this.ownOps?.(overlay) : null;
+    const slot = this.viewerSlot();
+    if (!mine || slot < 0) {
+      return records;
+    }
+    const next = copy ? records.slice() : (records as R[]);
+    const index = new Map(records.map((r, i) => [r.id, i]));
+    for (const [id, op] of Object.entries(mine)) {
+      const i = index.get(Number(id));
+      if (i !== undefined) {
+        if (copy) {
+          next[i] = withOp(next[i], slot, op);
+        } else {
+          writeOp(next[i], slot, op);
+        }
+      }
+    }
+    return next;
   }
 
   /** The snapshot when it changed, null on 304. */
@@ -221,7 +272,8 @@ export abstract class GroupListStore<
     this.members.set(hydrated.members);
     this.viewerSlot.set(hydrated.viewerSlot);
     this.overlay.set(overlay);
-    this.records.set(hydrated.records);
+    this.records.set(this.withOwnOps(hydrated.records, overlay, false));
+    this.complete.set(true);
     this.epoch.update((e) => e + 1);
   }
 }

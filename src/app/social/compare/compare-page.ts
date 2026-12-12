@@ -16,7 +16,6 @@ import { Avatar } from '../../shared/ui/avatar';
 import { TMDB } from '../../shared/ui/tmdb';
 import { SocialApi } from '../data/social-api';
 import type { CompareRow, CompareView } from '../data/social-models';
-import { titleLink } from '../feed/feed-item';
 
 interface Story {
   key: string;
@@ -74,24 +73,30 @@ interface Story {
           >
             <div class="card p-4">
               <div class="label">{{ t('overlap') }}</div>
-              <div class="h-display num text-5xl">{{ v.match ? v.match.pct + '%' : '?' }}</div>
+              <div class="h-display num text-5xl">
+                {{ (v.match.pct ?? null) !== null ? v.match.pct + '%' : '?' }}
+              </div>
               <div class="text-muted-foreground text-xs">{{ t('match') }}</div>
             </div>
             <div class="card p-4">
               <div class="label">{{ t('together') }}</div>
-              <div class="h-display num text-5xl">{{ v.match?.n ?? v.milder.n }}</div>
+              <div class="h-display num text-5xl">{{ v.match.n }}</div>
               <div class="text-muted-foreground text-xs">{{ t('togetherText') }}</div>
             </div>
             <div class="card p-4">
               <div class="label">{{ t('diff') }}</div>
-              <div class="h-display num text-5xl">{{ format(abs(v.milder.delta)) }}</div>
-              <div class="text-muted-foreground text-xs">
-                {{
-                  v.milder.delta < 0
-                    ? t('stricter', { name: first(v.user.displayName) })
-                    : t('milder', { name: first(v.user.displayName) })
-                }}
-              </div>
+              @if (v.milder; as m) {
+                <div class="h-display num text-5xl">{{ format(abs(m.delta)) }}</div>
+                <div class="text-muted-foreground text-xs">
+                  {{
+                    m.delta < 0
+                      ? t('stricter', { name: first(v.user.displayName) })
+                      : t('milder', { name: first(v.user.displayName) })
+                  }}
+                </div>
+              } @else {
+                <div class="h-display num text-5xl">?</div>
+              }
             </div>
           </div>
 
@@ -202,7 +207,7 @@ export class ComparePage {
         small: t('scores', { you: formatScore(fight.you), name, them: formatScore(fight.them) }),
         bg: '#7a1f2b',
         img: img(fight.title.poster),
-        link: titleLink(fight.title),
+        link: ['/film', fight.title.id],
       });
     }
     const fan = v.bothFans[0];
@@ -213,15 +218,17 @@ export class ComparePage {
         small: t('scores', { you: formatScore(fan.you), name, them: formatScore(fan.them) }),
         bg: '#1f6b4a',
         img: img(fan.title.poster),
-        link: titleLink(fan.title),
+        link: ['/film', fan.title.id],
       });
     }
-    out.push({
-      key: 'milder',
-      big: v.milder.delta < 0 ? t('stricter', { name }) : t('milder', { name }),
-      small: t('milderText', { d: formatScore(Math.abs(v.milder.delta)) }),
-      bg: '#3b3b8f',
-    });
+    if (v.milder) {
+      out.push({
+        key: 'milder',
+        big: v.milder.delta < 0 ? t('stricter', { name }) : t('milder', { name }),
+        small: t('milderText', { d: formatScore(Math.abs(v.milder.delta)) }),
+        bg: '#3b3b8f',
+      });
+    }
     const tip = v.tips[0];
     if (tip) {
       out.push({
@@ -230,7 +237,7 @@ export class ComparePage {
         small: t('tipText', { name, s: formatScore(tip.them), more: v.tips.length - 1 }),
         bg: '#8a5a12',
         img: img(tip.title.poster),
-        link: titleLink(tip.title),
+        link: ['/film', tip.title.id],
       });
     }
     return out;

@@ -234,14 +234,30 @@
                           · {{ x.d | shortDate: lang() }}
                         }
                       </span>
-                      @if (x.reviewText; as text) {
-                        <span class="mt-0.5 line-clamp-2 block text-sm">{{ text }}</span>
-                      }
                     </span>
                     @if (x.s; as score) {
                       <b class="tabular-nums" [style.color]="color(score)">{{ format(score) }}</b>
                     }
                   </a>
+                  @if (x.reviewText; as text) {
+                    @if (x.spoiler && !revealed().has(x.key)) {
+                      <button
+                        type="button"
+                        class="bg-surface-2 text-muted-foreground mt-1.5 w-full rounded-ui px-3 py-2 text-left text-sm"
+                        (click)="reveal(x.key)"
+                        data-testid="review-spoiler"
+                      >
+                        {{ t('spoiler') }}
+                      </button>
+                    } @else {
+                      <p
+                        class="text-muted-foreground mt-1.5 text-sm whitespace-pre-line"
+                        data-testid="review-text"
+                      >
+                        {{ text }}
+                      </p>
+                    }
+                  }
                 </li>
               } @empty {
                 <li class="text-muted-foreground py-6 text-sm">{{ t('noReviews') }}</li>

@@ -32,6 +32,26 @@ const NORMAL: SpoilerSettings['matrix'] = {
   reactions: { show: false, season: false, episode: false },
   ratings: { show: false, season: false, episode: false },
 };
+const all = (v: boolean) => ({ show: v, season: v, episode: v });
+const PRESETS: Record<string, SpoilerSettings['matrix']> = {
+  normal: NORMAL,
+  strict: {
+    stills: all(true),
+    titles: all(true),
+    plots: all(true),
+    comments: all(true),
+    reactions: { show: false, season: true, episode: true },
+    ratings: { show: false, season: true, episode: true },
+  },
+  none: {
+    stills: all(false),
+    titles: all(false),
+    plots: all(false),
+    comments: all(false),
+    reactions: all(false),
+    ratings: all(false),
+  },
+};
 
 const row = (inbox: boolean, digest: boolean, push: boolean) => ({ inbox, digest, push });
 const DEFAULT_MATRIX: Record<Trigger, { inbox: boolean; digest: boolean; push: boolean }> = {
@@ -114,32 +134,36 @@ export class SocialMock {
         gated: true,
       }),
       this.item(5, 'wish', 2, joris, FILM_C, {}),
-      this.item(6, 'show_stopped', 3, lotte, SHOW, { reason: 'Te traag na seizoen 2.' }),
+      this.item(6, 'show_stopped', 3, lotte, SHOW, {}),
       this.item(7, 'member_joined', 4, lotte, null, {}),
     ];
+    // `ref` per kind as built (m5-social.md)
     this.inbox = [
-      this.inboxItem(11, 'mention', 'yours', 0, [joris], FILM_A, {
-        commentId: 801,
-        bodyMd: '@robin jij was er toch bij in de IMAX?',
-      }),
-      this.inboxItem(12, 'reply', 'yours', 1, [fleur], FILM_B, {
-        commentId: 802,
-        bodyMd: 'Echt niet, dit is z’n beste.',
-        mineText: 'Te lang, maar wat een einde.',
-        onUser: 1,
-      }),
+      this.inboxItem(11, 'mention', 'yours', 0, [joris], FILM_A, { commentId: 801 }),
+      this.inboxItem(12, 'reply', 'yours', 1, [fleur], FILM_B, { commentId: 802, onUserId: 1 }),
       this.inboxItem(13, 'reaction', 'yours', 2, [lotte, joris], FILM_B, {
+        target: 'rating',
+        targetId: 504,
         emoji: '😂',
-        ratingId: 504,
       }),
-      this.inboxItem(14, 'watched_with', 'with', 1, [fleur], FILM_C, {
-        suggestionId: 61,
-        watchedAt: iso(2),
-      }),
-      this.inboxItem(15, 'reminder_quiet', 'reminders', 3, [], SHOW, {}),
+      this.inboxItem(14, 'watched_with', 'with', 1, [fleur], FILM_C, { suggestionId: 61 }),
+      this.inboxItem(15, 'reminder_quiet', 'reminders', 3, [], SHOW, { episodeId: 50010221 }),
       this.inboxItem(16, 'reminder_season', 'reminders', 3, [], SHOW, { season: 2 }),
-      this.inboxItem(17, 'new_episode', 'episodes', 0, [], SHOW, {}, { id: 50010401, s: 4, e: 1 }),
-      this.inboxItem(18, 'group_member', 'group', 5, [lotte], null, { group: 'De Lijstr OG' }),
+      this.inboxItem(
+        17,
+        'new_episode',
+        'episodes',
+        0,
+        [],
+        SHOW,
+        { episodeId: 50010401 },
+        {
+          id: 50010401,
+          s: 4,
+          e: 1,
+        },
+      ),
+      this.inboxItem(18, 'group_member', 'group', 5, [lotte], null, { groupId: 1 }),
     ];
   }
 
@@ -272,7 +296,9 @@ export class SocialMock {
     let m: RegExpMatchArray | null;
     if (path === '/me/stream') return this.stream();
     if (path === '/feed' && method === 'GET') {
-      const types = query.get('types')?.split(',');
+      // the client repeats `types=` per value; a comma list works too
+      const all = query.getAll('types').flatMap((t) => t.split(','));
+      const types = all.length ? all : undefined;
       const cat: Record<string, string> = {
         rating: 'ratings',
         season_rating: 'ratings',
@@ -354,7 +380,13 @@ export class SocialMock {
       return this.notifications;
     }
     if (path === '/me/spoilers') {
-      if (method === 'PUT') this.spoilers = body as unknown as SpoilerSettings;
+      // like the backend: a preset by name, or a matrix that makes it custom
+      if (method === 'PUT' && typeof body['preset'] === 'string') {
+        const preset = body['preset'] as SpoilerSettings['preset'];
+        this.spoilers = { preset, matrix: structuredClone(PRESETS[preset]) };
+      } else if (method === 'PUT' && body['matrix']) {
+        this.spoilers = { preset: 'custom', matrix: body['matrix'] as SpoilerSettings['matrix'] };
+      }
       return this.spoilers;
     }
     if (path === '/me/digest/preview') {

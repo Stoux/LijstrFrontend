@@ -364,6 +364,8 @@ export function showDetail(show: WorldShow, viewerId: number | null): ShowDetail
     progress: progressOf(show, v),
     replies: v.review ? 1 : 0,
     lastReplyAt: v.review ? isoDay(3) + 'T10:00:00Z' : null,
+    ratingId: v.seriesScore != null ? show.id * 100 + v.user.id : null,
+    reactions: v.review ? [{ emoji: '🔥', count: 1, mine: false }] : [],
     // explicit season scores, every other one with a few words
     seasons: show.aired.flatMap((_, i) =>
       v.explicitSeasons[i] && v.seasonScores[i] != null
@@ -375,6 +377,8 @@ export function showDetail(show: WorldShow, viewerId: number | null): ShowDetail
               spoiler: false,
               at: v.lastAt,
               replies: i === 0 ? 1 : 0,
+              ratingId: show.id * 10_000 + v.user.id * 100 + i + 1,
+              reactions: [],
             },
           ]
         : [],

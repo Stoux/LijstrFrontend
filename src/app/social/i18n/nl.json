@@ -93,11 +93,10 @@
       "reminder_quiet": "Al een tijd niks van {{ title }} gekeken. Gestopt?",
       "reminder_season": "{{ title }} seizoen {{ n }} uitgekeken. Seizoenscijfer?",
       "behind": "Je loopt {{ n }} films achter.",
-      "group_member": "is toegevoegd aan {{ group }}",
+      "group_member": "is erbij gekomen in je groep",
       "group_title_added": "zette op de groepslijst:",
-      "yir_ready": "Je Year in Review staat klaar."
+      "yir_ready": "Je Year in Review {{ n }} staat klaar."
     },
-    "mine": "jij: “{{ text }}”",
     "reply": "Reageer",
     "replyTo": "Reageer op {{ name }}…",
     "replied": "Reactie geplaatst",

@@ -14,6 +14,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBookmark, lucideCheck, lucideExternalLink, lucideRefreshCw } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { CurrentGroup } from '../../core/auth/current-group';
 import { LiveStream } from '../../core/live/live-stream';
 import { valueOr } from '../../core/resource';
 import { TitleWrites } from '../../shared/titles/title-writes';
@@ -280,14 +281,23 @@ export class FeedPage {
   /** `?types=ratings,reviews` opens the feed as review history (from the dashboard). */
   protected readonly on = signal<FeedType[]>(this.initialTypes());
   private readonly reload = signal(0);
+  /** Launch UI has one group; the feed API takes it as the filter. */
+  private readonly group = inject(CurrentGroup);
   protected readonly page = resource({
-    params: () => ({ types: this.on(), tick: this.reload() }),
+    params: () => {
+      const group = this.group.slug();
+      return group ? { group, types: this.on(), tick: this.reload() } : undefined;
+    },
     loader: ({ params }) =>
       this.api.feed({
+        group: params.group,
         types: params.types.length === FEED_TYPES.length ? undefined : params.types,
       }),
   });
-  private readonly summaryRes = resource({ loader: () => this.api.feedSummary() });
+  private readonly summaryRes = resource({
+    params: () => this.group.slug() ?? undefined,
+    loader: ({ params }) => this.api.feedSummary(params),
+  });
   protected readonly summary = computed<FeedSummary | null>(() => valueOr(this.summaryRes, null));
   protected readonly counts = computed(() => this.summary()?.counts ?? {});
 
@@ -342,10 +352,11 @@ export class FeedPage {
 
   protected async loadMore(): Promise<void> {
     const before = this.next();
-    if (!before) return;
+    const group = this.group.slug();
+    if (!before || !group) return;
     this.loadingMore.set(true);
     try {
-      const page = await this.api.feed({ types: this.on(), before });
+      const page = await this.api.feed({ group, types: this.on(), before });
       this.extra.update((x) => ({ items: [...x.items, ...page.items], next: page.next ?? null }));
     } finally {
       this.loadingMore.set(false);

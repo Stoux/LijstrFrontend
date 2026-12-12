@@ -3,12 +3,16 @@
 
 import { Answer } from '../models/answer';
 import { RatingVersion } from '../models/rating-version';
+import { Reaction } from '../models/reaction';
 import { UserRef } from '../models/user-ref';
 export interface PersonOpinion {
   a: Answer;
   at?: (string | null);
   earlier: Array<RatingVersion>;
+  editedAt?: (string | null);
   lastReplyAt?: (string | null);
+  ratingId?: (number | null);
+  reactions: Array<Reaction>;
   replies: number;
   review?: (string | null);
   s?: (number | null);

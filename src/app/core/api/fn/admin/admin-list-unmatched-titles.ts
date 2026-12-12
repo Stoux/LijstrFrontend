@@ -10,11 +10,13 @@ import { RequestBuilder } from '../../request-builder';
 import { UnmatchedTitle } from '../../models/unmatched-title';
 
 export interface AdminListUnmatchedTitles$Params {
+  open?: boolean;
 }
 
 export function adminListUnmatchedTitles(http: HttpClient, rootUrl: string, params?: AdminListUnmatchedTitles$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<UnmatchedTitle>>> {
   const rb = new RequestBuilder(rootUrl, adminListUnmatchedTitles.PATH, 'get');
   if (params) {
+    rb.query('open', params.open, {});
   }
 
   return http.request(

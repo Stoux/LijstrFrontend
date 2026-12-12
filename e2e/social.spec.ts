@@ -172,11 +172,10 @@ test.describe('settings', () => {
       .getByLabel('Ratings van anderen verbergen bij Serie')
       .filter({ visible: true })
       .click();
+    // a changed matrix goes up as the matrix; the server calls it custom
     await expect
-      .poll(
-        () => (api.requestsTo('PUT', '/me/spoilers').at(-1)?.body as { preset: string })?.preset,
-      )
-      .toBe('custom');
+      .poll(() => api.requestsTo('PUT', '/me/spoilers').at(-1)?.body)
+      .toMatchObject({ matrix: { ratings: { show: true } } });
     await expect(section).toContainText('Zelf ingesteld');
   });
 
@@ -294,14 +293,14 @@ test.describe('live', () => {
         { id: 1, username: 'robin', displayName: robin?.displayName ?? 'Robin', initials: 'RV' },
       ],
       title: { id: 1, kind: 'movie', title: 'De Stille Rivier' },
-      ref: { commentId: 1000, bodyMd: '@fleur zondag?' },
+      ref: { commentId: 1000 },
     });
     await expect(fleurPage.getByTestId('inbox-badge').filter({ visible: true })).toHaveText('1', {
       timeout: 10_000,
     });
 
     await fleurPage.getByTestId('bottom-tabs').getByRole('link', { name: 'Inbox' }).click();
-    const mention = fleurPage.getByTestId('inbox-item').filter({ hasText: 'zondag?' });
+    const mention = fleurPage.getByTestId('inbox-item').filter({ hasText: 'noemde je bij' });
     await mention.getByRole('button', { name: 'Reageer' }).click();
     await mention.getByTestId('composer-input').fill('Ja, 20:00!');
     await mention.getByRole('button', { name: 'Plaatsen' }).click();

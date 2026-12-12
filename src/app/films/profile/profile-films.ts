@@ -104,10 +104,16 @@ export class ProfileFilms {
     valueOr(this.loadedShows, null as ProfileShowsView | null),
   );
   protected readonly stats = computed(() => this.data()?.stats ?? null);
-  /** "82% eens met jou" (M5 adds `match` to the profile's user block). */
-  protected readonly match = computed(
-    () => (this.data()?.user as { match?: number | null } | undefined)?.match ?? null,
-  );
+  /** Who this is, from whichever view answered (the page header shows it). */
+  readonly user = computed(() => this.data()?.user ?? this.shows()?.user ?? null);
+  /** "82% eens met jou" on someone else's profile. */
+  protected readonly match = computed(() => this.user()?.match?.pct ?? null);
+  /** Spoiler reviews opened by a tap. */
+  protected readonly revealed = signal<ReadonlySet<string>>(new Set());
+
+  protected reveal(key: string): void {
+    this.revealed.update((set) => new Set([...set, key]));
+  }
   protected readonly notFound = computed(() => !!this.loaded.error());
   /** The Alles / Films / Series chips: only when they watch series too. */
   protected readonly hasShows = computed(() => (this.shows()?.shows.length ?? 0) > 0);

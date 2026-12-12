@@ -279,8 +279,9 @@ export class NotificationSettingsSection {
     return Array.isArray(days) ? (days as string[]) : [];
   }
 
-  protected dayFor(interval: DigestInterval, day: number): number {
-    return interval === 'monthly' ? Math.min(Math.max(day, 1), 28) : Math.min(Math.max(day, 1), 7);
+  protected dayFor(interval: DigestInterval, day: number | null | undefined): number {
+    const d = day ?? 1;
+    return interval === 'monthly' ? Math.min(Math.max(d, 1), 28) : Math.min(Math.max(d, 1), 7);
   }
 
   protected flip(trigger: Trigger, channel: Channel): void {

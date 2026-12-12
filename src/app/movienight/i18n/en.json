@@ -1,4 +1,157 @@
 {
   "title": "Movie night",
-  "intro": "Pick a film together."
+  "start": {
+    "intro": "Pick a film together: everyone swipes the same deck on their own phone, a match is when everyone says 🍿.",
+    "new": "Start a movie night",
+    "codeLabel": "Or join with a code",
+    "codePlaceholder": "KAAS-42",
+    "join": "Join",
+    "together": "Watch together",
+    "togetherText": "What you all want to see and nobody has seen, no live session."
+  },
+  "code": "Code {{ code }}",
+  "copyLink": "Share link",
+  "copied": "Link copied",
+  "notFound": "This movie night doesn't exist (anymore). Check the code.",
+  "join": {
+    "title": "Join the movie night",
+    "member": "You're joining as {{ name }}.",
+    "button": "Join",
+    "guestText": "No account needed: pick a name and swipe along. Your guest spot is gone after the night.",
+    "nameLabel": "Your name",
+    "guestButton": "Join as a guest",
+    "login": "Have an account? Log in",
+    "over": "This movie night is already over."
+  },
+  "steps": { "lobby": "Lobby", "questions": "Questions", "swiping": "Swiping", "done": "Result" },
+  "lobby": {
+    "title": "In the lobby",
+    "share": "Share the link or the code. With the link, someone without an account can swipe too (as a guest, without bookmarks or scores).",
+    "host": "host",
+    "guest": "guest",
+    "you": "You",
+    "online": "is here",
+    "away": "away",
+    "start": "Start with {{ n }} people",
+    "waitStart": "Waiting for at least one person",
+    "waitHost": "Waiting for the host to start…",
+    "late": "Joining later works too: they get the questions and swipe the deck from the start.",
+    "leave": "Leave"
+  },
+  "q": {
+    "count": "Question {{ i }} of {{ n }}",
+    "done": "Done:",
+    "prev": "Previous",
+    "next": "Next",
+    "finish": "Done",
+    "swipe": "Start swiping",
+    "waitHost": "Done! Waiting for the host to start the deck…",
+    "combined": "Together (strictest choice wins)",
+    "seen": {
+      "t": "Seen already?",
+      "s": "Can something come up that one of you has already seen?",
+      "new": "Only new",
+      "newSub": "None of us has seen it",
+      "good": "Fine, if it was good",
+      "goodSub": "Seen and 7.5 or higher: rewatch",
+      "any": "Doesn't matter"
+    },
+    "genres": { "t": "What are you in the mood for?", "s": "Pick several. None = anything." },
+    "noGenres": {
+      "t": "What are you really not in the mood for?",
+      "s": "Then it comes up for nobody."
+    },
+    "length": {
+      "t": "How long?",
+      "s": "It's late already, or not at all.",
+      "short": "Short",
+      "shortSub": "Under 1h45",
+      "normal": "Normal",
+      "normalSub": "Under 2h15",
+      "long": "Long is fine",
+      "longSub": "An epic? Bring it on"
+    },
+    "where": {
+      "t": "Where do we watch?",
+      "now": "What we can watch now",
+      "nowSub": "Streaming in NL or on the server",
+      "any": "Doesn't matter",
+      "anySub": "Cinema or rental too"
+    },
+    "sum": {
+      "seen": "Seen",
+      "genres": "Genre",
+      "noGenres": "No",
+      "length": "Length",
+      "where": "Where",
+      "all": "anything"
+    }
+  },
+  "genre": {
+    "28": "Action",
+    "35": "Comedy",
+    "18": "Drama",
+    "878": "Sci-fi",
+    "53": "Thriller",
+    "27": "Horror",
+    "16": "Animation",
+    "10749": "Romance",
+    "80": "Crime"
+  },
+  "swipe": {
+    "yes": "Yes",
+    "no": "No",
+    "yesStamp": "🍿 YES",
+    "noStamp": "NO",
+    "keys": "← no · → yes",
+    "more": "Looking further…",
+    "empty": "Nothing left that fits you. Pick from the matches or the almost list.",
+    "matches": "Matches",
+    "noMatches": "Nothing everyone said yes to yet.",
+    "allYes": "all yes",
+    "almost": "Almost",
+    "almostText": "Everyone but one said yes.",
+    "almostYes": "{{ yes }}/{{ n }} yes",
+    "pick": "Pick",
+    "stop": "Stop, show result",
+    "minutes": "{{ n }} min"
+  },
+  "match": {
+    "title": "Match!",
+    "text": "Everyone said yes.",
+    "pick": "This is the one",
+    "waitHost": "The host decides whether you keep swiping.",
+    "keep": "Keep swiping"
+  },
+  "done": {
+    "tonight": "Tonight",
+    "with": "with {{ names }}",
+    "log": "Afterwards: log it as watched together",
+    "logged": "Logged as watched together",
+    "logText": "Logging fills in \"Watched with\" for everyone; they get a \"{{ name }} thinks you saw it\".",
+    "guestText": "As a guest you don't log anything; make an account to keep your scores.",
+    "noPick": "No film picked this time.",
+    "results": "Result",
+    "others": "Other matches",
+    "yesOf": "{{ yes }}/{{ n }} yes",
+    "again": "New movie night"
+  },
+  "together": {
+    "title": "Watch together 🍿",
+    "intro": "What you want to see and none of you has seen. No planning, just a shortlist.",
+    "startNight": "🍿 Start a movie night",
+    "with": "With",
+    "you": "You",
+    "everyone": "Everyone",
+    "only": "only",
+    "combos": "Combinations",
+    "hint": "Tap a number to see those titles. The middle is what everyone wants.",
+    "tooMany": "With more than 4 people a Venn doesn't fit anymore. All combinations below.",
+    "headingAll": "Everyone wants to see these, then the rest",
+    "headingClosest": "Nobody wants exactly the same. Closest:",
+    "showAll": "All",
+    "emptyTitle": "No overlap",
+    "emptyText": "None of you has anything on Want to see that the rest hasn't seen. Remove someone, or start a movie night: then you swipe beyond the bookmarks too.",
+    "imdb": "IMDb"
+  }
 }

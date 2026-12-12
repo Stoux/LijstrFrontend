@@ -50,6 +50,7 @@ function detail(): ShowDetail {
       spoiler: false,
       replies: 0,
       seasons: [],
+      reactions: [],
       progress,
     })),
     me: {

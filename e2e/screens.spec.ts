@@ -46,6 +46,8 @@ const APP_ROUTES = [
   '/vergelijken',
   '/vergelijken/fleur',
   '/filmavond',
+  '/filmavond/NOPE-00',
+  '/samen-kijken',
   '/admin',
   '/admin/gebruikers',
   '/admin/uitnodigingen',

@@ -158,9 +158,6 @@ export const epCodeOf = (e: EpRef | null | undefined): string => (e ? `S${e.s}E$
                 />
               }
             }
-            @if (f.reason) {
-              <p class="text-muted-foreground mt-1 text-xs italic">“{{ f.reason }}”</p>
-            }
             <div
               class="text-muted-foreground mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]"
             >

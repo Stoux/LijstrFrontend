@@ -46,12 +46,15 @@ export const PRESETS: Exclude<SpoilerPreset, 'custom'>[] = ['strict', 'normal', 
 
 export function presetMatrix(preset: Exclude<SpoilerPreset, 'custom'>): SpoilerMatrix {
   const rows = ROWS[preset];
-  return Object.fromEntries(
-    SPOILER_THINGS.map((thing) => [
-      thing,
-      Object.fromEntries(SPOILER_LEVELS.map((level, i) => [level, rows[thing][i]])),
-    ]),
-  ) as SpoilerMatrix;
+  const levels = (r: Row) => ({ show: r[0], season: r[1], episode: r[2] });
+  return {
+    stills: levels(rows.stills),
+    titles: levels(rows.titles),
+    plots: levels(rows.plots),
+    comments: levels(rows.comments),
+    reactions: levels(rows.reactions),
+    ratings: levels(rows.ratings),
+  };
 }
 
 /** Which preset a matrix is, or `custom` when it matches none. */

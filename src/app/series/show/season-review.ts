@@ -5,6 +5,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import type { PersonSeason, UserRef } from '../../core/api/models';
 import { Language } from '../../core/i18n/i18n';
 import { formatScore, scoreColor } from '../../shared/calc/scores';
+import { Reactions } from '../../shared/thread/reactions';
 import { Thread } from '../../shared/thread/thread';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 
@@ -14,7 +15,7 @@ import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
  */
 @Component({
   selector: 'app-season-review',
-  imports: [NgIcon, TranslocoDirective, ShortDatePipe, Thread],
+  imports: [NgIcon, TranslocoDirective, ShortDatePipe, Thread, Reactions],
   providers: [provideIcons({ lucideEyeOff })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -43,6 +44,15 @@ import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
             <p class="mt-1 whitespace-pre-line">{{ review }}</p>
           }
         }
+      }
+      @if (!threadOnly()) {
+        <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+          <app-reactions
+            target="ratings"
+            [targetId]="season().ratingId"
+            [reactions]="season().reactions"
+          />
+        </div>
       }
       @if (season().review || season().replies) {
         <app-thread

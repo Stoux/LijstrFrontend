@@ -19,10 +19,8 @@ import { Notifier } from '../../core/notify/notifier';
 import { valueOr } from '../../core/resource';
 import { SuggestionsCard } from '../../integrations/suggestions-card';
 import { Composer, type ComposerValue } from '../../shared/thread/composer';
-import { MdText } from '../../shared/thread/md-text';
 import { Avatar } from '../../shared/ui/avatar';
 import { RelativeTimePipe } from '../../shared/ui/relative-time.pipe';
-import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 import { TMDB } from '../../shared/ui/tmdb';
 import { SocialApi } from '../data/social-api';
 import {
@@ -50,8 +48,6 @@ const ORDER: Section[] = ['playback', 'with', 'yours', 'reminders', 'episodes', 
     HlmButtonImports,
     Avatar,
     RelativeTimePipe,
-    ShortDatePipe,
-    MdText,
     Composer,
     SuggestionsCard,
   ],
@@ -157,9 +153,8 @@ const ORDER: Section[] = ['playback', 'with', 'yours', 'reminders', 'episodes', 
                             t('kind.' + item.kind, {
                               title: item.title?.title ?? '',
                               code: code(item),
-                              n: item.ref.season ?? item.ref.open ?? '',
+                              n: item.ref.season ?? item.ref.open ?? item.ref.year ?? '',
                               emoji: item.ref.emoji ?? '',
-                              group: item.ref.group ?? '',
                             })
                           }}&nbsp;</span
                         >
@@ -180,22 +175,9 @@ const ORDER: Section[] = ['playback', 'with', 'yours', 'reminders', 'episodes', 
                           >
                         }
                       </div>
-                      @if (item.ref.bodyMd; as body) {
-                        <app-md-text class="mt-1 border-l-2 border-primary pl-2" [text]="body" />
-                      }
-                      @if (item.ref.mineText; as mine) {
-                        <div class="text-muted-foreground mt-1 truncate text-xs">
-                          {{ t('mine', { text: mine }) }}
-                        </div>
-                      }
-                      @if (item.kind === 'watched_with' && item.ref.watchedAt; as at) {
-                        <div class="text-muted-foreground text-xs">
-                          {{ at | shortDate: lang() }}
-                        </div>
-                      }
                       <div class="text-muted-foreground mt-1 flex items-center gap-3 text-[11px]">
                         <span>{{ item.at | relativeTime: lang() }}</span>
-                        @if (item.ref.bodyMd && item.title) {
+                        @if (canReply(item)) {
                           <button
                             type="button"
                             class="hover:text-foreground"
@@ -427,15 +409,24 @@ export class InboxPage {
     }
   }
 
+  /** Replies and mentions point at a comment; answer in the same thread. */
+  protected canReply(item: InboxItem): boolean {
+    return (
+      (item.kind === 'reply' || item.kind === 'mention') && !!item.title && !!item.ref.commentId
+    );
+  }
+
   protected async reply(item: InboxItem, value: ComposerValue): Promise<void> {
     if (!item.title) return;
-    const onUser = item.ref.onUser ?? null;
+    // a review's thread is flat (onUser); the discussion and episodes answer the comment
+    const onUser = item.ref.onUserId ?? null;
     await this.core.invoke(postComment, {
       id: item.title.id,
       body: {
         bodyMd: value.bodyMd,
         spoiler: value.spoiler,
         onUser,
+        episodeId: item.ref.episodeId ?? null,
         parentId: onUser === null ? (item.ref.commentId ?? null) : null,
       },
     });

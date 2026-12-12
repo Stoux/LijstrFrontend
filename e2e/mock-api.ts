@@ -27,6 +27,7 @@ import {
   watchlistOf,
 } from './film-fixture';
 import { IntegrationsMock, NOT_INTEGRATIONS } from './integrations-mock';
+import { NOT_NIGHT, NightsMock } from './night-mock';
 import { NOT_SOCIAL, SocialMock } from './social-mock';
 import { NOT_SERIES, SeriesMock } from './series-mock';
 import { NOT_STATS, StatsMock } from './stats-mock';
@@ -147,6 +148,8 @@ export class MockApi {
   films = filmSnapshot(this.users.map(ref));
   series = new SeriesMock(this.users.map(ref));
   stats = new StatsMock(this.users.map(ref));
+  /** Movie nights; give several contexts' mocks the same instance for one night together. */
+  nights = new NightsMock(this.users.map(ref));
   integrations = new IntegrationsMock(this.users.map(ref));
   social = new SocialMock(this.users.map(ref));
   pins: number[] = [];
@@ -239,6 +242,8 @@ export class MockApi {
   resetTokens = new Set(['reset123']);
   credentialIds = new Set<string>();
 
+  /** Milliseconds the full films snapshot waits, to see the `?head` first paint. */
+  fullSnapshotDelay = 0;
   /** The logged-in account has no password, only passkeys. */
   passkeyOnly = false;
   /** Logged in within the last 10 minutes (needed for a passkey-only e-mail change). */
@@ -342,6 +347,11 @@ export class MockApi {
     if (series !== NOT_SERIES) return needMe() ?? series;
     const stats = this.stats.dispatch(method, path, this.query);
     if (stats !== NOT_STATS) return needMe() ?? stats;
+    const night = this.nights.dispatch(method, path, body, this.query, {
+      user: this.me,
+      guestToken: this.requestHeaders['x-guest-token'] ?? this.query.get('guest') ?? undefined,
+    });
+    if (night !== NOT_NIGHT) return night;
     const integrations = this.integrations.dispatch(method, path, body, this.query);
     if (integrations !== NOT_INTEGRATIONS) return needMe() ?? integrations;
     const social = this.social.dispatch(method, path, body, this.query, this.me?.id ?? null);
@@ -490,7 +500,22 @@ export class MockApi {
     }
 
     if ((m = path.match(/^\/groups\/([^/]+)\/films$/))) {
+      const head = Number(this.query.get('head') ?? 0);
+      if (head > 0) {
+        // newest rows only, no ETag; slow down the full one in tests with `fullSnapshotDelay`
+        const rows = [...this.films.rows]
+          .sort((a, b) => b.addedAt.localeCompare(a.addedAt))
+          .slice(0, head);
+        return { ...this.films, rows };
+      }
       const etag = `W/"films-${this.films.version}"`;
+      if (this.fullSnapshotDelay) {
+        const wait = this.fullSnapshotDelay;
+        return async (route: Route) => {
+          await new Promise((resolve) => setTimeout(resolve, wait));
+          await route.fulfill({ json: this.films, headers: { ETag: etag } });
+        };
+      }
       if (this.requestHeaders['if-none-match'] === etag) {
         return (route: Route) => route.fulfill({ status: 304, headers: { ETag: etag } });
       }
@@ -513,7 +538,15 @@ export class MockApi {
         this.myTitle(id),
         !this.offList.has(id),
       );
-      return needMe() ?? detail ?? fail(404, 'not_found');
+      const myLists = this.lists
+        .filter((l) => l.ownerId === this.me?.id || l.group === OG.slug)
+        .map((l) => ({
+          id: l.id,
+          name: l.name,
+          group: l.group ? { id: OG.id, slug: OG.slug, name: OG.name } : null,
+          onList: l.items.some((i) => i.titleId === id),
+        }));
+      return needMe() ?? (detail ? { ...detail, myLists } : fail(404, 'not_found'));
     }
     if ((m = path.match(/^\/titles\/(\d+)\/comments$/))) {
       const id = Number(m[1]);
@@ -527,12 +560,12 @@ export class MockApi {
           parentId: (body['parentId'] as number | null) ?? null,
           createdAt: new Date().toISOString(),
           deleted: false,
-          // M5: `@username` of group members become mentions
-          ...{
-            mentions: this.users
-              .filter((u) => String(body['bodyMd']).includes(`@${u.username}`))
-              .map(ref),
-          },
+          hidden: false,
+          reactions: [],
+          // `@username` of group members become mentions
+          mentions: this.users
+            .filter((u) => String(body['bodyMd']).includes(`@${u.username}`))
+            .map(ref),
         };
         this.comments.push({
           titleId: id,
@@ -736,7 +769,7 @@ export class MockApi {
       if (!user) return fail(404, 'not_found');
       const view = profileFilmsOf(this.films, user.id, user.id === this.me?.id);
       // M5: "82% eens met jou" on someone else's profile
-      const match = user.id === this.me?.id ? null : 82;
+      const match = user.id === this.me?.id ? null : { pct: 82, n: 312 };
       return needMe() ?? { ...view, user: { ...view.user, match } };
     }
     if ((m = path.match(/^\/people\/(\d+)$/))) {

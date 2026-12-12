@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import type { PersonOpinion } from '../../core/api/models';
-import type { Reaction } from '../../social/data/social-models';
 import { Reactions } from '../../shared/thread/reactions';
 import { Language } from '../../core/i18n/i18n';
 import { delta } from '../../shared/calc/scores';
@@ -116,10 +115,14 @@ export function stateKey(o: { a: string; w: boolean; s?: number | null }): strin
             </button>
           }
         }
-        @if (m5().ratingId; as ratingId) {
+        @if (opinion().ratingId; as ratingId) {
           <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-            <app-reactions target="ratings" [targetId]="ratingId" [reactions]="m5().reactions" />
-            @if (m5().editedAt) {
+            <app-reactions
+              target="ratings"
+              [targetId]="ratingId"
+              [reactions]="opinion().reactions"
+            />
+            @if (opinion().editedAt) {
               <span class="text-muted-foreground">{{ 'thread.edited' | transloco }}</span>
             }
           </div>
@@ -192,14 +195,6 @@ export class OpinionCard {
   protected readonly state = computed(() => stateKey(this.opinion()));
   protected readonly diff = computed(() => delta(this.opinion().s, this.mine()));
   /** M5 adds these to `PersonOpinion`; optional until the spec has them. */
-  protected readonly m5 = computed(
-    () =>
-      this.opinion() as PersonOpinion & {
-        ratingId?: number | null;
-        reactions?: Reaction[] | null;
-        editedAt?: string | null;
-      },
-  );
   protected readonly long = computed(() => (this.opinion().review?.length ?? 0) > LONG_REVIEW);
 
   protected repliesLabel(t: (key: string, params?: object) => string): string {

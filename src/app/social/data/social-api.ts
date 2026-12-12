@@ -1,133 +1,140 @@
-import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { Api } from '../../core/api/api';
+import { confirmSeenSuggestion } from '../../core/api/fn/me/confirm-seen-suggestion';
+import { digestPreview } from '../../core/api/fn/me/digest-preview';
+import { dismissSeenSuggestion } from '../../core/api/fn/me/dismiss-seen-suggestion';
+import { doneInboxItem } from '../../core/api/fn/me/done-inbox-item';
+import { myInbox } from '../../core/api/fn/me/my-inbox';
+import { myNotifications } from '../../core/api/fn/me/my-notifications';
+import { mySpoilers } from '../../core/api/fn/me/my-spoilers';
+import { pushKey } from '../../core/api/fn/me/push-key';
+import { readInbox } from '../../core/api/fn/me/read-inbox';
+import { subscribePush } from '../../core/api/fn/me/subscribe-push';
+import { unsubscribePush } from '../../core/api/fn/me/unsubscribe-push';
+import { updateMyNotifications } from '../../core/api/fn/me/update-my-notifications';
+import { updateMySpoilers } from '../../core/api/fn/me/update-my-spoilers';
+import { comparePeople } from '../../core/api/fn/social/compare-people';
+import { compareWith } from '../../core/api/fn/social/compare-with';
+import { feed } from '../../core/api/fn/social/feed';
+import { feedSummary } from '../../core/api/fn/social/feed-summary';
+import { hideComment } from '../../core/api/fn/titles/hide-comment';
+import { reactOnComment } from '../../core/api/fn/titles/react-on-comment';
+import { reactOnRating } from '../../core/api/fn/titles/react-on-rating';
+import { unhideComment } from '../../core/api/fn/titles/unhide-comment';
+import { unreactOnComment } from '../../core/api/fn/titles/unreact-on-comment';
+import { unreactOnRating } from '../../core/api/fn/titles/unreact-on-rating';
+import type { NewPushSubscription, SpoilerUpdate } from '../../core/api/models';
 import { apiContext } from '../../core/http/api-context';
 import type {
-  CompareRow,
-  CompareView,
-  FeedPage,
-  FeedSummary,
   FeedType,
   InboxPage,
   InboxSection,
   NotificationSettings,
-  PushSubscriptionBody,
   Reaction,
   SpoilerSettings,
 } from './social-models';
 
-const BASE = '/api/v1';
-
-type Query = Record<string, string | number | undefined | null>;
-
-function params(query: Query): HttpParams {
-  let p = new HttpParams();
-  for (const [key, value] of Object.entries(query)) {
-    if (value !== undefined && value !== null && value !== '') p = p.set(key, String(value));
-  }
-  return p;
-}
-
-/**
- * The M5 endpoints. Plain HttpClient until backend's spec lands (then the generated functions,
- * same shapes); interceptors and error handling are the same either way.
- */
+/** The M5 endpoints over the generated client. */
 @Injectable({ providedIn: 'root' })
 export class SocialApi {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(Api);
 
-  private get<T>(path: string, query: Query = {}, context?: HttpContext): Promise<T> {
-    return firstValueFrom(this.http.get<T>(BASE + path, { params: params(query), context }));
-  }
-
-  private send<T>(method: 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
-    return firstValueFrom(this.http.request<T>(method, BASE + path, { body }));
-  }
-
-  feed(query: { group?: string | null; before?: string | null; types?: FeedType[] }) {
-    return this.get<FeedPage>('/feed', {
+  feed(query: { group: string; before?: string | null; types?: FeedType[] }) {
+    return this.api.invoke(feed, {
       group: query.group,
-      before: query.before,
-      types: query.types?.join(','),
+      before: query.before ?? undefined,
+      types: query.types,
       limit: 40,
     });
   }
 
-  feedSummary(group?: string | null) {
-    return this.get<FeedSummary>('/feed/summary', { group });
+  feedSummary(group: string) {
+    return this.api.invoke(feedSummary, { group });
   }
 
   inbox(section: InboxSection, before?: string | null) {
-    return this.get<InboxPage>('/me/inbox', { section, before });
+    return this.api.invoke(myInbox, {
+      section,
+      before: before ?? undefined,
+    }) as Promise<InboxPage>;
   }
 
   /** None = everything. */
   markRead(ids?: number[]) {
-    return this.send<void>('POST', '/me/inbox/read', ids ? { ids } : {});
+    return this.api.invoke(readInbox, { body: ids ? { ids } : {} });
   }
 
   markDone(id: number) {
-    return this.send<void>('POST', `/me/inbox/${id}/done`);
+    return this.api.invoke(doneInboxItem, { id });
   }
 
   confirmSeen(suggestionId: number) {
-    return this.send<void>('POST', `/me/seen-suggestions/${suggestionId}/confirm`);
+    return this.api.invoke(confirmSeenSuggestion, { id: suggestionId });
   }
 
   dismissSeen(suggestionId: number) {
-    return this.send<void>('POST', `/me/seen-suggestions/${suggestionId}/dismiss`);
+    return this.api.invoke(dismissSeenSuggestion, { id: suggestionId });
   }
 
-  /** On a rating (review) or a comment. */
-  react(target: 'ratings' | 'comments', id: number, emoji: string, on: boolean) {
-    return this.send<Reaction[]>(
-      on ? 'PUT' : 'DELETE',
-      `/${target}/${id}/reactions/${encodeURIComponent(emoji)}`,
-    );
+  /** On a rating (review, season review) or a comment. */
+  react(
+    target: 'ratings' | 'comments',
+    id: number,
+    emoji: string,
+    on: boolean,
+  ): Promise<Reaction[]> {
+    const params = { id, emoji };
+    if (target === 'ratings') {
+      return this.api.invoke(on ? reactOnRating : unreactOnRating, params);
+    }
+    return this.api.invoke(on ? reactOnComment : unreactOnComment, params);
   }
 
   /** Admin: hide a comment for everyone else (or show it again). */
   hideComment(id: number, hide: boolean) {
-    return this.send<void>(hide ? 'POST' : 'DELETE', `/admin/comments/${id}/hide`);
+    return this.api.invoke(hide ? hideComment : unhideComment, { id });
   }
 
   notifications() {
-    return this.get<NotificationSettings>('/me/notifications');
+    return this.api.invoke(myNotifications);
   }
 
   saveNotifications(body: NotificationSettings) {
-    return this.send<NotificationSettings>('PUT', '/me/notifications', body);
+    return this.api.invoke(updateMyNotifications, { body });
   }
 
   spoilers() {
-    return this.get<SpoilerSettings>('/me/spoilers', {}, apiContext({ quiet: true }));
+    return this.api.invoke(mySpoilers, {}, apiContext({ quiet: true })) as Promise<SpoilerSettings>;
   }
 
-  saveSpoilers(body: SpoilerSettings) {
-    return this.send<SpoilerSettings>('PUT', '/me/spoilers', body);
+  /** A preset by name; custom sends the matrix (the server makes that "custom"). */
+  saveSpoilers(settings: SpoilerSettings) {
+    const body: SpoilerUpdate =
+      settings.preset === 'custom' ? { matrix: settings.matrix } : { preset: settings.preset };
+    return this.api.invoke(updateMySpoilers, { body }) as Promise<SpoilerSettings>;
   }
 
   digestPreview() {
-    return this.get<{ subject: string; html: string; text: string }>('/me/digest/preview');
+    return this.api.invoke(digestPreview);
   }
 
   pushKey() {
-    return this.get<{ publicKey?: string | null }>('/push/key', {}, apiContext({ quiet: true }));
+    return this.api.invoke(pushKey, {}, apiContext({ quiet: true }));
   }
 
-  subscribePush(body: PushSubscriptionBody) {
-    return this.send<void>('PUT', '/me/push-subscriptions', body);
+  subscribePush(body: NewPushSubscription) {
+    return this.api.invoke(subscribePush, { body });
   }
 
   unsubscribePush(endpoint: string) {
-    return this.send<void>('DELETE', '/me/push-subscriptions', { endpoint });
+    return this.api.invoke(unsubscribePush, { body: { endpoint } });
   }
 
   compareList() {
-    return this.get<CompareRow[]>('/compare');
+    return this.api.invoke(comparePeople);
   }
 
   compare(username: string) {
-    return this.get<CompareView>(`/compare/${encodeURIComponent(username)}`);
+    return this.api.invoke(compareWith, { username });
   }
 }
