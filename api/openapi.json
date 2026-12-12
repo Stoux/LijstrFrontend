@@ -4,15 +4,14 @@
     "title": "Lijstr API",
     "version": "3.0.0-SNAPSHOT"
   },
-  "servers": [
-    {
-      "url": "http://127.0.0.1:8090"
-    }
-  ],
+  "servers": [{ "url": "http://127.0.0.1:8090" }],
   "tags": [
-    {
-      "name": "system"
-    }
+    { "name": "system" },
+    { "name": "auth" },
+    { "name": "me" },
+    { "name": "invites" },
+    { "name": "groups" },
+    { "name": "admin" }
   ],
   "paths": {
     "/api/v1/ping": {
@@ -22,100 +21,725 @@
         "summary": "Liveness and version of the API",
         "security": [],
         "responses": {
+          "200": { "$ref": "#/components/responses/Ping" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": ["auth"],
+        "operationId": "login",
+        "requestBody": { "$ref": "#/components/requestBodies/Login" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Me" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": ["auth"],
+        "operationId": "logout",
+        "responses": {
+          "204": { "description": "Logged out" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/auth/password-reset": {
+      "post": {
+        "tags": ["auth"],
+        "operationId": "requestPasswordReset",
+        "requestBody": { "$ref": "#/components/requestBodies/PasswordReset" },
+        "responses": {
+          "202": { "description": "Accepted, whether or not the address is known" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/auth/password-reset/confirm": {
+      "post": {
+        "tags": ["auth"],
+        "operationId": "confirmPasswordReset",
+        "requestBody": { "$ref": "#/components/requestBodies/PasswordResetConfirm" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Me" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "tags": ["me"],
+        "operationId": "getMe",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Me" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      },
+      "patch": {
+        "tags": ["me"],
+        "operationId": "updateMe",
+        "requestBody": { "$ref": "#/components/requestBodies/UpdateMe" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Me" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/me/password": {
+      "post": {
+        "tags": ["me"],
+        "operationId": "changePassword",
+        "requestBody": { "$ref": "#/components/requestBodies/ChangePassword" },
+        "responses": {
+          "204": { "description": "Changed" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/me/passkeys": {
+      "get": {
+        "tags": ["me"],
+        "operationId": "listPasskeys",
+        "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PingResponse"
-                }
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Passkey" } }
               }
             }
           },
-          "default": {
-            "description": "Error",
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/me/passkeys/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "patch": {
+        "tags": ["me"],
+        "operationId": "renamePasskey",
+        "requestBody": { "$ref": "#/components/requestBodies/RenamePasskey" },
+        "responses": {
+          "200": {
+            "description": "OK",
             "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
+              "application/json": { "schema": { "$ref": "#/components/schemas/Passkey" } }
+            }
+          },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      },
+      "delete": {
+        "tags": ["me"],
+        "operationId": "deletePasskey",
+        "responses": {
+          "204": { "description": "Removed" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/invites/{token}": {
+      "parameters": [{ "$ref": "#/components/parameters/Token" }],
+      "get": {
+        "tags": ["invites"],
+        "operationId": "getInvite",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InviteInfo" } }
+            }
+          },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/invites/{token}/accept": {
+      "parameters": [{ "$ref": "#/components/parameters/Token" }],
+      "post": {
+        "tags": ["invites"],
+        "operationId": "acceptInvite",
+        "security": [],
+        "requestBody": { "$ref": "#/components/requestBodies/AcceptInvite" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Me" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/invites/{token}/accept-existing": {
+      "parameters": [{ "$ref": "#/components/parameters/Token" }],
+      "post": {
+        "tags": ["invites"],
+        "operationId": "acceptInviteExisting",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Me" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/groups/{slug}": {
+      "parameters": [
+        { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }
+      ],
+      "get": {
+        "tags": ["groups"],
+        "operationId": "getGroup",
+        "security": [],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Group" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "tags": ["admin"],
+        "operationId": "adminListUsers",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/AdminUser" } }
               }
             }
+          },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      },
+      "post": {
+        "tags": ["admin"],
+        "operationId": "adminCreateUser",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CreateUserRequest" } }
           }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/AdminUser" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/admin/users/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "patch": {
+        "tags": ["admin"],
+        "operationId": "adminUpdateUser",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateUserRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/AdminUser" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/admin/invites": {
+      "get": {
+        "tags": ["admin"],
+        "operationId": "adminListInvites",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Invite" } }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      },
+      "post": {
+        "tags": ["admin"],
+        "operationId": "adminCreateInvite",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateInviteRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Invite" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/admin/invites/{id}/revoke": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "post": {
+        "tags": ["admin"],
+        "operationId": "adminRevokeInvite",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Invite" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/admin/invites/{id}/resend": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "post": {
+        "tags": ["admin"],
+        "operationId": "adminResendInvite",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Invite" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/admin/groups": {
+      "get": {
+        "tags": ["admin"],
+        "operationId": "adminListGroups",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Group" } }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      },
+      "post": {
+        "tags": ["admin"],
+        "operationId": "adminCreateGroup",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateGroupRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Group" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/admin/groups/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "patch": {
+        "tags": ["admin"],
+        "operationId": "adminUpdateGroup",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateGroupRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Group" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/admin/groups/{id}/members/{userId}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/Id" },
+        {
+          "name": "userId",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "integer", "format": "int64" }
+        }
+      ],
+      "put": {
+        "tags": ["admin"],
+        "operationId": "adminAddMember",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Group" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      },
+      "delete": {
+        "tags": ["admin"],
+        "operationId": "adminRemoveMember",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Group" },
+          "default": { "$ref": "#/components/responses/Problem" }
         }
       }
     }
   },
   "components": {
+    "parameters": {
+      "Id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "integer", "format": "int64" }
+      },
+      "Token": { "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }
+    },
+    "requestBodies": {
+      "Login": {
+        "required": true,
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } }
+        }
+      },
+      "PasswordReset": {
+        "required": true,
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/PasswordResetRequest" } }
+        }
+      },
+      "PasswordResetConfirm": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/PasswordResetConfirmRequest" }
+          }
+        }
+      },
+      "UpdateMe": {
+        "required": true,
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/UpdateMeRequest" } }
+        }
+      },
+      "ChangePassword": {
+        "required": true,
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/ChangePasswordRequest" } }
+        }
+      },
+      "RenamePasskey": {
+        "required": true,
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/RenamePasskeyRequest" } }
+        }
+      },
+      "AcceptInvite": {
+        "required": true,
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/AcceptInviteRequest" } }
+        }
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "Error",
+        "content": {
+          "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetail" } }
+        }
+      },
+      "Ping": {
+        "description": "OK",
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/PingResponse" } }
+        }
+      },
+      "Me": {
+        "description": "OK",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Me" } } }
+      },
+      "Group": {
+        "description": "OK",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Group" } } }
+      },
+      "Invite": {
+        "description": "OK",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Invite" } } }
+      },
+      "AdminUser": {
+        "description": "OK",
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/AdminUser" } }
+        }
+      }
+    },
     "schemas": {
       "PingResponse": {
         "type": "object",
         "required": ["app", "version", "time"],
         "properties": {
-          "app": {
-            "type": "string",
-            "examples": ["lijstr"]
-          },
-          "version": {
-            "type": "string",
-            "examples": ["3.0.0-SNAPSHOT"]
-          },
-          "time": {
-            "type": "string",
-            "format": "date-time"
-          }
+          "app": { "type": "string", "examples": ["lijstr"] },
+          "version": { "type": "string", "examples": ["3.0.0-SNAPSHOT"] },
+          "time": { "type": "string", "format": "date-time" }
         }
       },
       "ErrorCode": {
         "type": "string",
-        "enum": ["internal_error", "validation_failed", "not_found", "forbidden", "unauthorized"]
+        "enum": [
+          "internal_error",
+          "validation_failed",
+          "not_found",
+          "forbidden",
+          "unauthorized",
+          "invalid_credentials",
+          "rate_limited",
+          "account_deactivated",
+          "email_taken",
+          "username_taken",
+          "weak_password",
+          "token_invalid",
+          "invite_invalid"
+        ]
       },
       "FieldError": {
         "type": "object",
         "required": ["field", "code", "message"],
         "properties": {
-          "field": {
-            "type": "string"
-          },
-          "code": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string"
-          }
+          "field": { "type": "string" },
+          "code": { "type": "string" },
+          "message": { "type": "string" }
         }
       },
       "ProblemDetail": {
         "type": "object",
         "required": ["type", "title", "status", "errorCode"],
         "properties": {
-          "type": {
-            "type": "string",
-            "format": "uri"
-          },
-          "title": {
-            "type": "string"
-          },
-          "status": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "detail": {
-            "type": "string"
-          },
-          "instance": {
-            "type": "string",
-            "format": "uri"
-          },
-          "errorCode": {
-            "$ref": "#/components/schemas/ErrorCode"
-          },
+          "type": { "type": "string", "format": "uri" },
+          "title": { "type": "string" },
+          "status": { "type": "integer", "format": "int32" },
+          "detail": { "type": "string" },
+          "instance": { "type": "string", "format": "uri" },
+          "errorCode": { "$ref": "#/components/schemas/ErrorCode" },
           "fieldErrors": {
             "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FieldError"
-            }
+            "items": { "$ref": "#/components/schemas/FieldError" }
+          },
+          "reason": {
+            "type": "string",
+            "description": "Extra detail for some codes, e.g. invite_invalid: unknown, used, revoked, expired"
           }
+        }
+      },
+      "GroupRef": {
+        "type": "object",
+        "required": ["id", "slug", "name"],
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "slug": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      },
+      "UserRef": {
+        "type": "object",
+        "required": ["id", "username", "displayName", "initials"],
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "username": { "type": "string" },
+          "displayName": { "type": "string" },
+          "initials": { "type": "string" },
+          "avatarUrl": { "type": "string" }
+        }
+      },
+      "Me": {
+        "type": "object",
+        "required": [
+          "id",
+          "username",
+          "displayName",
+          "initials",
+          "email",
+          "uiLang",
+          "profilePublic",
+          "permissions",
+          "groups",
+          "hasPassword",
+          "passkeyCount"
+        ],
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "username": { "type": "string" },
+          "displayName": { "type": "string" },
+          "initials": { "type": "string" },
+          "email": { "type": "string" },
+          "uiLang": { "type": "string" },
+          "profilePublic": { "type": "boolean" },
+          "permissions": { "type": "array", "items": { "type": "string" } },
+          "groups": { "type": "array", "items": { "$ref": "#/components/schemas/GroupRef" } },
+          "hasPassword": { "type": "boolean" },
+          "passkeyCount": { "type": "integer", "format": "int32" }
+        }
+      },
+      "Group": {
+        "type": "object",
+        "required": ["id", "slug", "name", "public", "moviesEnabled", "showsEnabled", "members"],
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "slug": { "type": "string" },
+          "name": { "type": "string" },
+          "public": { "type": "boolean" },
+          "moviesEnabled": { "type": "boolean" },
+          "showsEnabled": { "type": "boolean" },
+          "members": { "type": "array", "items": { "$ref": "#/components/schemas/UserRef" } }
+        }
+      },
+      "Passkey": {
+        "type": "object",
+        "required": ["id", "name", "createdAt"],
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "name": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "lastUsedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "InviteInfo": {
+        "type": "object",
+        "required": ["forExistingUser", "expiresAt"],
+        "properties": {
+          "group": { "$ref": "#/components/schemas/GroupRef" },
+          "forExistingUser": { "type": "boolean" },
+          "expiresAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "InviteStatus": {
+        "type": "string",
+        "enum": ["pending", "used", "revoked", "expired"]
+      },
+      "Invite": {
+        "type": "object",
+        "required": ["id", "url", "createdAt", "expiresAt", "status"],
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "url": { "type": "string" },
+          "group": { "$ref": "#/components/schemas/GroupRef" },
+          "email": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "expiresAt": { "type": "string", "format": "date-time" },
+          "status": { "$ref": "#/components/schemas/InviteStatus" }
+        }
+      },
+      "AdminUser": {
+        "type": "object",
+        "required": [
+          "id",
+          "username",
+          "displayName",
+          "initials",
+          "email",
+          "permissions",
+          "groups",
+          "deactivated"
+        ],
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "username": { "type": "string" },
+          "displayName": { "type": "string" },
+          "initials": { "type": "string" },
+          "email": { "type": "string" },
+          "permissions": { "type": "array", "items": { "type": "string" } },
+          "groups": { "type": "array", "items": { "$ref": "#/components/schemas/GroupRef" } },
+          "deactivated": { "type": "boolean" }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["login", "password", "rememberMe"],
+        "properties": {
+          "login": { "type": "string" },
+          "password": { "type": "string" },
+          "rememberMe": { "type": "boolean" }
+        }
+      },
+      "PasswordResetRequest": {
+        "type": "object",
+        "required": ["email"],
+        "properties": { "email": { "type": "string" } }
+      },
+      "PasswordResetConfirmRequest": {
+        "type": "object",
+        "required": ["token", "newPassword"],
+        "properties": { "token": { "type": "string" }, "newPassword": { "type": "string" } }
+      },
+      "UpdateMeRequest": {
+        "type": "object",
+        "properties": {
+          "displayName": { "type": "string" },
+          "email": { "type": "string" },
+          "uiLang": { "type": "string" },
+          "profilePublic": { "type": "boolean" }
+        }
+      },
+      "ChangePasswordRequest": {
+        "type": "object",
+        "required": ["currentPassword", "newPassword"],
+        "properties": {
+          "currentPassword": { "type": "string" },
+          "newPassword": { "type": "string" }
+        }
+      },
+      "RenamePasskeyRequest": {
+        "type": "object",
+        "required": ["name"],
+        "properties": { "name": { "type": "string" } }
+      },
+      "AcceptInviteRequest": {
+        "type": "object",
+        "required": ["username", "displayName", "email", "password"],
+        "properties": {
+          "username": { "type": "string" },
+          "displayName": { "type": "string" },
+          "email": { "type": "string" },
+          "password": { "type": "string" }
+        }
+      },
+      "CreateUserRequest": {
+        "type": "object",
+        "required": ["username", "displayName", "email", "permissions"],
+        "properties": {
+          "username": { "type": "string" },
+          "displayName": { "type": "string" },
+          "email": { "type": "string" },
+          "permissions": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "UpdateUserRequest": {
+        "type": "object",
+        "properties": {
+          "permissions": { "type": "array", "items": { "type": "string" } },
+          "deactivated": { "type": "boolean" }
+        }
+      },
+      "CreateInviteRequest": {
+        "type": "object",
+        "properties": {
+          "groupId": { "type": "integer", "format": "int64" },
+          "email": { "type": "string" }
+        }
+      },
+      "CreateGroupRequest": {
+        "type": "object",
+        "required": ["slug", "name", "public", "moviesEnabled", "showsEnabled"],
+        "properties": {
+          "slug": { "type": "string" },
+          "name": { "type": "string" },
+          "public": { "type": "boolean" },
+          "moviesEnabled": { "type": "boolean" },
+          "showsEnabled": { "type": "boolean" }
+        }
+      },
+      "UpdateGroupRequest": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "public": { "type": "boolean" },
+          "moviesEnabled": { "type": "boolean" },
+          "showsEnabled": { "type": "boolean" }
         }
       }
     }

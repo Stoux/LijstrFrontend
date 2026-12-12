@@ -11,5 +11,13 @@ export const ERROR_CODE: ErrorCode[] = [
   'validation_failed',
   'not_found',
   'forbidden',
-  'unauthorized'
+  'unauthorized',
+  'invalid_credentials',
+  'rate_limited',
+  'account_deactivated',
+  'email_taken',
+  'username_taken',
+  'weak_password',
+  'token_invalid',
+  'invite_invalid'
 ];

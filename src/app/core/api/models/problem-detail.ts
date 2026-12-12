@@ -8,6 +8,11 @@ export interface ProblemDetail {
   errorCode: ErrorCode;
   fieldErrors?: Array<FieldError>;
   instance?: string;
+
+  /**
+   * Extra detail for some codes, e.g. invite_invalid: unknown, used, revoked, expired
+   */
+  reason?: string;
   status: number;
   title: string;
   type: string;
