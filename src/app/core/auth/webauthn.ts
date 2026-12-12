@@ -1,11 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import type { Me } from '../api/models';
 import { apiContext } from '../http/api-context';
 
 /**
  * Spring Security WebAuthn ceremonies. These endpoints come from the security filter chain, not
- * the OpenAPI spec, so they live here and nowhere else. Paths to be confirmed by the backend.
+ * the OpenAPI spec, so they live here and nowhere else. Bodies are Spring Security's JSON.
  */
 const BASE = '/api/v1/auth/webauthn';
 export const WEBAUTHN_PATHS = {
@@ -46,8 +47,8 @@ export class WebAuthn {
     });
   }
 
-  /** Logs in with a passkey; the caller reloads the user afterwards. */
-  async authenticate(): Promise<void> {
+  /** Logs in with a passkey (remembered, like the password login's default) and returns the user. */
+  async authenticate(): Promise<Me> {
     const options = await this.post<PublicKeyCredentialRequestOptionsJSON>(
       WEBAUTHN_PATHS.authenticateOptions,
       {},
@@ -57,7 +58,7 @@ export class WebAuthn {
         publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(options),
       }),
     );
-    await this.post(WEBAUTHN_PATHS.login, credential.toJSON(), true);
+    return this.post<Me>(`${WEBAUTHN_PATHS.login}?rememberMe=true`, credential.toJSON(), true);
   }
 
   private async ceremony(run: () => Promise<Credential | null>): Promise<PublicKeyCredential> {

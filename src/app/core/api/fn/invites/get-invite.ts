@@ -7,13 +7,13 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-import { InviteInfo } from '../../models/invite-info';
+import { InvitePreview } from '../../models/invite-preview';
 
 export interface GetInvite$Params {
   token: string;
 }
 
-export function getInvite(http: HttpClient, rootUrl: string, params: GetInvite$Params, context?: HttpContext): Observable<StrictHttpResponse<InviteInfo>> {
+export function getInvite(http: HttpClient, rootUrl: string, params: GetInvite$Params, context?: HttpContext): Observable<StrictHttpResponse<InvitePreview>> {
   const rb = new RequestBuilder(rootUrl, getInvite.PATH, 'get');
   if (params) {
     rb.path('token', params.token, {});
@@ -24,7 +24,7 @@ export function getInvite(http: HttpClient, rootUrl: string, params: GetInvite$P
   ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<InviteInfo>;
+      return r as StrictHttpResponse<InvitePreview>;
     })
   );
 }

@@ -17,12 +17,19 @@
     </div>
   } @else if (info(); as info) {
     @if (step() !== 'passkey') {
-      <div class="card mt-8 p-3 text-sm" data-testid="invite-card">
-        @if (info.group) {
-          {{ t('invitedTo') }} <b>{{ info.group.name }}</b>
-        } @else {
-          {{ t('invitedToLijstr') }}
-        }
+      <div class="card mt-8 flex items-center gap-3 p-3 text-sm" data-testid="invite-card">
+        <app-avatar
+          [initials]="info.invitedBy.initials"
+          [seed]="info.invitedBy.id"
+          [name]="info.invitedBy.displayName"
+        />
+        <span>
+          @if (info.group) {
+            {{ t('invitedTo', { name: info.invitedBy.displayName }) }} <b>{{ info.group.name }}</b>
+          } @else {
+            {{ t('invitedToLijstr', { name: info.invitedBy.displayName }) }}
+          }
+        </span>
       </div>
     }
 
@@ -98,13 +105,15 @@
             <ng-icon name="lucideLock" size="14" />{{ t('withPasskey') }}
           </button>
         }
-        <button
-          type="button"
-          class="text-muted-foreground block w-full text-center text-sm"
-          (click)="step.set('new')"
-        >
-          {{ t('newAccount') }}
-        </button>
+        @if (!info.forExistingUser) {
+          <button
+            type="button"
+            class="text-muted-foreground block w-full text-center text-sm"
+            (click)="step.set('new')"
+          >
+            {{ t('newAccount') }}
+          </button>
+        }
       </form>
     } @else {
       <form [formRoot]="newForm" class="mt-4 space-y-4">

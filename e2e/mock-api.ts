@@ -3,11 +3,12 @@ import type {
   AdminUser,
   Group,
   Invite,
-  InviteInfo,
+  InvitePreview,
   Me,
   Passkey,
   UserRef,
 } from '../src/app/core/api/models';
+import { initialsOf } from '../src/app/shared/ui/avatar';
 
 // Fictional people only.
 export const PING = { app: 'lijstr', version: '3.0.0-SNAPSHOT', time: '2026-12-12T10:00:00Z' };
@@ -29,21 +30,17 @@ function adminUser(
   displayName: string,
   permissions: string[],
 ): AdminUser {
-  const initials = displayName
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
   return {
     id,
     username,
     displayName,
-    initials,
     email: `${username}@voorbeeld.nl`,
-    permissions,
+    permissions: permissions as AdminUser['permissions'],
     groups: [{ id: OG.id, slug: OG.slug, name: OG.name }],
     deactivated: false,
+    createdAt: '2026-01-01T10:00:00Z',
+    hasPassword: true,
+    passkeyCount: 0,
   };
 }
 
@@ -51,7 +48,7 @@ const ref = (u: AdminUser): UserRef => ({
   id: u.id,
   username: u.username,
   displayName: u.displayName,
-  initials: u.initials,
+  initials: initialsOf(u.displayName),
 });
 
 export interface LoggedRequest {
@@ -60,7 +57,7 @@ export interface LoggedRequest {
   body: unknown;
 }
 
-type InviteState = InviteInfo | { reason: 'expired' | 'used' | 'revoked' | 'unknown' };
+type InviteState = InvitePreview | { reason: 'expired' | 'used' | 'revoked' | 'unknown' };
 
 /**
  * In-memory stand-in for the Lijstr API, installed with page.route. Tests flip its state
@@ -80,6 +77,7 @@ export class MockApi {
       url: 'http://localhost:4300/uitnodiging/oldtoken1',
       group: { id: 1, slug: OG.slug, name: OG.name },
       email: 'kim@voorbeeld.nl',
+      forExistingUser: false,
       createdAt: '2026-12-08T10:00:00Z',
       expiresAt: '2026-12-22T10:00:00Z',
       status: 'pending',
@@ -89,11 +87,14 @@ export class MockApi {
   inviteStates: Record<string, InviteState> = {
     welkom123: {
       group: { id: 1, slug: OG.slug, name: OG.name },
+      email: 'sam@voorbeeld.nl',
+      invitedBy: ref(this.users[0]),
       forExistingUser: false,
       expiresAt: '2026-12-26T10:00:00Z',
     },
     bestaand123: {
       group: { id: 1, slug: OG.slug, name: OG.name },
+      invitedBy: ref(this.users[0]),
       forExistingUser: true,
       expiresAt: '2026-12-26T10:00:00Z',
     },
@@ -111,7 +112,7 @@ export class MockApi {
       id: user.id,
       username: user.username,
       displayName: user.displayName,
-      initials: user.initials,
+      initials: initialsOf(user.displayName),
       email: user.email,
       uiLang: 'nl',
       profilePublic: true,
@@ -146,7 +147,7 @@ export class MockApi {
 
     const isAuthCall = path.startsWith('/auth/') || path === '/ping';
     if (this.sessionExpired && !isAuthCall) {
-      return problem(route, 401, 'unauthorized');
+      return problem(route, 401, 'unauthenticated');
     }
     const result = this.dispatch(method, path, body as Record<string, unknown>);
     if (typeof result === 'function') {
@@ -167,17 +168,23 @@ export class MockApi {
       (status: number, code: string, extra: object = {}) =>
       (route: Route) =>
         problem(route, status, code, extra);
-    const needMe = () => (this.me ? null : fail(401, 'unauthorized'));
+    const needMe = () => (this.me ? null : fail(401, 'unauthenticated'));
+    // form errors are 400s, like the backend's
+    const checkLogin = () => {
+      const user = this.users.find(
+        (u) => u.username === body['login'] || u.email === body['login'],
+      );
+      if (!user || body['password'] !== PASSWORD) return fail(400, 'invalid_credentials');
+      return user;
+    };
     let m: RegExpMatchArray | null;
 
     if (path === '/ping') return PING;
 
     if (method === 'POST' && path === '/auth/login') {
-      const user = this.users.find(
-        (u) => u.username === body['login'] || u.email === body['login'],
-      );
-      if (!user || body['password'] !== PASSWORD) return fail(401, 'invalid_credentials');
-      if (user.deactivated) return fail(403, 'account_deactivated');
+      const user = checkLogin();
+      if (typeof user === 'function') return user;
+      if (user.deactivated) return fail(400, 'account_deactivated');
       this.me = this.toMe(user);
       this.sessionExpired = false;
       return this.me;
@@ -235,15 +242,15 @@ export class MockApi {
       };
     }
     if (method === 'POST' && path === '/auth/webauthn/login') {
-      if (!this.credentialIds.has(String(body['id']))) return fail(401, 'unauthorized');
+      if (!this.credentialIds.has(String(body['id']))) return fail(400, 'invalid_credentials');
       this.me = this.toMe(this.users[0]);
       this.sessionExpired = false;
-      return { authenticated: true, redirectUrl: '/' };
+      return this.me;
     }
 
     if (path === '/me' && method === 'GET') return needMe() ?? this.me;
     if (path === '/me' && method === 'PATCH') {
-      if (!this.me) return fail(401, 'unauthorized');
+      if (!this.me) return fail(401, 'unauthenticated');
       if (
         body['email'] &&
         this.users.some((u) => u.email === body['email'] && u.id !== this.me?.id)
@@ -272,11 +279,21 @@ export class MockApi {
     if ((m = path.match(/^\/invites\/([^/]+)(\/accept(-existing)?)?$/))) {
       const state = this.inviteStates[m[1]];
       if (!state || 'reason' in state) {
-        return fail(410, 'invite_invalid', { reason: state ? state.reason : 'unknown' });
+        return fail(400, 'invite_invalid', { reason: state ? state.reason : 'unknown' });
       }
       if (!m[2]) return state;
       if (m[3]) {
+        // logged out: the invite checks login + password itself
+        if (!this.me && body?.['login']) {
+          const user = checkLogin();
+          if (typeof user === 'function') return user;
+          user.deactivated = false;
+          this.me = this.toMe(user);
+        }
         return needMe() ?? this.me;
+      }
+      if (state.forExistingUser) {
+        return fail(400, 'invite_invalid', { reason: 'existing_only' });
       }
       if (this.users.some((u) => u.username === body['username'])) {
         return (route: Route) =>
@@ -316,8 +333,9 @@ export class MockApi {
         const invite: Invite = {
           id: this.invites.length + 1,
           url: `http://localhost:4300/uitnodiging/nieuw${this.invites.length + 1}`,
-          group: group ? { id: group.id, slug: group.slug, name: group.name } : undefined,
-          email: (body['email'] as string | undefined) ?? undefined,
+          group: group ? { id: group.id, slug: group.slug, name: group.name } : null,
+          email: (body['email'] as string | undefined) ?? null,
+          forExistingUser: body['forExistingUser'] === true,
           createdAt: '2026-12-12T10:00:00Z',
           expiresAt: '2026-12-26T10:00:00Z',
           status: 'pending',

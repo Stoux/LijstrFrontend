@@ -7,16 +7,19 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
+import { AcceptExistingRequest } from '../../models/accept-existing-request';
 import { Me } from '../../models/me';
 
 export interface AcceptInviteExisting$Params {
   token: string;
+      body?: AcceptExistingRequest
 }
 
 export function acceptInviteExisting(http: HttpClient, rootUrl: string, params: AcceptInviteExisting$Params, context?: HttpContext): Observable<StrictHttpResponse<Me>> {
   const rb = new RequestBuilder(rootUrl, acceptInviteExisting.PATH, 'post');
   if (params) {
     rb.path('token', params.token, {});
+    rb.body(params.body, 'application/json');
   }
 
   return http.request(

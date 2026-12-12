@@ -19,11 +19,12 @@ import { Api } from '../../core/api/api';
 import { acceptInvite } from '../../core/api/fn/invites/accept-invite';
 import { acceptInviteExisting } from '../../core/api/fn/invites/accept-invite-existing';
 import { getInvite } from '../../core/api/fn/invites/get-invite';
-import { Auth } from '../../core/auth/auth';
+import { Auth, LOGIN_ERRORS } from '../../core/auth/auth';
 import { PasskeyCancelled, WebAuthn } from '../../core/auth/webauthn';
 import { apiContext } from '../../core/http/api-context';
 import { problemOf, submitErrors } from '../../core/http/problem';
 import { valueOr } from '../../core/resource';
+import { Avatar } from '../../shared/ui/avatar';
 import { FieldErrors, FormError } from '../../shared/ui/form-errors';
 import { PasswordInput } from '../../shared/ui/password-input';
 import { newPassword } from './password-rules';
@@ -43,6 +44,7 @@ type Step = 'new' | 'existing' | 'passkey';
     FieldErrors,
     FormError,
     PasswordInput,
+    Avatar,
   ],
   providers: [PasskeyLogin, provideIcons({ lucideLock })],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -83,7 +85,13 @@ export class InvitePage {
   );
   protected readonly passkeyAdding = signal(false);
 
-  private readonly newModel = signal({ username: '', displayName: '', email: '', password: '' });
+  /** E-mail prefilled with the address the invite went to (changing it is fine). */
+  private readonly newModel = linkedSignal(() => ({
+    username: '',
+    displayName: '',
+    email: this.info()?.email ?? '',
+    password: '',
+  }));
   protected readonly newForm = form(
     this.newModel,
     (p) => {
@@ -113,6 +121,11 @@ export class InvitePage {
             }
             return undefined;
           } catch (error) {
+            // this invite only joins an existing account
+            if (problemOf(error)?.reason === 'existing_only') {
+              this.step.set('existing');
+              return undefined;
+            }
             return submitErrors(error, field, {
               username_taken: field.username,
               email_taken: field.email,
@@ -133,10 +146,17 @@ export class InvitePage {
     },
     {
       submission: {
+        // logged out, the invite takes login + password itself: that also brings back a
+        // deactivated account, which couldn't log in first
         action: async (field) => {
           try {
-            await this.auth.login({ ...this.existingModel(), rememberMe: true });
-            await this.join();
+            const me = await this.api.invoke(
+              acceptInviteExisting,
+              { token: this.token(), body: this.existingModel() },
+              apiContext({ inline: [...LOGIN_ERRORS, 'invite_invalid'], noRecovery: true }),
+            );
+            this.auth.set(me);
+            await this.router.navigateByUrl('/');
             return undefined;
           } catch (error) {
             return submitErrors(error, field);

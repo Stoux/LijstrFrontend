@@ -9,13 +9,13 @@ import { RequestBuilder } from '../../request-builder';
 
 import { Group } from '../../models/group';
 
-export interface AdminRemoveMember$Params {
+export interface AdminRemoveGroupMember$Params {
   id: number;
   userId: number;
 }
 
-export function adminRemoveMember(http: HttpClient, rootUrl: string, params: AdminRemoveMember$Params, context?: HttpContext): Observable<StrictHttpResponse<Group>> {
-  const rb = new RequestBuilder(rootUrl, adminRemoveMember.PATH, 'delete');
+export function adminRemoveGroupMember(http: HttpClient, rootUrl: string, params: AdminRemoveGroupMember$Params, context?: HttpContext): Observable<StrictHttpResponse<Group>> {
+  const rb = new RequestBuilder(rootUrl, adminRemoveGroupMember.PATH, 'delete');
   if (params) {
     rb.path('id', params.id, {});
     rb.path('userId', params.userId, {});
@@ -31,4 +31,4 @@ export function adminRemoveMember(http: HttpClient, rootUrl: string, params: Adm
   );
 }
 
-adminRemoveMember.PATH = '/api/v1/admin/groups/{id}/members/{userId}';
+adminRemoveGroupMember.PATH = '/api/v1/admin/groups/{id}/members/{userId}';

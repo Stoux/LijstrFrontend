@@ -82,6 +82,14 @@ export function daysLeft(expiresAt: string, now = Date.now()): number {
           <span class="text-muted-foreground text-xs">{{ t('emailHint') }}</span>
           <app-field-errors [state]="f.email()" />
         </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            [checked]="forExistingUser()"
+            (change)="forExistingUser.set(!forExistingUser())"
+          />
+          {{ t('forExistingUser') }}
+        </label>
         <button hlmBtn type="submit" [disabled]="f().submitting()">{{ t('create') }}</button>
         @if (created(); as invite) {
           <div class="flex gap-2">
@@ -169,6 +177,8 @@ export class InvitesSection {
   protected readonly multiGroup = computed(() => this.groups().length > 1);
 
   protected readonly addToGroup = signal(true);
+  /** For someone who already has an account (or a deactivated one to bring back). */
+  protected readonly forExistingUser = signal(false);
   protected readonly groupId = signal<number | null>(null);
   protected readonly created = signal<Invite | null>(null);
 
@@ -185,7 +195,11 @@ export class InvitesSection {
                 : undefined
               : (this.groupId() ?? undefined);
           const invite = await this.api.invoke(adminCreateInvite, {
-            body: { groupId, email: this.model().email.trim() || undefined },
+            body: {
+              groupId,
+              email: this.model().email.trim() || undefined,
+              forExistingUser: this.forExistingUser(),
+            },
           });
           this.created.set(invite);
           this.invites.update((list) => [invite, ...(list ?? [])]);

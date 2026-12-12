@@ -5,9 +5,10 @@ import { GroupRef } from '../models/group-ref';
 import { InviteStatus } from '../models/invite-status';
 export interface Invite {
   createdAt: string;
-  email?: string;
+  email?: (string | null);
   expiresAt: string;
-  group?: GroupRef;
+  forExistingUser: boolean;
+  group?: (GroupRef | null);
   id: number;
   status: InviteStatus;
   url: string;

@@ -1,6 +1,6 @@
 import { Injectable, inject, resource } from '@angular/core';
 import { Api } from '../api/api';
-import { ping } from '../api/fn/system/ping';
+import { ping } from '../api/fn/ping/ping';
 
 /** Backend version from the ping endpoint, fetched once per app load. */
 @Injectable({ providedIn: 'root' })

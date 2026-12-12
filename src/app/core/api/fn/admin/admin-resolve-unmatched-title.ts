@@ -7,18 +7,19 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-import { Group } from '../../models/group';
+import { ResolveRequest } from '../../models/resolve-request';
+import { ResolveResult } from '../../models/resolve-result';
 
-export interface AdminAddMember$Params {
+export interface AdminResolveUnmatchedTitle$Params {
   id: number;
-  userId: number;
+      body: ResolveRequest
 }
 
-export function adminAddMember(http: HttpClient, rootUrl: string, params: AdminAddMember$Params, context?: HttpContext): Observable<StrictHttpResponse<Group>> {
-  const rb = new RequestBuilder(rootUrl, adminAddMember.PATH, 'put');
+export function adminResolveUnmatchedTitle(http: HttpClient, rootUrl: string, params: AdminResolveUnmatchedTitle$Params, context?: HttpContext): Observable<StrictHttpResponse<ResolveResult>> {
+  const rb = new RequestBuilder(rootUrl, adminResolveUnmatchedTitle.PATH, 'post');
   if (params) {
     rb.path('id', params.id, {});
-    rb.path('userId', params.userId, {});
+    rb.body(params.body, 'application/json');
   }
 
   return http.request(
@@ -26,9 +27,9 @@ export function adminAddMember(http: HttpClient, rootUrl: string, params: AdminA
   ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<Group>;
+      return r as StrictHttpResponse<ResolveResult>;
     })
   );
 }
 
-adminAddMember.PATH = '/api/v1/admin/groups/{id}/members/{userId}';
+adminResolveUnmatchedTitle.PATH = '/api/v1/admin/unmatched-titles/{id}/resolve';

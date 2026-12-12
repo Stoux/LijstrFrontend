@@ -7,17 +7,24 @@ import { ErrorCode } from './error-code';
  * Each possible value of `ErrorCode`
  */
 export const ERROR_CODE: ErrorCode[] = [
-  'internal_error',
+  'bad_request',
   'validation_failed',
-  'not_found',
+  'invalid_api_version',
+  'unauthenticated',
   'forbidden',
-  'unauthorized',
+  'not_found',
+  'method_not_allowed',
+  'not_acceptable',
+  'payload_too_large',
+  'unsupported_media_type',
+  'internal_error',
+  'service_unavailable',
   'invalid_credentials',
-  'rate_limited',
   'account_deactivated',
-  'email_taken',
-  'username_taken',
+  'rate_limited',
   'weak_password',
+  'username_taken',
+  'email_taken',
   'token_invalid',
   'invite_invalid'
 ];

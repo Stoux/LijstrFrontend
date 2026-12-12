@@ -13,16 +13,16 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { Api } from '../core/api/api';
-import { adminAddMember } from '../core/api/fn/admin/admin-add-member';
+import { adminAddGroupMember } from '../core/api/fn/admin/admin-add-group-member';
 import { adminCreateGroup } from '../core/api/fn/admin/admin-create-group';
 import { adminListGroups } from '../core/api/fn/admin/admin-list-groups';
 import { adminListUsers } from '../core/api/fn/admin/admin-list-users';
-import { adminRemoveMember } from '../core/api/fn/admin/admin-remove-member';
+import { adminRemoveGroupMember } from '../core/api/fn/admin/admin-remove-group-member';
 import { adminUpdateGroup } from '../core/api/fn/admin/admin-update-group';
 import type { AdminUser, Group, UpdateGroupRequest } from '../core/api/models';
 import { submitErrors } from '../core/http/problem';
 import { valueOr } from '../core/resource';
-import { Avatar } from '../shared/ui/avatar';
+import { Avatar, initialsOf } from '../shared/ui/avatar';
 import { FieldErrors, FormError } from '../shared/ui/form-errors';
 
 export function slugify(name: string): string {
@@ -125,7 +125,7 @@ type Flag = 'moviesEnabled' | 'showsEnabled' | 'public';
               <hlm-dropdown-menu class="max-h-72 w-56">
                 @for (u of candidates(g); track u.id) {
                   <button hlmDropdownMenuItem type="button" (triggered)="addMember(g, u)">
-                    <app-avatar [initials]="u.initials" [seed]="u.id" [size]="18" />{{
+                    <app-avatar [initials]="initials(u)" [seed]="u.id" [size]="18" />{{
                       u.displayName
                     }}
                   </button>
@@ -230,6 +230,10 @@ export class GroupsSection {
     this.slugTouched = true;
   }
 
+  protected initials(user: AdminUser): string {
+    return initialsOf(user.displayName);
+  }
+
   protected candidates(group: Group): AdminUser[] {
     const members = new Set(group.members.map((m) => m.id));
     return this.activeUsers().filter((u) => !members.has(u.id));
@@ -255,11 +259,11 @@ export class GroupsSection {
   }
 
   protected async addMember(group: Group, user: AdminUser): Promise<void> {
-    this.replace(await this.api.invoke(adminAddMember, { id: group.id, userId: user.id }));
+    this.replace(await this.api.invoke(adminAddGroupMember, { id: group.id, userId: user.id }));
   }
 
   protected async removeMember(group: Group, userId: number): Promise<void> {
-    this.replace(await this.api.invoke(adminRemoveMember, { id: group.id, userId }));
+    this.replace(await this.api.invoke(adminRemoveGroupMember, { id: group.id, userId }));
   }
 
   private replace(updated: Group): void {

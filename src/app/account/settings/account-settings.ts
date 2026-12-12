@@ -85,8 +85,10 @@ import { PasskeyList } from './passkey-list';
         <form [formRoot]="password" class="border-t pt-3">
           <div class="label mb-2">{{ t('password') }}</div>
           <app-form-error [state]="password()" />
-          <app-password-input [field]="password.current" [placeholder]="t('currentPassword')" />
-          <app-field-errors [state]="password.current()" />
+          @if (hasPassword()) {
+            <app-password-input [field]="password.current" [placeholder]="t('currentPassword')" />
+            <app-field-errors [state]="password.current()" />
+          }
           <app-password-input
             class="mt-1"
             [field]="password.next"
@@ -148,11 +150,13 @@ export class AccountSettings {
     },
   );
 
+  protected readonly hasPassword = computed(() => this.auth.me()?.hasPassword ?? true);
   private readonly passwordModel = signal({ current: '', next: '' });
   protected readonly password = form(
     this.passwordModel,
     (p) => {
-      required(p.current);
+      // a passkey-only account sets its first password without a current one
+      required(p.current, { when: () => this.hasPassword() });
       newPassword(p.next);
     },
     {
@@ -163,13 +167,14 @@ export class AccountSettings {
               changePassword,
               {
                 body: {
-                  currentPassword: this.passwordModel().current,
+                  currentPassword: this.hasPassword() ? this.passwordModel().current : null,
                   newPassword: this.passwordModel().next,
                 },
               },
               apiContext({ inline: ['invalid_credentials', 'weak_password'] }),
             );
             this.password().reset({ current: '', next: '' });
+            await this.auth.load();
             this.notifier.success(
               this.transloco.translate('account.settings.account.passwordChanged'),
             );

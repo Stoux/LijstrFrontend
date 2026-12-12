@@ -35,6 +35,7 @@ test('admin creates an invite for the group and revokes the old one', async ({ p
   expect(api.requestsTo('POST', '/admin/invites').at(-1)?.body).toEqual({
     groupId: 1,
     email: 'nieuw@voorbeeld.nl',
+    forExistingUser: false,
   });
 
   await invites

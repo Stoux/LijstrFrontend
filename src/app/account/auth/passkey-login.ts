@@ -17,9 +17,8 @@ export class PasskeyLogin {
     this.failed.set(false);
     this.busy.set(true);
     try {
-      await this.webauthn.authenticate();
-      await this.auth.load();
-      return this.auth.loggedIn();
+      this.auth.set(await this.webauthn.authenticate());
+      return true;
     } catch (error) {
       if (error instanceof PasskeyCancelled) {
         return false;

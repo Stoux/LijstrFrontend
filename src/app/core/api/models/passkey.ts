@@ -4,6 +4,6 @@
 export interface Passkey {
   createdAt: string;
   id: number;
-  lastUsedAt?: string;
+  lastUsedAt?: (string | null);
   name: string;
 }

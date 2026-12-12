@@ -5,5 +5,6 @@ export interface AcceptInviteRequest {
   displayName: string;
   email: string;
   password: string;
+  uiLang?: string;
   username: string;
 }

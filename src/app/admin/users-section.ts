@@ -6,7 +6,7 @@ import { adminUpdateUser } from '../core/api/fn/admin/admin-update-user';
 import type { AdminUser, UpdateUserRequest } from '../core/api/models';
 import { Auth, type Permission } from '../core/auth/auth';
 import { valueOr } from '../core/resource';
-import { Avatar } from '../shared/ui/avatar';
+import { Avatar, initialsOf } from '../shared/ui/avatar';
 
 export const PERMISSIONS: readonly Permission[] = ['movies', 'shows', 'integrations', 'admin'];
 
@@ -31,7 +31,7 @@ export const PERMISSIONS: readonly Permission[] = ['movies', 'shows', 'integrati
             <tr class="border-t">
               <td class="py-2.5">
                 <div class="flex items-center gap-2">
-                  <app-avatar [initials]="u.initials" [seed]="u.id" [size]="26" />
+                  <app-avatar [initials]="initials(u)" [seed]="u.id" [size]="26" />
                   <div class="min-w-0">
                     <div class="truncate font-semibold">{{ u.displayName }}</div>
                     <div class="text-muted-foreground text-xs">&#64;{{ u.username }}</div>
@@ -71,7 +71,7 @@ export const PERMISSIONS: readonly Permission[] = ['movies', 'shows', 'integrati
         @for (u of list(); track u.id) {
           <div class="py-3">
             <div class="flex items-center gap-2">
-              <app-avatar [initials]="u.initials" [seed]="u.id" />
+              <app-avatar [initials]="initials(u)" [seed]="u.id" />
               <div class="min-w-0 flex-1">
                 <div class="truncate text-sm font-semibold">{{ u.displayName }}</div>
                 <div class="text-muted-foreground truncate text-xs">&#64;{{ u.username }}</div>
@@ -114,6 +114,10 @@ export class UsersSection {
 
   protected readonly users = resource({ loader: () => this.api.invoke(adminListUsers) });
   protected readonly list = computed(() => valueOr(this.users, []));
+
+  protected initials(user: AdminUser): string {
+    return initialsOf(user.displayName);
+  }
 
   protected isMe(user: AdminUser): boolean {
     return user.id === this.auth.me()?.id;

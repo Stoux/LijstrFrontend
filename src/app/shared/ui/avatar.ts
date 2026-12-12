@@ -1,5 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
+/** Fallback when an API shape has no `initials` (admin users): first letters of two words. */
+export function initialsOf(displayName: string): string {
+  const words = displayName.trim().split(/\s+/).filter(Boolean);
+  const letters = words.length > 1 ? words[0][0] + words.at(-1)![0] : (words[0] ?? '?').slice(0, 2);
+  return letters.toUpperCase();
+}
+
 /** Initials on a colour picked from the user id, so a person keeps one colour everywhere. */
 @Component({
   selector: 'app-avatar',

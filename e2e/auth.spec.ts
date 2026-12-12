@@ -101,11 +101,14 @@ test.describe('invites', () => {
   test('a new invitee creates an account and skips the passkey for now', async ({ page, api }) => {
     api.loginAs(null);
     await page.goto('/uitnodiging/welkom123');
-    await expect(page.getByTestId('invite-card')).toContainText('De Lijstr OG');
+    await expect(page.getByTestId('invite-card')).toContainText(
+      'Robin Vos nodigt je uit voor De Lijstr OG',
+    );
+    // prefilled with the address the invite went to
+    await expect(page.getByLabel('E-mail')).toHaveValue('sam@voorbeeld.nl');
 
     await page.getByLabel('Gebruikersnaam').fill('robin');
     await page.getByLabel('Weergavenaam').fill('Sam Dekker');
-    await page.getByLabel('E-mail').fill('sam@voorbeeld.nl');
     await page.getByLabel('Wachtwoord', { exact: true }).fill('lang-genoeg');
     await page.getByRole('button', { name: 'Account maken' }).click();
     await expect(page.getByText('Al bezet.')).toBeVisible();
@@ -124,16 +127,27 @@ test.describe('invites', () => {
     });
   });
 
-  test('an existing account logs in to join', async ({ page, api }) => {
+  test('an existing (even deactivated) account joins with its login', async ({ page, api }) => {
     api.loginAs(null);
+    api.users[3].deactivated = true;
     await page.goto('/uitnodiging/bestaand123');
     await expect(page.getByRole('heading', { name: 'Log in om lid te worden' })).toBeVisible();
+    // this invite is for existing accounts only
+    await expect(page.getByRole('button', { name: 'Nieuw account maken' })).toHaveCount(0);
     await page.getByLabel('Gebruikersnaam of e-mail').fill('lotte');
+    await page.getByLabel('Wachtwoord', { exact: true }).fill('fout-wachtwoord');
+    await page.getByRole('button', { name: 'Inloggen en lid worden' }).click();
+    await expect(page.getByTestId('form-error')).toBeVisible();
+
     await page.getByLabel('Wachtwoord', { exact: true }).fill(PASSWORD);
     await page.getByRole('button', { name: 'Inloggen en lid worden' }).click();
 
     await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
-    expect(api.requestsTo('POST', '/invites/bestaand123/accept-existing')).toHaveLength(1);
+    expect(api.requestsTo('POST', '/invites/bestaand123/accept-existing').at(-1)?.body).toEqual({
+      login: 'lotte',
+      password: PASSWORD,
+    });
+    expect(api.requestsTo('POST', '/auth/login')).toHaveLength(0);
   });
 
   test('a logged-in user joins with one click', async ({ page, api }) => {

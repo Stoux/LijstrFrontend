@@ -109,8 +109,7 @@ export class ReloginDialog {
   protected async passkey(): Promise<void> {
     this.passkeyFailed.set(false);
     try {
-      await this.webauthn.authenticate();
-      await this.auth.load();
+      this.auth.set(await this.webauthn.authenticate());
       this.recovery.recovered();
     } catch (error) {
       if (error instanceof PasskeyCancelled) {

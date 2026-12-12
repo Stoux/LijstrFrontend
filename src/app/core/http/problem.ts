@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import type { FieldTree, TreeValidationResult } from '@angular/forms/signals';
-import type { ErrorCode, FieldError, ProblemDetail } from '../api/models';
+import type { ApiFieldError, ErrorCode, ProblemDetail } from '../api/models';
 
 /** errorCode values the frontend adds for failures that never reached the API. */
 export type ClientErrorCode = 'network';
@@ -27,12 +27,12 @@ export function errorCodeOf(error: HttpErrorResponse): ErrorCode | ClientErrorCo
  * Field errors of a `validation_failed` response, keyed by field name. Forms show them next to
  * the field: translate `validation.<code>`, fall back to the English `message`.
  */
-export function fieldErrorsOf(error: unknown): Record<string, FieldError[]> | null {
+export function fieldErrorsOf(error: unknown): Record<string, ApiFieldError[]> | null {
   const problem = problemOf(error);
   if (problem?.errorCode !== 'validation_failed') {
     return null;
   }
-  const byField: Record<string, FieldError[]> = {};
+  const byField: Record<string, ApiFieldError[]> = {};
   for (const fieldError of problem.fieldErrors ?? []) {
     (byField[fieldError.field] ??= []).push(fieldError);
   }

@@ -35,6 +35,7 @@
     "email": "E-mail (optional)",
     "emailPlaceholder": "name@example.com",
     "emailHint": "Then we mail the link too.",
+    "forExistingUser": "For someone with an account (deactivated too)",
     "create": "Create link",
     "link": "Invite link",
     "copy": "Copy",
