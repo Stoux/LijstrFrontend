@@ -96,6 +96,8 @@
     "settings": "Settings",
     "notFound": "This profile doesn't exist, or you can't see it.",
     "filled": "{{ pct }}% filled in",
+    "match": "agree with you",
+    "compare": "Compare",
     "open": "{{ n }} still open",
     "tile": {
       "seen": "Films",
@@ -243,20 +245,6 @@
     "yesScore": "Seen, give a score",
     "no": "Not seen",
     "unsure": "Not sure I saw it"
-  },
-  "thread": {
-    "you": "You",
-    "edited": "edited",
-    "deleted": "Message deleted",
-    "spoiler": "Spoiler, tap to read",
-    "reply": "Reply",
-    "delete": "Delete",
-    "replyingTo": "Replying to {{ name }}",
-    "cancel": "Cancel",
-    "placeholder": "Say something…",
-    "markSpoiler": "Spoiler",
-    "send": "Post",
-    "empty": "No discussion yet. Start one."
   },
   "timeline": {
     "rating": "{{ name }} gave it a {{ s }}",

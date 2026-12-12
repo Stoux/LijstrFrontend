@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import type { PersonOpinion } from '../../core/api/models';
+import type { Reaction } from '../../social/data/social-models';
+import { Reactions } from '../../shared/thread/reactions';
 import { Language } from '../../core/i18n/i18n';
 import { delta } from '../../shared/calc/scores';
 import { Avatar } from '../../shared/ui/avatar';
 import { RelativeTimePipe } from '../../shared/ui/relative-time.pipe';
 import { ScoreBadge, ScoreDelta } from '../../shared/ui/score-badge';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
-import { Thread } from './thread';
+import { Thread } from '../../shared/thread/thread';
 
 /** Longer than this gets "Lees verder" (six lines at the card's width, roughly). */
 const LONG_REVIEW = 420;
@@ -35,6 +37,8 @@ export function stateKey(o: { a: string; w: boolean; s?: number | null }): strin
     ScoreBadge,
     ScoreDelta,
     Thread,
+    Reactions,
+    TranslocoPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block', '[attr.id]': "'op-' + opinion().user.id" },
@@ -112,6 +116,14 @@ export function stateKey(o: { a: string; w: boolean; s?: number | null }): strin
             </button>
           }
         }
+        @if (m5().ratingId; as ratingId) {
+          <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+            <app-reactions target="ratings" [targetId]="ratingId" [reactions]="m5().reactions" />
+            @if (m5().editedAt) {
+              <span class="text-muted-foreground">{{ 'thread.edited' | transloco }}</span>
+            }
+          </div>
+        }
         @if (!open()) {
           <button
             type="button"
@@ -179,6 +191,15 @@ export class OpinionCard {
 
   protected readonly state = computed(() => stateKey(this.opinion()));
   protected readonly diff = computed(() => delta(this.opinion().s, this.mine()));
+  /** M5 adds these to `PersonOpinion`; optional until the spec has them. */
+  protected readonly m5 = computed(
+    () =>
+      this.opinion() as PersonOpinion & {
+        ratingId?: number | null;
+        reactions?: Reaction[] | null;
+        editedAt?: string | null;
+      },
+  );
   protected readonly long = computed(() => (this.opinion().review?.length ?? 0) > LONG_REVIEW);
 
   protected repliesLabel(t: (key: string, params?: object) => string): string {
