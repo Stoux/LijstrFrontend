@@ -14,8 +14,11 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { CurrentGroup } from '../core/auth/current-group';
 import { Segmented } from '../shared/ui/segmented';
-import { StatsApi } from './data/stats-api';
-import type { GroupStats, PersonalStats, StatsPeriod, StatsType } from './data/stats-models';
+import { Api } from '../core/api/api';
+import { groupStats } from '../core/api/fn/stats/group-stats';
+import { myStats } from '../core/api/fn/stats/my-stats';
+import type { GroupStatsResponse, PersonalStatsResponse } from '../core/api/models';
+import type { StatsPeriod, StatsType } from './data/stats-models';
 import { valueOr } from '../core/resource';
 import { GroupStatsView } from './group-stats';
 import { PersonalStatsView } from './personal-stats';
@@ -115,7 +118,7 @@ const TYPE_PARAM: Record<StatsType, string> = { all: 'alles', movie: 'films', sh
         } @else if (personalShown(); as stats) {
           <app-personal-stats
             [class.opacity-60]="personal.isLoading()"
-            [stats]="stats"
+            [data]="stats"
             [type]="kind()"
             [period]="period()"
             [(tip)]="tip"
@@ -129,7 +132,7 @@ const TYPE_PARAM: Record<StatsType, string> = { all: 'alles', movie: 'films', sh
         } @else if (groupShown(); as stats) {
           <app-group-stats
             [class.opacity-60]="groupStats.isLoading()"
-            [stats]="stats"
+            [data]="stats"
             [type]="kind()"
             [(tip)]="tip"
           />
@@ -156,7 +159,7 @@ export class StatsPage {
   /** `?type=alles|films|series` */
   readonly type = input<string>();
 
-  private readonly api = inject(StatsApi);
+  private readonly api = inject(Api);
   private readonly router = inject(Router);
   protected readonly group = inject(CurrentGroup);
 
@@ -172,7 +175,7 @@ export class StatsPage {
   protected readonly personal = resource({
     params: () =>
       this.scope() === 'personal' ? { period: this.period(), type: this.kind() } : undefined,
-    loader: ({ params }) => this.api.personal(params.period, params.type),
+    loader: ({ params }) => this.api.invoke(myStats, params),
   });
   protected readonly groupStats = resource({
     params: () => {
@@ -181,17 +184,20 @@ export class StatsPage {
         ? { slug, period: this.period(), type: this.kind() }
         : undefined;
     },
-    loader: ({ params }) => this.api.group(params.slug, params.period, params.type),
+    loader: ({ params }) => this.api.invoke(groupStats, params),
   });
   /** The last answer stays on screen (dimmed) while a switch loads, no skeleton flash. */
   protected readonly personalShown = linkedSignal<
-    PersonalStats | undefined,
-    PersonalStats | undefined
+    PersonalStatsResponse | undefined,
+    PersonalStatsResponse | undefined
   >({
     source: () => valueOr(this.personal, undefined),
     computation: (value, previous) => value ?? previous?.value,
   });
-  protected readonly groupShown = linkedSignal<GroupStats | undefined, GroupStats | undefined>({
+  protected readonly groupShown = linkedSignal<
+    GroupStatsResponse | undefined,
+    GroupStatsResponse | undefined
+  >({
     source: () => valueOr(this.groupStats, undefined),
     computation: (value, previous) => value ?? previous?.value,
   });

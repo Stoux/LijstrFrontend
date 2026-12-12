@@ -14,7 +14,8 @@ import { lucideChevronDown, lucideChevronUp } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Language } from '../core/i18n/i18n';
 import { formatScore } from '../shared/calc/scores';
-import { TITLE_PATH } from '../shared/titles/title-path';
+import type { ConnectionName, PersonalStatsResponse, TitleCard } from '../core/api/models';
+import { isShow, titleLink } from '../shared/titles/title-path';
 import { Avatar } from '../shared/ui/avatar';
 import { ScoreBadge } from '../shared/ui/score-badge';
 import { ShortDatePipe } from '../shared/ui/short-date.pipe';
@@ -26,7 +27,7 @@ import {
   hoursOf,
   maxHours,
 } from './data/stats-calc';
-import type { PersonalStats, StatsPeriod, StatsType, StatsWhere } from './data/stats-models';
+import { type StatsPeriod, type StatsType, titleOf, userOf } from './data/stats-models';
 
 const WHERE_COLORS = [
   'var(--chart-film)',
@@ -256,7 +257,11 @@ const IMDB_RANGE = 4;
                     ></div>
                   </div>
                   <span class="num w-8 text-right text-xs">{{ g.n }}</span>
-                  <app-score-badge class="w-10" [score]="g.avg" [solid]="false" />
+                  @if (g.avg !== null && g.avg !== undefined) {
+                    <app-score-badge class="w-10" [score]="g.avg" [solid]="false" />
+                  } @else {
+                    <span class="w-10"></span>
+                  }
                 </div>
               } @empty {
                 <p class="text-muted-foreground text-sm">{{ t('none') }}</p>
@@ -268,7 +273,7 @@ const IMDB_RANGE = 4;
           <section class="card p-4" data-testid="stats-records">
             <h2 class="font-semibold">{{ t('records.title') }}</h2>
             <dl class="mt-3 grid grid-cols-2 gap-3 text-sm">
-              @let r = stats().records;
+              @let r = records();
               @if (type() !== 'movie') {
                 @if (r.binge; as b) {
                   <div>
@@ -382,7 +387,7 @@ const IMDB_RANGE = 4;
                   >
                     <span class="truncate">
                       {{ d.title.title }}
-                      @if (d.title.kind === 'show' && type() === 'all') {
+                      @if (isShow(d.title) && type() === 'all') {
                         <span class="text-muted-foreground">({{ t('showTag') }})</span>
                       }
                     </span>
@@ -418,12 +423,12 @@ const IMDB_RANGE = 4;
           }
 
           <!-- compare with co-members -->
-          @if (stats().compare.length) {
+          @if (compare().length) {
             <section class="card p-4 md:col-span-2" data-testid="stats-compare">
               <h2 class="font-semibold">{{ t('compare.title') }}</h2>
               <div class="text-muted-foreground text-xs">{{ t('compare.text') }}</div>
               <div class="mt-3 flex flex-wrap gap-2">
-                @for (c of stats().compare; track c.user.id) {
+                @for (c of compare(); track c.user.id) {
                   <a
                     class="chip hover:text-foreground py-1!"
                     [routerLink]="['/profiel', c.user.username]"
@@ -458,7 +463,9 @@ const IMDB_RANGE = 4;
   `,
 })
 export class PersonalStatsView {
-  readonly stats = input.required<PersonalStats>();
+  /** The whole answer: stats plus the title / person / connection maps. */
+  readonly data = input.required<PersonalStatsResponse>();
+  protected readonly stats = computed(() => this.data().stats);
   readonly type = input.required<StatsType>();
   readonly period = input.required<StatsPeriod>();
   /** The hover readout above the blocks. */
@@ -531,12 +538,28 @@ export class PersonalStatsView {
   protected readonly where = computed(() =>
     this.stats().where.map((w, i) => ({
       ...w,
-      key: w.connection ? 'c' + w.connection.id : w.kind,
+      key: w.connectionId ? 'c' + w.connectionId : w.kind,
+      connection: w.connectionId ? (this.data().connections[w.connectionId] ?? null) : null,
       color: WHERE_COLORS[Math.min(i, WHERE_COLORS.length - 1)],
     })),
   );
   protected readonly imdb = computed(() =>
-    this.stats().vsImdb.slice(0, this.isOpen('imdb') ? 14 : 6),
+    this.stats()
+      .vsImdb.slice(0, this.isOpen('imdb') ? 14 : 6)
+      .map((d) => ({ ...d, title: titleOf(this.data(), d.titleId) })),
+  );
+  protected readonly records = computed(() => {
+    const r = this.stats().records;
+    const title = (id: number) => titleOf(this.data(), id);
+    return {
+      ...r,
+      binge: r.binge ? { ...r.binge, show: title(r.binge.titleId) } : null,
+      rewatched: r.rewatched ? { ...r.rewatched, title: title(r.rewatched.titleId) } : null,
+      strictest: r.strictest ? { ...r.strictest, title: title(r.strictest.titleId) } : null,
+    };
+  });
+  protected readonly compare = computed(() =>
+    this.stats().compare.map((c) => ({ ...c, user: userOf(this.data(), c.userId) })),
   );
 
   protected isOpen(key: string): boolean {
@@ -563,11 +586,18 @@ export class PersonalStatsView {
     return diffPct(diff, IMDB_RANGE);
   }
 
-  protected link(title: { kind: 'movie' | 'show'; id: number }): (string | number)[] {
-    return [TITLE_PATH[title.kind], title.id];
+  protected link(title: TitleCard): (string | number)[] {
+    return titleLink(title);
   }
 
-  protected whereLabel(w: StatsWhere, t: (key: string) => string): string {
+  protected isShow(title: TitleCard): boolean {
+    return isShow(title);
+  }
+
+  protected whereLabel(
+    w: { kind: string; connection: ConnectionName | null },
+    t: (key: string) => string,
+  ): string {
     return w.connection?.name ?? t('where.kind.' + w.kind);
   }
 }

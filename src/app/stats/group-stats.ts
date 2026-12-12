@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import type { UserRef } from '../core/api/models';
+import type { GroupStatsResponse, TitleCard, UserRef } from '../core/api/models';
 import { Auth } from '../core/auth/auth';
 import { formatScore } from '../shared/calc/scores';
-import { TITLE_PATH } from '../shared/titles/title-path';
+import { isShow, titleLink } from '../shared/titles/title-path';
 import { Avatar } from '../shared/ui/avatar';
 import { TMDB } from '../shared/ui/tmdb';
 import { diffPct, extremes, stripPct } from './data/stats-calc';
-import type { GroupStats, StatsType } from './data/stats-models';
+import { type StatsType, titleOf, userOf } from './data/stats-models';
 
 /** "Wij vs IMDb": a 2 point difference fills half the row. */
 const IMDB_RANGE = 2;
@@ -151,7 +151,7 @@ const IMDB_RANGE = 2;
             >
               <div class="truncate text-sm">
                 {{ d.title.title }}
-                @if (d.title.kind === 'show' && type() === 'all') {
+                @if (isShow(d.title) && type() === 'all') {
                   <span class="text-muted-foreground">({{ t('showTag') }})</span>
                 }
               </div>
@@ -259,8 +259,28 @@ const IMDB_RANGE = 2;
   `,
 })
 export class GroupStatsView {
-  readonly stats = input.required<GroupStats>();
+  /** The whole answer: stats plus the title / person maps. */
+  readonly data = input.required<GroupStatsResponse>();
   readonly type = input.required<StatsType>();
+
+  /** The blocks with their ids resolved to cards and people. */
+  protected readonly stats = computed(() => {
+    const data = this.data();
+    const s = data.stats;
+    const user = (id: number) => userOf(data, id);
+    const title = (id: number) => titleOf(data, id);
+    return {
+      members: s.members.map((m) => ({ ...m, user: user(m.userId) })),
+      overlap: {
+        users: s.overlap.userIds.map(user),
+        pct: s.overlap.pct as (number | null)[][],
+      },
+      watchers: s.watchers.map((w) => ({ ...w, user: user(w.userId) })),
+      divisive: s.divisive.map((d) => ({ ...d, title: title(d.titleId) })),
+      consensus: s.consensus.map((d) => ({ ...d, title: title(d.titleId) })),
+      vsImdb: s.vsImdb.map((d) => ({ ...d, title: title(d.titleId) })),
+    };
+  });
   readonly tip = model('');
 
   protected readonly tmdb = TMDB;
@@ -302,7 +322,11 @@ export class GroupStatsView {
     return `color-mix(in oklab, var(--chart-film) ${pct}%, var(--surface-2))`;
   }
 
-  protected link(title: { kind: 'movie' | 'show'; id: number }): (string | number)[] {
-    return [TITLE_PATH[title.kind], title.id];
+  protected link(title: TitleCard): (string | number)[] {
+    return titleLink(title);
+  }
+
+  protected isShow(title: TitleCard): boolean {
+    return isShow(title);
   }
 }

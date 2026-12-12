@@ -1,5 +1,6 @@
 import type { Lang } from '../../core/i18n/i18n';
-import type { GroupStats, StatsBucket, StatsType } from './stats-models';
+import type { Bucket as StatsBucket, MemberScore } from '../../core/api/models';
+import type { StatsType } from './stats-models';
 
 /** Strictest / kindest only count members with this many scores (contract: client picks). */
 export const MIN_SCORES_FOR_AVG = 20;
@@ -60,13 +61,15 @@ export function maxHours(buckets: readonly BucketView[], type: StatsType): numbe
   );
 }
 
-export interface Extremes {
-  strictest: GroupStats['members'][number];
-  kindest: GroupStats['members'][number];
+export interface Extremes<M> {
+  strictest: M;
+  kindest: M;
 }
 
 /** Lowest and highest average among members with enough scores; null under two such members. */
-export function extremes(members: GroupStats['members']): Extremes | null {
+export function extremes<M extends Pick<MemberScore, 'avg' | 'n'>>(
+  members: readonly M[],
+): Extremes<M> | null {
   const ranked = members
     .filter((m) => m.avg !== null && m.avg !== undefined && m.n >= MIN_SCORES_FOR_AVG)
     .sort((a, b) => (a.avg as number) - (b.avg as number));
