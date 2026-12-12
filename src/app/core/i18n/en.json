@@ -14,26 +14,54 @@
     "me": "Me",
     "search": "Search",
     "account": "Account",
+    "settings": "Settings",
     "integrations": "Integrations",
     "admin": "Admin",
     "movienight": "Movie night",
     "group": "Group",
     "about": "About Lijstr",
+    "welcome": "Welcome",
     "login": "Log in",
+    "forgot": "Forgot password",
+    "reset": "New password",
+    "invite": "Invite",
     "notFound": "Not found",
-    "forbidden": "No access",
-    "sessionExpired": "Session expired"
+    "forbidden": "No access"
   },
   "shell": {
     "mainNav": "Main menu",
     "collapse": "Collapse or expand menu",
     "userMenu": "User menu",
+    "profile": "Profile",
     "language": "Language",
     "lightMode": "Light mode",
     "darkMode": "Dark mode",
+    "logout": "Log out",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "version": "v{{ version }}",
     "apiOffline": "API unreachable",
     "soon": "Coming in a later version."
+  },
+  "public": {
+    "visitor": "You're viewing this as a visitor · public groups and comments only"
+  },
+  "landing": {
+    "tagline": "What do your friends think? Films and series, with the people whose taste you know.",
+    "login": "Log in",
+    "invite": "I have an invite",
+    "viewGroup": "View {{ name }}",
+    "publicList": "Public list",
+    "inviteOnly": "Invite only. No open sign-up.",
+    "about": "About · TMDB"
+  },
+  "session": {
+    "title": "You're logged out",
+    "text": "Your session expired. Log in again and you'll pick up where you left off. What you just typed stays.",
+    "passwordFor": "Password for {{ username }}",
+    "continue": "Log in and continue",
+    "passkey": "With a passkey",
+    "switchUser": "Someone else? Log out"
   },
   "errors": {
     "internal_error": "Something went wrong on our side. It's logged and we'll look into it.",
@@ -41,7 +69,27 @@
     "not_found": "That doesn't exist (anymore).",
     "forbidden": "You don't have access to that.",
     "unauthorized": "You're not logged in (anymore).",
-    "network": "Can't reach Lijstr. Check your connection."
+    "network": "Can't reach Lijstr. Check your connection.",
+    "invalid_credentials": "Username or password is wrong.",
+    "rate_limited": "Too many attempts. Try again in fifteen minutes.",
+    "account_deactivated": "This account is deactivated. Ask the admin.",
+    "email_taken": "This e-mail address already belongs to another account.",
+    "username_taken": "That username is taken.",
+    "weak_password": "Pick a password of at least 8 characters.",
+    "token_invalid": "This link no longer works. It was used already or is older than an hour.",
+    "invite_invalid": "This invite doesn't work (anymore).",
+    "passkey_failed": "We don't know that passkey. Log in with your password."
+  },
+  "validation": {
+    "required": "Fill this in.",
+    "email": "That's not an e-mail address.",
+    "pattern": "Only lowercase letters, digits and dashes.",
+    "weak_password": "At least 8 characters.",
+    "mismatch": "Doesn't match.",
+    "invite_link": "That doesn't look like an invite link.",
+    "invalid_credentials": "Wrong.",
+    "email_taken": "Already used by another account.",
+    "username_taken": "Taken."
   },
   "system": {
     "notFound": {
@@ -51,11 +99,6 @@
     "forbidden": {
       "title": "No access here (yet)",
       "text": "Your account can't see this. The admin can turn it on."
-    },
-    "session": {
-      "title": "You're logged out",
-      "text": "Your session expired. Log in again and you'll pick up where you left off.",
-      "login": "Log in"
     },
     "toHome": "Go home"
   },

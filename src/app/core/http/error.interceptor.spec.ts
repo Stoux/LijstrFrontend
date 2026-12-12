@@ -1,13 +1,23 @@
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpXsrfTokenExtractor,
+  provideHttpClient,
+  withInterceptors,
+} from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import type { MockInstance } from 'vitest';
 import { translocoTesting } from '../../../testing/transloco';
+import { Auth } from '../auth/auth';
+import { FORBIDDEN_PATH } from '../auth/guards';
+import { SessionAbandoned, SessionRecovery } from '../auth/session-recovery';
 import { ErrorReporter } from '../errors/error-reporting';
 import { Notifier } from '../notify/notifier';
-import { FORBIDDEN_PATH, SESSION_EXPIRED_PATH, errorInterceptor } from './error.interceptor';
+import { apiContext } from './api-context';
+import { errorInterceptor } from './error.interceptor';
 
 const problem = (status: number, errorCode: string, extra: object = {}) => ({
   type: `https://lijstr.nl/errors/${errorCode}`,
@@ -17,16 +27,22 @@ const problem = (status: number, errorCode: string, extra: object = {}) => ({
   ...extra,
 });
 
+const GENERIC = 'Er ging iets mis aan onze kant. Het is gelogd en we kijken ernaar.';
+
 describe('errorInterceptor', () => {
   let http: HttpClient;
   let backend: HttpTestingController;
-  let navigate: MockInstance<Router['navigateByUrl']>;
+  let recovery: SessionRecovery;
+  let navigateByUrl: MockInstance<Router['navigateByUrl']>;
+  let navigate: MockInstance<Router['navigate']>;
+  const loggedIn = signal(false);
   const notifier = { error: vi.fn() };
   const reporter = { report: vi.fn() };
 
   beforeEach(() => {
     notifier.error.mockReset();
     reporter.report.mockReset();
+    loggedIn.set(false);
     TestBed.configureTestingModule({
       imports: [translocoTesting()],
       providers: [
@@ -35,31 +51,38 @@ describe('errorInterceptor', () => {
         provideHttpClientTesting(),
         { provide: Notifier, useValue: notifier },
         { provide: ErrorReporter, useValue: reporter },
+        { provide: Auth, useValue: { loggedIn } },
+        { provide: HttpXsrfTokenExtractor, useValue: { getToken: () => 'fresh-token' } },
       ],
     });
     http = TestBed.inject(HttpClient);
     backend = TestBed.inject(HttpTestingController);
-    navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    recovery = TestBed.inject(SessionRecovery);
+    const router = TestBed.inject(Router);
+    navigateByUrl = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
   });
 
   afterEach(() => backend.verify());
 
-  function respond(url: string, status: number, body: object | string): Promise<unknown> {
-    const result = firstValueFrom(http.get(url)).catch((error: unknown) => error);
+  function flush(url: string, status: number, body: object | string): void {
     backend.expectOne(url).flush(body, {
       status,
       statusText: 'Error',
       headers: { 'Content-Type': 'application/problem+json' },
     });
+  }
+
+  function respond(url: string, status: number, body: object | string): Promise<unknown> {
+    const result = firstValueFrom(http.get(url)).catch((error: unknown) => error);
+    flush(url, status, body);
     return result;
   }
 
   it('toasts the translated errorCode and reports to Sentry', async () => {
     const error = await respond('/api/v1/ping', 500, problem(500, 'internal_error'));
 
-    expect(notifier.error).toHaveBeenCalledWith(
-      'Er ging iets mis aan onze kant. Het is gelogd en we kijken ernaar.',
-    );
+    expect(notifier.error).toHaveBeenCalledWith(GENERIC);
     expect(reporter.report).toHaveBeenCalledWith(
       error,
       expect.objectContaining({ url: '/api/v1/ping' }),
@@ -69,30 +92,83 @@ describe('errorInterceptor', () => {
   it('falls back to the generic message for an unknown errorCode', async () => {
     await respond('/api/v1/ping', 409, problem(409, 'something_new'));
 
-    expect(notifier.error).toHaveBeenCalledWith(
-      'Er ging iets mis aan onze kant. Het is gelogd en we kijken ernaar.',
-    );
+    expect(notifier.error).toHaveBeenCalledWith(GENERIC);
   });
 
   it('treats a non-problem 5xx as internal_error', async () => {
     await respond('/api/v1/ping', 502, '<html>Bad Gateway</html>');
 
-    expect(notifier.error).toHaveBeenCalledWith(
-      'Er ging iets mis aan onze kant. Het is gelogd en we kijken ernaar.',
-    );
+    expect(notifier.error).toHaveBeenCalledWith(GENERIC);
   });
 
-  it('sends a 401 to the session expired page without a toast', async () => {
-    await respond('/api/v1/ping', 401, problem(401, 'unauthorized'));
+  it('leaves codes the caller shows inline alone', async () => {
+    const result = firstValueFrom(
+      http.post('/api/v1/auth/login', {}, { context: apiContext({ inline: ['rate_limited'] }) }),
+    ).catch((error: unknown) => error);
+    flush('/api/v1/auth/login', 429, problem(429, 'rate_limited'));
 
-    expect(navigate).toHaveBeenCalledWith(SESSION_EXPIRED_PATH);
+    expect(await result).toMatchObject({ status: 429 });
     expect(notifier.error).not.toHaveBeenCalled();
+    expect(reporter.report).not.toHaveBeenCalled();
+  });
+
+  it('sends an anonymous 401 to the login page, coming back here after', async () => {
+    await respond('/api/v1/me/passkeys', 401, problem(401, 'unauthorized'));
+
+    expect(navigate).toHaveBeenCalledWith(['/login'], { queryParams: { terug: '/' } });
+    expect(notifier.error).not.toHaveBeenCalled();
+  });
+
+  it('passes a 401 through untouched when the call opted out of recovery', async () => {
+    loggedIn.set(true);
+    const result = firstValueFrom(
+      http.get('/api/v1/me', { context: apiContext({ noRecovery: true }) }),
+    ).catch((error: unknown) => error);
+    flush('/api/v1/me', 401, problem(401, 'unauthorized'));
+
+    expect(await result).toMatchObject({ status: 401 });
+    expect(recovery.open()).toBe(false);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('opens the re-login dialog on a mid-session 401 and retries with a fresh XSRF token', async () => {
+    loggedIn.set(true);
+    const result = firstValueFrom(http.post('/api/v1/me/password', { a: 1 }));
+    flush('/api/v1/me/password', 401, problem(401, 'unauthorized'));
+    await Promise.resolve();
+
+    expect(recovery.open()).toBe(true);
+    recovery.recovered();
+    await Promise.resolve();
+
+    const retry = backend.expectOne('/api/v1/me/password');
+    expect(retry.request.headers.get('X-XSRF-TOKEN')).toBe('fresh-token');
+    expect(retry.request.body).toEqual({ a: 1 });
+    retry.flush({ ok: true });
+
+    expect(await result).toEqual({ ok: true });
+    expect(recovery.open()).toBe(false);
+    expect(notifier.error).not.toHaveBeenCalled();
+  });
+
+  it('shares one dialog between calls and fails them all when the user logs out instead', async () => {
+    loggedIn.set(true);
+    const first = firstValueFrom(http.get('/api/v1/a')).catch((error: unknown) => error);
+    const second = firstValueFrom(http.get('/api/v1/b')).catch((error: unknown) => error);
+    flush('/api/v1/a', 401, problem(401, 'unauthorized'));
+    flush('/api/v1/b', 401, problem(401, 'unauthorized'));
+    await Promise.resolve();
+
+    recovery.abandon();
+
+    expect(await first).toBeInstanceOf(SessionAbandoned);
+    expect(await second).toBeInstanceOf(SessionAbandoned);
   });
 
   it('shows the 403 page in place', async () => {
     await respond('/api/v1/ping', 403, problem(403, 'forbidden'));
 
-    expect(navigate).toHaveBeenCalledWith(FORBIDDEN_PATH, { skipLocationChange: true });
+    expect(navigateByUrl).toHaveBeenCalledWith(FORBIDDEN_PATH, { skipLocationChange: true });
     expect(notifier.error).not.toHaveBeenCalled();
   });
 
@@ -120,6 +196,6 @@ describe('errorInterceptor', () => {
     await respond('/i18n/nl.json', 500, 'nope');
 
     expect(notifier.error).not.toHaveBeenCalled();
-    expect(navigate).not.toHaveBeenCalled();
+    expect(navigateByUrl).not.toHaveBeenCalled();
   });
 });

@@ -1,9 +1,15 @@
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
-import { type ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  type ApplicationConfig,
+  inject,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
 import { TitleStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 import { routes } from './app.routes';
 import { provideApiConfiguration } from './core/api/api-configuration';
+import { Auth } from './core/auth/auth';
 import { provideErrorReporting } from './core/errors/error-reporting';
 import { errorInterceptor } from './core/http/error.interceptor';
 import { I18nTitleStrategy } from './core/i18n/i18n-title-strategy';
@@ -20,5 +26,11 @@ export const appConfig: ApplicationConfig = {
     provideApiConfiguration(''),
     provideI18n(),
     provideSpartanHlm(),
+    // routes depend on who's logged in; an API that's down means "anonymous" (and a toast)
+    provideAppInitializer(() =>
+      inject(Auth)
+        .load()
+        .catch(() => undefined),
+    ),
   ],
 };

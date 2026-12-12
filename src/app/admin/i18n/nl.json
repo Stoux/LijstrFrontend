@@ -1,4 +1,73 @@
 {
   "title": "Admin",
-  "intro": "Gebruikers, uitnodigingen, groepen en jobs."
+  "kicker": "Alleen met de admin-permissie",
+  "soon": "Komt in een volgende versie.",
+  "sections": {
+    "gebruikers": { "label": "Gebruikers", "description": "Permissies, deactiveren" },
+    "uitnodigingen": { "label": "Uitnodigingen", "description": "Links maken en intrekken" },
+    "groep": { "label": "Groep", "description": "Leden, films/series, publiek" },
+    "quotes": { "label": "Quotes", "description": "MemeQuotes en providers" },
+    "niet-gematcht": { "label": "Niet gematcht", "description": "Import koppelen aan TMDB" },
+    "titels": { "label": "Titels", "description": "Dubbele samenvoegen, match herstellen" },
+    "volgorde": { "label": "Volgorde", "description": "Afleveringsvolgorde per serie" },
+    "jobs": { "label": "Jobs", "description": "Syncs en berekeningen" },
+    "audit": { "label": "Audit log", "description": "Wie veranderde wat" }
+  },
+  "users": {
+    "user": "Gebruiker",
+    "status": "Status",
+    "active": "Actief",
+    "deactivated": "Gedeactiveerd",
+    "perm": {
+      "movies": "Films",
+      "shows": "Series",
+      "integrations": "Integraties",
+      "admin": "Admin"
+    },
+    "permFor": "{{ perm }} voor {{ name }}",
+    "footnote": "Geen harde deletes: deactiveren houdt de data. Permissie later geven maakt eerdere geschiedenis meteen zichtbaar (backfill). Admin is globaal, groepen hebben geen eigen beheerder."
+  },
+  "invites": {
+    "new": "Nieuwe uitnodiging",
+    "group": "Groep (optioneel)",
+    "noGroup": "Geen",
+    "addToGroup": "Lid van {{ name }}",
+    "email": "E-mail (optioneel)",
+    "emailPlaceholder": "naam@voorbeeld.nl",
+    "emailHint": "Dan sturen we de link ook per mail.",
+    "create": "Link maken",
+    "link": "Uitnodigingslink",
+    "copy": "Kopiëren",
+    "copied": "Link gekopieerd",
+    "validity": "Een link werkt 14 dagen, één keer.",
+    "list": "Uitnodigingen",
+    "invite": "Uitnodiging",
+    "daysLeft": "nog {{ days }} dagen",
+    "status": {
+      "used": "gebruikt",
+      "revoked": "ingetrokken",
+      "expired": "verlopen"
+    },
+    "resend": "opnieuw sturen",
+    "resent": "Opnieuw gestuurd naar {{ email }}",
+    "revoke": "intrekken",
+    "none": "Nog geen uitnodigingen."
+  },
+  "groups": {
+    "rename": "Hernoemen",
+    "name": "Naam",
+    "slug": "Adres",
+    "flag": {
+      "moviesEnabled": "Films",
+      "showsEnabled": "Series",
+      "public": "Publiek (noindex)"
+    },
+    "members": "Leden",
+    "addMember": "lid",
+    "removeMember": "{{ name }} verwijderen",
+    "everyoneIn": "Iedereen is al lid.",
+    "new": "Nieuwe groep",
+    "create": "Groep maken",
+    "cancel": "Annuleren"
+  }
 }

@@ -1,0 +1,29 @@
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+
+/** Initials on a colour picked from the user id, so a person keeps one colour everywhere. */
+@Component({
+  selector: 'app-avatar',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class:
+      'inline-grid shrink-0 select-none place-items-center rounded-full leading-none font-bold text-white shadow-[0_0_0_2px_var(--background)]',
+    '[style.width.px]': 'size()',
+    '[style.height.px]': 'size()',
+    '[style.font-size.px]': 'fontSize()',
+    '[style.letter-spacing]': "initials().length > 2 ? '-0.04em' : null",
+    '[style.background]': 'colour()',
+    '[attr.title]': 'name() || null',
+  },
+  template: `{{ initials() }}`,
+})
+export class Avatar {
+  readonly initials = input.required<string>();
+  readonly seed = input<number>(0);
+  readonly size = input<number>(28);
+  readonly name = input<string>();
+
+  protected readonly fontSize = computed(() =>
+    Math.round(this.size() * ([0, 0.42, 0.4, 0.31][this.initials().length] ?? 0.31)),
+  );
+  protected readonly colour = computed(() => `oklch(0.6 0.15 ${(this.seed() * 47) % 360})`);
+}

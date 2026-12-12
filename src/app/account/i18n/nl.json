@@ -1,10 +1,143 @@
 {
   "account": {
     "title": "Account",
-    "intro": "Je profiel en instellingen."
+    "intro": "Je profiel komt hier."
   },
   "login": {
     "title": "Inloggen",
-    "intro": "Inloggen komt in een volgende versie."
+    "login": "Gebruikersnaam of e-mail",
+    "password": "Wachtwoord",
+    "rememberMe": "Ingelogd blijven",
+    "submit": "Inloggen",
+    "or": "of",
+    "passkey": "Inloggen met passkey",
+    "passkeyFailed": "Die passkey kennen we niet. Log in met je wachtwoord.",
+    "forgot": "Wachtwoord vergeten?",
+    "invite": "Uitnodiging?"
+  },
+  "forgot": {
+    "title": "Wachtwoord vergeten",
+    "text": "We sturen je een link om een nieuw wachtwoord te kiezen.",
+    "email": "E-mail",
+    "emailPlaceholder": "jij@voorbeeld.nl",
+    "submit": "Stuur link",
+    "back": "Terug",
+    "sentTitle": "Check je mail",
+    "sentText": "Als dit adres bij een account hoort, staat er een link in je inbox. Hij werkt een uur.",
+    "toLogin": "Terug naar inloggen"
+  },
+  "reset": {
+    "title": "Nieuw wachtwoord",
+    "password": "Nieuw wachtwoord",
+    "repeat": "Nog een keer",
+    "submit": "Opslaan en inloggen",
+    "newLink": "Vraag een nieuwe link aan"
+  },
+  "invite": {
+    "entryTitle": "Uitnodiging",
+    "entryText": "Open de link uit je uitnodiging, of plak hem hier.",
+    "link": "Link uit de uitnodiging",
+    "open": "Openen",
+    "haveAccount": "Heb je al een account? Inloggen",
+    "invalid": {
+      "expired": {
+        "title": "Deze uitnodiging is verlopen",
+        "text": "Uitnodigingen werken 14 dagen. Vraag degene die je uitnodigde om een nieuwe link."
+      },
+      "used": {
+        "title": "Deze uitnodiging is al gebruikt",
+        "text": "Elke link werkt één keer. Heb je hem zelf gebruikt? Log dan gewoon in."
+      },
+      "revoked": {
+        "title": "Deze uitnodiging is ingetrokken",
+        "text": "Vraag degene die je uitnodigde om een nieuwe link."
+      },
+      "unknown": {
+        "title": "Deze uitnodiging werkt niet",
+        "text": "Check of je de hele link hebt, of vraag om een nieuwe."
+      }
+    },
+    "toLogin": "Inloggen",
+    "toLanding": "Naar de voorpagina",
+    "invitedTo": "Je bent uitgenodigd voor",
+    "invitedToLijstr": "Je bent uitgenodigd voor Lijstr",
+    "welcome": "Welkom!",
+    "welcomeText": "Kies een gebruikersnaam en wachtwoord. Je e-mail gebruiken we alleen voor wachtwoord-resets en de digest.",
+    "username": "Gebruikersnaam",
+    "displayName": "Weergavenaam",
+    "email": "E-mail",
+    "emailHint": "Het adres waar de uitnodiging heen ging; aanpassen mag.",
+    "password": "Wachtwoord",
+    "create": "Account maken",
+    "passkeyLater": "Daarna kun je een passkey toevoegen, dan hoef je geen wachtwoord meer te typen.",
+    "haveAccountJoin": "Heb je al een Lijstr-account? Log in om lid te worden",
+    "joinTitle": "Log in om lid te worden",
+    "joinText": "Je ratings en lijsten komen mee. De groep ziet alleen wat niet privé is.",
+    "login": "Gebruikersnaam of e-mail",
+    "joinSubmit": "Inloggen en lid worden",
+    "withPasskey": "Met passkey",
+    "passkeyFailed": "Die passkey kennen we niet. Log in met je wachtwoord.",
+    "newAccount": "Nieuw account maken",
+    "joinAs": "Lid worden als {{ name }}",
+    "notYou": "Niet jij? Uitloggen",
+    "passkey": {
+      "title": "Passkey toevoegen?",
+      "text": "Dan log je voortaan in met je vingerafdruk, gezicht of pincode, zonder wachtwoord te typen.",
+      "add": "Passkey toevoegen",
+      "later": "Later",
+      "defaultName": "Passkey"
+    }
+  },
+  "settings": {
+    "title": "Instellingen",
+    "soon": "Komt in een volgende versie.",
+    "sections": {
+      "account": { "label": "Account", "description": "Naam, e-mail, wachtwoord, passkeys" },
+      "taal": { "label": "Taal", "description": "Interface" },
+      "spoilers": { "label": "Spoilers", "description": "Wat je niet wil zien" },
+      "meldingen": { "label": "Meldingen", "description": "Inbox, digest, push" },
+      "privacy": { "label": "Privacy", "description": "Publiek profiel" },
+      "favorieten": {
+        "label": "Favorieten en delen",
+        "description": "Profiel, gedeelde afbeeldingen"
+      },
+      "reviewers": { "label": "Reviewers", "description": "Wie je volgt" },
+      "dashboard": { "label": "Dashboard", "description": "Blokken ordenen" },
+      "ical": { "label": "iCal", "description": "Agenda-feed" },
+      "servers": { "label": "Servers", "description": "Jellyfin, Plex" }
+    },
+    "account": {
+      "initials": "Initialen: {{ initials }}",
+      "username": "Gebruikersnaam",
+      "displayName": "Weergavenaam",
+      "email": "E-mail",
+      "save": "Opslaan",
+      "saved": "Opgeslagen",
+      "password": "Wachtwoord",
+      "currentPassword": "Huidig wachtwoord",
+      "newPassword": "Nieuw wachtwoord",
+      "changePassword": "Wijzigen",
+      "passwordChanged": "Wachtwoord gewijzigd"
+    },
+    "passkeys": {
+      "title": "Passkeys",
+      "name": "Naam",
+      "added": "toegevoegd {{ date }}",
+      "lastUsed": "laatst gebruikt {{ date }}",
+      "rename": "hernoemen",
+      "remove": "verwijderen",
+      "none": "Nog geen passkeys.",
+      "add": "Passkey toevoegen",
+      "defaultName": "Passkey",
+      "addedToast": "Passkey toegevoegd"
+    },
+    "language": {
+      "label": "Taal van de interface",
+      "text": "De originele titel staat altijd voorop. Plot en vertaalde titel volgen deze taal, met de originele als terugval. Tijden altijd in Europe/Amsterdam."
+    },
+    "privacy": {
+      "publicProfile": "Publiek profiel",
+      "publicProfileText": "Iedereen met de link kan je profiel zien (noindex)"
+    }
   }
 }

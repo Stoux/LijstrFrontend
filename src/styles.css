@@ -152,4 +152,98 @@
   .num {
     font-variant-numeric: tabular-nums;
   }
+
+  .input {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--foreground);
+    border-radius: var(--radius);
+    padding: 0.6rem 0.8rem;
+    font-size: 0.9rem;
+    outline: none;
+  }
+
+  .input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 30%, transparent);
+  }
+
+  .input:disabled,
+  .input[readonly] {
+    color: var(--muted-foreground);
+  }
+
+  .input[aria-invalid='true'] {
+    border-color: var(--bad);
+  }
+
+  /* on/off switch: <button role="switch" class="toggle" [attr.aria-checked]> */
+  .toggle {
+    position: relative;
+    width: 2.4rem;
+    height: 1.4rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    flex: none;
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: calc(1.4rem - 6px);
+    height: calc(1.4rem - 6px);
+    border-radius: 999px;
+    background: var(--muted-foreground);
+    transition:
+      transform 0.15s,
+      background 0.15s;
+  }
+
+  .toggle[aria-checked='true'] {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+
+  .toggle[aria-checked='true']::after {
+    transform: translateX(1rem);
+    background: var(--primary-foreground);
+  }
+
+  .toggle:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .link {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  input[type='checkbox'] {
+    accent-color: var(--primary);
+  }
+
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--surface-2) 25%,
+      color-mix(in oklab, var(--surface-2) 60%, var(--foreground) 8%) 50%,
+      var(--surface-2) 75%
+    );
+    background-size: 200% 100%;
+    animation: skeleton 1.4s infinite linear;
+    border-radius: var(--radius);
+  }
+}
+
+@keyframes skeleton {
+  to {
+    background-position: -200% 0;
+  }
 }

@@ -1,10 +1,140 @@
 {
   "account": {
     "title": "Account",
-    "intro": "Your profile and settings."
+    "intro": "Your profile goes here."
   },
   "login": {
     "title": "Log in",
-    "intro": "Logging in comes in a later version."
+    "login": "Username or e-mail",
+    "password": "Password",
+    "rememberMe": "Keep me logged in",
+    "submit": "Log in",
+    "or": "or",
+    "passkey": "Log in with a passkey",
+    "passkeyFailed": "We don't know that passkey. Log in with your password.",
+    "forgot": "Forgot your password?",
+    "invite": "Invited?"
+  },
+  "forgot": {
+    "title": "Forgot password",
+    "text": "We'll send you a link to pick a new password.",
+    "email": "E-mail",
+    "emailPlaceholder": "you@example.com",
+    "submit": "Send link",
+    "back": "Back",
+    "sentTitle": "Check your mail",
+    "sentText": "If this address belongs to an account, there's a link in your inbox. It works for an hour.",
+    "toLogin": "Back to log in"
+  },
+  "reset": {
+    "title": "New password",
+    "password": "New password",
+    "repeat": "Once more",
+    "submit": "Save and log in",
+    "newLink": "Ask for a new link"
+  },
+  "invite": {
+    "entryTitle": "Invite",
+    "entryText": "Open the link from your invite, or paste it here.",
+    "link": "Link from the invite",
+    "open": "Open",
+    "haveAccount": "Already have an account? Log in",
+    "invalid": {
+      "expired": {
+        "title": "This invite has expired",
+        "text": "Invites work for 14 days. Ask whoever invited you for a new link."
+      },
+      "used": {
+        "title": "This invite was already used",
+        "text": "Each link works once. Used it yourself? Then just log in."
+      },
+      "revoked": {
+        "title": "This invite was revoked",
+        "text": "Ask whoever invited you for a new link."
+      },
+      "unknown": {
+        "title": "This invite doesn't work",
+        "text": "Check that you have the whole link, or ask for a new one."
+      }
+    },
+    "toLogin": "Log in",
+    "toLanding": "To the front page",
+    "invitedTo": "You're invited to",
+    "invitedToLijstr": "You're invited to Lijstr",
+    "welcome": "Welcome!",
+    "welcomeText": "Pick a username and password. We only use your e-mail for password resets and the digest.",
+    "username": "Username",
+    "displayName": "Display name",
+    "email": "E-mail",
+    "emailHint": "The address the invite went to; feel free to change it.",
+    "password": "Password",
+    "create": "Create account",
+    "passkeyLater": "Afterwards you can add a passkey, so you never have to type a password again.",
+    "haveAccountJoin": "Already have a Lijstr account? Log in to join",
+    "joinTitle": "Log in to join",
+    "joinText": "Your ratings and lists come along. The group only sees what isn't private.",
+    "login": "Username or e-mail",
+    "joinSubmit": "Log in and join",
+    "withPasskey": "With a passkey",
+    "passkeyFailed": "We don't know that passkey. Log in with your password.",
+    "newAccount": "Create a new account",
+    "joinAs": "Join as {{ name }}",
+    "notYou": "Not you? Log out",
+    "passkey": {
+      "title": "Add a passkey?",
+      "text": "Then you log in with your fingerprint, face or PIN from now on, without typing a password.",
+      "add": "Add passkey",
+      "later": "Later",
+      "defaultName": "Passkey"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "soon": "Coming in a later version.",
+    "sections": {
+      "account": { "label": "Account", "description": "Name, e-mail, password, passkeys" },
+      "taal": { "label": "Language", "description": "Interface" },
+      "spoilers": { "label": "Spoilers", "description": "What you don't want to see" },
+      "meldingen": { "label": "Notifications", "description": "Inbox, digest, push" },
+      "privacy": { "label": "Privacy", "description": "Public profile" },
+      "favorieten": { "label": "Favourites and sharing", "description": "Profile, shared images" },
+      "reviewers": { "label": "Reviewers", "description": "Who you follow" },
+      "dashboard": { "label": "Dashboard", "description": "Arrange blocks" },
+      "ical": { "label": "iCal", "description": "Calendar feed" },
+      "servers": { "label": "Servers", "description": "Jellyfin, Plex" }
+    },
+    "account": {
+      "initials": "Initials: {{ initials }}",
+      "username": "Username",
+      "displayName": "Display name",
+      "email": "E-mail",
+      "save": "Save",
+      "saved": "Saved",
+      "password": "Password",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "changePassword": "Change",
+      "passwordChanged": "Password changed"
+    },
+    "passkeys": {
+      "title": "Passkeys",
+      "name": "Name",
+      "added": "added {{ date }}",
+      "lastUsed": "last used {{ date }}",
+      "rename": "rename",
+      "remove": "remove",
+      "none": "No passkeys yet.",
+      "add": "Add passkey",
+      "defaultName": "Passkey",
+      "addedToast": "Passkey added"
+    },
+    "language": {
+      "label": "Interface language",
+      "text": "The original title always comes first. Plot and translated title follow this language, falling back to the original. Times are always Europe/Amsterdam."
+    },
+    "privacy": {
+      "publicProfile": "Public profile",
+      "publicProfileText": "Anyone with the link can see your profile (noindex)"
+    }
   }
 }

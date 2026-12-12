@@ -1,4 +1,73 @@
 {
   "title": "Admin",
-  "intro": "Users, invites, groups and jobs."
+  "kicker": "Only with the admin permission",
+  "soon": "Coming in a later version.",
+  "sections": {
+    "gebruikers": { "label": "Users", "description": "Permissions, deactivate" },
+    "uitnodigingen": { "label": "Invites", "description": "Create and revoke links" },
+    "groep": { "label": "Group", "description": "Members, films/series, public" },
+    "quotes": { "label": "Quotes", "description": "MemeQuotes and providers" },
+    "niet-gematcht": { "label": "Unmatched", "description": "Link imports to TMDB" },
+    "titels": { "label": "Titles", "description": "Merge duplicates, fix matches" },
+    "volgorde": { "label": "Order", "description": "Episode order per show" },
+    "jobs": { "label": "Jobs", "description": "Syncs and calculations" },
+    "audit": { "label": "Audit log", "description": "Who changed what" }
+  },
+  "users": {
+    "user": "User",
+    "status": "Status",
+    "active": "Active",
+    "deactivated": "Deactivated",
+    "perm": {
+      "movies": "Films",
+      "shows": "Series",
+      "integrations": "Integrations",
+      "admin": "Admin"
+    },
+    "permFor": "{{ perm }} for {{ name }}",
+    "footnote": "No hard deletes: deactivating keeps the data. Granting a permission later shows earlier history right away (backfill). Admin is global, groups have no admin of their own."
+  },
+  "invites": {
+    "new": "New invite",
+    "group": "Group (optional)",
+    "noGroup": "None",
+    "addToGroup": "Member of {{ name }}",
+    "email": "E-mail (optional)",
+    "emailPlaceholder": "name@example.com",
+    "emailHint": "Then we mail the link too.",
+    "create": "Create link",
+    "link": "Invite link",
+    "copy": "Copy",
+    "copied": "Link copied",
+    "validity": "A link works for 14 days, once.",
+    "list": "Invites",
+    "invite": "Invite",
+    "daysLeft": "{{ days }} days left",
+    "status": {
+      "used": "used",
+      "revoked": "revoked",
+      "expired": "expired"
+    },
+    "resend": "resend",
+    "resent": "Sent again to {{ email }}",
+    "revoke": "revoke",
+    "none": "No invites yet."
+  },
+  "groups": {
+    "rename": "Rename",
+    "name": "Name",
+    "slug": "Address",
+    "flag": {
+      "moviesEnabled": "Films",
+      "showsEnabled": "Series",
+      "public": "Public (noindex)"
+    },
+    "members": "Members",
+    "addMember": "member",
+    "removeMember": "Remove {{ name }}",
+    "everyoneIn": "Everyone is a member already.",
+    "new": "New group",
+    "create": "Create group",
+    "cancel": "Cancel"
+  }
 }

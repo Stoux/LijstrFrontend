@@ -54,7 +54,13 @@ module.exports = defineConfig([
   {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
-    rules: {},
+    rules: {
+      // our own input components count as the labelled control
+      '@angular-eslint/template/label-has-associated-control': [
+        'error',
+        { controlComponents: ['app-password-input'] },
+      ],
+    },
   },
   prettier,
 ]);

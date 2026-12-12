@@ -1,20 +1,26 @@
 import type { Routes } from '@angular/router';
-import { FORBIDDEN_PATH, SESSION_EXPIRED_PATH } from './core/http/error.interceptor';
+import { FORBIDDEN_PATH, loggedIn, requireLogin } from './core/auth/guards';
+import { PublicLayout } from './shell/public-layout';
 import { Shell } from './shell/shell';
 
 const placeholder = () =>
   import('./shared/ui/route-placeholder-page').then((m) => m.RoutePlaceholderPage);
+const auth = () => import('./account/auth/auth.routes');
+const groups = () => import('./groups/groups.routes');
+const about = () => import('./system/about-page').then((m) => m.AboutPage);
 
-// URLs are Dutch (user-facing), see the route column of the M0 contract.
+// URLs are Dutch (user-facing), see the route column of the M0 contract. Matching order matters:
+// guest pages, then the app (logged in), then the landing page, then pages visitors may see;
+// anything else sends a visitor to the login page and back.
 export const routes: Routes = [
-  {
-    path: 'login',
-    loadChildren: () => import('./account/account.routes').then((m) => m.loginRoutes),
-  },
-  { path: 'groep', loadChildren: () => import('./groups/groups.routes') },
+  { path: 'login', loadChildren: () => auth().then((m) => m.loginRoutes) },
+  { path: 'wachtwoord-vergeten', loadChildren: () => auth().then((m) => m.forgotRoutes) },
+  { path: 'nieuw-wachtwoord', loadChildren: () => auth().then((m) => m.resetRoutes) },
+  { path: 'uitnodiging', loadChildren: () => auth().then((m) => m.inviteRoutes) },
   {
     path: '',
     component: Shell,
+    canMatch: [loggedIn],
     children: [
       { path: '', pathMatch: 'full', loadChildren: () => import('./home/home.routes') },
       { path: 'films', loadChildren: () => import('./films/films.routes') },
@@ -40,32 +46,27 @@ export const routes: Routes = [
         path: 'instellingen/integraties',
         loadChildren: () => import('./integrations/integrations.routes'),
       },
+      {
+        path: 'instellingen',
+        loadChildren: () => import('./account/account.routes').then((m) => m.settingsRoutes),
+      },
       { path: 'filmavond', loadChildren: () => import('./movienight/movienight.routes') },
       { path: 'admin', loadChildren: () => import('./admin/admin.routes') },
       {
         path: 'account',
         loadChildren: () => import('./account/account.routes').then((m) => m.accountRoutes),
       },
+      { path: 'groep', loadChildren: groups },
       // nav items from the prototype that no feature owns yet
       { path: 'openstaand', title: 'nav.outstanding', loadComponent: placeholder },
       { path: 'ontdek', title: 'nav.discover', loadComponent: placeholder },
       { path: 'kalender', title: 'nav.calendar', loadComponent: placeholder },
       { path: 'zoeken', title: 'nav.search', loadComponent: placeholder },
-      {
-        path: 'over',
-        title: 'nav.about',
-        loadComponent: () => import('./system/about-page').then((m) => m.AboutPage),
-      },
+      { path: 'over', title: 'nav.about', loadComponent: about },
       {
         path: FORBIDDEN_PATH.slice(1),
         title: 'nav.forbidden',
         loadComponent: () => import('./system/forbidden-page').then((m) => m.ForbiddenPage),
-      },
-      {
-        path: SESSION_EXPIRED_PATH.slice(1),
-        title: 'nav.sessionExpired',
-        loadComponent: () =>
-          import('./system/session-expired-page').then((m) => m.SessionExpiredPage),
       },
       {
         path: '**',
@@ -74,4 +75,19 @@ export const routes: Routes = [
       },
     ],
   },
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'nav.welcome',
+    loadComponent: () => import('./home/landing-page').then((m) => m.LandingPage),
+  },
+  {
+    path: '',
+    component: PublicLayout,
+    children: [
+      { path: 'groep', loadChildren: groups },
+      { path: 'over', title: 'nav.about', loadComponent: about },
+    ],
+  },
+  { path: '**', canActivate: [requireLogin], children: [] },
 ];

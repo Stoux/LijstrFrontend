@@ -1,29 +1,35 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  lucideArrowLeft,
   lucideGlobe,
   lucideInfo,
   lucideMoon,
   lucideServer,
+  lucideSettings,
   lucideShield,
   lucideSun,
   lucideUser,
 } from '@ng-icons/lucide';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { Auth } from '../core/auth/auth';
 import { LANGS, Language } from '../core/i18n/i18n';
 import { Theme } from '../core/theme/theme';
+import { Avatar } from '../shared/ui/avatar';
 
 @Component({
   selector: 'app-user-menu',
-  imports: [RouterLink, NgIcon, TranslocoPipe, HlmDropdownMenuImports],
+  imports: [RouterLink, NgIcon, TranslocoPipe, HlmDropdownMenuImports, Avatar],
   providers: [
     provideIcons({
+      lucideArrowLeft,
       lucideGlobe,
       lucideInfo,
       lucideMoon,
       lucideServer,
+      lucideSettings,
       lucideShield,
       lucideSun,
       lucideUser,
@@ -31,63 +37,94 @@ import { Theme } from '../core/theme/theme';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button
-      type="button"
-      class="bg-secondary text-muted-foreground hover:text-foreground grid size-8 place-items-center rounded-full"
-      [hlmDropdownMenuTrigger]="menu"
-      [side]="side()"
-      align="start"
-      [attr.aria-label]="'shell.userMenu' | transloco"
-      data-testid="user-menu"
-    >
-      <ng-icon name="lucideUser" size="18" />
-    </button>
+    @if (auth.me(); as me) {
+      <button
+        type="button"
+        class="grid place-items-center rounded-full"
+        [hlmDropdownMenuTrigger]="menu"
+        [side]="side()"
+        align="start"
+        [attr.aria-label]="'shell.userMenu' | transloco"
+        data-testid="user-menu"
+      >
+        <app-avatar [initials]="me.initials" [seed]="me.id" [size]="30" />
+      </button>
 
-    <ng-template #menu>
-      <hlm-dropdown-menu class="w-56">
-        <a hlmDropdownMenuItem routerLink="/account">
-          <ng-icon name="lucideUser" />{{ 'nav.account' | transloco }}
-        </a>
-        <a hlmDropdownMenuItem routerLink="/instellingen/integraties">
-          <ng-icon name="lucideServer" />{{ 'nav.integrations' | transloco }}
-        </a>
-        <a hlmDropdownMenuItem routerLink="/admin">
-          <ng-icon name="lucideShield" />{{ 'nav.admin' | transloco }}
-        </a>
-        <a hlmDropdownMenuItem routerLink="/over">
-          <ng-icon name="lucideInfo" />{{ 'nav.about' | transloco }}
-        </a>
-        <hlm-dropdown-menu-separator />
-        <div class="flex items-center gap-2 px-2 py-1.5 text-sm">
-          <ng-icon name="lucideGlobe" class="text-muted-foreground" />
-          <span class="flex-1">{{ 'shell.language' | transloco }}</span>
-          @for (lang of langs; track lang) {
-            <button
-              type="button"
-              class="chip"
-              [class.chip-on]="language.current() === lang"
-              [attr.aria-pressed]="language.current() === lang"
-              (click)="language.set(lang)"
-            >
-              {{ lang }}
-            </button>
+      <ng-template #menu>
+        <hlm-dropdown-menu class="w-56">
+          <div class="px-2 py-2">
+            <div class="font-semibold">{{ me.displayName }}</div>
+            <div class="text-muted-foreground text-xs">
+              &#64;{{ me.username }}{{ auth.can('admin') ? ' · admin' : '' }}
+            </div>
+          </div>
+          <hlm-dropdown-menu-separator />
+          <a hlmDropdownMenuItem routerLink="/account">
+            <ng-icon name="lucideUser" />{{ 'shell.profile' | transloco }}
+          </a>
+          <a hlmDropdownMenuItem routerLink="/instellingen">
+            <ng-icon name="lucideSettings" />{{ 'nav.settings' | transloco }}
+          </a>
+          @if (auth.can('integrations')) {
+            <a hlmDropdownMenuItem routerLink="/instellingen/integraties">
+              <ng-icon name="lucideServer" />{{ 'nav.integrations' | transloco }}
+            </a>
           }
-        </div>
-        <button hlmDropdownMenuItem type="button" (triggered)="theme.toggle()">
-          @if (theme.mode() === 'dark') {
-            <ng-icon name="lucideSun" />{{ 'shell.lightMode' | transloco }}
-          } @else {
-            <ng-icon name="lucideMoon" />{{ 'shell.darkMode' | transloco }}
+          @if (auth.can('admin')) {
+            <a hlmDropdownMenuItem routerLink="/admin">
+              <ng-icon name="lucideShield" />{{ 'nav.admin' | transloco }}
+            </a>
           }
-        </button>
-      </hlm-dropdown-menu>
-    </ng-template>
+          <a hlmDropdownMenuItem routerLink="/over">
+            <ng-icon name="lucideInfo" />{{ 'nav.about' | transloco }}
+          </a>
+          <hlm-dropdown-menu-separator />
+          <div class="flex items-center gap-2 px-2 py-1.5 text-sm">
+            <ng-icon name="lucideGlobe" class="text-muted-foreground" />
+            <span class="flex-1">{{ 'shell.language' | transloco }}</span>
+            @for (lang of langs; track lang) {
+              <button
+                type="button"
+                class="chip"
+                [class.chip-on]="language.current() === lang"
+                [attr.aria-pressed]="language.current() === lang"
+                (click)="auth.setLanguage(lang)"
+              >
+                {{ lang }}
+              </button>
+            }
+          </div>
+          <button hlmDropdownMenuItem type="button" (triggered)="theme.toggle()">
+            @if (theme.mode() === 'dark') {
+              <ng-icon name="lucideSun" />{{ 'shell.lightMode' | transloco }}
+            } @else {
+              <ng-icon name="lucideMoon" />{{ 'shell.darkMode' | transloco }}
+            }
+          </button>
+          <button
+            hlmDropdownMenuItem
+            type="button"
+            class="text-muted-foreground"
+            (triggered)="logout()"
+          >
+            <ng-icon name="lucideArrowLeft" />{{ 'shell.logout' | transloco }}
+          </button>
+        </hlm-dropdown-menu>
+      </ng-template>
+    }
   `,
 })
 export class UserMenu {
+  private readonly router = inject(Router);
   readonly side = input<'top' | 'bottom'>('bottom');
 
+  protected readonly auth = inject(Auth);
   protected readonly langs = LANGS;
   protected readonly language = inject(Language);
   protected readonly theme = inject(Theme);
+
+  protected async logout(): Promise<void> {
+    await this.auth.logout();
+    await this.router.navigateByUrl('/');
+  }
 }

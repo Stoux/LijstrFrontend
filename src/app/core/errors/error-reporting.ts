@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ErrorHandler,
   type EnvironmentProviders,
@@ -5,6 +6,7 @@ import {
   inject,
   makeEnvironmentProviders,
 } from '@angular/core';
+import { SessionAbandoned } from '../auth/session-recovery';
 
 type SentryModule = typeof import('@sentry/angular');
 
@@ -32,11 +34,22 @@ export class ErrorReporter {
   }
 }
 
+/**
+ * Failed API calls were already toasted and reported by the HTTP interceptor, and a logged-out
+ * session is the user's choice; when a caller doesn't catch them they end up here once more.
+ */
+function alreadyHandled(error: unknown): boolean {
+  return error instanceof HttpErrorResponse || error instanceof SessionAbandoned;
+}
+
 @Injectable()
-class ReportingErrorHandler extends ErrorHandler {
+export class ReportingErrorHandler extends ErrorHandler {
   private readonly reporter = inject(ErrorReporter);
 
   override handleError(error: unknown): void {
+    if (alreadyHandled(error)) {
+      return;
+    }
     super.handleError(error);
     this.reporter.report(error);
   }

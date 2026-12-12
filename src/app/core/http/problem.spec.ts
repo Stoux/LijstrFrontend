@@ -1,5 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { errorCodeOf, fieldErrorsOf, problemOf } from './problem';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { form } from '@angular/forms/signals';
+import { errorCodeOf, fieldErrorsOf, problemOf, submitErrors } from './problem';
 
 const response = (status: number, error: unknown) => new HttpErrorResponse({ status, error });
 
@@ -31,5 +34,41 @@ describe('problem helpers', () => {
       email: [fieldErrors[2]],
     });
     expect(fieldErrorsOf(response(404, { status: 404, errorCode: 'not_found' }))).toBeNull();
+  });
+
+  describe('submitErrors', () => {
+    const makeForm = () =>
+      TestBed.runInInjectionContext(() => form(signal({ username: '', email: '' })));
+
+    it('puts field errors on their field', () => {
+      const f = makeForm();
+      const errors = submitErrors(
+        response(400, {
+          errorCode: 'validation_failed',
+          fieldErrors: [{ field: 'username', code: 'too_short', message: 'Too short' }],
+        }),
+        f,
+      );
+
+      expect(errors).toEqual([{ kind: 'too_short', message: 'Too short', fieldTree: f.username }]);
+    });
+
+    it('puts a mapped code on its field and any other code on the form', () => {
+      const f = makeForm();
+
+      expect(
+        submitErrors(response(409, { errorCode: 'email_taken' }), f, { email_taken: f.email }),
+      ).toEqual([{ kind: 'email_taken', fieldTree: f.email }]);
+      expect(submitErrors(response(401, { errorCode: 'invalid_credentials' }), f)).toEqual([
+        { kind: 'invalid_credentials', fieldTree: f },
+      ]);
+    });
+
+    it('adds nothing for failures the interceptor already toasted, and rethrows bugs', () => {
+      const f = makeForm();
+
+      expect(submitErrors(response(502, '<html></html>'), f)).toEqual([]);
+      expect(() => submitErrors(new TypeError('bug'), f)).toThrow(TypeError);
+    });
   });
 });

@@ -1,4 +1,8 @@
 {
-  "title": "Group",
-  "intro": "A group's public page."
+  "public": "Public group",
+  "group": "Group",
+  "readOnly": "The same lists as inside Lijstr, read-only: no private items, no members-only comments. Not in search engines (noindex).",
+  "notFound": "This group doesn't exist",
+  "notFoundText": "Or it's private. We won't say which.",
+  "toLanding": "To the front page"
 }

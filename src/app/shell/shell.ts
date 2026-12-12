@@ -1,26 +1,17 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBell, lucideMenu, lucideSearch } from '@ng-icons/lucide';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { Auth } from '../core/auth/auth';
 import { Wordmark } from '../shared/ui/wordmark';
-import { AppVersion } from './app-version';
 import { bottomTabs, navIcons, sidebarNav } from './nav';
 import { UserMenu } from './user-menu';
 
 /** App shell from the prototype: sidebar on desktop, sticky header + bottom tabs on mobile. */
 @Component({
   selector: 'app-shell',
-  imports: [
-    RouterOutlet,
-    RouterLink,
-    RouterLinkActive,
-    NgIcon,
-    TranslocoPipe,
-    Wordmark,
-    AppVersion,
-    UserMenu,
-  ],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgIcon, TranslocoPipe, Wordmark, UserMenu],
   providers: [provideIcons({ ...navIcons, lucideBell, lucideMenu, lucideSearch })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -85,7 +76,7 @@ import { UserMenu } from './user-menu';
         <div class="mt-auto flex items-center gap-2 border-t px-2 pt-3">
           <app-user-menu side="top" />
           @if (!collapsed()) {
-            <app-version class="text-faint flex-1 truncate text-xs" />
+            <span class="flex-1 truncate text-sm font-medium">{{ auth.me()?.displayName }}</span>
             <a
               routerLink="/inbox"
               class="text-muted-foreground hover:bg-secondary grid size-9 place-items-center rounded-ui"
@@ -141,6 +132,7 @@ import { UserMenu } from './user-menu';
   `,
 })
 export class Shell {
+  protected readonly auth = inject(Auth);
   protected readonly collapsed = signal(false);
   protected readonly sidebarNav = sidebarNav;
   protected readonly bottomTabs = bottomTabs;

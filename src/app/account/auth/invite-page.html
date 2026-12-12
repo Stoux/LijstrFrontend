@@ -1,0 +1,151 @@
+<ng-container *transloco="let t; prefix: 'account.invite'">
+  @if (invite.isLoading()) {
+    <div class="mt-8 space-y-4" aria-busy="true">
+      <div class="skeleton h-14"></div>
+      <div class="skeleton h-9 w-1/2"></div>
+      <div class="skeleton h-24"></div>
+    </div>
+  } @else if (invalidReason(); as reason) {
+    <div class="mt-8 space-y-3" data-testid="invite-invalid">
+      <div class="text-4xl" aria-hidden="true">⌛</div>
+      <h1 class="h-display text-3xl">{{ t('invalid.' + reason + '.title') }}</h1>
+      <p class="text-muted-foreground text-sm">{{ t('invalid.' + reason + '.text') }}</p>
+      @if (reason === 'used') {
+        <a hlmBtn class="w-full" routerLink="/login">{{ t('toLogin') }}</a>
+      }
+      <a hlmBtn variant="secondary" class="w-full" routerLink="/">{{ t('toLanding') }}</a>
+    </div>
+  } @else if (info(); as info) {
+    @if (step() !== 'passkey') {
+      <div class="card mt-8 p-3 text-sm" data-testid="invite-card">
+        @if (info.group) {
+          {{ t('invitedTo') }} <b>{{ info.group.name }}</b>
+        } @else {
+          {{ t('invitedToLijstr') }}
+        }
+      </div>
+    }
+
+    @if (step() === 'passkey') {
+      <div class="mt-8 space-y-4" data-testid="passkey-prompt">
+        <h1 class="h-display text-3xl">{{ t('passkey.title') }}</h1>
+        <p class="text-muted-foreground text-sm">{{ t('passkey.text') }}</p>
+        <button
+          hlmBtn
+          size="lg"
+          type="button"
+          class="w-full"
+          [disabled]="passkeyAdding()"
+          (click)="addPasskey(t('passkey.defaultName'))"
+        >
+          <ng-icon name="lucideLock" size="14" />{{ t('passkey.add') }}
+        </button>
+        <button hlmBtn variant="secondary" type="button" class="w-full" (click)="skipPasskey()">
+          {{ t('passkey.later') }}
+        </button>
+      </div>
+    } @else if (auth.me(); as me) {
+      <div class="mt-4 space-y-4">
+        <h1 class="h-display text-3xl">{{ t('joinTitle') }}</h1>
+        <p class="text-muted-foreground text-sm">{{ t('joinText') }}</p>
+        <button hlmBtn size="lg" type="button" class="w-full" (click)="join()">
+          {{ t('joinAs', { name: me.displayName }) }}
+        </button>
+        <button
+          type="button"
+          class="text-muted-foreground block w-full text-center text-sm"
+          (click)="logout()"
+        >
+          {{ t('notYou') }}
+        </button>
+      </div>
+    } @else if (step() === 'existing') {
+      <form [formRoot]="existingForm" class="mt-4 space-y-4">
+        <h1 class="h-display text-3xl">{{ t('joinTitle') }}</h1>
+        <p class="text-muted-foreground text-sm">{{ t('joinText') }}</p>
+        <app-form-error [state]="existingForm()" />
+        @if (passkey.failed()) {
+          <div class="card text-bad p-3 text-sm" role="alert">{{ t('passkeyFailed') }}</div>
+        }
+        <label class="block">
+          <span class="label">{{ t('login') }}</span>
+          <input class="input mt-1" [formField]="existingForm.login" autocomplete="username" />
+          <app-field-errors [state]="existingForm.login()" />
+        </label>
+        <label class="block">
+          <span class="label">{{ t('password') }}</span>
+          <app-password-input [field]="existingForm.password" />
+          <app-field-errors [state]="existingForm.password()" />
+        </label>
+        <button
+          hlmBtn
+          size="lg"
+          class="w-full"
+          type="submit"
+          [disabled]="existingForm().submitting()"
+        >
+          {{ t('joinSubmit') }}
+        </button>
+        @if (passkey.supported) {
+          <button
+            hlmBtn
+            variant="secondary"
+            type="button"
+            class="w-full"
+            [disabled]="passkey.busy()"
+            (click)="joinWithPasskey()"
+          >
+            <ng-icon name="lucideLock" size="14" />{{ t('withPasskey') }}
+          </button>
+        }
+        <button
+          type="button"
+          class="text-muted-foreground block w-full text-center text-sm"
+          (click)="step.set('new')"
+        >
+          {{ t('newAccount') }}
+        </button>
+      </form>
+    } @else {
+      <form [formRoot]="newForm" class="mt-4 space-y-4">
+        <h1 class="h-display text-3xl">{{ t('welcome') }}</h1>
+        <p class="text-muted-foreground text-sm">{{ t('welcomeText') }}</p>
+        <app-form-error [state]="newForm()" />
+        <label class="block">
+          <span class="label">{{ t('username') }}</span>
+          <input class="input mt-1" [formField]="newForm.username" autocomplete="username" />
+          <app-field-errors [state]="newForm.username()" />
+        </label>
+        <label class="block">
+          <span class="label">{{ t('displayName') }}</span>
+          <input class="input mt-1" [formField]="newForm.displayName" autocomplete="name" />
+          <app-field-errors [state]="newForm.displayName()" />
+        </label>
+        <label class="block">
+          <span class="label">{{ t('email') }} <span class="text-primary">*</span></span>
+          <input class="input mt-1" type="email" [formField]="newForm.email" autocomplete="email" />
+          <span class="text-muted-foreground text-xs">{{ t('emailHint') }}</span>
+          <app-field-errors [state]="newForm.email()" />
+        </label>
+        <label class="block">
+          <span class="label">{{ t('password') }}</span>
+          <app-password-input [field]="newForm.password" autocomplete="new-password" />
+          <app-field-errors [state]="newForm.password()" />
+        </label>
+        <button hlmBtn size="lg" class="w-full" type="submit" [disabled]="newForm().submitting()">
+          {{ t('create') }}
+        </button>
+        @if (passkey.supported) {
+          <p class="text-muted-foreground text-xs">{{ t('passkeyLater') }}</p>
+        }
+        <button
+          type="button"
+          class="link block w-full text-center text-sm"
+          (click)="step.set('existing')"
+        >
+          {{ t('haveAccountJoin') }}
+        </button>
+      </form>
+    }
+  }
+</ng-container>
