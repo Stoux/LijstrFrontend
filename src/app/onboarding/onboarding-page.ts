@@ -6,6 +6,7 @@ import {
   inject,
   input,
   linkedSignal,
+  resource,
   signal,
   untracked,
 } from '@angular/core';
@@ -14,8 +15,12 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePin } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { Api } from '../core/api/api';
+import { myStats } from '../core/api/fn/stats/my-stats';
 import { Auth } from '../core/auth/auth';
 import { CurrentGroup } from '../core/auth/current-group';
+import { apiContext } from '../core/http/api-context';
+import { valueOr } from '../core/resource';
 import { FilmStore } from '../films/data/film-store';
 import { A_NONE, F_REVIEW } from '../shared/data/member-ops';
 import { Avatar } from '../shared/ui/avatar';
@@ -90,13 +95,19 @@ const NEWS_ICON: Record<string, string> = { series: '📺', seen: '✓', feed: '
             <h1 class="h-display mt-1 text-4xl lg:text-5xl">{{ t('welcome.title') }}</h1>
             <div class="card mt-5 flex flex-wrap gap-6 p-4">
               <div>
-                <div class="h-display num text-3xl">{{ mine().scored }}</div>
+                <div class="h-display num text-3xl" data-testid="onb-scored">{{ scoredAll() }}</div>
                 <div class="text-muted-foreground text-xs">{{ t('welcome.scored') }}</div>
               </div>
               <div>
                 <div class="h-display num text-3xl">{{ mine().reviews }}</div>
                 <div class="text-muted-foreground text-xs">{{ t('welcome.reviews') }}</div>
               </div>
+              @if (years(); as y) {
+                <div>
+                  <div class="h-display num text-3xl" data-testid="onb-years">{{ y }}</div>
+                  <div class="text-muted-foreground text-xs">{{ t('welcome.years') }}</div>
+                </div>
+              }
               <div class="text-muted-foreground -mt-3 basis-full text-sm">
                 {{ t('welcome.kept') }}
               </div>
@@ -208,6 +219,7 @@ export class OnboardingPage {
 
   private readonly auth = inject(Auth);
   private readonly state = inject(OnboardingState);
+  private readonly api = inject(Api);
   protected readonly store = inject(FilmStore);
   private readonly group = inject(CurrentGroup);
 
@@ -233,10 +245,23 @@ export class OnboardingPage {
     return { scored, reviews, outstanding };
   });
 
+  /** The account says which flow (backend `Me.onboarding`); else the invite link, else a guess. */
   protected readonly flow = computed<'new' | 'existing'>(() => {
+    const status = this.state.status();
+    if (status === 'new' || status === 'existing') return status;
     if (this.wie() === 'nieuw') return 'new';
     return this.mine().scored > 0 ? 'existing' : 'new';
   });
+
+  /** All-time stats for the Welkom counts; the group list's numbers until they're in. */
+  private readonly stats = resource({
+    params: () => (this.flow() === 'existing' ? true : undefined),
+    loader: () => this.api.invoke(myStats, { period: 'all' }, apiContext({ quiet: true })),
+  });
+  protected readonly scoredAll = computed(
+    () => valueOr(this.stats, null)?.stats.kpis.filmsScored ?? this.mine().scored,
+  );
+  protected readonly years = this.state.years;
   protected readonly steps = computed(() => FLOWS[this.flow()]);
   protected readonly step = computed(
     () => this.steps()[Math.min(this.index(), this.steps().length - 1)],

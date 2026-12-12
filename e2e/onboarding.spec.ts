@@ -5,7 +5,8 @@ test('a new invitee picks reviewers, rates, sets a series and lands on the dashb
   api,
 }) => {
   test.slow();
-  await page.goto('/welkom?wie=nieuw');
+  api.onboarding('new');
+  await page.goto('/welkom');
   const onb = page.getByTestId('onboarding');
 
   // reviewers: pin Fleur, saved when moving on
@@ -45,16 +46,26 @@ test('a new invitee picks reviewers, rates, sets a series and lands on the dashb
   await onb.getByRole('button', { name: 'Later' }).click();
 
   await expect(page.getByTestId('onb-done')).toBeVisible();
+  await expect.poll(() => api.requestsTo('POST', '/me/onboarding/done').length).toBe(1);
   await page.getByTestId('onb-home').click();
   await expect(page).toHaveURL('/');
   await expect(page.getByTestId('welcome-nudge')).toHaveCount(0);
 });
 
-test('someone from the old Lijstr gets the welcome back flow', async ({ page }) => {
+test('without the account field, the invite link picks the new flow', async ({ page, api }) => {
+  api.me = { ...api.me!, onboarding: undefined } as typeof api.me;
+  await page.goto('/welkom?wie=nieuw');
+  await expect(page.getByTestId('onb-reviewers')).toBeVisible();
+});
+
+test('someone from the old Lijstr gets the welcome back flow', async ({ page, api }) => {
   await page.goto('/welkom');
   const welcome = page.getByTestId('onb-welcome');
   await expect(welcome).toContainText('Dit is de nieuwe Lijstr');
   await expect(welcome).toContainText('films met cijfer');
+  // all-time films with a score from /me/stats, years from memberSince
+  await expect.poll(() => api.requestsTo('GET', '/me/stats').at(-1)?.query['period']).toBe('all');
+  await expect(page.getByTestId('onb-years')).toHaveText(/^1[2-9]$/);
   await page.getByRole('button', { name: 'Verder' }).click();
   await expect(page.getByTestId('onb-series')).toBeVisible();
   await page.getByRole('button', { name: 'Terug' }).click();
@@ -69,6 +80,13 @@ test('skipping ends the steps; the dashboard stops nudging', async ({ page }) =>
   await page.getByRole('button', { name: 'Overslaan' }).click();
   await expect(page.getByTestId('onb-done')).toBeVisible();
   await page.getByTestId('onb-home').click();
+  await expect(page.getByTestId('welcome-nudge')).toHaveCount(0);
+});
+
+test('an account that finished elsewhere gets no nudge', async ({ page, api }) => {
+  api.onboarding('done');
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: /^Hoi / })).toBeVisible();
   await expect(page.getByTestId('welcome-nudge')).toHaveCount(0);
 });
 

@@ -266,7 +266,16 @@ export class MockApi {
       groups: user.groups,
       hasPassword: !this.passkeyOnly,
       passkeyCount: this.passkeys.length,
-    };
+      // backend adds these after its M5 build (not in the OpenAPI yet)
+      onboarding: 'existing',
+      memberSince: '2014-03-01T00:00:00Z',
+    } as Me;
+  }
+
+  /** Sets `Me.onboarding` for the logged-in user (before `page.goto`). */
+  onboarding(status: 'new' | 'existing' | 'done'): this {
+    if (this.me) this.me = { ...this.me, onboarding: status } as Me;
+    return this;
   }
 
   loginAs(username: string | null): this {
@@ -442,6 +451,12 @@ export class MockApi {
       });
       return { id: this.feedback.length };
     }
+    if (path === '/me/onboarding/done' && method === 'POST') {
+      const missing = needMe();
+      if (missing) return missing;
+      this.onboarding('done');
+      return undefined;
+    }
     if (path === '/me' && method === 'GET') return needMe() ?? this.me;
     if (path === '/me' && method === 'PATCH') {
       if (!this.me) return fail(401, 'unauthenticated');
@@ -513,6 +528,8 @@ export class MockApi {
       user.email = String(body['email']);
       this.users.push(user);
       this.me = this.toMe(user);
+      // a brand-new account
+      this.onboarding('new');
       return this.me;
     }
 
