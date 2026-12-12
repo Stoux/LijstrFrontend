@@ -1,5 +1,6 @@
 import type { Routes } from '@angular/router';
 import { FORBIDDEN_PATH, loggedIn, requireLogin } from './core/auth/guards';
+import { devRoutes } from './dev/dev.routes';
 import { PublicLayout } from './shell/public-layout';
 import { Shell } from './shell/shell';
 
@@ -63,6 +64,7 @@ export const routes: Routes = [
       { path: 'kalender', title: 'nav.calendar', loadComponent: placeholder },
       { path: 'zoeken', title: 'nav.search', loadComponent: placeholder },
       { path: 'over', title: 'nav.about', loadComponent: about },
+      ...devRoutes,
       {
         path: FORBIDDEN_PATH.slice(1),
         title: 'nav.forbidden',

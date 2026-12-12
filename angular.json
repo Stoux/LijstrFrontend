@@ -50,7 +50,16 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/app/dev/dev.routes.ts",
+                  "with": "src/app/dev/dev.routes.prod.ts"
+                }
+              ]
+            },
+            "perf": {
+              "outputHashing": "none"
             },
             "development": {
               "optimization": false,
@@ -69,6 +78,9 @@
           "configurations": {
             "production": {
               "buildTarget": "lijstr-web:build:production"
+            },
+            "perf": {
+              "buildTarget": "lijstr-web:build:perf"
             },
             "development": {
               "buildTarget": "lijstr-web:build:development"
