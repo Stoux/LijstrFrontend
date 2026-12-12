@@ -55,7 +55,9 @@ test('forgot password always says to check the mail', async ({ page, api }) => {
   api.loginAs(null);
   await page.goto('/login');
   await page.getByRole('link', { name: 'Wachtwoord vergeten?' }).click();
-  await page.getByLabel('E-mail').fill('niemand@voorbeeld.nl');
+  // the login page's "Gebruikersnaam of e-mail" would match a loose label too
+  await expect(page.getByRole('heading', { name: 'Wachtwoord vergeten' })).toBeVisible();
+  await page.getByLabel('E-mail', { exact: true }).fill('niemand@voorbeeld.nl');
   await page.getByRole('button', { name: 'Stuur link' }).click();
 
   await expect(page.getByRole('heading', { name: 'Check je mail' })).toBeVisible();
