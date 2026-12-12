@@ -1,6 +1,18 @@
 {
   "title": "Series",
   "intro": "Series, seizoenen en wie waar is.",
+  "profile": {
+    "title": "Series",
+    "tile": {
+      "shows": "Series",
+      "episodes": "Afleveringen",
+      "finished": "Uitgekeken",
+      "avg": "Gem. cijfer"
+    },
+    "watching": "Nu aan het kijken",
+    "none": "Nog geen series.",
+    "more": "Toon meer ({{ n }})"
+  },
   "upNext": {
     "title": "Up next",
     "all": "Alles",

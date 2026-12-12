@@ -1,6 +1,18 @@
 {
   "title": "Series",
   "intro": "Series, seasons and who is where.",
+  "profile": {
+    "title": "Series",
+    "tile": {
+      "shows": "Series",
+      "episodes": "Episodes",
+      "finished": "Finished",
+      "avg": "Avg. score"
+    },
+    "watching": "Watching now",
+    "none": "No series yet.",
+    "more": "Show more ({{ n }})"
+  },
   "upNext": {
     "title": "Up next",
     "all": "All",

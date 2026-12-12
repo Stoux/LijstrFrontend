@@ -16,6 +16,7 @@ import { Auth } from '../../core/auth/auth';
 import { CurrentGroup } from '../../core/auth/current-group';
 import { Avatar } from '../../shared/ui/avatar';
 import { FilmStore } from '../data/film-store';
+import { ProfileShows } from '../../series/profile/profile-shows';
 import { ProfileFilms } from './profile-films';
 
 /**
@@ -24,7 +25,15 @@ import { ProfileFilms } from './profile-films';
  */
 @Component({
   selector: 'app-profile-page',
-  imports: [RouterLink, NgIcon, TranslocoDirective, HlmButtonImports, Avatar, ProfileFilms],
+  imports: [
+    RouterLink,
+    NgIcon,
+    TranslocoDirective,
+    HlmButtonImports,
+    Avatar,
+    ProfileFilms,
+    ProfileShows,
+  ],
   providers: [provideIcons({ lucideSettings })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -53,6 +62,7 @@ import { ProfileFilms } from './profile-films';
           }
         </header>
         <app-profile-films class="mt-4" [username]="w.username" [self]="self()" />
+        <app-profile-shows class="mt-8" [username]="w.username" />
       }
     </div>
   `,

@@ -5,6 +5,8 @@ import type {
   CheckinResult,
   Ep,
   EpisodeGroup,
+  ProfileShowsView,
+  SeriesOp,
   SeriesSnapshot,
   ShowCard,
   ShowComment,
@@ -46,6 +48,34 @@ export class SeriesMock {
   comments: ShowComment[] = [];
   private watchId = 100;
   icalUrl: string | null = null;
+
+  /** Every show someone started, last watched first, with their list op. */
+  private profile(userId: number): ProfileShowsView {
+    const shows = this.snapshot.rows
+      .map((row) => ({ row, op: row.ops.find((o) => o.u === userId) }))
+      .filter((x) => x.op && x.op.seen > 0)
+      .sort((a, b) => String(b.op?.d).localeCompare(String(a.op?.d)))
+      .map(({ row, op }) => ({
+        id: row.id,
+        title: row.title,
+        year: row.year,
+        poster: null,
+        op: op as SeriesOp,
+      }));
+    const scored = shows.filter((s) => s.op.s != null).map((s) => s.op.s as number);
+    return {
+      stats: {
+        shows: shows.length,
+        watching: shows.filter((s) => s.op.st === 'watching').length,
+        finished: shows.filter((s) => s.op.tier === 'done').length,
+        episodes: shows.reduce((n, s) => n + s.op.seen, 0),
+        avg: scored.length
+          ? Math.round((10 * scored.reduce((a, b) => a + b, 0)) / scored.length) / 10
+          : null,
+      },
+      shows,
+    };
+  }
 
   /** Watching shows (and runs), first unseen episode, last watched first; the first 8. */
   private upNext(viewerId: number): UpNextItem[] {
@@ -172,6 +202,10 @@ export class SeriesMock {
       return result;
     }
     if (method === 'DELETE' && /^\/watches\/\d+$/.test(path)) return undefined;
+    if (method === 'GET' && (m = path.match(/^\/users\/([^/]+)\/shows$/))) {
+      const user = this.people.find((p) => p.username === decodeURIComponent(m?.[1] ?? ''));
+      return user ? this.profile(user.id) : NOT_SERIES;
+    }
     if (method === 'GET' && path === '/me/up-next' && me) {
       return this.upNext(me.id);
     }
