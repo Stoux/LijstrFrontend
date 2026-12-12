@@ -1,18 +1,6 @@
 {
   "title": "Series",
   "intro": "Series, seasons and who is where.",
-  "profile": {
-    "title": "Series",
-    "tile": {
-      "shows": "Series",
-      "episodes": "Episodes",
-      "finished": "Finished",
-      "avg": "Avg. score"
-    },
-    "watching": "Watching now",
-    "none": "No series yet.",
-    "more": "Show more ({{ n }})"
-  },
   "upNext": {
     "title": "Up next",
     "all": "All",
@@ -171,6 +159,7 @@
     "clear": "Clear",
     "rate": "Rate",
     "changeScore": "Change score",
+    "withReview": "Score with a review →",
     "scoreChip": "score",
     "scoreFor": "Score for {{ code }}",
     "seasonScore": "Score for season {{ n }}",
@@ -337,6 +326,8 @@
       "done": "Finished 🏁",
       "firstTimeDone": "First time: finished 🏁",
       "whatDidYouThink": "What did you think?",
+      "rate": "Rate",
+      "whyStopped": "Score so far and why you stopped →",
       "calculatedFrom": "Calculated from your seasons: {{ s }}. Your own score overrides it.",
       "nothingToCalculate": "No season scores yet, so nothing to calculate.",
       "rewatch": "Watch again",

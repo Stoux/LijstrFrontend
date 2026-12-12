@@ -16,8 +16,11 @@ import { lucideEye, lucideUsers } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { Api } from '../../core/api/api';
+import { getShow } from '../../core/api/fn/series/get-show';
+import { logShow } from '../../core/api/fn/series/log-show';
 import { getTitle } from '../../core/api/fn/titles/get-title';
-import type { LogMode, LogRequest, WatchRequest } from '../../core/api/models';
+import type { LogMode, LogRequest, ShowLogRequest, WatchRequest } from '../../core/api/models';
+import { Auth } from '../../core/auth/auth';
 import { CurrentGroup } from '../../core/auth/current-group';
 import { Language } from '../../core/i18n/i18n';
 import { valueOr } from '../../core/resource';
@@ -28,6 +31,7 @@ import { ScoreBadge } from '../ui/score-badge';
 import { ScoreInput } from '../ui/score-input';
 import { ShortDatePipe } from '../ui/short-date.pipe';
 import { TMDB } from '../ui/tmdb';
+import { type LogData, filmLogData, optionalNumber, showLogData } from './log-data';
 
 export type When = 'now' | 'date' | 'undated';
 /** Stored as `whereKind`; labels live in i18n. */
@@ -39,10 +43,12 @@ function todayIso(): string {
 }
 
 /**
- * The shared log / rate flow (`kind` from the route data, films now, series next): score with the
- * watch line on top, then an optional review. Rated before: "Aanpassen" (same viewing, overwrite)
- * or "Opnieuw gezien" (new version, the old one goes to Eerder beoordeeld), and "Ongewijzigd"
- * keeps your score for a rewatch. Needs `logScope` in the route's providers.
+ * The shared log / rate flow (`kind` from the route data): score with the watch line on top, then
+ * an optional review. Rated before: "Aanpassen" (same viewing, overwrite) or "Opnieuw gezien" (new
+ * version, the old one goes to Eerder beoordeeld), and "Ongewijzigd" keeps your score for a
+ * rewatch. Series have no watch line (watches come per episode) and rate the whole series, one
+ * season (`?s=N`) or "cijfer tot nu" when stopping (`?stop=1`). Needs `logScope` in the route's
+ * providers.
  */
 @Component({
   selector: 'app-log-page',
@@ -66,21 +72,41 @@ export class LogPage {
   readonly kind = input<TitleKind>('movie');
   /** `?modus=nieuw` from "Opnieuw gezien" links. */
   readonly modus = input<string>();
+  /** Series: `?s=N` rates one season, without it the whole series. */
+  readonly s = input<number | undefined, unknown>(undefined, { transform: optionalNumber });
+  /** Series: `?stop=1` is "Wil stoppen": a score so far and why, then your status is stopped. */
+  readonly stop = input(false, { transform: (v: unknown) => !!v && v !== '0' });
 
   private readonly api = inject(Api);
   private readonly writes = inject(TitleWrites);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly group = inject(CurrentGroup);
+  private readonly auth = inject(Auth);
   protected readonly lang = inject(Language).current;
   protected readonly tmdb = TMDB;
   protected readonly whereOptions = WHERE;
 
+  protected readonly isShow = computed(() => this.kind() === 'show');
   protected readonly detail = resource({
-    params: () => ({ id: this.id(), group: this.group.slug() ?? undefined }),
+    params: () =>
+      this.isShow() ? undefined : { id: this.id(), group: this.group.slug() ?? undefined },
     loader: ({ params }) => this.api.invoke(getTitle, params),
   });
-  protected readonly data = computed(() => valueOr(this.detail, null));
+  protected readonly showDetail = resource({
+    params: () =>
+      this.isShow() ? { id: this.id(), group: this.group.slug() ?? undefined } : undefined,
+    loader: ({ params }) => this.api.invoke(getShow, params),
+  });
+  /** Films, a series or one season, in one shape. */
+  protected readonly data = computed<LogData | null>(() => {
+    if (!this.isShow()) {
+      const d = valueOr(this.detail, null);
+      return d && filmLogData(d);
+    }
+    const d = valueOr(this.showDetail, null);
+    return d && showLogData(d, this.s() ?? null, this.auth.me()?.id ?? null);
+  });
   protected readonly meta = computed(() => this.data()?.title ?? null);
   protected readonly me = computed(() => this.data()?.me ?? null);
   protected readonly previous = computed(() => this.me()?.rating?.s ?? null);
@@ -89,7 +115,9 @@ export class LogPage {
   );
   protected readonly members = computed(() => (this.data()?.people ?? []).map((p) => p.user));
   protected readonly earlier = computed(() => this.me()?.earlier ?? []);
-  protected readonly watchCount = computed(() => this.me()?.watches.length ?? 0);
+  protected readonly watchCount = computed(() => this.data()?.watches ?? 0);
+  /** Series: the score from your seasons / episodes while you have no own one. */
+  protected readonly calculated = computed(() => this.data()?.calculated ?? null);
 
   /** Rated before: edit (same viewing) or new (rewatch / changed your mind). */
   protected readonly mode = linkedSignal<'edit' | 'new'>(() => {
@@ -116,7 +144,7 @@ export class LogPage {
 
   /** A watch goes with this log: always, except fixing the same viewing or "alleen van mening veranderd". */
   protected readonly logsWatch = computed(
-    () => !(this.rated() && this.mode() === 'edit') && !this.noWatch(),
+    () => !this.isShow() && !(this.rated() && this.mode() === 'edit') && !this.noWatch(),
   );
 
   protected watchLine(t: (key: string, params?: object) => string): string {
@@ -160,13 +188,45 @@ export class LogPage {
   }
 
   protected async finish(): Promise<void> {
-    const body = this.request();
     this.saving.set(true);
-    const result = await this.writes.log(this.id(), body, this.me());
-    this.saving.set(false);
-    if (result) {
-      this.leave();
+    try {
+      if (this.isShow()) {
+        await this.api.invoke(logShow, { id: this.id(), body: this.showRequest() });
+        this.leave();
+        return;
+      }
+      const previous = valueOr(this.detail, null)?.me ?? null;
+      const result = await this.writes.log(this.id(), this.request(), previous);
+      if (result) {
+        this.leave();
+      }
+    } finally {
+      this.saving.set(false);
     }
+  }
+
+  /**
+   * A series or season log: no watch (those come per episode). Nothing to say and not stopping:
+   * keep the rating as it is.
+   */
+  showRequest(): ShowLogRequest {
+    const reviewText = this.review().trim();
+    const season = this.s() ?? null;
+    const stop = this.stop();
+    if (this.score() === null && !reviewText && !this.rated()) {
+      return { mode: 'unchanged', season, stop };
+    }
+    return {
+      mode: this.rated() ? this.mode() : 'new',
+      rating: {
+        s: this.score(),
+        review: reviewText || null,
+        spoiler: this.spoiler(),
+        visibility: this.me()?.rating?.visibility ?? 'public',
+      },
+      season,
+      stop,
+    };
   }
 
   protected leave(): void {

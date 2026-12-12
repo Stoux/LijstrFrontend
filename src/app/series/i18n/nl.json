@@ -1,18 +1,6 @@
 {
   "title": "Series",
   "intro": "Series, seizoenen en wie waar is.",
-  "profile": {
-    "title": "Series",
-    "tile": {
-      "shows": "Series",
-      "episodes": "Afleveringen",
-      "finished": "Uitgekeken",
-      "avg": "Gem. cijfer"
-    },
-    "watching": "Nu aan het kijken",
-    "none": "Nog geen series.",
-    "more": "Toon meer ({{ n }})"
-  },
   "upNext": {
     "title": "Up next",
     "all": "Alles",
@@ -171,6 +159,7 @@
     "clear": "Wis",
     "rate": "Beoordelen",
     "changeScore": "Cijfer wijzigen",
+    "withReview": "Cijfer met review →",
     "scoreChip": "cijfer",
     "scoreFor": "Cijfer voor {{ code }}",
     "seasonScore": "Cijfer voor seizoen {{ n }}",
@@ -337,6 +326,8 @@
       "done": "Uitgekeken 🏁",
       "firstTimeDone": "Eerste keer: uitgekeken 🏁",
       "whatDidYouThink": "Wat vond je ervan?",
+      "rate": "Beoordelen",
+      "whyStopped": "Cijfer tot nu toe en waarom gestopt →",
       "calculatedFrom": "Berekend uit je seizoenen: {{ s }}. Zelf een cijfer geven overschrijft dat.",
       "nothingToCalculate": "Nog geen seizoenscijfers, dus niks te berekenen.",
       "rewatch": "Opnieuw kijken",

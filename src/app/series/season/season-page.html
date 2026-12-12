@@ -390,6 +390,13 @@
                     {{ t('moreDetails') }}
                   </button>
                 </div>
+                <a
+                  class="link mt-2 inline-block text-xs"
+                  [routerLink]="['/series', id(), 'loggen']"
+                  [queryParams]="{ s: n() }"
+                  data-testid="season-log"
+                  >{{ t('withReview') }}</a
+                >
               }
             </section>
           }

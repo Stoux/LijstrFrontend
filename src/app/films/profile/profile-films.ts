@@ -11,13 +11,23 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Api } from '../../core/api/api';
 import { getProfileFilms } from '../../core/api/fn/films/get-profile-films';
-import type { ProfileFilmsView, ProfileTitle } from '../../core/api/models';
+import { getProfileShows } from '../../core/api/fn/series/get-profile-shows';
+import type { ProfileFilmsView, ProfileShowsView } from '../../core/api/models';
+import { Auth } from '../../core/auth/auth';
 import { apiContext } from '../../core/http/api-context';
 import { Language } from '../../core/i18n/i18n';
 import { valueOr } from '../../core/resource';
 import { formatScore, scoreColor } from '../../shared/calc/scores';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 import { TMDB } from '../list/cells';
+import {
+  type ProfileItem,
+  type ProfileType,
+  byRecent,
+  filmItems,
+  meanScore,
+  showItems,
+} from './profile-items';
 
 export type ProfileTab = 'ratings' | 'reviews' | 'diary';
 export type ProfileFilter = 'all' | 'scored' | 'seen';
@@ -28,12 +38,22 @@ const PAGE = 60;
 interface DiaryMonth {
   key: string;
   label: string;
-  items: { at: string; partial: boolean; title: ProfileTitle | undefined; id: number }[];
+  items: { at: string; partial: boolean; title: ProfileItem | undefined; id: number }[];
+}
+
+interface Tile {
+  key: string;
+  value: string | number;
+  /** The "x met cijfer" line under Films. */
+  scored?: number;
+  color?: string | null;
 }
 
 /**
- * Someone's films: the numbers, then Cijfers (poster grid), Reviews and Dagboek. Shows only what
- * the viewer may see (the API filters); "% ingevuld" only comes for yourself and co-members.
+ * Someone's films and series (prototype profile.html): Alles / Films / Series, the numbers, then
+ * Cijfers (one poster grid), Reviews and Dagboek, with "Nu aan het kijken" and Recent on the side.
+ * Shows only what the viewer may see (the API filters); "% ingevuld" only for yourself and
+ * co-members. Series only when both of you have them.
  */
 @Component({
   selector: 'app-profile-films',
@@ -47,9 +67,11 @@ export class ProfileFilms {
   readonly self = input(false);
 
   private readonly api = inject(Api);
+  private readonly auth = inject(Auth);
   protected readonly lang = inject(Language).current;
   protected readonly tmdb = TMDB;
 
+  protected readonly type = signal<ProfileType>('all');
   protected readonly tab = signal<ProfileTab>('ratings');
   protected readonly filter = signal<ProfileFilter>('all');
   protected readonly sort = signal<ProfileSort>('recent');
@@ -60,22 +82,68 @@ export class ProfileFilms {
     loader: ({ params }) =>
       this.api.invoke(getProfileFilms, { username: params }, apiContext({ inline: ['not_found'] })),
   });
+  private readonly loadedShows = resource({
+    params: () => (this.auth.can('shows') ? this.username() : undefined),
+    loader: ({ params }) =>
+      this.api.invoke(getProfileShows, { username: params }, apiContext({ inline: ['not_found'] })),
+  });
   protected readonly data = computed(() => valueOr(this.loaded, null as ProfileFilmsView | null));
+  private readonly shows = computed(() =>
+    valueOr(this.loadedShows, null as ProfileShowsView | null),
+  );
   protected readonly stats = computed(() => this.data()?.stats ?? null);
   protected readonly notFound = computed(() => !!this.loaded.error());
+  /** The Alles / Films / Series chips: only when they watch series too. */
+  protected readonly hasShows = computed(() => (this.shows()?.shows.length ?? 0) > 0);
 
-  private readonly titles = computed(() => this.data()?.titles ?? []);
+  private readonly films = computed(() => filmItems(this.data()?.titles ?? []));
+  private readonly series = computed(() => showItems(this.shows()?.shows ?? []));
+  protected readonly items = computed(() => {
+    const type = this.hasShows() ? this.type() : 'movie';
+    return [...(type === 'show' ? [] : this.films()), ...(type === 'movie' ? [] : this.series())];
+  });
+
+  protected readonly tiles = computed<Tile[]>(() => {
+    const s = this.stats();
+    const sh = this.shows()?.stats;
+    if (!s) return [];
+    const avg = (v: number | null) => ({
+      value: v === null ? '–' : formatScore(v),
+      color: scoreColor(v),
+    });
+    const films: Tile = { key: 'seen', value: s.seen, scored: s.scored };
+    if (!this.hasShows() || !sh || this.type() === 'movie') {
+      return [
+        films,
+        { key: 'reviews', value: s.reviews },
+        { key: 'avg', ...avg(s.avg ?? null) },
+        { key: 'diary', value: this.data()?.diary.length ?? 0 },
+      ];
+    }
+    const episodes = { key: 'episodes', value: sh.episodes.toLocaleString(this.lang()) };
+    if (this.type() === 'show') {
+      return [
+        { key: 'shows', value: sh.shows },
+        episodes,
+        { key: 'finished', value: sh.finished },
+        { key: 'avg', ...avg(sh.avg ?? null) },
+      ];
+    }
+    return [
+      films,
+      { key: 'shows', value: sh.shows },
+      episodes,
+      { key: 'avg', ...avg(meanScore(this.items())) },
+    ];
+  });
+
   protected readonly grid = computed(() => {
     const filter = this.filter();
-    const list = this.titles().filter((x) =>
-      filter === 'scored'
-        ? x.s !== null && x.s !== undefined
-        : filter === 'seen'
-          ? x.a === 'yes'
-          : true,
+    const list = this.items().filter((x) =>
+      filter === 'scored' ? x.s !== null : filter === 'seen' ? x.seen : true,
     );
-    const by: Record<ProfileSort, (a: ProfileTitle, b: ProfileTitle) => number> = {
-      recent: (a, b) => (b.d ?? '').localeCompare(a.d ?? ''),
+    const by: Record<ProfileSort, (a: ProfileItem, b: ProfileItem) => number> = {
+      recent: byRecent,
       score: (a, b) => (b.s ?? -1) - (a.s ?? -1),
       title: (a, b) => a.title.localeCompare(b.title),
       year: (a, b) => (b.year ?? 0) - (a.year ?? 0),
@@ -84,13 +152,22 @@ export class ProfileFilms {
   });
   protected readonly page = computed(() => this.grid().slice(0, this.shown()));
   protected readonly reviews = computed(() =>
-    this.titles()
-      .filter((x) => x.r)
-      .sort((a, b) => (b.d ?? '').localeCompare(a.d ?? '')),
+    this.items()
+      .filter((x) => x.review)
+      .sort(byRecent),
   );
+  protected readonly watching = computed(() =>
+    this.series()
+      .filter((x) => x.watching)
+      .sort(byRecent)
+      .slice(0, 4),
+  );
+  protected readonly recent = computed(() => [...this.items()].sort(byRecent).slice(0, 5));
 
+  /** Film viewings per month; series episodes aren't in the profile API yet. */
   protected readonly diary = computed<DiaryMonth[]>(() => {
-    const byId = new Map(this.titles().map((x) => [x.id, x]));
+    if (this.hasShows() && this.type() === 'show') return [];
+    const byId = new Map(this.films().map((x) => [x.id, x]));
     const months = new Map<string, DiaryMonth>();
     const format = new Intl.DateTimeFormat(this.lang(), {
       month: 'long',
@@ -108,6 +185,15 @@ export class ProfileFilms {
     }
     return [...months.values()];
   });
+
+  protected link(x: ProfileItem): unknown[] {
+    return [x.kind === 'show' ? '/series' : '/film', x.id];
+  }
+
+  protected setType(value: ProfileType): void {
+    this.type.set(value);
+    this.shown.set(PAGE);
+  }
 
   protected setFilter(value: ProfileFilter): void {
     this.filter.set(value);

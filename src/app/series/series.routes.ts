@@ -1,4 +1,5 @@
 import type { Routes } from '@angular/router';
+import { logScope } from '../shared/log/log.scope';
 import { SeriesPage } from './list/series-page';
 import { seriesScope } from './series-scope';
 
@@ -16,6 +17,14 @@ export default [
         path: ':id/aflevering/:ep',
         title: 'nav.series',
         loadComponent: () => import('./episode/episode-page').then((m) => m.EpisodePage),
+      },
+      {
+        // the shared log flow; ?s=N rates a season, ?stop=1 is "cijfer tot nu" when stopping
+        path: ':id/loggen',
+        title: 'nav.series',
+        providers: [logScope],
+        data: { kind: 'show' },
+        loadComponent: () => import('../shared/log/log-page').then((m) => m.LogPage),
       },
       {
         path: '',
