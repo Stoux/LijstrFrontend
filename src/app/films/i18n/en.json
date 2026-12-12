@@ -92,6 +92,32 @@
     "leave": "Skip it",
     "leaveHelp": "Stays without a score, don't ask again"
   },
+  "watchlist": {
+    "title": "Want to see",
+    "intro": "Your bookmarks. Logging a watch takes it off. The group sees them as bookmarks in the list.",
+    "all": "All",
+    "available": "Watch now",
+    "alsoOthers": "Others too",
+    "provider": "Service",
+    "allProviders": "All services",
+    "sortLabel": "Sort",
+    "sort": {
+      "added": "Recently added",
+      "old": "Longest on the list",
+      "expected": "Expected score",
+      "group": "Group score",
+      "seen": "Most seen by the group",
+      "runtime": "Shortest first",
+      "year": "Newest first",
+      "title": "Title A-Z"
+    },
+    "expectedHelp": "Expected score: the group (weighted by how well your taste matches) plus IMDb, on your scale",
+    "seenBy": "{{ n }} saw it",
+    "seenBy1": "1 saw it",
+    "remove": "Take {{ title }} off your watchlist",
+    "removeShort": "Take off your watchlist",
+    "empty": "Nothing on your watchlist yet. Tap the bookmark on a film."
+  },
   "focus": {
     "title": "One by one",
     "close": "Close",

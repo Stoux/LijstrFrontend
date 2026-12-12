@@ -31,8 +31,9 @@ test.describe('Openstaand', () => {
   test('"Nog een cijfer": give one or leave it', async ({ page, api }) => {
     await page.goto('/openstaand');
     await page.getByTestId('bucket-noScore').click();
-    const before = await rows(page).count();
+    const before = outstandingOf(api.films, 1).noScore.length;
     expect(before).toBeGreaterThan(1);
+    await expect(rows(page)).toHaveCount(before);
 
     await rows(page).first().getByRole('button', { name: 'Laat maar' }).click();
     await expect(rows(page)).toHaveCount(before - 1);

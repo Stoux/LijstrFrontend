@@ -8,6 +8,8 @@ import type {
   PersonOpinion,
   TitleDetail,
   UserRef,
+  Watchlist,
+  WatchlistRow,
 } from '../src/app/core/api/models';
 import { generateFixture } from '../src/app/dev/vlist-spike/fixture';
 
@@ -101,6 +103,29 @@ export function filmOverlay(snapshot: FilmSnapshot, viewerId: number, pins: numb
     open: { todo: open, forYou: 0, noScore: 0, notSeen: 0 },
     filled: { pct, open, total, low: pct < 80, behind: open >= 5, showBehind: open >= 20 },
   };
+}
+
+/** Wil zien from the snapshot plus your writes so far; Verwacht is a made-up but stable number. */
+export function watchlistOf(
+  snapshot: FilmSnapshot,
+  viewerId: number,
+  writes: ReadonlyMap<number, MyTitle>,
+): Watchlist {
+  const rows: WatchlistRow[] = snapshot.rows
+    .filter((r) => writes.get(r.id)?.w ?? !!r.ops.find((o) => o.u === viewerId)?.w)
+    .map((r, i) => ({
+      id: r.id,
+      title: r.title,
+      year: r.year,
+      poster: null,
+      runtime: r.runtime,
+      imdb: r.imdb,
+      genres: r.genres,
+      providers: r.providers,
+      since: new Date(Date.UTC(2026, 10, 30 - i)).toISOString(),
+      expected: i % 4 === 3 ? null : Math.round((5.5 + ((r.id * 7) % 35) / 10) * 10) / 10,
+    }));
+  return { rows, genres: snapshot.genres, providers: snapshot.providers };
 }
 
 /** Openstaand from the snapshot: the same buckets the backend makes, disjoint. */

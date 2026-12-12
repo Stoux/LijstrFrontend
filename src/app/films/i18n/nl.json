@@ -97,6 +97,32 @@
     "leave": "Laat maar",
     "leaveHelp": "Blijft zonder cijfer, niet meer vragen"
   },
+  "watchlist": {
+    "title": "Wil ik zien",
+    "intro": "Jouw bladwijzers. Gezien loggen haalt hem van de lijst. De groep ziet ze als bladwijzer in de lijst.",
+    "all": "Alles",
+    "available": "Nu te kijken",
+    "alsoOthers": "Ook bij anderen",
+    "provider": "Dienst",
+    "allProviders": "Alle diensten",
+    "sortLabel": "Sorteren",
+    "sort": {
+      "added": "Laatst toegevoegd",
+      "old": "Langst op de lijst",
+      "expected": "Verwacht cijfer",
+      "group": "Cijfer groep",
+      "seen": "Meest gezien door groep",
+      "runtime": "Kortste eerst",
+      "year": "Nieuwste eerst",
+      "title": "Titel A-Z"
+    },
+    "expectedHelp": "Verwacht cijfer: de groep (gewogen naar hoe goed jullie smaak matcht) plus IMDb, op jouw schaal",
+    "seenBy": "{{ n }} zagen het",
+    "seenBy1": "1 zag het",
+    "remove": "{{ title }} van je wil-zien halen",
+    "removeShort": "Van je wil-zien halen",
+    "empty": "Nog niets op je wil-zien. Tik op de bladwijzer bij een film."
+  },
   "focus": {
     "title": "Eén voor één",
     "close": "Sluiten",

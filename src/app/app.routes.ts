@@ -61,6 +61,7 @@ export const routes: Routes = [
       { path: 'groep', loadChildren: groups },
       // nav items from the prototype that no feature owns yet
       { path: 'openstaand', loadChildren: () => import('./films/outstanding.routes') },
+      { path: 'wil-zien', loadChildren: () => import('./films/watchlist.routes') },
       { path: 'ontdek', title: 'nav.discover', loadComponent: placeholder },
       { path: 'kalender', title: 'nav.calendar', loadComponent: placeholder },
       { path: 'zoeken', title: 'nav.search', loadComponent: placeholder },
