@@ -43,6 +43,8 @@ const APP_ROUTES = [
   '/instellingen/integraties/nieuw',
   '/instellingen/spoilers',
   '/filmavond',
+  '/filmavond/NOPE-00',
+  '/samen-kijken',
   '/admin',
   '/admin/gebruikers',
   '/admin/uitnodigingen',

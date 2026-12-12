@@ -27,6 +27,7 @@ import {
   watchlistOf,
 } from './film-fixture';
 import { IntegrationsMock, NOT_INTEGRATIONS } from './integrations-mock';
+import { NOT_NIGHT, NightsMock } from './night-mock';
 import { NOT_SERIES, SeriesMock } from './series-mock';
 import { NOT_STATS, StatsMock } from './stats-mock';
 
@@ -146,6 +147,8 @@ export class MockApi {
   films = filmSnapshot(this.users.map(ref));
   series = new SeriesMock(this.users.map(ref));
   stats = new StatsMock(this.users.map(ref));
+  /** Movie nights; give several contexts' mocks the same instance for one night together. */
+  nights = new NightsMock(this.users.map(ref));
   integrations = new IntegrationsMock(this.users.map(ref));
   pins: number[] = [];
   /** Your state per title once a test or a write touched it; else read from the snapshot. */
@@ -342,6 +345,11 @@ export class MockApi {
     if (series !== NOT_SERIES) return needMe() ?? series;
     const stats = this.stats.dispatch(method, path, this.query);
     if (stats !== NOT_STATS) return needMe() ?? stats;
+    const night = this.nights.dispatch(method, path, body, this.query, {
+      user: this.me,
+      guestToken: this.requestHeaders['x-guest-token'] ?? this.query.get('guest') ?? undefined,
+    });
+    if (night !== NOT_NIGHT) return night;
     const integrations = this.integrations.dispatch(method, path, body, this.query);
     if (integrations !== NOT_INTEGRATIONS) return needMe() ?? integrations;
 

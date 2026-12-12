@@ -51,6 +51,10 @@ export const routes: Routes = [
         loadChildren: () => import('./account/account.routes').then((m) => m.settingsRoutes),
       },
       { path: 'filmavond', loadChildren: () => import('./movienight/movienight.routes') },
+      {
+        path: 'samen-kijken',
+        loadChildren: () => import('./movienight/movienight.routes').then((m) => m.togetherRoutes),
+      },
       { path: 'admin', loadChildren: () => import('./admin/admin.routes') },
       {
         path: 'account',
@@ -102,6 +106,12 @@ export const routes: Routes = [
     children: [
       { path: 'groep', loadChildren: groups },
       { path: 'over', title: 'nav.about', loadComponent: about },
+      // a movie night link opened without an account: join as a guest
+      {
+        path: 'filmavond',
+        loadChildren: () =>
+          import('./movienight/movienight.routes').then((m) => m.guestNightRoutes),
+      },
     ],
   },
   { path: '**', canActivate: [requireLogin], children: [] },
