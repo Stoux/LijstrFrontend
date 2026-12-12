@@ -177,6 +177,14 @@ export type { GetProfileShows$Params as GetProfileShows$Params } from './fn/seri
 export { getProfileShows as getProfileShows } from './fn/series/get-profile-shows';
 export type { GetGroup$Params as GetGroup$Params } from './fn/groups/get-group';
 export { getGroup as getGroup } from './fn/groups/get-group';
+export type { GroupStats$Params as GroupStats$Params } from './fn/stats/group-stats';
+export { groupStats as groupStats } from './fn/stats/group-stats';
+export type { MyStats$Params as MyStats$Params } from './fn/stats/my-stats';
+export { myStats as myStats } from './fn/stats/my-stats';
+export type { MyYirYears$Params as MyYirYears$Params } from './fn/stats/my-yir-years';
+export { myYirYears as myYirYears } from './fn/stats/my-yir-years';
+export type { MyYir$Params as MyYir$Params } from './fn/stats/my-yir';
+export { myYir as myYir } from './fn/stats/my-yir';
 export type { GetInvite$Params as GetInvite$Params } from './fn/invites/get-invite';
 export { getInvite as getInvite } from './fn/invites/get-invite';
 export type { AcceptInvite$Params as AcceptInvite$Params } from './fn/invites/accept-invite';

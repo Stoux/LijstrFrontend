@@ -1581,6 +1581,46 @@
         "tags": ["series"]
       }
     },
+    "/api/v1/groups/{slug}/stats": {
+      "get": {
+        "operationId": "groupStats",
+        "parameters": [
+          { "in": "path", "name": "slug", "required": true, "schema": { "type": "string" } },
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": { "type": "string", "default": "12m" }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": { "type": "string", "default": "all" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/GroupStatsResponse" }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Group stats; members only",
+        "tags": ["stats"]
+      }
+    },
     "/api/v1/groups/{slug}/titles/{titleId}": {
       "delete": {
         "operationId": "removeFromGroupList",
@@ -2384,6 +2424,45 @@
         "tags": ["films"]
       }
     },
+    "/api/v1/me/stats": {
+      "get": {
+        "operationId": "myStats",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": { "type": "string", "default": "12m" }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": { "type": "string", "default": "all" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PersonalStatsResponse" }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Your stats for a period (12m | year | all) and type (all | movie | show)",
+        "tags": ["stats"]
+      }
+    },
     "/api/v1/me/suggestions": {
       "get": {
         "operationId": "listPlaybackSuggestions",
@@ -2559,6 +2638,63 @@
         },
         "summary": "Wil zien, newest first, with Verwacht",
         "tags": ["films"]
+      }
+    },
+    "/api/v1/me/yir": {
+      "get": {
+        "operationId": "myYirYears",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/YirYear" } }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Year in Review years with their state",
+        "tags": ["stats"]
+      }
+    },
+    "/api/v1/me/yir/{year}": {
+      "get": {
+        "operationId": "myYir",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year",
+            "required": true,
+            "schema": { "type": "integer", "format": "int32" }
+          },
+          { "in": "query", "name": "group", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/YirResponse" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Year in Review cards, plus the group's with ?group=slug",
+        "tags": ["stats"]
       }
     },
     "/api/v1/people/{tmdbId}": {
@@ -3558,6 +3694,26 @@
         },
         "required": ["ids"]
       },
+      "Binge": {
+        "type": "object",
+        "properties": {
+          "date": { "type": "string", "format": "date" },
+          "n": { "type": "integer", "format": "int32" },
+          "titleId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["date", "n", "titleId"]
+      },
+      "Bucket": {
+        "type": "object",
+        "properties": {
+          "episodeMinutes": { "type": "integer", "format": "int32" },
+          "episodes": { "type": "integer", "format": "int32" },
+          "filmMinutes": { "type": "integer", "format": "int32" },
+          "films": { "type": "integer", "format": "int32" },
+          "key": { "type": "string" }
+        },
+        "required": ["episodeMinutes", "episodes", "filmMinutes", "films", "key"]
+      },
       "Calendar": {
         "type": "object",
         "properties": {
@@ -3678,6 +3834,15 @@
         },
         "required": ["bodyMd"]
       },
+      "Compare": {
+        "type": "object",
+        "properties": {
+          "n": { "type": "integer", "format": "int32" },
+          "pct": { "type": ["integer", "null"], "format": "int32" },
+          "userId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["n", "userId"]
+      },
       "ConfirmRequest": {
         "type": "object",
         "properties": {
@@ -3694,6 +3859,15 @@
         "required": ["watches"]
       },
       "ConnectionKind": { "type": "string", "enum": ["jellyfin", "plex", "seerr"] },
+      "ConnectionName": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "name": { "type": "string" },
+          "ownerId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["id", "name", "ownerId"]
+      },
       "ConnectionSettings": {
         "type": "object",
         "properties": {
@@ -3733,6 +3907,24 @@
           "name",
           "settings"
         ]
+      },
+      "Consensus": {
+        "type": "object",
+        "properties": {
+          "avg": { "type": "number", "format": "double" },
+          "n": { "type": "integer", "format": "int32" },
+          "spread": { "type": "number", "format": "double" },
+          "titleId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["avg", "n", "spread", "titleId"]
+      },
+      "Counted": {
+        "type": "object",
+        "properties": {
+          "n": { "type": "integer", "format": "int32" },
+          "titleId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["n", "titleId"]
       },
       "CreateConnectionRequest": {
         "type": "object",
@@ -3816,6 +4008,17 @@
           "precision": { "$ref": "#/components/schemas/WatchPrecision" }
         },
         "required": ["at", "id", "partial", "precision"]
+      },
+      "Divisive": {
+        "type": "object",
+        "properties": {
+          "avg": { "type": "number", "format": "double" },
+          "max": { "type": "number", "format": "double" },
+          "min": { "type": "number", "format": "double" },
+          "scores": { "type": "array", "items": { "$ref": "#/components/schemas/UserScore" } },
+          "titleId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["avg", "max", "min", "scores", "titleId"]
       },
       "EnsureRequest": {
         "type": "object",
@@ -4057,6 +4260,25 @@
         },
         "required": ["n"]
       },
+      "GenrePct": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int32" },
+          "name": { "type": "string" },
+          "pct": { "type": "integer", "format": "int32" }
+        },
+        "required": ["id", "name", "pct"]
+      },
+      "GenreStat": {
+        "type": "object",
+        "properties": {
+          "avg": { "type": ["number", "null"], "format": "double" },
+          "id": { "type": "integer", "format": "int32" },
+          "n": { "type": "integer", "format": "int32" },
+          "name": { "type": "string" }
+        },
+        "required": ["id", "n", "name"]
+      },
       "Group": {
         "type": "object",
         "properties": {
@@ -4069,6 +4291,16 @@
           "slug": { "type": "string" }
         },
         "required": ["id", "members", "moviesEnabled", "name", "public", "showsEnabled", "slug"]
+      },
+      "GroupImdb": {
+        "type": "object",
+        "properties": {
+          "avg": { "type": "number", "format": "double" },
+          "diff": { "type": "number", "format": "double" },
+          "imdb": { "type": "number", "format": "double" },
+          "titleId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["avg", "diff", "imdb", "titleId"]
       },
       "GroupProgress": {
         "type": "object",
@@ -4088,6 +4320,45 @@
         },
         "required": ["id", "name", "slug"]
       },
+      "GroupStats": {
+        "type": "object",
+        "properties": {
+          "consensus": { "type": "array", "items": { "$ref": "#/components/schemas/Consensus" } },
+          "divisive": { "type": "array", "items": { "$ref": "#/components/schemas/Divisive" } },
+          "members": { "type": "array", "items": { "$ref": "#/components/schemas/MemberScore" } },
+          "overlap": { "$ref": "#/components/schemas/Overlap" },
+          "period": { "$ref": "#/components/schemas/Period" },
+          "type": { "$ref": "#/components/schemas/StatsType" },
+          "vsImdb": { "type": "array", "items": { "$ref": "#/components/schemas/GroupImdb" } },
+          "watchers": { "type": "array", "items": { "$ref": "#/components/schemas/Watcher" } }
+        },
+        "required": [
+          "consensus",
+          "divisive",
+          "members",
+          "overlap",
+          "period",
+          "type",
+          "vsImdb",
+          "watchers"
+        ]
+      },
+      "GroupStatsResponse": {
+        "type": "object",
+        "properties": {
+          "groupId": { "type": "integer", "format": "int64" },
+          "stats": { "$ref": "#/components/schemas/GroupStats" },
+          "titles": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/TitleCard" }
+          },
+          "users": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/UserRef" }
+          }
+        },
+        "required": ["groupId", "stats", "titles", "users"]
+      },
       "HeatCell": {
         "type": "object",
         "properties": {
@@ -4106,6 +4377,16 @@
           "u": { "type": ["integer", "null"], "format": "int64" }
         },
         "required": ["cells"]
+      },
+      "ImdbDiff": {
+        "type": "object",
+        "properties": {
+          "diff": { "type": "number", "format": "double" },
+          "imdb": { "type": "number", "format": "double" },
+          "me": { "type": "number", "format": "double" },
+          "titleId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["diff", "imdb", "me", "titleId"]
       },
       "Invite": {
         "type": "object",
@@ -4136,6 +4417,30 @@
       "ItemNote": {
         "type": "object",
         "properties": { "note": { "type": ["string", "null"], "maxLength": 500, "minLength": 0 } }
+      },
+      "Kpis": {
+        "type": "object",
+        "properties": {
+          "avg": { "type": ["number", "null"], "format": "double" },
+          "episodes": { "type": "integer", "format": "int32" },
+          "films": { "type": "integer", "format": "int32" },
+          "filmsScored": { "type": "integer", "format": "int32" },
+          "minutes": { "type": "integer", "format": "int32" },
+          "rewatches": { "type": "integer", "format": "int32" },
+          "scored": { "type": "integer", "format": "int32" },
+          "shows": { "type": "integer", "format": "int32" },
+          "showsFinished": { "type": "integer", "format": "int32" }
+        },
+        "required": [
+          "episodes",
+          "films",
+          "filmsScored",
+          "minutes",
+          "rewatches",
+          "scored",
+          "shows",
+          "showsFinished"
+        ]
       },
       "Layer": { "type": "string", "enum": ["watching", "wish", "returning", "reviewers"] },
       "ListChanges": {
@@ -4284,6 +4589,15 @@
           "uiLang",
           "username"
         ]
+      },
+      "MemberScore": {
+        "type": "object",
+        "properties": {
+          "avg": { "type": ["number", "null"], "format": "double" },
+          "n": { "type": "integer", "format": "int32" },
+          "userId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["n", "userId"]
       },
       "MyEpisode": {
         "type": "object",
@@ -4453,6 +4767,17 @@
         },
         "required": ["forYou", "noScore", "notSeen", "todo"]
       },
+      "Overlap": {
+        "type": "object",
+        "properties": {
+          "pct": {
+            "type": "array",
+            "items": { "type": "array", "items": { "type": "integer", "format": "int32" } }
+          },
+          "userIds": { "type": "array", "items": { "type": "integer", "format": "int64" } }
+        },
+        "required": ["pct", "userIds"]
+      },
       "Passkey": {
         "type": "object",
         "properties": {
@@ -4476,6 +4801,7 @@
         "properties": { "email": { "type": "string", "format": "email", "minLength": 1 } },
         "required": ["email"]
       },
+      "Period": { "type": "string", "enum": ["12m", "year", "all"] },
       "Permission": { "type": "string", "enum": ["movies", "shows", "integrations", "admin"] },
       "PersonCreditHit": {
         "type": "object",
@@ -4524,6 +4850,71 @@
           "tmdbId": { "type": "integer", "format": "int64" }
         },
         "required": ["credits", "name", "tmdbId"]
+      },
+      "PersonalRecords": {
+        "type": "object",
+        "properties": {
+          "binge": { "oneOf": [{ "$ref": "#/components/schemas/Binge" }, { "type": "null" }] },
+          "finished": { "type": "integer", "format": "int32" },
+          "rewatched": {
+            "oneOf": [{ "$ref": "#/components/schemas/Counted" }, { "type": "null" }]
+          },
+          "stopped": { "type": "integer", "format": "int32" },
+          "streak": { "oneOf": [{ "$ref": "#/components/schemas/Streak" }, { "type": "null" }] },
+          "strictest": {
+            "oneOf": [{ "$ref": "#/components/schemas/ScoredTitle" }, { "type": "null" }]
+          }
+        },
+        "required": ["finished", "stopped"]
+      },
+      "PersonalStats": {
+        "type": "object",
+        "properties": {
+          "buckets": { "type": "array", "items": { "$ref": "#/components/schemas/Bucket" } },
+          "compare": { "type": "array", "items": { "$ref": "#/components/schemas/Compare" } },
+          "from": { "type": ["string", "null"], "format": "date" },
+          "genres": { "type": "array", "items": { "$ref": "#/components/schemas/GenreStat" } },
+          "kpis": { "$ref": "#/components/schemas/Kpis" },
+          "period": { "$ref": "#/components/schemas/Period" },
+          "records": { "$ref": "#/components/schemas/PersonalRecords" },
+          "scoring": { "$ref": "#/components/schemas/Scoring" },
+          "to": { "type": "string", "format": "date" },
+          "type": { "$ref": "#/components/schemas/StatsType" },
+          "vsImdb": { "type": "array", "items": { "$ref": "#/components/schemas/ImdbDiff" } },
+          "where": { "type": "array", "items": { "$ref": "#/components/schemas/WhereShare" } }
+        },
+        "required": [
+          "buckets",
+          "compare",
+          "genres",
+          "kpis",
+          "period",
+          "records",
+          "scoring",
+          "to",
+          "type",
+          "vsImdb",
+          "where"
+        ]
+      },
+      "PersonalStatsResponse": {
+        "type": "object",
+        "properties": {
+          "connections": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/ConnectionName" }
+          },
+          "stats": { "$ref": "#/components/schemas/PersonalStats" },
+          "titles": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/TitleCard" }
+          },
+          "users": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/UserRef" }
+          }
+        },
+        "required": ["connections", "stats", "titles", "users"]
       },
       "PingResponse": {
         "type": "object",
@@ -4772,6 +5163,23 @@
           "startedAt": { "type": "string", "format": "date-time" }
         },
         "required": ["id", "progress", "startedAt"]
+      },
+      "ScoredTitle": {
+        "type": "object",
+        "properties": {
+          "score": { "type": "number", "format": "double" },
+          "titleId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["score", "titleId"]
+      },
+      "Scoring": {
+        "type": "object",
+        "properties": {
+          "avg": { "type": ["number", "null"], "format": "double" },
+          "dist": { "type": "array", "items": { "type": "integer", "format": "int32" } },
+          "n": { "type": "integer", "format": "int32" }
+        },
+        "required": ["dist", "n"]
       },
       "SearchResult": {
         "type": "object",
@@ -5054,6 +5462,15 @@
         "properties": { "skipped": { "type": "boolean" } },
         "required": ["skipped"]
       },
+      "SoFar": {
+        "type": "object",
+        "properties": {
+          "episodes": { "type": "integer", "format": "int32" },
+          "films": { "type": "integer", "format": "int32" },
+          "minutes": { "type": "integer", "format": "int32" }
+        },
+        "required": ["episodes", "films", "minutes"]
+      },
       "StateRequest": {
         "type": "object",
         "properties": {
@@ -5061,6 +5478,16 @@
           "noScoreOk": { "type": ["boolean", "null"] },
           "w": { "type": ["boolean", "null"] }
         }
+      },
+      "StatsType": { "type": "string", "enum": ["all", "movie", "show"] },
+      "Streak": {
+        "type": "object",
+        "properties": {
+          "days": { "type": "integer", "format": "int32" },
+          "from": { "type": "string", "format": "date" },
+          "to": { "type": "string", "format": "date" }
+        },
+        "required": ["days", "from", "to"]
       },
       "SuggestOrderRequest": {
         "type": "object",
@@ -5122,6 +5549,18 @@
       "TimelineKind": {
         "type": "string",
         "enum": ["rating", "rerating", "watch", "comment", "added", "field", "score"]
+      },
+      "TitleCard": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "kind": { "type": "string", "enum": ["MOVIE", "SHOW"] },
+          "poster": { "type": ["string", "null"] },
+          "subtitle": { "type": ["string", "null"] },
+          "title": { "type": "string" },
+          "year": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": ["id", "kind", "title"]
       },
       "TitleDetail": {
         "type": "object",
@@ -5218,6 +5657,14 @@
           "year": { "type": ["integer", "null"], "format": "int32" }
         },
         "required": ["displayTitle", "id", "kind", "originalTitle", "tmdbId"]
+      },
+      "TitleYear": {
+        "type": "object",
+        "properties": {
+          "titleId": { "type": "integer", "format": "int64" },
+          "year": { "type": "integer", "format": "int32" }
+        },
+        "required": ["titleId", "year"]
       },
       "Totals": {
         "type": "object",
@@ -5324,6 +5771,22 @@
         },
         "required": ["displayName", "id", "initials", "username"]
       },
+      "UserScore": {
+        "type": "object",
+        "properties": {
+          "score": { "type": "number", "format": "double" },
+          "userId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["score", "userId"]
+      },
+      "UserValue": {
+        "type": "object",
+        "properties": {
+          "userId": { "type": "integer", "format": "int64" },
+          "value": { "type": "number", "format": "double" }
+        },
+        "required": ["userId", "value"]
+      },
       "VideoRef": {
         "type": "object",
         "properties": {
@@ -5362,6 +5825,14 @@
         },
         "required": ["id", "partial", "precision", "with"]
       },
+      "Watcher": {
+        "type": "object",
+        "properties": {
+          "episodes": { "type": "integer", "format": "int32" },
+          "userId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["episodes", "userId"]
+      },
       "Watchlist": {
         "type": "object",
         "properties": {
@@ -5395,6 +5866,232 @@
         "type": "object",
         "properties": { "url": { "type": "string" } },
         "required": ["url"]
+      },
+      "WhereShare": {
+        "type": "object",
+        "properties": {
+          "connectionId": { "type": ["integer", "null"], "format": "int64" },
+          "kind": { "type": "string" },
+          "n": { "type": "integer", "format": "int32" },
+          "pct": { "type": "integer", "format": "int32" }
+        },
+        "required": ["kind", "n", "pct"]
+      },
+      "YirAwards": {
+        "type": "object",
+        "properties": {
+          "binger": { "oneOf": [{ "$ref": "#/components/schemas/UserValue" }, { "type": "null" }] },
+          "kindest": {
+            "oneOf": [{ "$ref": "#/components/schemas/UserValue" }, { "type": "null" }]
+          },
+          "mostFilms": {
+            "oneOf": [{ "$ref": "#/components/schemas/UserValue" }, { "type": "null" }]
+          },
+          "mostReviews": {
+            "oneOf": [{ "$ref": "#/components/schemas/UserValue" }, { "type": "null" }]
+          },
+          "strictest": {
+            "oneOf": [{ "$ref": "#/components/schemas/UserValue" }, { "type": "null" }]
+          }
+        }
+      },
+      "YirClash": {
+        "type": "object",
+        "properties": {
+          "me": { "type": "number", "format": "double" },
+          "n": { "type": "integer", "format": "int32" },
+          "others": { "type": "number", "format": "double" },
+          "titleId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["me", "n", "others", "titleId"]
+      },
+      "YirGroup": {
+        "type": "object",
+        "properties": {
+          "awards": { "oneOf": [{ "$ref": "#/components/schemas/YirAwards" }, { "type": "null" }] },
+          "divisive": {
+            "oneOf": [{ "$ref": "#/components/schemas/YirGroupDivisive" }, { "type": "null" }]
+          },
+          "favourite": {
+            "oneOf": [{ "$ref": "#/components/schemas/YirGroupFavourite" }, { "type": "null" }]
+          },
+          "totals": {
+            "oneOf": [{ "$ref": "#/components/schemas/YirGroupTotals" }, { "type": "null" }]
+          }
+        }
+      },
+      "YirGroupDivisive": {
+        "type": "object",
+        "properties": {
+          "high": { "$ref": "#/components/schemas/UserScore" },
+          "low": { "$ref": "#/components/schemas/UserScore" },
+          "titleId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["high", "low", "titleId"]
+      },
+      "YirGroupFavourite": {
+        "type": "object",
+        "properties": {
+          "avg": { "type": "number", "format": "double" },
+          "n": { "type": "integer", "format": "int32" },
+          "titleId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["avg", "n", "titleId"]
+      },
+      "YirGroupTotals": {
+        "type": "object",
+        "properties": {
+          "memberIds": { "type": "array", "items": { "type": "integer", "format": "int64" } },
+          "minutes": { "type": ["integer", "null"], "format": "int32" },
+          "titles": { "type": "integer", "format": "int32" },
+          "watches": { "type": "integer", "format": "int32" }
+        },
+        "required": ["memberIds", "titles", "watches"]
+      },
+      "YirGroupView": {
+        "type": "object",
+        "properties": {
+          "cards": { "$ref": "#/components/schemas/YirGroup" },
+          "id": { "type": "integer", "format": "int64" },
+          "name": { "type": "string" }
+        },
+        "required": ["cards", "id", "name"]
+      },
+      "YirLetdown": {
+        "type": "object",
+        "properties": {
+          "imdb": { "type": ["number", "null"], "format": "double" },
+          "score": { "type": "number", "format": "double" },
+          "titleId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["score", "titleId"]
+      },
+      "YirMe": {
+        "type": "object",
+        "properties": {
+          "clash": { "oneOf": [{ "$ref": "#/components/schemas/YirClash" }, { "type": "null" }] },
+          "letdown": {
+            "oneOf": [{ "$ref": "#/components/schemas/YirLetdown" }, { "type": "null" }]
+          },
+          "number1": {
+            "oneOf": [{ "$ref": "#/components/schemas/YirNumber1" }, { "type": "null" }]
+          },
+          "records": {
+            "oneOf": [{ "$ref": "#/components/schemas/YirRecords" }, { "type": "null" }]
+          },
+          "seriesNumbers": {
+            "oneOf": [{ "$ref": "#/components/schemas/YirSeries" }, { "type": "null" }]
+          },
+          "showOfYear": {
+            "oneOf": [{ "$ref": "#/components/schemas/YirShowOfYear" }, { "type": "null" }]
+          },
+          "taste": { "oneOf": [{ "$ref": "#/components/schemas/YirTaste" }, { "type": "null" }] },
+          "totals": { "oneOf": [{ "$ref": "#/components/schemas/YirTotals" }, { "type": "null" }] },
+          "twin": { "oneOf": [{ "$ref": "#/components/schemas/YirTwin" }, { "type": "null" }] }
+        }
+      },
+      "YirNumber1": {
+        "type": "object",
+        "properties": {
+          "alsoTop": {
+            "oneOf": [{ "$ref": "#/components/schemas/UserScore" }, { "type": "null" }]
+          },
+          "score": { "type": "number", "format": "double" },
+          "titleId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["score", "titleId"]
+      },
+      "YirRecords": {
+        "type": "object",
+        "properties": {
+          "busiestFilms": { "type": "integer", "format": "int32" },
+          "busiestMonth": { "type": ["integer", "null"], "format": "int32" },
+          "perMonth": { "type": "array", "items": { "type": "integer", "format": "int32" } },
+          "streak": { "oneOf": [{ "$ref": "#/components/schemas/Streak" }, { "type": "null" }] }
+        },
+        "required": ["busiestFilms", "perMonth"]
+      },
+      "YirResponse": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "oneOf": [{ "$ref": "#/components/schemas/YirGroupView" }, { "type": "null" }]
+          },
+          "me": { "oneOf": [{ "$ref": "#/components/schemas/YirMe" }, { "type": "null" }] },
+          "oldLijstr": { "type": "boolean" },
+          "soFar": { "oneOf": [{ "$ref": "#/components/schemas/SoFar" }, { "type": "null" }] },
+          "state": { "$ref": "#/components/schemas/YirState" },
+          "titles": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/TitleCard" }
+          },
+          "users": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/UserRef" }
+          },
+          "year": { "type": "integer", "format": "int32" }
+        },
+        "required": ["oldLijstr", "state", "titles", "users", "year"]
+      },
+      "YirSeries": {
+        "type": "object",
+        "properties": {
+          "episodes": { "type": "integer", "format": "int32" },
+          "finished": { "type": "integer", "format": "int32" },
+          "finishedShows": { "type": "array", "items": { "type": "integer", "format": "int64" } },
+          "started": { "type": "integer", "format": "int32" },
+          "stopped": { "type": "integer", "format": "int32" },
+          "stoppedShows": { "type": "array", "items": { "type": "integer", "format": "int64" } }
+        },
+        "required": ["episodes", "finished", "finishedShows", "started", "stopped", "stoppedShows"]
+      },
+      "YirShowOfYear": {
+        "type": "object",
+        "properties": {
+          "episodes": { "type": "integer", "format": "int32" },
+          "progress": { "type": ["string", "null"] },
+          "score": { "type": ["number", "null"], "format": "double" },
+          "seasons": { "type": "integer", "format": "int32" },
+          "titleId": { "type": "integer", "format": "int64" },
+          "total": { "type": "integer", "format": "int32" }
+        },
+        "required": ["episodes", "seasons", "titleId", "total"]
+      },
+      "YirState": { "type": "string", "enum": ["locked", "live", "frozen"] },
+      "YirTaste": {
+        "type": "object",
+        "properties": {
+          "genres": { "type": "array", "items": { "$ref": "#/components/schemas/GenrePct" } },
+          "oldest": { "oneOf": [{ "$ref": "#/components/schemas/TitleYear" }, { "type": "null" }] }
+        },
+        "required": ["genres"]
+      },
+      "YirTotals": {
+        "type": "object",
+        "properties": {
+          "episodes": { "type": "integer", "format": "int32" },
+          "films": { "type": "integer", "format": "int32" },
+          "minutes": { "type": ["integer", "null"], "format": "int32" },
+          "reviews": { "type": "integer", "format": "int32" },
+          "scores": { "type": "integer", "format": "int32" }
+        },
+        "required": ["episodes", "films", "reviews", "scores"]
+      },
+      "YirTwin": {
+        "type": "object",
+        "properties": {
+          "best": { "$ref": "#/components/schemas/Compare" },
+          "worst": { "oneOf": [{ "$ref": "#/components/schemas/Compare" }, { "type": "null" }] }
+        },
+        "required": ["best"]
+      },
+      "YirYear": {
+        "type": "object",
+        "properties": {
+          "state": { "$ref": "#/components/schemas/YirState" },
+          "year": { "type": "integer", "format": "int32" }
+        },
+        "required": ["state", "year"]
       }
     }
   }

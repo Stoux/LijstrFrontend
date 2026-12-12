@@ -1,0 +1,100 @@
+import { expect, test } from './fixtures';
+
+test.describe('integrations', () => {
+  test('a new Jellyfin connection through all steps', async ({ page, api }) => {
+    await page.goto('/instellingen/integraties');
+    await expect(page.getByTestId('connections-empty')).toBeVisible();
+    await page.getByTestId('new-connection').click();
+
+    // 1 Type
+    await page
+      .getByTestId('step-type')
+      .getByRole('button', { name: /Jellyfin/ })
+      .click();
+
+    // 2 Verbinding: the test must pass first
+    const step = page.getByTestId('step-connection');
+    await step.getByRole('textbox', { name: 'Naam' }).fill('Mediaserver thuis');
+    await step.getByRole('textbox', { name: 'Base URL' }).fill('http://kapot');
+    await step.getByLabel('API-key').fill('sleutel123');
+    await step.getByRole('button', { name: 'Verbinding testen' }).click();
+    await expect(page.getByTestId('test-result')).toHaveText('Geen antwoord van de server.');
+    await expect(page.getByTestId('step-next')).toBeDisabled();
+    await step.getByRole('textbox', { name: 'Base URL' }).fill('https://media.voorbeeld.nl');
+    await step.getByRole('button', { name: 'Verbinding testen' }).click();
+    await expect(page.getByTestId('test-result')).toContainText('✓ Mediaserver thuis 10.11.0');
+    await page.getByTestId('step-next').click();
+    expect(api.requestsTo('POST', '/connections').at(-1)?.body).toEqual({
+      name: 'Mediaserver thuis',
+      baseUrl: 'https://media.voorbeeld.nl',
+      kind: 'jellyfin',
+      apiKey: 'sleutel123',
+    });
+
+    // 3 Gebruikers: confirm the suggestion, link an unmatched account by hand
+    const mapping = page.getByTestId('account-mapping');
+    await mapping.getByRole('button', { name: 'fleur.w bevestigen' }).click();
+    await expect(mapping.getByTestId('account-row').nth(1)).toContainText('gekoppeld');
+    await mapping
+      .getByRole('combobox', { name: 'Wie is woonkamer?' })
+      .selectOption({ label: 'Lotte Smit' });
+    await expect(mapping.getByTestId('account-row').nth(2)).toContainText('Lotte Smit');
+    const id = api.integrations.connections[0].id;
+    expect(api.requestsTo('PUT', `/connections/${id}/accounts/srv-3`).at(-1)?.body).toEqual({
+      state: 'confirmed',
+      userId: 4,
+    });
+    await page.getByTestId('step-next').click();
+
+    // 4 Toegang
+    await page.getByTestId('access-picker').getByRole('button', { name: 'Fleur de Wit' }).click();
+    await page.getByTestId('step-next').click();
+    expect(api.requestsTo('PUT', `/connections/${id}/access`).at(-1)?.body).toEqual({
+      userIds: [1, 2],
+    });
+
+    // 5 Webhook: waits for the first event
+    await expect(page.getByTestId('webhook-url')).toHaveValue(/hooks\/jellyfin\/c_/);
+    await expect(page.getByTestId('webhook-status')).toContainText('Eerste event ontvangen', {
+      timeout: 10_000,
+    });
+    await page.getByTestId('step-next').click();
+
+    await expect(page).toHaveURL('/instellingen/integraties');
+    await expect(page.getByTestId('connection')).toContainText('Mediaserver thuis');
+  });
+
+  test('edit: auto-log, sync and delete', async ({ page, api }) => {
+    await page.goto('/instellingen/integraties/nieuw');
+    await page
+      .getByTestId('step-type')
+      .getByRole('button', { name: /Jellyfin/ })
+      .click();
+    await page.getByRole('textbox', { name: 'Base URL' }).fill('https://media.voorbeeld.nl');
+    await page.getByLabel('API-key').fill('sleutel123');
+    await page.getByRole('button', { name: 'Verbinding testen' }).click();
+    await page.getByTestId('step-next').click();
+    const id = api.integrations.connections[0].id;
+
+    await page.goto(`/instellingen/integraties/${id}`);
+    await page.getByTestId('auto-log').check();
+    await page.getByTestId('library-sync').getByRole('button', { name: 'Nu syncen' }).click();
+    await expect(page.getByTestId('library-sync')).toContainText('3.412');
+    await page.getByTestId('save-connection').click();
+    expect(api.requestsTo('PATCH', `/connections/${id}`).at(-1)?.body).toMatchObject({
+      autoLog: true,
+    });
+    await expect(page).toHaveURL('/instellingen/integraties');
+
+    await page.getByRole('link', { name: 'Bewerken' }).click();
+    await page.getByRole('button', { name: 'Verwijderen' }).click();
+    await page.getByRole('button', { name: 'Verwijderen' }).click();
+    await expect(page.getByTestId('connections-empty')).toBeVisible();
+  });
+
+  test('without the permission: no access', async ({ page, api }) => {
+    api.loginAs('fleur');
+    await page.goto('/instellingen/integraties');
+    await expect(page.getByTestId('new-connection')).toHaveCount(0);
+  });
+});

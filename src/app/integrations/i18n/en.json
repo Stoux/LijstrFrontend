@@ -1,4 +1,117 @@
 {
   "title": "Integrations",
-  "intro": "Connect your media server and what you watch comes in by itself."
+  "intro": "Connect your media server and what you watch comes in by itself.",
+  "kicker": "Your own servers",
+  "add": "Connection",
+  "edit": {
+    "connection": "Connection",
+    "keyKept": "Leave unchanged",
+    "playback": "Playback",
+    "autoLog": "Log automatically",
+    "autoLogText": "Finished playback becomes a viewing right away, without confirming. Off by default.",
+    "save": "Save",
+    "saved": "Connection saved",
+    "delete": "Delete",
+    "deleteAsk": "Remove the connection and its webhook?"
+  },
+  "editLabel": "Edit",
+  "empty": {
+    "title": "No connections yet",
+    "text": "Connect your Jellyfin or Plex: playback comes in as a suggestion for the right people, and titles get an \"on server\" badge.",
+    "first": "First connection"
+  },
+  "kind": { "jellyfin": "Jellyfin", "plex": "Plex", "seerr": "Seerr" },
+  "kindText": {
+    "jellyfin": "Playback via webhook, library sync, \"on server\" badge",
+    "plex": "The same via Plex webhooks (needs Plex Pass)",
+    "seerr": "Request titles from a film or series page"
+  },
+  "status": {
+    "seerr": "Requests via Seerr",
+    "synced": "Synced, {{ items }} items",
+    "event": "Last event",
+    "waiting": "No events or sync yet"
+  },
+  "new": { "title": "New connection", "steps": "Steps" },
+  "step": {
+    "type": "Type",
+    "connection": "Connection",
+    "users": "Users",
+    "requests": "Requests",
+    "access": "Access",
+    "webhook": "Webhook"
+  },
+  "field": {
+    "name": "Name",
+    "baseUrl": "Base URL",
+    "apiKey": "API key",
+    "plexToken": "Plex token"
+  },
+  "test": {
+    "run": "Test connection",
+    "first": "Test first, then continue.",
+    "testing": "Testing…",
+    "failed": "No connection. Check the URL and the key."
+  },
+  "users": {
+    "title": "Link users",
+    "text": "Suggestions by name and e-mail, confirm with ✓. Playback of linked accounts becomes a suggestion for that person.",
+    "edit": "Server account → Lijstr person. New accounts on the server show up here as suggestions."
+  },
+  "accounts": {
+    "suggested": "suggestion",
+    "linked": "linked",
+    "confirm": "Confirm {{ name }}",
+    "reject": "{{ name }}: someone else",
+    "pick": "Who is {{ name }}?",
+    "none": "don't link",
+    "empty": "No accounts found on the server.",
+    "confirmAll": "Confirm all suggestions ({{ n }})"
+  },
+  "seerr": {
+    "title": "Request defaults",
+    "text": "Quotas and approval stay in Seerr.",
+    "movies": "Films",
+    "shows": "Series",
+    "server": "Target server",
+    "quality": "Quality",
+    "noTargets": "Seerr has no server for this yet."
+  },
+  "access": {
+    "title": "Access",
+    "media": "Who sees the \"on server\" badge on titles.",
+    "seerr": "Who may request through this connection.",
+    "edit": "Who may use this server (\"on server\" badge, requests).",
+    "mapped": "Linked users are on already."
+  },
+  "webhook": {
+    "title": "Webhook",
+    "where": {
+      "jellyfin": "Jellyfin › Dashboard › Plugins › Webhook › Generic destination, with PlaybackStop and ItemAdded on.",
+      "plex": "Plex › Settings › Webhooks › Add (needs Plex Pass).",
+      "seerr": ""
+    },
+    "url": "Webhook URL",
+    "copy": "Copy",
+    "regenerate": "Make a new URL (the old one stops working)",
+    "make": "Show URL (makes a new one)",
+    "hidden": "The URL is only shown when created. Making a new one turns the old one off.",
+    "waiting": "Waiting for the first event… start something on your server.",
+    "received": "✓ First event received",
+    "poll": "No plugin? We check what was watched every 10 minutes ourselves.",
+    "last": "Last event:",
+    "none": "No events received yet."
+  },
+  "sync": {
+    "title": "Library sync",
+    "now": "Sync now",
+    "items": "items",
+    "last": "last sync",
+    "done": "{{ items }} items, {{ removed }} gone",
+    "text": "Full scan every night, plus webhook deltas."
+  },
+  "back": "Back",
+  "cancel": "Cancel",
+  "next": "Next",
+  "done": "Done"
 }
