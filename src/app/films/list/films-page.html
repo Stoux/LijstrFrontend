@@ -1,0 +1,495 @@
+<ng-container *transloco="let t; prefix: 'films.list'">
+  <header class="px-4 pt-4 lg:px-8 lg:pt-8">
+    <div class="label">
+      {{ group.group()?.name }}
+      @if (store.loaded()) {
+        · {{ t('count', { n: store.records().length }) }}
+      }
+    </div>
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <h1 class="h-display text-4xl lg:text-5xl">{{ t('heading') }}</h1>
+      <div class="flex items-center gap-2">
+        <div class="flex rounded-ui border" role="group" [attr.aria-label]="t('layout.label')">
+          @for (l of layouts; track l.id) {
+            <button
+              type="button"
+              class="grid h-8 w-9 place-items-center"
+              [class.bg-secondary]="l.id === state.layout()"
+              [attr.aria-pressed]="l.id === state.layout()"
+              [attr.aria-label]="t('layout.' + l.id)"
+              [attr.title]="t('layout.' + l.id)"
+              (click)="setLayout(l.id)"
+            >
+              <ng-icon [name]="l.icon" size="15" />
+            </button>
+          }
+        </div>
+        <button
+          hlmBtn
+          variant="secondary"
+          size="sm"
+          type="button"
+          data-testid="reviewers-button"
+          (click)="openPicker()"
+        >
+          <span class="flex -space-x-1.5" aria-hidden="true">
+            @for (slot of state.reviewerSlots().slice(0, 4); track slot) {
+              @let m = memberViews()[slot];
+              <span class="fl-avatar ring-background ring-2" [style.background]="m.color">{{
+                m.initials
+              }}</span>
+            }
+          </span>
+          {{ t('reviewers.button', { n: state.reviewerSlots().length }) }}
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div
+    #toolbar
+    class="bg-background sticky z-20 mt-3 flex h-12 items-center gap-2 border-b px-4 lg:px-8"
+    style="top: var(--stk)"
+    data-testid="films-toolbar"
+  >
+    <select
+      #sortSelect
+      class="input h-8 w-36 py-0 text-sm sm:w-auto"
+      [attr.aria-label]="t('sort.label')"
+      [value]="state.sort()"
+      (change)="setSort(sortSelect.value)"
+    >
+      @for (s of sorts; track s) {
+        <option [value]="s">{{ t('sort.' + s) }}</option>
+      }
+      @for (slot of state.reviewerSlots(); track slot) {
+        @let m = memberViews()[slot];
+        <option [value]="'u:' + m.id">{{ t('sort.member', { name: m.displayName }) }}</option>
+      }
+    </select>
+    <button
+      type="button"
+      class="text-muted-foreground grid size-8 shrink-0 place-items-center rounded-ui border"
+      [attr.aria-label]="t('sort.reverse')"
+      [attr.aria-pressed]="state.direction() === -1"
+      (click)="reverse()"
+    >
+      <ng-icon name="lucideArrowUpDown" size="14" />
+    </button>
+    <div class="hidden rounded-ui border md:flex" role="group" [attr.aria-label]="t('seen.label')">
+      @for (s of seenOptions; track s) {
+        <button
+          type="button"
+          class="px-3 py-1.5 text-xs font-semibold uppercase"
+          [class.text-primary]="s === state.seen()"
+          [attr.aria-pressed]="s === state.seen()"
+          (click)="setSeen(s)"
+        >
+          {{ t('seen.' + s) }}
+        </button>
+      }
+    </div>
+    <input
+      #search
+      type="search"
+      class="input h-8 min-w-0 flex-1 py-0 text-sm md:max-w-56"
+      [placeholder]="t('search')"
+      [attr.aria-label]="t('search')"
+      [value]="state.query()"
+      (input)="setQuery(search.value)"
+    />
+    <button
+      type="button"
+      class="text-muted-foreground relative grid size-8 shrink-0 place-items-center rounded-ui border"
+      [attr.aria-label]="t('filters.button')"
+      (click)="filtersOpen.set(true)"
+    >
+      <ng-icon name="lucideSlidersHorizontal" size="14" />
+      @if (state.activeFilters() || state.seen() !== 'all') {
+        <span class="bg-primary absolute -top-1 -right-1 size-2 rounded-full"></span>
+      }
+    </button>
+    @if (currentBucket(); as b) {
+      <span
+        class="h-display text-primary ml-auto hidden text-xl sm:inline"
+        data-testid="bucket-chip"
+        >{{ b.label }}</span
+      >
+    }
+  </div>
+
+  @if (!store.loaded()) {
+    @if (store.failed()) {
+      <div class="space-y-3 p-8 text-center" role="alert">
+        <p class="text-muted-foreground text-sm">{{ t('failed') }}</p>
+        <button hlmBtn variant="secondary" type="button" (click)="retry()">{{ t('retry') }}</button>
+      </div>
+    } @else {
+      <div class="space-y-2 px-4 py-4 lg:px-8" aria-busy="true">
+        <p class="text-muted-foreground text-sm">{{ t('loading') }}</p>
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+          <div class="skeleton h-14"></div>
+        }
+      </div>
+    }
+  } @else if (!count()) {
+    <p class="text-muted-foreground p-8 text-center text-sm" data-testid="films-empty">
+      {{ t('empty') }}
+    </p>
+  } @else {
+    @switch (state.layout()) {
+      @case ('posters') {
+        <div #gridBox class="px-4 pt-4 pb-8 lg:px-8">
+          @if (width()) {
+            <app-virtual-list
+              [count]="gridRows()"
+              [size]="gridRowSize()"
+              [key]="gridKey()"
+              [overscan]="3"
+              [stickyTop]="stickyTop()"
+              [memoryId]="memoryId"
+              [viewKey]="viewKey()"
+            >
+              <ng-template appVirtualRow let-row>
+                <div
+                  class="grid"
+                  [style.column-gap.px]="colGap"
+                  [style.grid-template-columns]="'repeat(' + columns() + ', minmax(0, 1fr))'"
+                >
+                  @for (i of rowIndices(row); track i) {
+                    @let r = rec(i);
+                    @if (r) {
+                      <app-film-poster
+                        [rec]="r"
+                        [slots]="state.slots()"
+                        [members]="memberViews()"
+                        [posterHeight]="posterHeight()"
+                        [youLabel]="t('you')"
+                      />
+                    }
+                  }
+                </div>
+              </ng-template>
+            </app-virtual-list>
+          }
+        </div>
+      }
+      @case ('compact') {
+        <div
+          #colHead
+          class="bg-background sticky z-10 flex h-12 items-end border-b text-[10px]"
+          style="top: calc(var(--stk) + 3rem)"
+        >
+          <div class="label shrink-0 truncate px-2 pb-1" [style.width.px]="titleWidth()">
+            {{ t('head.title') }}
+            @if (currentBucket(); as b) {
+              · <b class="text-primary">{{ b.label }}</b>
+            }
+          </div>
+          <div class="min-w-0 flex-1 overflow-hidden">
+            <div
+              class="grid w-max items-end pb-1"
+              style="transform: translateX(calc(-1 * var(--sx, 0px)))"
+              [style.grid-template-columns]="matrixRest()"
+            >
+              <span class="label text-center">{{ t('head.year') }}</span>
+              @for (slot of everyone(); track slot) {
+                @let m = memberViews()[slot];
+                <span class="grid place-items-center">
+                  <span
+                    class="fl-avatar"
+                    [style.background]="m.color"
+                    [attr.title]="m.displayName"
+                    >{{ m.initials }}</span
+                  >
+                </span>
+              }
+              <span class="label text-center">{{ t('head.reviewers') }}</span>
+              <span class="label text-center">{{ t('head.group') }}</span>
+              <span class="label text-center">{{ t('head.imdb') }}</span>
+              <span class="label text-center">{{ t('head.mc') }}</span>
+            </div>
+          </div>
+        </div>
+        <div #xbox class="overflow-x-auto overscroll-x-contain pb-8" data-testid="matrix-scroller">
+          <app-virtual-list
+            [style.width.px]="matrixWidth()"
+            [count]="count()"
+            [size]="matrixSize"
+            [key]="rowKey()"
+            [overscan]="4"
+            [stickyTop]="stickyTop()"
+            [memoryId]="memoryId"
+            [viewKey]="viewKey()"
+            [xScroller]="xbox"
+          >
+            <ng-template appVirtualRow let-i>
+              @let r = rec(i);
+              @if (r) {
+                <app-film-matrix-row
+                  [rec]="r"
+                  [slots]="everyone()"
+                  [members]="memberViews()"
+                  [columns]="matrixColumns()"
+                  [reviewersAvg]="reviewersAvgOf(r)"
+                />
+              } @else {
+                <app-film-skeleton class="py-1!" />
+              }
+            </ng-template>
+          </app-virtual-list>
+        </div>
+      }
+      @default {
+        @if (wide()) {
+          <div
+            #colHead
+            class="bg-background label sticky z-10 grid h-14 items-end border-b px-4 pb-1 lg:px-8"
+            style="top: calc(var(--stk) + 3rem)"
+            [style.grid-template-columns]="tableColumns()"
+          >
+            <span
+              >{{ t('head.title') }}
+              @if (currentBucket(); as b) {
+                · <b class="text-primary">{{ b.label }}</b>
+              }
+            </span>
+            @for (slot of state.slots(); track slot; let first = $first) {
+              @let m = memberViews()[slot];
+              <span class="flex min-w-0 flex-col items-center gap-0.5">
+                <span class="fl-avatar" [style.background]="m.color">{{ m.initials }}</span>
+                <span class="max-w-full truncate">{{
+                  first && slot === store.viewerSlot() ? t('head.you') : m.displayName.split(' ')[0]
+                }}</span>
+              </span>
+            }
+            <span class="text-center">{{ t('head.reviewers') }}</span>
+            <span class="text-center">{{ t('head.group') }}</span>
+            <span class="text-center">{{ t('head.imdb') }}</span>
+            <span class="text-center">{{ t('head.mc') }}</span>
+          </div>
+          <app-virtual-list
+            class="mb-8"
+            [count]="count()"
+            [size]="tableSize"
+            [key]="rowKey()"
+            [overscan]="8"
+            [stickyTop]="stickyTop()"
+            [memoryId]="memoryId"
+            [viewKey]="viewKey()"
+          >
+            <ng-template appVirtualRow let-i>
+              @let r = rec(i);
+              @if (r) {
+                <app-film-table-row
+                  [rec]="r"
+                  [slots]="state.slots()"
+                  [members]="memberViews()"
+                  [columns]="tableColumns()"
+                  [reviewersAvg]="reviewersAvgOf(r)"
+                />
+              } @else {
+                <app-film-skeleton />
+              }
+            </ng-template>
+          </app-virtual-list>
+        } @else {
+          <app-virtual-list
+            class="mb-8"
+            [count]="count()"
+            [size]="cardSize()"
+            [key]="rowKey()"
+            [overscan]="5"
+            [stickyTop]="stickyTop()"
+            [memoryId]="memoryId"
+            [viewKey]="viewKey()"
+          >
+            <ng-template appVirtualRow let-i>
+              @let r = rec(i);
+              @if (r) {
+                <app-film-card [rec]="r" [slots]="state.slots()" [members]="memberViews()" />
+              } @else {
+                <app-film-skeleton />
+              }
+            </ng-template>
+          </app-virtual-list>
+        }
+      }
+    }
+
+    <app-jumper
+      [buckets]="state.jumpMap()"
+      [count]="count()"
+      [active]="currentBucket()?.key ?? null"
+      [titleOf]="titleOf()"
+      [label]="t('jump')"
+      [topLabel]="t('top')"
+      [bottomLabel]="t('bottom')"
+      (jump)="jump($event)"
+    />
+  }
+
+  @if (pickerOpen()) {
+    <div class="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center">
+      <div
+        class="bg-surface max-h-[85dvh] w-full overflow-y-auto rounded-t-card border p-5 sm:max-w-md sm:rounded-card"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="t('reviewers.title')"
+        data-testid="reviewer-picker"
+      >
+        <div class="flex items-center justify-between">
+          <h2 class="h-display text-2xl">{{ t('reviewers.title') }}</h2>
+          <div class="flex gap-3 text-xs">
+            <button type="button" class="link" (click)="setAllPins(true)">
+              {{ t('reviewers.all') }}
+            </button>
+            <button type="button" class="link" (click)="setAllPins(false)">
+              {{ t('reviewers.none') }}
+            </button>
+          </div>
+        </div>
+        <p class="text-muted-foreground mt-1 text-sm">{{ t('reviewers.text') }}</p>
+        <ul class="mt-3 divide-y">
+          @for (m of reviewers(); track m.id) {
+            <li>
+              <label class="flex items-center gap-3 py-2 text-sm">
+                <input type="checkbox" [checked]="isPinned(m.id)" (change)="togglePin(m.id)" />
+                <span class="fl-avatar" [style.background]="m.color">{{ m.initials }}</span>
+                <span class="flex-1">{{ m.displayName }}</span>
+                @let open = behind()[store.slot(m.id)];
+                @if (open >= behindFrom) {
+                  <span class="text-muted-foreground text-xs">{{
+                    t('reviewers.behind', { n: open })
+                  }}</span>
+                }
+              </label>
+            </li>
+          }
+        </ul>
+        <button hlmBtn type="button" class="mt-4 w-full" (click)="closePicker()">
+          {{ t('reviewers.done') }}
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (filtersOpen()) {
+    <div class="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center">
+      <div
+        class="bg-surface max-h-[85dvh] w-full space-y-4 overflow-y-auto rounded-t-card border p-5 sm:max-w-md sm:rounded-card"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="t('filters.title')"
+        data-testid="filters-panel"
+      >
+        <h2 class="h-display text-2xl">{{ t('filters.title') }}</h2>
+        <div
+          class="flex rounded-ui border md:hidden"
+          role="group"
+          [attr.aria-label]="t('seen.label')"
+        >
+          @for (s of seenOptions; track s) {
+            <button
+              type="button"
+              class="flex-1 px-3 py-1.5 text-xs font-semibold uppercase"
+              [class.text-primary]="s === state.seen()"
+              [attr.aria-pressed]="s === state.seen()"
+              (click)="setSeen(s)"
+            >
+              {{ t('seen.' + s) }}
+            </button>
+          }
+        </div>
+        <label class="block">
+          <span class="label">{{ t('filters.genre') }}</span>
+          <select #genre class="input mt-1" (change)="setNumberFilter('genre', genre.value)">
+            <option value="">–</option>
+            @for (g of genreOptions(); track g.id) {
+              <option [value]="g.id" [selected]="state.filters().genre === g.id">
+                {{ g.name }}
+              </option>
+            }
+          </select>
+        </label>
+        <label class="block">
+          <span class="label">{{ t('filters.decade') }}</span>
+          <select #decade class="input mt-1" (change)="setNumberFilter('decade', decade.value)">
+            <option value="">–</option>
+            @for (d of decadeOptions(); track d) {
+              <option [value]="d" [selected]="state.filters().decade === d">{{ d }}s</option>
+            }
+          </select>
+        </label>
+        <label class="block">
+          <span class="label">{{ t('filters.provider') }}</span>
+          <select
+            #provider
+            class="input mt-1"
+            (change)="setNumberFilter('provider', provider.value)"
+          >
+            <option value="">–</option>
+            @for (p of providerOptions(); track p.id) {
+              <option [value]="p.id" [selected]="state.filters().provider === p.id">
+                {{ p.name }}
+              </option>
+            }
+          </select>
+        </label>
+        <div>
+          <span class="label">{{ t('filters.person') }}</span>
+          @if (personName(); as name) {
+            <button type="button" class="chip chip-on mt-1" (click)="pickPerson(null)">
+              {{ name }} <ng-icon name="lucideX" size="10" />
+            </button>
+          } @else {
+            <input
+              #person
+              class="input mt-1"
+              [placeholder]="t('filters.personSearch')"
+              [attr.aria-label]="t('filters.person')"
+              (input)="personQuery.set(person.value)"
+            />
+            <div class="mt-1 flex flex-wrap gap-1">
+              @for (p of personMatches(); track p.id) {
+                <button type="button" class="chip" (click)="pickPerson(p.id)">{{ p.name }}</button>
+              }
+            </div>
+          }
+        </div>
+        <label class="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            [checked]="state.filters().withReview"
+            (change)="toggleFilter('withReview')"
+          />
+          {{ t('filters.withReview') }}
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            [checked]="state.filters().withDiscussion"
+            (change)="toggleFilter('withDiscussion')"
+          />
+          {{ t('filters.withDiscussion') }}
+        </label>
+        <div class="flex gap-2">
+          <button
+            hlmBtn
+            variant="ghost"
+            type="button"
+            class="flex-1"
+            (click)="state.clearFilters()"
+          >
+            {{ t('filters.clear') }}
+          </button>
+          <button hlmBtn type="button" class="flex-1" (click)="filtersOpen.set(false)">
+            {{ t('filters.done') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</ng-container>
+
+<router-outlet />

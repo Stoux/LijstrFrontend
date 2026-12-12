@@ -14,6 +14,7 @@ import { provideErrorReporting } from './core/errors/error-reporting';
 import { errorInterceptor } from './core/http/error.interceptor';
 import { I18nTitleStrategy } from './core/i18n/i18n-title-strategy';
 import { provideI18n } from './core/i18n/i18n';
+import { ScrollOnNavigate } from './core/router-scroll';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -32,5 +33,6 @@ export const appConfig: ApplicationConfig = {
         .load()
         .catch(() => undefined),
     ),
+    provideAppInitializer(() => void inject(ScrollOnNavigate)),
   ],
 };

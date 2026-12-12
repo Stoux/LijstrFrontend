@@ -9,6 +9,7 @@ import type {
   UserRef,
 } from '../src/app/core/api/models';
 import { initialsOf } from '../src/app/shared/ui/avatar';
+import { filmOverlay, filmSnapshot } from './film-fixture';
 
 // Fictional people only.
 export const PING = { app: 'lijstr', version: '3.0.0-SNAPSHOT', time: '2026-12-12T10:00:00Z' };
@@ -55,6 +56,7 @@ export interface LoggedRequest {
   method: string;
   path: string;
   body: unknown;
+  headers: Record<string, string>;
 }
 
 type InviteState = InvitePreview | { reason: 'expired' | 'used' | 'revoked' | 'unknown' };
@@ -100,12 +102,15 @@ export class MockApi {
     },
     verlopen123: { reason: 'expired' },
   };
+  films = filmSnapshot(this.users.map(ref));
+  pins: number[] = [];
   resetTokens = new Set(['reset123']);
   credentialIds = new Set<string>();
 
   me: Me | null = this.toMe(this.users[0]);
   sessionExpired = false;
   readonly requests: LoggedRequest[] = [];
+  private requestHeaders: Record<string, string> = {};
 
   toMe(user: AdminUser): Me {
     return {
@@ -143,7 +148,8 @@ export class MockApi {
     const path = url.pathname.replace(/^\/api\/v1/, '');
     const method = request.method();
     const body = parseBody(request);
-    this.requests.push({ method, path, body });
+    this.requestHeaders = await request.allHeaders();
+    this.requests.push({ method, path, body, headers: this.requestHeaders });
 
     const isAuthCall = path.startsWith('/auth/') || path === '/ping';
     if (this.sessionExpired && !isAuthCall) {
@@ -313,6 +319,20 @@ export class MockApi {
       return this.me;
     }
 
+    if ((m = path.match(/^\/groups\/([^/]+)\/films$/))) {
+      const etag = `W/"films-${this.films.version}"`;
+      if (this.requestHeaders['if-none-match'] === etag) {
+        return (route: Route) => route.fulfill({ status: 304, headers: { ETag: etag } });
+      }
+      return (route: Route) => route.fulfill({ json: this.films, headers: { ETag: etag } });
+    }
+    if ((m = path.match(/^\/groups\/([^/]+)\/films\/me$/))) {
+      return needMe() ?? filmOverlay(this.films, this.me?.id ?? 0, this.pins);
+    }
+    if (path === '/me/reviewer-pins' && method === 'PUT') {
+      this.pins = (body['userIds'] as number[]) ?? [];
+      return this.pins;
+    }
     if ((m = path.match(/^\/groups\/([^/]+)$/))) {
       const group = this.groups.find((g) => g.slug === m?.[1] && (g.public || this.me));
       return group ?? fail(404, 'not_found');

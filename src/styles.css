@@ -240,6 +240,56 @@
     animation: skeleton 1.4s infinite linear;
     border-radius: var(--radius);
   }
+
+  /* score cells in lists, tables and cards: score, ✓ seen, × not seen, ? unsure, wil zien, – */
+  .fl-cell {
+    position: relative;
+    /* as wide as its content inside grid rows, so the review dot hugs the score */
+    justify-self: center;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .fl-seen,
+  .fl-unsure {
+    color: var(--muted-foreground);
+    font-weight: 400;
+  }
+  .fl-no {
+    color: color-mix(in oklab, var(--bad) 70%, var(--muted-foreground));
+    font-weight: 400;
+  }
+  .fl-none {
+    color: var(--faint);
+    font-weight: 400;
+  }
+  .fl-want {
+    display: inline-block;
+    width: 8px;
+    height: 11px;
+    vertical-align: -1px;
+    background: var(--muted-foreground);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+  }
+  .fl-dot {
+    position: absolute;
+    top: -1px;
+    right: -5px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--primary);
+  }
+  .fl-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 8px;
+    font-weight: 700;
+    color: #fff;
+  }
 }
 
 @keyframes skeleton {

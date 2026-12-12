@@ -1,4 +1,81 @@
 {
   "title": "Films",
-  "intro": "Every film with the group's scores and reviews."
+  "intro": "Every film with the group's scores and reviews.",
+  "detail": {
+    "close": "Close",
+    "openPage": "Open as a page"
+  },
+  "list": {
+    "heading": "Films",
+    "count": "{{ n }} films",
+    "loading": "Loading the list…",
+    "failed": "The list won't load. Try again in a moment.",
+    "retry": "Retry",
+    "empty": "No films with these filters.",
+    "you": "you",
+    "layout": { "label": "View", "list": "List", "posters": "Posters", "compact": "Compact" },
+    "sort": {
+      "label": "Sort",
+      "activity": "Recent reviewer activity",
+      "title": "Title",
+      "year": "Year",
+      "added": "Added",
+      "mine": "Your score",
+      "reviewers": "Reviewers ⌀",
+      "group": "Group ⌀",
+      "imdb": "IMDb",
+      "mc": "Metacritic",
+      "member": "{{ name }}'s score",
+      "reverse": "Reverse order"
+    },
+    "seen": { "label": "Seen", "all": "All", "unseen": "Not seen", "seen": "Seen" },
+    "search": "Search the list",
+    "filters": {
+      "button": "Filters",
+      "title": "Filters",
+      "genre": "Genre",
+      "decade": "Decade",
+      "provider": "Streaming (NL)",
+      "person": "Director and cast",
+      "personSearch": "Find a person",
+      "withReview": "With a review by your reviewers",
+      "withDiscussion": "With discussion",
+      "clear": "Clear filters",
+      "done": "Done"
+    },
+    "reviewers": {
+      "button": "Reviewers ({{ n }})",
+      "title": "Reviewers",
+      "text": "Who you see next to yourself in the list.",
+      "behind": "{{ n }} behind",
+      "all": "Everyone",
+      "none": "No one",
+      "done": "Done"
+    },
+    "head": {
+      "title": "Title",
+      "you": "You",
+      "year": "Year",
+      "reviewers": "Reviewers",
+      "group": "Group",
+      "imdb": "IMDb",
+      "mc": "MC"
+    },
+    "bucket": {
+      "week": "This week",
+      "weekShort": "Wk",
+      "month": "This month",
+      "monthShort": "Mo",
+      "year": "This year",
+      "yearShort": "Yr",
+      "old": "Older",
+      "oldShort": "Old",
+      "none": "Without",
+      "noneShort": "–"
+    },
+    "jump": "Jump in the list",
+    "top": "To the top",
+    "bottom": "To the bottom",
+    "close": "Close"
+  }
 }

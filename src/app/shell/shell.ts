@@ -1,9 +1,17 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Injector,
+  afterNextRender,
+  inject,
+  signal,
+} from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBell, lucideMenu, lucideSearch } from '@ng-icons/lucide';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Auth } from '../core/auth/auth';
+import { CurrentGroup } from '../core/auth/current-group';
 import { Wordmark } from '../shared/ui/wordmark';
 import { bottomTabs, navIcons, sidebarNav } from './nav';
 import { UserMenu } from './user-menu';
@@ -136,4 +144,24 @@ export class Shell {
   protected readonly collapsed = signal(false);
   protected readonly sidebarNav = sidebarNav;
   protected readonly bottomTabs = bottomTabs;
+
+  constructor() {
+    const injector = inject(Injector);
+    const group = inject(CurrentGroup);
+    // warm the films list in the background once the first page is up, so it opens from memory
+    afterNextRender(() => {
+      const slug = group.slug();
+      const save = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+        ?.saveData;
+      if (!slug || save || !this.auth.can('movies')) {
+        return;
+      }
+      const idle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 1500));
+      idle(() => {
+        void import('../films/data/film-store').then((m) =>
+          injector.get(m.FilmStore).prefetch(slug),
+        );
+      });
+    });
+  }
 }

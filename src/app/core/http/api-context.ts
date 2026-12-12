@@ -7,11 +7,18 @@ export const INLINE_ERRORS = new HttpContextToken<readonly ErrorCode[]>(() => []
 /** A 401 on this call means "not logged in", not "session expired": no re-login dialog. */
 export const NO_SESSION_RECOVERY = new HttpContextToken<boolean>(() => false);
 
+/** The caller shows its own message for any failure (an optimistic write rolling back). */
+export const QUIET = new HttpContextToken<boolean>(() => false);
+
 export function apiContext(options: {
   inline?: readonly ErrorCode[];
   noRecovery?: boolean;
+  quiet?: boolean;
 }): HttpContext {
   const context = new HttpContext();
+  if (options.quiet) {
+    context.set(QUIET, true);
+  }
   if (options.inline) {
     context.set(INLINE_ERRORS, options.inline);
   }

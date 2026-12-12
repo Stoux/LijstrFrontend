@@ -1,4 +1,81 @@
 {
   "title": "Films",
-  "intro": "Alle films met de cijfers en reviews van de groep."
+  "intro": "Alle films met de cijfers en reviews van de groep.",
+  "detail": {
+    "close": "Sluiten",
+    "openPage": "Als pagina openen"
+  },
+  "list": {
+    "heading": "Films",
+    "count": "{{ n }} films",
+    "loading": "Lijst laden…",
+    "failed": "De lijst laadt niet. Probeer het zo nog eens.",
+    "retry": "Opnieuw",
+    "empty": "Geen films met deze filters.",
+    "you": "jij",
+    "layout": { "label": "Weergave", "list": "Lijst", "posters": "Posters", "compact": "Compact" },
+    "sort": {
+      "label": "Sorteren",
+      "activity": "Recente reviewer-activiteit",
+      "title": "Titel",
+      "year": "Jaar",
+      "added": "Toegevoegd",
+      "mine": "Jouw cijfer",
+      "reviewers": "Reviewers ⌀",
+      "group": "Groep ⌀",
+      "imdb": "IMDb",
+      "mc": "Metacritic",
+      "member": "Cijfer van {{ name }}",
+      "reverse": "Volgorde omdraaien"
+    },
+    "seen": { "label": "Gezien", "all": "Alles", "unseen": "Niet gezien", "seen": "Gezien" },
+    "search": "Zoek in lijst",
+    "filters": {
+      "button": "Filters",
+      "title": "Filters",
+      "genre": "Genre",
+      "decade": "Decennium",
+      "provider": "Streaming (NL)",
+      "person": "Regie en cast",
+      "personSearch": "Zoek een persoon",
+      "withReview": "Met review van je reviewers",
+      "withDiscussion": "Met discussie",
+      "clear": "Wis filters",
+      "done": "Klaar"
+    },
+    "reviewers": {
+      "button": "Reviewers ({{ n }})",
+      "title": "Reviewers",
+      "text": "Wie je naast jezelf in de lijst ziet.",
+      "behind": "{{ n }} achter",
+      "all": "Iedereen",
+      "none": "Niemand",
+      "done": "Klaar"
+    },
+    "head": {
+      "title": "Titel",
+      "you": "Jij",
+      "year": "Jaar",
+      "reviewers": "Reviewers",
+      "group": "Groep",
+      "imdb": "IMDb",
+      "mc": "MC"
+    },
+    "bucket": {
+      "week": "Deze week",
+      "weekShort": "Wk",
+      "month": "Deze maand",
+      "monthShort": "Mnd",
+      "year": "Dit jaar",
+      "yearShort": "Jr",
+      "old": "Ouder",
+      "oldShort": "Oud",
+      "none": "Zonder",
+      "noneShort": "–"
+    },
+    "jump": "Springen in de lijst",
+    "top": "Naar boven",
+    "bottom": "Naar beneden",
+    "close": "Sluiten"
+  }
 }

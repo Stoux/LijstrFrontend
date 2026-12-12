@@ -13,7 +13,7 @@ import { FORBIDDEN_PATH } from '../auth/guards';
 import { SessionRecovery } from '../auth/session-recovery';
 import { ErrorReporter } from '../errors/error-reporting';
 import { Notifier } from '../notify/notifier';
-import { INLINE_ERRORS, NO_SESSION_RECOVERY } from './api-context';
+import { INLINE_ERRORS, NO_SESSION_RECOVERY, QUIET } from './api-context';
 import { errorCodeOf, problemOf } from './problem';
 
 const XSRF_HEADER = 'X-XSRF-TOKEN';
@@ -54,6 +54,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       }
       if (
         error.status === 401 ||
+        // "Not Modified" on a conditional request is an answer, not a failure
+        error.status === 304 ||
+        req.context.get(QUIET) ||
         code === 'validation_failed' ||
         (req.context.get(INLINE_ERRORS) as readonly string[]).includes(code)
       ) {

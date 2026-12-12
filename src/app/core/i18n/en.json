@@ -106,5 +106,11 @@
     "intro": "A small site for a group of friends who have tracked what they watch, and what they think of it, since 2014.",
     "api": "API",
     "web": "Web"
+  },
+  "writes": {
+    "saved": "Saved",
+    "undo": "Undo",
+    "undone": "Undone",
+    "failed": "Not saved, we put it back."
   }
 }

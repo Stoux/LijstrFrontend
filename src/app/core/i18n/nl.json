@@ -106,5 +106,11 @@
     "intro": "Een kleine site voor een groep vrienden die sinds 2014 bijhouden wat ze kijken en wat ze ervan vinden.",
     "api": "API",
     "web": "Web"
+  },
+  "writes": {
+    "saved": "Opgeslagen",
+    "undo": "Ongedaan maken",
+    "undone": "Teruggezet",
+    "failed": "Niet opgeslagen, we hebben het teruggezet."
   }
 }
