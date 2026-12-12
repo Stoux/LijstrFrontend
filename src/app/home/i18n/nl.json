@@ -1,4 +1,21 @@
 {
   "title": "Home",
-  "intro": "Up next, openstaand en wat de groep kijkt."
+  "hello": "Hoi {{ name }}",
+  "behind": "Je loopt {{ n }} films achter",
+  "behindText": "De groep zag ze, jij vulde nog niks in. {{ pct }}% ingevuld.",
+  "behindLow": "De groep zag ze, jij vulde nog niks in. {{ pct }}% ingevuld: je smaakmatch en Verwacht kloppen pas boven de 80%.",
+  "focus": "Eén voor één",
+  "outstanding": "Openstaand",
+  "todo": "Te doen",
+  "row": {
+    "todo": "Niet ingevuld",
+    "noScore": "Gezien, nog geen cijfer",
+    "forYou": "Voor jou"
+  },
+  "rowSub": {
+    "todo": "De groep zag het, jij vulde nog niks in",
+    "noScore": "Je zei ✓ maar gaf nooit een cijfer",
+    "forYou": "Op je wil-zien, of iemand denkt dat je hem zag"
+  },
+  "allDone": "Niets te doen. Alles ingevuld."
 }

@@ -708,6 +708,24 @@ export class MockApi {
       const tmdb = TMDB_FILMS.filter((f) => !this.ensured.has(f.tmdbId)).map(tmdbHit);
       return shelf === 'top' ? local : [...tmdb, ...local];
     }
+    if (path === '/me/dashboard/films') {
+      const open = outstandingOf(this.films, this.me?.id ?? 0);
+      const overlay = filmOverlay(this.films, this.me?.id ?? 0, this.pins);
+      return (
+        needMe() ?? [
+          {
+            group: { id: 1, slug: OG.slug, name: OG.name },
+            open: {
+              todo: open.todo.length,
+              forYou: open.forYou.length,
+              noScore: open.noScore.length,
+              notSeen: open.notSeen.length,
+            },
+            filled: overlay.filled,
+          },
+        ]
+      );
+    }
     if (path === '/me/watchlist') {
       return needMe() ?? watchlistOf(this.films, this.me?.id ?? 0, this.myTitles);
     }

@@ -3,7 +3,7 @@ import { expect, test } from './fixtures';
 test.describe('shell @smoke', () => {
   test('loads and navigates without console errors', async ({ page, consoleErrors, isMobile }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /^Hoi / })).toBeVisible();
 
     const nav = isMobile ? page.getByTestId('bottom-tabs') : page.getByTestId('sidebar');
     await expect(nav).toBeVisible();

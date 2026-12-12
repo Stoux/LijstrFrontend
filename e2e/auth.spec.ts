@@ -40,7 +40,7 @@ test.describe('login @smoke', () => {
 
   test('logging out from Home lands on the front page too', async ({ page, isMobile }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /^Hoi / })).toBeVisible();
     const menu = isMobile
       ? page.getByRole('banner').getByTestId('user-menu')
       : page.getByTestId('sidebar').getByTestId('user-menu');
@@ -59,7 +59,7 @@ test('remember me can be switched off', async ({ page, api }) => {
   await page.getByLabel('Ingelogd blijven').uncheck();
   await page.getByRole('button', { name: 'Inloggen', exact: true }).click();
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^Hoi / })).toBeVisible();
   expect(api.requestsTo('POST', '/auth/login').at(-1)?.body).toMatchObject({ rememberMe: false });
 });
 
@@ -91,7 +91,7 @@ test('a reset link sets a new password and logs in', async ({ page, api }) => {
   await page.getByLabel('Nog een keer').fill('nieuw-wachtwoord');
   await page.getByRole('button', { name: 'Opslaan en inloggen' }).click();
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^Hoi / })).toBeVisible();
   expect(api.requestsTo('POST', '/auth/password-reset/confirm').at(-1)?.body).toEqual({
     token: 'reset123',
     newPassword: 'nieuw-wachtwoord',
@@ -130,7 +130,7 @@ test.describe('invites', () => {
     await expect(page.getByTestId('passkey-prompt')).toBeVisible();
     await page.getByRole('button', { name: 'Later' }).click();
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /^Hoi / })).toBeVisible();
     expect(api.requestsTo('POST', '/invites/welkom123/accept').at(-1)?.body).toEqual({
       username: 'sam',
       displayName: 'Sam Dekker',
@@ -154,7 +154,7 @@ test.describe('invites', () => {
     await page.getByLabel('Wachtwoord', { exact: true }).fill(PASSWORD);
     await page.getByRole('button', { name: 'Inloggen en lid worden' }).click();
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /^Hoi / })).toBeVisible();
     expect(api.requestsTo('POST', '/invites/bestaand123/accept-existing').at(-1)?.body).toEqual({
       login: 'lotte',
       password: PASSWORD,
@@ -167,7 +167,7 @@ test.describe('invites', () => {
     await page.goto('/uitnodiging/welkom123');
     await page.getByRole('button', { name: 'Lid worden als Fleur de Wit' }).click();
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /^Hoi / })).toBeVisible();
     expect(api.requestsTo('POST', '/invites/welkom123/accept-existing')).toHaveLength(1);
   });
 

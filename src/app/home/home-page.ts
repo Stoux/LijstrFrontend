@@ -1,17 +1,127 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, resource } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideChevronRight, lucidePlay } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { PagePlaceholder } from '../shared/ui/page-placeholder';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { Api } from '../core/api/api';
+import { getDashboardFilms } from '../core/api/fn/films/get-dashboard-films';
+import type { GroupProgress } from '../core/api/models';
+import { Auth } from '../core/auth/auth';
+import { valueOr } from '../core/resource';
 
+interface TodoRow {
+  key: 'todo' | 'noScore' | 'forYou';
+  n: number;
+  hot: boolean;
+  tab: string | null;
+}
+
+/**
+ * Home, films part for now: the "Je loopt N films achter" banner and the films rows of Te doen,
+ * each straight into the right Openstaand bucket. Up next, feed and the rest come with M4/M5.
+ */
 @Component({
   selector: 'app-home-page',
-  imports: [TranslocoDirective, PagePlaceholder],
+  imports: [RouterLink, NgIcon, TranslocoDirective, HlmButtonImports],
+  providers: [provideIcons({ lucideChevronRight, lucidePlay })],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   template: `
-    <app-page-placeholder
-      *transloco="let t; prefix: 'home'"
-      [title]="t('title')"
-      [text]="t('intro')"
-    />
+    <div *transloco="let t; prefix: 'home'" class="max-w-5xl px-4 pt-4 pb-12 lg:px-8 lg:pt-8">
+      <h1 class="h-display text-4xl lg:text-5xl">{{ t('hello', { name: firstName() }) }}</h1>
+
+      @for (g of groups(); track g.group.id) {
+        @if (g.filled.behind) {
+          <div
+            class="bg-card mt-5 flex flex-wrap items-center gap-3 rounded-card border border-l-4 p-4"
+            style="border-left-color: var(--primary)"
+            data-testid="behind-banner"
+          >
+            <div class="min-w-48 flex-1">
+              <div class="font-semibold">{{ t('behind', { n: g.filled.open }) }}</div>
+              <div class="text-muted-foreground text-xs">
+                {{
+                  g.filled.low
+                    ? t('behindLow', { pct: g.filled.pct })
+                    : t('behindText', { pct: g.filled.pct })
+                }}
+              </div>
+              <div class="bg-secondary mt-2 h-1.5 max-w-sm overflow-hidden rounded-full">
+                <div class="bg-primary h-full" [style.width.%]="g.filled.pct"></div>
+              </div>
+            </div>
+            <a hlmBtn size="sm" routerLink="/openstaand" [queryParams]="{ focus: 1 }">
+              <ng-icon name="lucidePlay" size="11" /> {{ t('focus') }}
+            </a>
+            <a hlmBtn size="sm" variant="secondary" routerLink="/openstaand">{{
+              t('outstanding')
+            }}</a>
+          </div>
+        }
+      }
+
+      @if (dashboard.isLoading()) {
+        <div class="skeleton mt-5 h-40" aria-busy="true"></div>
+      } @else if (rows().length) {
+        <section class="bg-card mt-5 rounded-card border p-4" data-testid="todo-block">
+          <div class="flex items-center gap-2">
+            <h2 class="h-display flex-1 text-2xl">{{ t('todo') }}</h2>
+            <span class="chip chip-on tabular-nums">{{ total() }}</span>
+          </div>
+          <div class="mt-2 divide-y">
+            @for (r of rows(); track r.key) {
+              <a
+                routerLink="/openstaand"
+                [queryParams]="r.tab ? { tab: r.tab } : {}"
+                class="hover:bg-secondary -mx-2 flex items-center gap-3 rounded-ui px-2 py-2.5"
+                [attr.data-testid]="'todo-' + r.key"
+              >
+                <span
+                  class="h-display w-12 shrink-0 text-right text-2xl tabular-nums"
+                  [class.text-primary]="r.hot"
+                  [class.text-muted-foreground]="!r.hot"
+                  >{{ r.n }}</span
+                >
+                <span class="min-w-0 flex-1">
+                  <span class="block text-sm font-semibold">{{ t('row.' + r.key) }}</span>
+                  <span class="text-muted-foreground block truncate text-xs">{{
+                    t('rowSub.' + r.key)
+                  }}</span>
+                </span>
+                <ng-icon name="lucideChevronRight" size="14" class="text-faint shrink-0" />
+              </a>
+            }
+          </div>
+        </section>
+      } @else if (dashboard.hasValue()) {
+        <p class="text-muted-foreground mt-6 text-sm" data-testid="todo-empty">
+          {{ t('allDone') }}
+        </p>
+      }
+    </div>
   `,
 })
-export class HomePage {}
+export class HomePage {
+  private readonly api = inject(Api);
+  private readonly auth = inject(Auth);
+
+  protected readonly dashboard = resource({
+    loader: () => this.api.invoke(getDashboardFilms, {}),
+  });
+  protected readonly groups = computed(() => valueOr(this.dashboard, [] as GroupProgress[]));
+  protected readonly firstName = computed(() => this.auth.me()?.displayName.split(' ')[0] ?? '');
+
+  /** Summed over your groups (launch: one). */
+  protected readonly rows = computed<TodoRow[]>(() => {
+    const sum = (k: 'todo' | 'noScore' | 'forYou') =>
+      this.groups().reduce((n, g) => n + g.open[k], 0);
+    const rows: TodoRow[] = [
+      { key: 'todo', n: sum('todo'), hot: true, tab: null },
+      { key: 'noScore', n: sum('noScore'), hot: true, tab: 'cijfer' },
+      { key: 'forYou', n: sum('forYou'), hot: false, tab: 'voor-jou' },
+    ];
+    return rows.filter((r) => r.n > 0);
+  });
+  protected readonly total = computed(() => this.rows().reduce((n, r) => n + r.n, 0));
+}
