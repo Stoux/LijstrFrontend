@@ -125,6 +125,7 @@ export class UserMenu {
 
   protected async logout(): Promise<void> {
     await this.auth.logout();
-    await this.router.navigateByUrl('/');
+    // 'reload': from Home the URL stays '/', and the routes must be matched again (canMatch)
+    await this.router.navigateByUrl('/', { onSameUrlNavigation: 'reload' });
   }
 }

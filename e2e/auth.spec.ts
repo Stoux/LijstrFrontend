@@ -37,6 +37,18 @@ test.describe('login @smoke', () => {
     expect(api.requestsTo('POST', '/auth/logout')).toHaveLength(1);
     expect(consoleErrors).toEqual([]);
   });
+
+  test('logging out from Home lands on the front page too', async ({ page, isMobile }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+    const menu = isMobile
+      ? page.getByRole('banner').getByTestId('user-menu')
+      : page.getByTestId('sidebar').getByTestId('user-menu');
+    await menu.click();
+    await page.getByRole('menuitem', { name: 'Uitloggen' }).click();
+
+    await expect(page.getByRole('link', { name: 'Ik heb een uitnodiging' })).toBeVisible();
+  });
 });
 
 test('remember me can be switched off', async ({ page, api }) => {
