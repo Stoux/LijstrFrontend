@@ -15,6 +15,8 @@ export interface ShowFilters {
   running: boolean;
   withReview: boolean;
   withDiscussion: boolean;
+  /** On a server you may use (overlay `servers`). */
+  onServer: boolean;
 }
 
 const NO_FILTERS: ShowFilters = {
@@ -23,6 +25,7 @@ const NO_FILTERS: ShowFilters = {
   running: false,
   withReview: false,
   withDiscussion: false,
+  onServer: false,
 };
 
 /** Reviewers shown when you never picked any: the most active members. */
@@ -53,9 +56,13 @@ export class ShowListState {
       (f.network !== null ? 1 : 0) +
       (f.running ? 1 : 0) +
       (f.withReview ? 1 : 0) +
-      (f.withDiscussion ? 1 : 0)
+      (f.withDiscussion ? 1 : 0) +
+      (f.onServer ? 1 : 0)
     );
   });
+
+  /** Someone gave you access to a server with something on it: offer the "Op server" filter. */
+  readonly hasServers = computed(() => Object.keys(this.store.overlay()?.servers ?? {}).length > 0);
 
   readonly pins = computed(() => {
     const saved = this.store.pins();
@@ -145,6 +152,7 @@ export class ShowListState {
     const reviewers = this.reviewerSlots();
     const f = this.filters();
     const q = this.query().trim().toLowerCase();
+    const servers = f.onServer ? (this.store.overlay()?.servers ?? {}) : null;
 
     const indices: number[] = [];
     for (let i = 0; i < records.length; i++) {
@@ -157,6 +165,7 @@ export class ShowListState {
       if (f.network !== null && !r.networks.includes(f.network)) continue;
       if (f.running && r.status !== 'returning') continue;
       if (f.withDiscussion && !r.comments) continue;
+      if (servers && !servers[r.id]?.length) continue;
       if (f.withReview && !reviewers.some((s) => r.f[s] & F_REVIEW)) continue;
       indices.push(i);
     }

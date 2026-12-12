@@ -335,6 +335,7 @@ export class MockApi {
       pins: this.pins,
       ifNoneMatch: this.requestHeaders['if-none-match'],
       query: this.query,
+      servers: this.integrations.servers,
     });
     if (series !== NOT_SERIES) return needMe() ?? series;
     const stats = this.stats.dispatch(method, path, this.query);
@@ -492,7 +493,12 @@ export class MockApi {
       return (route: Route) => route.fulfill({ json: this.films, headers: { ETag: etag } });
     }
     if ((m = path.match(/^\/groups\/([^/]+)\/films\/me$/))) {
-      return needMe() ?? filmOverlay(this.films, this.me?.id ?? 0, this.pins);
+      return (
+        needMe() ?? {
+          ...filmOverlay(this.films, this.me?.id ?? 0, this.pins),
+          servers: this.integrations.servers,
+        }
+      );
     }
     if ((m = path.match(/^\/titles\/(\d+)$/)) && method === 'GET') {
       const id = Number(m[1]);

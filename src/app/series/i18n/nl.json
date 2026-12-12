@@ -431,6 +431,7 @@
       "running": "Loopt nog",
       "withReview": "Met review van je reviewers",
       "withDiscussion": "Met discussie",
+      "onServer": "Op server",
       "clear": "Wis filters",
       "done": "Klaar"
     },

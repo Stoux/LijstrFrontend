@@ -91,12 +91,13 @@
     "badge": {
       "available": "On {{ server }}",
       "state": {
-        "partial": "Partly on the server",
         "requested": "Requested",
-        "downloading": "Downloading",
         "missing": "Not on a server"
       },
+      "more": "And on {{ n }} other server(s)",
+      "via": "Via {{ name }}",
       "canFetch": "{{ name }} can fetch it",
+      "open": "Open",
       "request": "Request"
     },
     "request": {

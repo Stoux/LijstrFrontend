@@ -167,4 +167,45 @@ test.describe('playback suggestions and requests', () => {
       (api.requestsTo('POST', '/requests').at(-1)?.body as { seasons: number[] }).seasons,
     ).toHaveLength(15);
   });
+
+  test('a title on a server says where, with a link', async ({ page }) => {
+    await page.goto('/film/1');
+    const badge = page.getByTestId('server-badge').filter({ visible: true });
+    await expect(badge).toHaveAttribute('data-state', 'available');
+    await expect(badge).toContainText('Op Jellyfin van Joris');
+    await expect(badge.getByTestId('server-open')).toHaveAttribute(
+      'href',
+      'https://media.voorbeeld.nl/web/#/details?id=1',
+    );
+    await expect(badge.getByTestId('request-open')).toHaveCount(0);
+  });
+
+  test('without server access: no badge', async ({ page, api }) => {
+    api.integrations.targets.length = 0;
+    for (const key of Object.keys(api.integrations.servers)) delete api.integrations.servers[key];
+    await page.goto('/film/3');
+    await expect(page.getByTestId('title-summary').filter({ visible: true })).toBeVisible();
+    await expect(page.getByTestId('server-badge')).toHaveCount(0);
+  });
+
+  for (const [list, titles] of [
+    ['/films', 2],
+    ['/series', 1],
+  ] as const) {
+    test(`the "Op server" filter on ${list}`, async ({ page, api }) => {
+      const names = new Set([
+        ...api.films.rows.filter((r) => api.integrations.servers[r.id]).map((r) => r.title),
+        ...api.series.snapshot.rows
+          .filter((r) => api.integrations.servers[r.id])
+          .map((r) => r.title),
+      ]);
+      await page.goto(list);
+      await page.getByRole('button', { name: 'Filters' }).click();
+      await page.getByTestId('filters-panel').getByLabel('Op server').check();
+      await page.getByTestId('filters-panel').getByRole('button', { name: 'Klaar' }).click();
+      const rows = page.getByTestId('row-title').filter({ visible: true });
+      await expect(rows).toHaveCount(titles);
+      for (const t of await rows.allTextContents()) expect(names.has(t.trim())).toBe(true);
+    });
+  }
 });

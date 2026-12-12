@@ -6,6 +6,7 @@ import type {
   PlaybackSuggestionView,
   RequestTarget,
   SeerrTarget,
+  ServerCopy,
   UserRef,
 } from '../src/app/core/api/models';
 
@@ -37,6 +38,21 @@ export class IntegrationsMock {
   readonly targets: RequestTarget[] = [
     { connectionId: 90, name: 'Seerr van Joris', linked: true, ownerId: 3 },
   ];
+  /** The overlays' `servers`: films 1 and 2 and the second series are on Joris' Jellyfin. */
+  readonly servers: Record<string, ServerCopy[]> = Object.fromEntries(
+    [1, 2, 5002].map((id) => [
+      String(id),
+      [
+        {
+          connectionId: 91,
+          connectionName: 'Jellyfin van Joris',
+          kind: 'jellyfin',
+          ownerId: 3,
+          link: `https://media.voorbeeld.nl/web/#/details?id=${id}`,
+        },
+      ],
+    ]),
+  );
   /** The next `GET /connections/{id}` after this many polls reports a first webhook event. */
   eventAfter = 1;
   private polls = 0;

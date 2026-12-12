@@ -7,6 +7,7 @@ import type {
   EpisodeGroup,
   ProfileShowsView,
   SeriesOp,
+  SeriesOverlay,
   SeriesSnapshot,
   ShowCard,
   ShowComment,
@@ -36,6 +37,7 @@ export interface SeriesContext {
   pins: number[];
   ifNoneMatch: string | undefined;
   query: URLSearchParams;
+  servers: SeriesOverlay['servers'];
 }
 
 type Result = unknown | ((route: Route) => Promise<void>) | typeof NOT_SERIES;
@@ -205,7 +207,7 @@ export class SeriesMock {
       return (route: Route) => route.fulfill({ json: this.snapshot, headers: { ETag: etag } });
     }
     if (method === 'GET' && /^\/groups\/[^/]+\/shows\/me$/.test(path)) {
-      return seriesOverlay(ctx.pins);
+      return { ...seriesOverlay(ctx.pins), servers: ctx.servers };
     }
     if ((m = path.match(/^\/shows\/(\d+)(\/.*)?$/))) {
       const show = this.show(Number(m[1]));

@@ -91,12 +91,13 @@
     "badge": {
       "available": "Op {{ server }}",
       "state": {
-        "partial": "Gedeeltelijk op de server",
         "requested": "Aangevraagd",
-        "downloading": "Downloaden",
         "missing": "Niet op een server"
       },
+      "more": "En op {{ n }} andere server(s)",
+      "via": "Via {{ name }}",
       "canFetch": "{{ name }} kan hem ophalen",
+      "open": "Openen",
       "request": "Aanvragen"
     },
     "request": {
