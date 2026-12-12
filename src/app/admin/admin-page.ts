@@ -13,8 +13,13 @@ import {
 } from '@ng-icons/lucide';
 import { TranslocoDirective, translateObjectSignal } from '@jsverse/transloco';
 import { type PageSection, SectionedPage } from '../shared/ui/sectioned-page';
+import { ConnectionsSection } from './connections-section';
 import { GroupsSection } from './groups-section';
 import { InvitesSection } from './invites-section';
+import { OrderSection } from './order-section';
+import { QuotesSection } from './quotes-section';
+import { TitlesSection } from './titles-section';
+import { UnmatchedSection } from './unmatched-section';
 import { UsersSection } from './users-section';
 
 const SECTIONS = [
@@ -25,7 +30,9 @@ const SECTIONS = [
   ['niet-gematcht', 'lucideLink'],
   ['titels', 'lucideArrowLeftRight'],
   ['volgorde', 'lucideList'],
+  ['koppelingen', 'lucideLink'],
   ['jobs', 'lucideRefreshCw'],
+  ['feedback', 'lucideMessageCircle'],
   ['audit', 'lucideClock'],
 ] as const;
 
@@ -34,7 +41,18 @@ type SectionTexts = Record<string, { label: string; description: string } | unde
 /** Admin (M1 minimal): users, invites, the group. The other sections fill up in M2 / M9. */
 @Component({
   selector: 'app-admin-page',
-  imports: [TranslocoDirective, SectionedPage, UsersSection, InvitesSection, GroupsSection],
+  imports: [
+    TranslocoDirective,
+    SectionedPage,
+    UsersSection,
+    InvitesSection,
+    GroupsSection,
+    QuotesSection,
+    UnmatchedSection,
+    TitlesSection,
+    OrderSection,
+    ConnectionsSection,
+  ],
   providers: [
     provideIcons({
       lucideArrowLeftRight,
@@ -68,6 +86,21 @@ type SectionTexts = Record<string, { label: string; description: string } | unde
         }
         @case ('groep') {
           <app-groups-section />
+        }
+        @case ('quotes') {
+          <app-quotes-section />
+        }
+        @case ('niet-gematcht') {
+          <app-unmatched-section />
+        }
+        @case ('titels') {
+          <app-titles-section />
+        }
+        @case ('volgorde') {
+          <app-order-section />
+        }
+        @case ('koppelingen') {
+          <app-connections-section />
         }
         @default {
           <div class="card max-w-xl p-5">
