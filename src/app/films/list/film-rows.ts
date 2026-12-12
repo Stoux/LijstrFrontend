@@ -1,6 +1,14 @@
-import { ChangeDetectionStrategy, Component, Directive, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Directive,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { UserRef } from '../../core/api/models';
+import { CurrentGroup } from '../../core/auth/current-group';
 import { type FilmRec } from '../data/film-records';
 import { FilmListState } from './film-list-state';
 import { TMDB, cellOf, scoreCell } from './cells';
@@ -15,6 +23,9 @@ abstract class FilmRowBase {
   readonly rec = input.required<FilmRec>();
   readonly slots = input.required<readonly number[]>();
   readonly members = input.required<readonly MemberView[]>();
+  private readonly group = inject(CurrentGroup);
+  /** `/films`, or under `/groep/<slug>` on a public group's list. */
+  protected readonly filmsPath = computed(() => `${this.group.base()}/films`);
 
   protected cellAt(slot: number) {
     return cellOf(this.rec(), slot);
@@ -29,7 +40,7 @@ abstract class FilmRowBase {
   host: { class: 'block h-full' },
   template: `
     <a
-      [routerLink]="['/films', rec().id]"
+      [routerLink]="[filmsPath(), rec().id]"
       class="flex h-full gap-3 px-4 py-3 shadow-[inset_0_-1px_var(--line)]"
     >
       @if (rec().poster; as p) {
@@ -96,7 +107,7 @@ export class FilmCard extends FilmRowBase {
     '[style.grid-template-columns]': 'columns()',
   },
   template: `
-    <a [routerLink]="['/films', rec().id]" class="flex min-w-0 items-center gap-3">
+    <a [routerLink]="[filmsPath(), rec().id]" class="flex min-w-0 items-center gap-3">
       @if (rec().poster; as p) {
         <img
           class="bg-secondary h-12 w-8 shrink-0 rounded-ui object-cover"
@@ -158,7 +169,7 @@ export class FilmTableRow extends FilmRowBase {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block min-w-0' },
   template: `
-    <a [routerLink]="['/films', rec().id]" class="block">
+    <a [routerLink]="[filmsPath(), rec().id]" class="block">
       <span
         class="bg-secondary relative block overflow-hidden rounded-ui"
         [style.height.px]="posterHeight()"
@@ -250,7 +261,7 @@ export class FilmPoster extends FilmRowBase {
   },
   template: `
     <a
-      [routerLink]="['/films', rec().id]"
+      [routerLink]="[filmsPath(), rec().id]"
       class="bg-background sticky left-0 z-[1] truncate px-2 leading-7"
       data-testid="row-title"
       >{{ rec().title }}</a

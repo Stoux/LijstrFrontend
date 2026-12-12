@@ -7,12 +7,14 @@ import { getGroup } from '../core/api/fn/groups/get-group';
 import { LAUNCH_GROUP_SLUG } from '../core/config';
 import { apiContext } from '../core/http/api-context';
 import { valueOr } from '../core/resource';
+import { GuestArt } from '../shared/guest/guest-art';
 import { monogram } from '../shared/ui/monogram';
+import { TMDB } from '../shared/ui/tmdb';
 import { Wordmark } from '../shared/ui/wordmark';
 
 /**
- * Logged-out front page: splash + a card to the public group (Leon, 10 Dec). The prototype's
- * poster wall behind it needs the catalog (M2); until then a soft glow.
+ * Logged-out front page: splash + a card to the public group (Leon, 10 Dec), over a wall of the
+ * group's posters (a soft glow when the group is private).
  */
 @Component({
   selector: 'app-landing-page',
@@ -23,11 +25,32 @@ import { Wordmark } from '../shared/ui/wordmark';
       *transloco="let t; prefix: 'landing'"
       class="relative grid min-h-dvh place-items-center overflow-hidden px-6"
     >
-      <div
-        class="absolute inset-0"
-        aria-hidden="true"
-        style="background: radial-gradient(50% 40% at 50% 45%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 70%)"
-      ></div>
+      @if (art.posters().length) {
+        <div
+          class="absolute inset-0 grid scale-125 -rotate-[8deg] grid-cols-4 gap-1 opacity-25 sm:grid-cols-8"
+          aria-hidden="true"
+          data-testid="poster-wall"
+        >
+          @for (p of art.posters(); track p) {
+            <img
+              class="aspect-[2/3] w-full rounded-ui object-cover"
+              [src]="tmdb + 'w185' + p"
+              alt=""
+            />
+          }
+        </div>
+        <div
+          class="absolute inset-0"
+          aria-hidden="true"
+          style="background: radial-gradient(circle at center, color-mix(in oklab, var(--background) 70%, transparent), var(--background) 70%)"
+        ></div>
+      } @else {
+        <div
+          class="absolute inset-0"
+          aria-hidden="true"
+          style="background: radial-gradient(50% 40% at 50% 45%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 70%)"
+        ></div>
+      }
       <div class="relative max-w-md text-center">
         <h1 class="text-6xl lg:text-7xl"><app-wordmark /></h1>
         <p class="text-muted-foreground mt-4 text-lg">{{ t('tagline') }}</p>
@@ -69,6 +92,8 @@ import { Wordmark } from '../shared/ui/wordmark';
 })
 export class LandingPage {
   private readonly api = inject(Api);
+  protected readonly art = inject(GuestArt);
+  protected readonly tmdb = TMDB;
 
   protected readonly group = resource({
     loader: () =>

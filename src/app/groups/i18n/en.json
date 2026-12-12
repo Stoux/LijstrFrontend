@@ -4,5 +4,10 @@
   "readOnly": "The same lists as inside Lijstr, read-only: no private items, no members-only comments. Not in search engines (noindex).",
   "notFound": "This group doesn't exist",
   "notFoundText": "Or it's private. We won't say which.",
-  "toLanding": "To the front page"
+  "toLanding": "To the front page",
+  "films": "Films",
+  "filmsText": "With scores from {{ n }} members",
+  "series": "Series",
+  "seriesText": "Progress and season scores",
+  "open": "View the list"
 }

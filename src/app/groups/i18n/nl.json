@@ -4,5 +4,10 @@
   "readOnly": "Dezelfde lijsten als binnen Lijstr, alleen lezen: geen privé-items, geen reacties die alleen voor leden zijn. Niet in zoekmachines (noindex).",
   "notFound": "Deze groep bestaat niet",
   "notFoundText": "Of hij is privé. We zeggen niet welke van de twee.",
-  "toLanding": "Naar de voorpagina"
+  "toLanding": "Naar de voorpagina",
+  "films": "Films",
+  "filmsText": "Met cijfers van {{ n }} leden",
+  "series": "Series",
+  "seriesText": "Voortgang en seizoenscijfers",
+  "open": "Bekijk de lijst"
 }

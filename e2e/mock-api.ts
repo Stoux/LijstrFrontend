@@ -561,7 +561,9 @@ export class MockApi {
           group: l.group ? { id: OG.id, slug: OG.slug, name: OG.name } : null,
           onList: l.items.some((i) => i.titleId === id),
         }));
-      return needMe() ?? (detail ? { ...detail, myLists } : fail(404, 'not_found'));
+      // public: a visitor gets it too (a public group's list), without lists of their own
+      if (!detail) return fail(404, 'not_found');
+      return this.me ? { ...detail, myLists } : { ...detail, myLists: [] };
     }
     if ((m = path.match(/^\/titles\/(\d+)\/comments$/))) {
       const id = Number(m[1]);

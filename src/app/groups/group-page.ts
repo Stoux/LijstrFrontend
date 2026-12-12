@@ -1,41 +1,22 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  resource,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { Api } from '../core/api/api';
-import { getGroup } from '../core/api/fn/groups/get-group';
 import { Auth } from '../core/auth/auth';
-import { apiContext } from '../core/http/api-context';
-import { valueOr } from '../core/resource';
+import { PublicGroup } from '../core/auth/current-group';
 import { Avatar } from '../shared/ui/avatar';
 import { monogram } from '../shared/ui/monogram';
 
 /**
- * A group's page: header + members. The Films / Series cards that open the read-only lists come
- * with M3. Private and unknown groups give the same 404, on purpose.
+ * A group's page (Leon, 10 Dec): a thin header plus Films / Series cards that open the real list
+ * views, read-only. Your own group's cards go to the app's lists instead.
  */
 @Component({
   selector: 'app-group-page',
-  imports: [RouterLink, TranslocoDirective, HlmButtonImports, Avatar],
+  imports: [RouterLink, TranslocoDirective, Avatar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section *transloco="let t; prefix: 'groups'" class="mx-auto max-w-5xl px-4 py-6 lg:px-8">
-      @if (group.isLoading()) {
-        <div class="flex items-center gap-4" aria-busy="true">
-          <div class="skeleton size-14"></div>
-          <div class="flex-1 space-y-2">
-            <div class="skeleton h-3 w-24"></div>
-            <div class="skeleton h-9 w-1/2"></div>
-          </div>
-        </div>
-      } @else if (data(); as g) {
+    @if (current.detail(); as g) {
+      <section *transloco="let t; prefix: 'groups'" class="mx-auto max-w-5xl px-4 py-6 lg:px-8">
         <div class="flex flex-wrap items-center gap-4">
           <span
             class="bg-primary text-primary-foreground grid size-14 place-items-center rounded-card text-xl font-bold"
@@ -57,31 +38,48 @@ import { monogram } from '../shared/ui/monogram';
             />
           }
         </div>
-        @if (!auth.loggedIn()) {
-          <p class="text-muted-foreground mt-6 text-xs">{{ t('readOnly') }}</p>
-        }
-      } @else {
-        <div class="py-20 text-center" data-testid="group-not-found">
-          <div class="h-display text-faint text-8xl" aria-hidden="true">404</div>
-          <h1 class="h-display mt-2 text-2xl">{{ t('notFound') }}</h1>
-          <p class="text-muted-foreground mt-2 text-sm">{{ t('notFoundText') }}</p>
-          <a hlmBtn variant="secondary" class="mt-5" routerLink="/">{{ t('toLanding') }}</a>
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+          @if (g.moviesEnabled) {
+            <a
+              class="card hover:bg-surface-2 p-5"
+              [routerLink]="mine() ? '/films' : 'films'"
+              data-testid="group-films"
+            >
+              <div class="label">{{ t('films') }}</div>
+              <div class="text-muted-foreground mt-1 text-sm">
+                {{ t('filmsText', { n: g.members.length }) }}
+              </div>
+              <div class="mt-3 text-sm font-semibold">{{ t('open') }} ›</div>
+            </a>
+          }
+          @if (g.showsEnabled) {
+            <a
+              class="card hover:bg-surface-2 p-5"
+              [routerLink]="mine() ? '/series' : 'series'"
+              data-testid="group-series"
+            >
+              <div class="label">{{ t('series') }}</div>
+              <div class="text-muted-foreground mt-1 text-sm">{{ t('seriesText') }}</div>
+              <div class="mt-3 text-sm font-semibold">{{ t('open') }} ›</div>
+            </a>
+          }
         </div>
-      }
-    </section>
+        @if (!auth.loggedIn()) {
+          <p class="text-muted-foreground mt-4 text-xs">{{ t('readOnly') }}</p>
+        }
+      </section>
+    }
   `,
 })
 export class GroupPage {
-  private readonly api = inject(Api);
   protected readonly auth = inject(Auth);
+  protected readonly current = inject(PublicGroup);
 
-  readonly slug = input.required<string>();
-
-  protected readonly group = resource({
-    params: () => this.slug(),
-    loader: ({ params }) =>
-      this.api.invoke(getGroup, { slug: params }, apiContext({ inline: ['not_found'] })),
+  protected readonly badge = computed(() => monogram(this.current.detail()?.name ?? ''));
+  /** Your own group: its lists are the app's. */
+  protected readonly mine = computed(() => {
+    const id = this.current.detail()?.id;
+    return !!this.auth.me()?.groups.some((g) => g.id === id);
   });
-  protected readonly data = computed(() => valueOr(this.group, null));
-  protected readonly badge = computed(() => monogram(this.data()?.name ?? ''));
 }

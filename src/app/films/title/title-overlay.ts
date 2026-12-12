@@ -12,6 +12,7 @@ import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideExternalLink, lucideX } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { CurrentGroup } from '../../core/auth/current-group';
 import { FilmStore } from '../data/film-store';
 import { TitlePage } from './title-page';
 
@@ -48,14 +49,16 @@ import { TitlePage } from './title-page';
         [attr.aria-label]="record()?.title ?? ''"
       >
         <div class="sticky top-0 z-30 flex h-0 justify-end gap-2 overflow-visible p-3">
-          <a
-            [routerLink]="['/film', id()]"
-            class="bg-background/80 text-muted-foreground grid size-9 place-items-center rounded-full border backdrop-blur"
-            [attr.aria-label]="t('openPage')"
-            [attr.title]="t('openPage')"
-          >
-            <ng-icon name="lucideExternalLink" size="15" />
-          </a>
+          @if (!group.isPublic) {
+            <a
+              [routerLink]="['/film', id()]"
+              class="bg-background/80 text-muted-foreground grid size-9 place-items-center rounded-full border backdrop-blur"
+              [attr.aria-label]="t('openPage')"
+              [attr.title]="t('openPage')"
+            >
+              <ng-icon name="lucideExternalLink" size="15" />
+            </a>
+          }
           <button
             type="button"
             class="bg-background/80 grid size-9 place-items-center rounded-full border backdrop-blur"
@@ -76,6 +79,7 @@ export class TitleOverlay {
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly store = inject(FilmStore);
+  protected readonly group = inject(CurrentGroup);
   protected readonly record = computed(() => this.store.recordById(this.id()));
 
   constructor() {
@@ -91,7 +95,7 @@ export class TitleOverlay {
     if (this.router.lastSuccessfulNavigation()?.previousNavigation) {
       this.location.back();
     } else {
-      void this.router.navigate(['/films']);
+      void this.router.navigate([`${this.group.base()}/films`]);
     }
   }
 }

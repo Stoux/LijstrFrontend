@@ -1,0 +1,67 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures';
+
+/** TMDB images: a 1x1 GIF, no network in tests. */
+async function stubImages(page: Page): Promise<void> {
+  const gif = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+  await page.route('https://image.tmdb.org/**', (route) =>
+    route.fulfill({ contentType: 'image/gif', body: gif }),
+  );
+}
+
+test('the landing page puts the public group posters behind the splash', async ({ page, api }) => {
+  api.loginAs(null);
+  await stubImages(page);
+  api.films.rows.forEach((row, i) => (row.poster = `/poster-${i}.jpg`));
+  await page.goto('/');
+  await expect(page.getByTestId('poster-wall').locator('img')).toHaveCount(32);
+  await expect(page.getByTestId('public-group-card')).toBeVisible();
+});
+
+test('without posters the landing page keeps its glow', async ({ page, api }) => {
+  api.loginAs(null);
+  await page.goto('/');
+  await expect(page.getByTestId('public-group-card')).toBeVisible();
+  await expect(page.getByTestId('poster-wall')).toHaveCount(0);
+});
+
+test('login shows a backdrop from the group favourite on desktop', async ({ page, api }, info) => {
+  test.skip(info.project.name === 'mobile', 'the art panel is desktop only');
+  api.loginAs(null);
+  await stubImages(page);
+  // only the backdrop matters here
+  await page.route(/\/api\/v1\/titles\/\d+$/, (route) =>
+    route.fulfill({ json: { title: { backdrop: '/bd.jpg' } } }),
+  );
+  await page.goto('/login');
+  await expect(page.getByTestId('login-backdrop')).toHaveAttribute('src', /w1280\/bd\.jpg$/);
+});
+
+test('a visitor opens the public group films list, read-only', async ({ page, api }) => {
+  api.loginAs(null);
+  await page.goto('/groep/de-lijstr-og');
+  await page.getByTestId('group-films').click();
+  await expect(page).toHaveURL('/groep/de-lijstr-og/films');
+  await expect(page.getByText('240 films')).toBeVisible();
+  // no personal overlay for a visitor
+  expect(api.requestsTo('GET', '/groups/de-lijstr-og/films/me')).toHaveLength(0);
+
+  const first = page.locator('a[href^="/groep/de-lijstr-og/films/"]').first();
+  const title = (await first.textContent())?.trim() ?? '';
+  await first.click();
+  const overlay = page.getByTestId('title-overlay');
+  await expect(overlay).toBeVisible();
+  await expect(page).toHaveURL(/\/groep\/de-lijstr-og\/films\/\d+$/);
+  await expect(overlay.getByRole('link', { name: 'Open als pagina' })).toHaveCount(0);
+  await expect(overlay.locator('a[href$="/loggen"]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(overlay).toBeHidden();
+  await expect(page).toHaveURL('/groep/de-lijstr-og/films');
+  expect(title.length).toBeGreaterThan(0);
+});
+
+test('a member opening their own group goes to the app lists', async ({ page }) => {
+  await page.goto('/groep/de-lijstr-og');
+  await page.getByTestId('group-films').click();
+  await expect(page).toHaveURL('/films');
+});

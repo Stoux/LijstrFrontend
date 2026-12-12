@@ -67,6 +67,7 @@ const GUEST_ROUTES = [
   '/uitnodiging/bestaand123',
   '/uitnodiging/verlopen123',
   '/groep/de-lijstr-og',
+  '/groep/de-lijstr-og/films',
   '/groep/bestaat-niet',
   '/over',
 ];
