@@ -13,6 +13,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideX } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ShowStore } from '../data/show-store';
+import { ShowPage } from './show-page';
 
 /**
  * A show opened from the series list: an overlay with its own URL on top of the list, like a
@@ -20,14 +21,14 @@ import { ShowStore } from '../data/show-store';
  */
 @Component({
   selector: 'app-show-overlay',
-  imports: [NgIcon, TranslocoDirective],
+  imports: [NgIcon, TranslocoDirective, ShowPage],
   providers: [provideIcons({ lucideX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'close()' },
   template: `
     <div
       *transloco="let t; prefix: 'series.show'"
-      class="fixed inset-0 z-40 flex justify-end"
+      class="fixed inset-0 z-50 flex justify-end"
       data-testid="show-overlay"
     >
       <button
@@ -54,7 +55,7 @@ import { ShowStore } from '../data/show-store';
           </button>
         </div>
         <div class="-mt-15">
-          <h1 class="h-display px-6 pt-16 text-4xl">{{ record()?.title }}</h1>
+          <app-show-page [id]="id()" />
         </div>
       </div>
     </div>

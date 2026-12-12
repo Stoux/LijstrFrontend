@@ -1,4 +1,5 @@
 import type {
+  Answer,
   Bar,
   Ep,
   HeatRow,
@@ -72,7 +73,7 @@ function rng(seed: number): () => number {
 
 const r1 = (x: number) => Math.round(x * 10) / 10;
 
-interface Viewer {
+export interface Viewer {
   user: UserRef;
   /** Episodes seen, in order. */
   seen: number;
@@ -99,6 +100,10 @@ export interface WorldShow {
   imdb: number;
   viewers: Viewer[];
   comments: number;
+  /** The viewer's answer when they have no progress (none / no / unsure). */
+  answer?: Answer;
+  /** Episodes seen in the viewer's rewatch run, null = no run. */
+  run?: number | null;
 }
 
 const REVIEWS = [
@@ -341,42 +346,7 @@ export function showDetail(show: WorldShow, viewerId: number | null): ShowDetail
   }));
   const mineV = show.viewers.find((v) => v.user.id === viewerId);
   const scored = show.viewers.filter((v) => v.seriesScore != null && v.user.id !== viewerId);
-  const me: MyShow | null =
-    viewerId == null
-      ? null
-      : {
-          a: mineV ? 'yes' : 'none',
-          w: false,
-          status: mineV ? progressOf(show, mineV).status : null,
-          statusSet: !!mineV?.stopped,
-          includeSpecials: false,
-          progress: mineV
-            ? progressOf(show, mineV)
-            : {
-                text: null,
-                pct: 0,
-                tier: 'none',
-                status: null,
-                statusSet: false,
-                seen: 0,
-                aired: show.aired.reduce((a, b) => a + b, 0),
-              },
-          seasonStates: [],
-          rating:
-            mineV?.seriesExplicit && mineV.seriesScore != null
-              ? {
-                  id: 1,
-                  at: mineV.lastAt,
-                  s: mineV.seriesScore,
-                  review: mineV.review,
-                  spoiler: false,
-                }
-              : null,
-          earlier: [],
-          seasonRatings: [],
-          run: null,
-          upNext: mineV ? progressOf(show, mineV).next : null,
-        };
+  const me = viewerId == null ? null : myShowOf(show, viewerId);
   return {
     title: {
       id: show.id,
@@ -414,4 +384,85 @@ export function showDetail(show: WorldShow, viewerId: number | null): ShowDetail
     },
     me,
   };
+}
+
+export const totalAired = (show: WorldShow) => show.aired.reduce((a, b) => a + b, 0);
+
+/** Episode ids are `show × 10000 + season × 100 + episode`. */
+export function episodeIndex(show: WorldShow, episodeId: number): number {
+  const s = Math.floor((episodeId % 10_000) / 100);
+  const e = episodeId % 100;
+  return show.aired.slice(0, s - 1).reduce((a, b) => a + b, 0) + e - 1;
+}
+
+export function myShowOf(show: WorldShow, viewerId: number): MyShow {
+  const mine = show.viewers.find((v) => v.user.id === viewerId);
+  const aired = totalAired(show);
+  const progress: Progress = mine
+    ? progressOf(show, mine)
+    : { text: null, pct: 0, tier: 'none', status: null, statusSet: false, seen: 0, aired };
+  const run =
+    show.run == null
+      ? null
+      : {
+          id: 1,
+          startedAt: `${TODAY}T10:00:00Z`,
+          progress: {
+            text: show.run
+              ? `S${epAt(show, show.run - 1)?.s}E${epAt(show, show.run - 1)?.e}`
+              : null,
+            pct: Math.round((100 * show.run) / aired),
+            tier: show.run ? ('pct' as const) : ('none' as const),
+            status: 'watching' as const,
+            statusSet: false,
+            seen: show.run,
+            aired,
+            last: show.run ? epAt(show, show.run - 1) : null,
+            next: epAt(show, show.run),
+          },
+        };
+  return {
+    a: mine ? 'yes' : (show.answer ?? 'none'),
+    w: false,
+    status: progress.status,
+    statusSet: progress.statusSet,
+    includeSpecials: false,
+    progress,
+    seasonStates: [],
+    rating:
+      mine?.seriesExplicit && mine.seriesScore != null
+        ? { id: 1, at: mine.lastAt, s: mine.seriesScore, review: mine.review, spoiler: false }
+        : null,
+    earlier: [],
+    seasonRatings: [],
+    run,
+    upNext: progress.next ?? null,
+  };
+}
+
+/** Marks the viewer's next episode (or the given one) seen, like the backend's check-in. */
+export function checkIn(show: WorldShow, viewer: UserRef, episodeId: number, run: boolean) {
+  const index = episodeIndex(show, episodeId);
+  if (run) {
+    show.run = index + 1;
+    return { progress: myShowOf(show, viewer.id).run?.progress as Progress };
+  }
+  let mine = show.viewers.find((v) => v.user.id === viewer.id);
+  if (!mine) {
+    mine = {
+      user: viewer,
+      seen: 0,
+      stopped: false,
+      seasonScores: show.aired.map(() => null),
+      explicitSeasons: show.aired.map(() => false),
+      seriesScore: null,
+      seriesExplicit: false,
+      review: null,
+      lastAt: `${TODAY}T20:00:00Z`,
+    };
+    show.viewers.unshift(mine);
+  }
+  mine.seen = Math.max(mine.seen, index + 1);
+  mine.lastAt = `${TODAY}T20:00:00Z`;
+  return { progress: progressOf(show, mine) };
 }

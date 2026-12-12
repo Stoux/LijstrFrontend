@@ -7,7 +7,7 @@ import { setReviewerPins } from '../../core/api/fn/films/set-reviewer-pins';
 import { Auth } from '../../core/auth/auth';
 import { apiContext } from '../../core/http/api-context';
 import { Language } from '../../core/i18n/i18n';
-import type { SeriesOp, SeriesOverlay, SeriesSnapshot, UserRef } from './series-models';
+import type { Progress, SeriesOp, SeriesOverlay, SeriesSnapshot, UserRef } from './series-models';
 import { type ShowRec, hydrateShows, withShowOp } from './show-records';
 
 /** Bump when the cached shape changes; older caches are ignored. */
@@ -91,6 +91,24 @@ export class ShowStore {
       next[index] = withShowOp(list[index], slot, { ...op, u: me.id });
       return next;
     });
+  }
+
+  /** Your new progress on one show (check-in, status), keeping the rest of your op. */
+  patchProgress(showId: number, p: Progress): void {
+    const slot = this.viewerSlot();
+    if (slot < 0) {
+      return;
+    }
+    this.records.update((list) =>
+      list.map((r) => {
+        if (r.id !== showId) {
+          return r;
+        }
+        const progress = r.p.slice();
+        progress[slot] = p.text || p.seen ? p : null;
+        return { ...r, p: progress };
+      }),
+    );
   }
 
   async setPins(userIds: number[]): Promise<void> {

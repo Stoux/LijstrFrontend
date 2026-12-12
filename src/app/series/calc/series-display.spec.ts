@@ -5,7 +5,9 @@ import {
   heatView,
   hoursLeft,
   isCalculated,
+  personRank,
   progressLine,
+  reviewGated,
   seasonBarStyle,
   seriesHeat,
   tint,
@@ -101,6 +103,26 @@ describe('series display', () => {
       text: 'losse afl.',
     });
     expect(progressLine(progress({}))).toEqual({ key: 'at', text: 'S2E5' });
+  });
+
+  it('gates reviews by who is further', () => {
+    const behind = progress({ seen: 5 });
+    const ahead = progress({ seen: 20 });
+    expect(reviewGated(behind, ahead, false)).toBe(true);
+    expect(reviewGated(ahead, behind, false)).toBe(false);
+    expect(reviewGated(progress({ seen: 5, tier: 'done' }), ahead, false)).toBe(false);
+    expect(reviewGated(null, ahead, false)).toBe(false);
+    expect(reviewGated(progress({ seen: 0 }), ahead, true)).toBe(true);
+  });
+
+  it('ranks people: scored high to low, then started, then the rest', () => {
+    const people = [
+      { id: 1, s: null, started: false },
+      { id: 2, s: 7, started: true },
+      { id: 3, s: null, started: true },
+      { id: 4, s: 9, started: true },
+    ];
+    expect(people.sort(personRank).map((p) => p.id)).toEqual([4, 2, 3, 1]);
   });
 
   it('counts hours left and writes deltas', () => {

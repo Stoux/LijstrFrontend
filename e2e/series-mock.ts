@@ -1,8 +1,16 @@
 import type { Route } from '@playwright/test';
-import type { SeriesSnapshot, UserRef } from '../src/app/series/data/series-models';
+import type {
+  SeriesSnapshot,
+  ShowComment,
+  TimelineEvent,
+  UserRef,
+} from '../src/app/series/data/series-models';
 import {
+  TODAY,
   type WorldShow,
+  checkIn,
   members,
+  myShowOf,
   seriesOverlay,
   seriesSnapshot,
   seriesWorld,
@@ -15,18 +23,28 @@ export interface SeriesContext {
   meId: number | null;
   pins: number[];
   ifNoneMatch: string | undefined;
+  query: URLSearchParams;
 }
+
+type Result = unknown | ((route: Route) => Promise<void>) | typeof NOT_SERIES;
 
 /** The M4 series endpoints over a seeded world of fictional shows. */
 export class SeriesMock {
   readonly people: UserRef[];
   readonly world: WorldShow[];
   snapshot: SeriesSnapshot;
+  comments: ShowComment[] = [];
+  private watchId = 100;
 
   constructor(base: UserRef[]) {
     this.people = members(base);
     this.world = seriesWorld(this.people);
     this.snapshot = seriesSnapshot(this.world, this.people);
+    const [a, b] = this.people;
+    this.comments = [
+      this.comment(1, b, 'Wie kijkt er mee met de rewatch vanaf seizoen 1?', false),
+      this.comment(2, a, 'De finale van seizoen 3 blijft de beste aflevering.', true),
+    ];
   }
 
   show(id: number): WorldShow | undefined {
@@ -36,10 +54,11 @@ export class SeriesMock {
   dispatch(
     method: string,
     path: string,
-    _body: Record<string, unknown>,
+    body: Record<string, unknown>,
     ctx: SeriesContext,
-  ): unknown | ((route: Route) => Promise<void>) | typeof NOT_SERIES {
+  ): Result {
     let m: RegExpMatchArray | null;
+    const me = this.people.find((p) => p.id === ctx.meId);
     if (method === 'GET' && /^\/groups\/[^/]+\/shows$/.test(path)) {
       const etag = `W/"shows-${this.snapshot.version}"`;
       if (ctx.ifNoneMatch === etag) {
@@ -50,10 +69,95 @@ export class SeriesMock {
     if (method === 'GET' && /^\/groups\/[^/]+\/shows\/me$/.test(path)) {
       return seriesOverlay(ctx.pins);
     }
-    if (method === 'GET' && (m = path.match(/^\/shows\/(\d+)$/))) {
+    if ((m = path.match(/^\/shows\/(\d+)(\/.*)?$/))) {
       const show = this.show(Number(m[1]));
-      return show ? showDetail(show, ctx.meId) : NOT_SERIES;
+      return show ? this.onShow(show, method, m[2] ?? '', body, me) : NOT_SERIES;
+    }
+    if (method === 'POST' && (m = path.match(/^\/episodes\/(\d+)\/checkin$/)) && me) {
+      const id = Number(m[1]);
+      const show = this.show(Math.floor(id / 10_000));
+      if (!show) return NOT_SERIES;
+      const { progress } = checkIn(show, me, id, body['run'] === true);
+      return {
+        watchId: ++this.watchId,
+        mine: { e: id % 100, seen: true, reactions: [] },
+        progress,
+        upNext: progress.next ?? null,
+        finale: null,
+        seriesEnd: progress.tier === 'done',
+      };
+    }
+    if (method === 'DELETE' && /^\/watches\/\d+$/.test(path)) return undefined;
+    if (/^\/titles\/\d+\/comments$/.test(path)) {
+      if (method === 'POST' && me) {
+        const c = this.comment(
+          this.comments.length + 1,
+          me,
+          String(body['bodyMd']),
+          body['spoiler'] === true,
+        );
+        if (body['onUser'] == null) this.comments.push(c);
+        return c;
+      }
+      if (ctx.query.has('on')) {
+        return [this.comment(90, this.people[3], 'Kijk je nog verder?', false)];
+      }
+      return this.comments;
+    }
+    if (method === 'GET' && /^\/titles\/\d+\/timeline$/.test(path)) {
+      return this.timeline();
     }
     return NOT_SERIES;
+  }
+
+  private onShow(
+    show: WorldShow,
+    method: string,
+    rest: string,
+    body: Record<string, unknown>,
+    me: UserRef | undefined,
+  ): Result {
+    if (method === 'GET' && rest === '') return showDetail(show, me?.id ?? null);
+    if (method === 'GET' && rest === '/episode-groups') {
+      return [
+        { id: 'g-dvd', name: 'DVD-volgorde', type: 3, seasons: show.aired.length, episodes: 120 },
+        { id: 'g-story', name: 'Verhaalvolgorde', type: 4, seasons: 3, episodes: 118 },
+      ];
+    }
+    if (method === 'POST' && rest === '/episode-order-suggestions') return undefined;
+    if (!me) return NOT_SERIES;
+    const mine = show.viewers.find((v) => v.user.id === me.id);
+    if (method === 'PUT' && rest === '/settings') {
+      if (mine && 'status' in body) mine.stopped = body['status'] === 'stopped';
+      return myShowOf(show, me.id);
+    }
+    if (rest === '/rewatch') {
+      show.run = method === 'POST' ? 0 : null;
+      return myShowOf(show, me.id);
+    }
+    return NOT_SERIES;
+  }
+
+  private comment(id: number, author: UserRef, bodyMd: string, spoiler: boolean): ShowComment {
+    return {
+      id,
+      author,
+      bodyMd,
+      createdAt: `${TODAY}T0${id}:00:00Z`,
+      deleted: false,
+      spoiler,
+      visibility: 'members',
+    };
+  }
+
+  private timeline(): TimelineEvent[] {
+    const [a, b, c] = this.people;
+    return [
+      { at: `${TODAY}T09:00:00Z`, kind: 'rating', user: b.id, s: 8.4 },
+      { at: `${TODAY}T08:00:00Z`, kind: 'comment', user: c.id, onUser: b.id },
+      { at: '2026-12-08T20:00:00Z', kind: 'rerating', user: a.id, s: 7.1, previous: 6.6 },
+      { at: '2026-11-20T20:00:00Z', kind: 'watch', user: c.id, to: 'S2E4' },
+      { at: '2026-03-01T12:00:00Z', kind: 'score', source: 'IMDb', from: '8.1', to: '8.2' },
+    ];
   }
 }

@@ -161,3 +161,29 @@ export function deltaText(d: number): string {
 export function isCalculated(kind: ScoreKind): boolean {
   return kind === KIND_CALCULATED || kind === KIND_TENTATIVE;
 }
+
+/**
+ * A show review is hidden when its author is further than you (spoiler gating, calculations §12).
+ * Not started yet: only when the author flagged it, you want reviews to decide whether to start.
+ */
+export function reviewGated(
+  mine: Progress | null | undefined,
+  theirs: Progress,
+  spoiler: boolean,
+): boolean {
+  if (!mine || mine.seen === 0) {
+    return spoiler;
+  }
+  return mine.tier !== 'done' && theirs.seen > mine.seen;
+}
+
+/** Others on a show page: with a score first (high to low), then started, then the rest. */
+export function personRank(a: PersonOrder, b: PersonOrder): number {
+  const rank = (p: PersonOrder) => (p.s != null ? 0 : p.started ? 1 : 2);
+  return rank(a) - rank(b) || (b.s ?? 0) - (a.s ?? 0);
+}
+
+export interface PersonOrder {
+  s?: number | null;
+  started: boolean;
+}

@@ -113,6 +113,7 @@ export class MockApi {
   sessionExpired = false;
   readonly requests: LoggedRequest[] = [];
   private requestHeaders: Record<string, string> = {};
+  private requestQuery = new URLSearchParams();
 
   toMe(user: AdminUser): Me {
     return {
@@ -151,6 +152,7 @@ export class MockApi {
     const method = request.method();
     const body = parseBody(request);
     this.requestHeaders = await request.allHeaders();
+    this.requestQuery = url.searchParams;
     this.requests.push({ method, path, body, headers: this.requestHeaders });
 
     const isAuthCall = path.startsWith('/auth/') || path === '/ping';
@@ -193,6 +195,7 @@ export class MockApi {
       meId: this.me?.id ?? null,
       pins: this.pins,
       ifNoneMatch: this.requestHeaders['if-none-match'],
+      query: this.requestQuery,
     });
     if (series !== NOT_SERIES) return needMe() ?? series;
 

@@ -6,6 +6,7 @@ const APP_ROUTES = [
   '/',
   '/films',
   '/series',
+  '/series/1',
   '/openstaand',
   '/ontdek',
   '/feed',
