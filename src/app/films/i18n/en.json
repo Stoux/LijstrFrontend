@@ -92,6 +92,49 @@
     "leave": "Skip it",
     "leaveHelp": "Stays without a score, don't ask again"
   },
+  "hits": {
+    "onList": "On {{ group }}",
+    "onListShort": "On the list",
+    "notOnLijstr": "Not on Lijstr yet",
+    "you": "You",
+    "expected": "Expected",
+    "expectedHelp": "Expected score for you",
+    "seen": "Seen, log it",
+    "want": "Want to see",
+    "add": "Add to the {{ group }} list",
+    "added": "Added to the {{ group }} list",
+    "failed": "That didn't work. Try again in a moment."
+  },
+  "search": {
+    "label": "Search",
+    "placeholder": "Search a film",
+    "films": "Films",
+    "via": "via TMDB",
+    "hint": "Type at least 2 letters.",
+    "local": "On Lijstr",
+    "tmdb": "From TMDB, not on Lijstr yet",
+    "none": "Nothing found for \"{{ q }}\".",
+    "failed": "Search isn't working right now."
+  },
+  "discover": {
+    "title": "Discover",
+    "back": "Discover",
+    "all": "All ({{ n }})",
+    "shelf": {
+      "trending": "Trending",
+      "popular": "Popular",
+      "upcoming": "Coming soon",
+      "top": "Top rated"
+    },
+    "sub": {
+      "trending": "This week on TMDB",
+      "popular": "What's being watched a lot now",
+      "upcoming": "Soon in cinemas",
+      "top": "The classics according to TMDB"
+    },
+    "off": "Discover is off: TMDB isn't connected.",
+    "failed": "Discover isn't working right now."
+  },
   "watchlist": {
     "title": "Want to see",
     "intro": "Your bookmarks. Logging a watch takes it off. The group sees them as bookmarks in the list.",

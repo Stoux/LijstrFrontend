@@ -1,0 +1,20 @@
+import type { Routes } from '@angular/router';
+import { filmsScope } from './films.routes';
+
+export const searchRoutes: Routes = [
+  {
+    path: '',
+    providers: [filmsScope],
+    title: 'nav.search',
+    loadComponent: () => import('./hits/search-page').then((m) => m.SearchPage),
+  },
+];
+
+export const discoverRoutes: Routes = [
+  {
+    path: '',
+    providers: [filmsScope],
+    title: 'nav.discover',
+    loadComponent: () => import('./hits/discover-page').then((m) => m.DiscoverPage),
+  },
+];

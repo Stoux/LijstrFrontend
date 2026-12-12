@@ -59,12 +59,18 @@ export const routes: Routes = [
         loadChildren: () => import('./account/account.routes').then((m) => m.accountRoutes),
       },
       { path: 'groep', loadChildren: groups },
-      // nav items from the prototype that no feature owns yet
       { path: 'openstaand', loadChildren: () => import('./films/outstanding.routes') },
       { path: 'wil-zien', loadChildren: () => import('./films/watchlist.routes') },
-      { path: 'ontdek', title: 'nav.discover', loadComponent: placeholder },
+      {
+        path: 'ontdek',
+        loadChildren: () => import('./films/hits.routes').then((m) => m.discoverRoutes),
+      },
+      {
+        path: 'zoeken',
+        loadChildren: () => import('./films/hits.routes').then((m) => m.searchRoutes),
+      },
+      // nav items from the prototype that no feature owns yet
       { path: 'kalender', title: 'nav.calendar', loadComponent: placeholder },
-      { path: 'zoeken', title: 'nav.search', loadComponent: placeholder },
       { path: 'over', title: 'nav.about', loadComponent: about },
       ...devRoutes,
       {

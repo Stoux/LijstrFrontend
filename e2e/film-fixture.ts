@@ -1,6 +1,8 @@
 import type {
   FilmOverlay,
+  FilmRow,
   FilmSnapshot,
+  TitleHit,
   MyTitle,
   Op,
   OpenEntry,
@@ -102,6 +104,38 @@ export function filmOverlay(snapshot: FilmSnapshot, viewerId: number, pins: numb
     pins,
     open: { todo: open, forYou: 0, noScore: 0, notSeen: 0 },
     filled: { pct, open, total, low: pct < 80, behind: open >= 5, showBehind: open >= 20 },
+  };
+}
+
+/** Fictional TMDB titles we don't have yet. */
+export const TMDB_FILMS: { tmdbId: number; title: string; year: number }[] = [
+  { tmdbId: 9001, title: 'Paper Lantern', year: 2024 },
+  { tmdbId: 9002, title: 'Paper Moon Rising', year: 2019 },
+  { tmdbId: 9003, title: 'Lantern Bay', year: 2025 },
+  { tmdbId: 9004, title: 'The Quiet Orbit', year: 2026 },
+];
+
+export function tmdbHit(film: (typeof TMDB_FILMS)[number]): TitleHit {
+  return {
+    tmdbId: film.tmdbId,
+    kind: 'movie',
+    title: film.title,
+    year: film.year,
+    onGroupLists: [],
+  };
+}
+
+/** A snapshot row as a hit: ours, with your op and the group lists it's on. */
+export function localHit(row: FilmRow, viewerId: number, onList: boolean): TitleHit {
+  return {
+    id: row.id,
+    kind: 'movie',
+    title: row.title,
+    year: row.year,
+    imdb: row.imdb,
+    onGroupLists: onList ? [1] : [],
+    mine: row.ops.find((o) => o.u === viewerId) ?? null,
+    expected: row.groupAvg ?? null,
   };
 }
 

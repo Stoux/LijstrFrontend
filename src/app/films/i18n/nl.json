@@ -97,6 +97,49 @@
     "leave": "Laat maar",
     "leaveHelp": "Blijft zonder cijfer, niet meer vragen"
   },
+  "hits": {
+    "onList": "Op {{ group }}",
+    "onListShort": "Op de lijst",
+    "notOnLijstr": "Nog niet op Lijstr",
+    "you": "Jij",
+    "expected": "Verwacht",
+    "expectedHelp": "Verwacht cijfer voor jou",
+    "seen": "Gezien, loggen",
+    "want": "Wil zien",
+    "add": "Op de lijst van {{ group }} zetten",
+    "added": "Op de lijst van {{ group }} gezet",
+    "failed": "Dat lukte niet. Probeer het zo nog eens."
+  },
+  "search": {
+    "label": "Zoeken",
+    "placeholder": "Zoek een film",
+    "films": "Films",
+    "via": "via TMDB",
+    "hint": "Typ minstens 2 letters.",
+    "local": "Op Lijstr",
+    "tmdb": "Van TMDB, nog niet op Lijstr",
+    "none": "Niets gevonden voor \"{{ q }}\".",
+    "failed": "Zoeken lukt nu even niet."
+  },
+  "discover": {
+    "title": "Ontdek",
+    "back": "Ontdek",
+    "all": "Alles ({{ n }})",
+    "shelf": {
+      "trending": "Trending",
+      "popular": "Populair",
+      "upcoming": "Binnenkort",
+      "top": "Best beoordeeld"
+    },
+    "sub": {
+      "trending": "Deze week op TMDB",
+      "popular": "Wat nu veel gekeken wordt",
+      "upcoming": "Binnenkort in de bioscoop",
+      "top": "De klassiekers volgens TMDB"
+    },
+    "off": "Ontdekken staat uit: TMDB is niet gekoppeld.",
+    "failed": "Ontdekken lukt nu even niet."
+  },
   "watchlist": {
     "title": "Wil ik zien",
     "intro": "Jouw bladwijzers. Gezien loggen haalt hem van de lijst. De groep ziet ze als bladwijzer in de lijst.",

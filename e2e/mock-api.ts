@@ -13,11 +13,14 @@ import type {
 } from '../src/app/core/api/models';
 import { initialsOf } from '../src/app/shared/ui/avatar';
 import {
+  TMDB_FILMS,
   filmOverlay,
   filmSnapshot,
+  localHit,
   myTitleOf,
   outstandingOf,
   titleDetail,
+  tmdbHit,
   watchlistOf,
 } from './film-fixture';
 
@@ -118,6 +121,9 @@ export class MockApi {
   myTitles = new Map<number, MyTitle>();
   offList = new Set<number>();
   failWrites = false;
+  tmdbOff = false;
+  /** TMDB id → our id for titles pulled in with ensure. */
+  ensured = new Map<number, number>();
   comments: { titleId: number; onUser: number | null; comment: Comment }[] = [];
   private undos = new Map<string, MyTitle>();
   private nextId = 1000;
@@ -170,9 +176,11 @@ export class MockApi {
     const path = url.pathname.replace(/^\/api\/v1/, '');
     const method = request.method();
     const body = parseBody(request);
+    const headers = await request.allHeaders();
+    // set after the await, right before the synchronous dispatch: requests run in parallel
     this.query = url.searchParams;
-    this.requestHeaders = await request.allHeaders();
-    this.requests.push({ method, path, body, headers: this.requestHeaders });
+    this.requestHeaders = headers;
+    this.requests.push({ method, path, body, headers });
 
     const isAuthCall = path.startsWith('/auth/') || path === '/ping';
     if (this.sessionExpired && !isAuthCall) {
@@ -474,6 +482,55 @@ export class MockApi {
       if (method === 'POST') this.offList.delete(id);
       else this.offList.add(id);
       return undefined;
+    }
+    if (path === '/search') {
+      const q = (this.query.get('q') ?? '').toLowerCase();
+      const viewer = this.me?.id ?? 0;
+      return {
+        local: this.films.rows
+          .filter((r) => r.title.toLowerCase().includes(q))
+          .slice(0, 20)
+          .map((r) => localHit(r, viewer, !this.offList.has(r.id))),
+        tmdb: TMDB_FILMS.filter(
+          (f) => f.title.toLowerCase().includes(q) && !this.ensured.has(f.tmdbId),
+        ).map(tmdbHit),
+      };
+    }
+    if (path === '/titles/ensure' && method === 'POST') {
+      const tmdbId = body['tmdbId'] as number;
+      const film = TMDB_FILMS.find((f) => f.tmdbId === tmdbId);
+      if (!film) return fail(404, 'not_found');
+      let id = this.ensured.get(tmdbId);
+      if (!id) {
+        id = 50_000 + tmdbId;
+        this.ensured.set(tmdbId, id);
+        this.offList.add(id);
+        this.films.rows.push({
+          id,
+          title: film.title,
+          year: film.year,
+          genres: [],
+          providers: [],
+          people: [],
+          addedAt: '2026-12-12T10:00:00Z',
+          groupN: 0,
+          comments: 0,
+          ops: [],
+        });
+      }
+      return { id };
+    }
+    if (path === '/discover/films' && this.tmdbOff) {
+      return fail(503, 'service_unavailable', { reason: 'tmdb_off' });
+    }
+    if (path === '/discover/films') {
+      const viewer = this.me?.id ?? 0;
+      const shelf = this.query.get('shelf') ?? 'trending';
+      const local = this.films.rows
+        .slice(shelf === 'trending' ? 0 : 20, shelf === 'trending' ? 12 : 26)
+        .map((r) => localHit(r, viewer, !this.offList.has(r.id)));
+      const tmdb = TMDB_FILMS.filter((f) => !this.ensured.has(f.tmdbId)).map(tmdbHit);
+      return shelf === 'top' ? local : [...tmdb, ...local];
     }
     if (path === '/me/watchlist') {
       return needMe() ?? watchlistOf(this.films, this.me?.id ?? 0, this.myTitles);
