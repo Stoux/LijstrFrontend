@@ -1,0 +1,502 @@
+<ng-container *transloco="let t; prefix: 'films'">
+  @if (notFound()) {
+    <div class="p-8 text-center" role="alert" data-testid="title-not-found">
+      <h1 class="h-display text-3xl">{{ t('detail.notFound') }}</h1>
+      <a class="link mt-3 inline-block" routerLink="/films">{{ t('detail.backToList') }}</a>
+    </div>
+  } @else if (meta(); as m) {
+    <!-- hero -->
+    <section class="relative overflow-hidden" data-testid="title-hero">
+      @if (m.backdrop) {
+        <img
+          class="absolute inset-0 h-full w-full object-cover opacity-35"
+          [src]="tmdb + 'w1280' + m.backdrop"
+          alt=""
+          decoding="async"
+        />
+        <div
+          class="absolute inset-0"
+          style="
+            background:
+              linear-gradient(to top, var(--background) 8%, transparent 70%),
+              linear-gradient(to right, var(--background), transparent 70%);
+          "
+        ></div>
+      }
+      <div class="relative px-4 pt-16 pb-6 lg:px-8 lg:pt-28">
+        <div class="flex items-end gap-4 lg:gap-6">
+          @if (m.poster) {
+            <img
+              class="w-24 shrink-0 rounded-ui shadow-xl lg:w-40"
+              [src]="tmdb + 'w342' + m.poster"
+              width="160"
+              height="240"
+              alt=""
+            />
+          }
+          <div class="min-w-0">
+            <div class="label text-primary!">
+              {{ year() }}
+              @if (m.runtime) {
+                · {{ m.runtime }} min
+              }
+              @if (m.genres.length) {
+                · {{ m.genres.slice(0, 3).join(', ') }}
+              }
+            </div>
+            <h1 class="h-display mt-1 text-4xl break-words lg:text-6xl">{{ m.title }}</h1>
+            @if (m.originalTitle !== m.title) {
+              <div class="text-muted-foreground mt-1 text-sm">{{ m.originalTitle }}</div>
+            }
+          </div>
+        </div>
+        @if (m.overview) {
+          <button
+            type="button"
+            class="text-foreground/80 mt-4 block max-w-2xl text-left text-sm"
+            [class.line-clamp-3]="!overviewOpen()"
+            [class.lg:line-clamp-none]="true"
+            (click)="overviewOpen.set(!overviewOpen())"
+          >
+            {{ m.overview }}
+          </button>
+        }
+        @if (canWrite()) {
+          <div class="mt-4 flex flex-wrap gap-2">
+            <button
+              hlmBtn
+              type="button"
+              [variant]="me()?.w ? 'default' : 'secondary'"
+              [attr.aria-pressed]="!!me()?.w"
+              data-testid="want-button"
+              (click)="toggleWant()"
+            >
+              <ng-icon name="lucideBookmark" size="14" />
+              {{ me()?.w ? t('detail.onWatchlist') : t('detail.want') }}
+            </button>
+            <div class="relative">
+              <button
+                hlmBtn
+                variant="secondary"
+                type="button"
+                [attr.aria-expanded]="listMenu()"
+                (click)="listMenu.set(!listMenu())"
+              >
+                <ng-icon name="lucideList" size="14" />
+                {{ t('detail.onList') }}
+                <ng-icon name="lucideChevronDown" size="12" />
+              </button>
+              @if (listMenu()) {
+                <div
+                  class="bg-surface absolute top-11 left-0 z-30 w-64 rounded-card border p-1 text-sm"
+                >
+                  <div class="label px-3 pt-2 pb-1">{{ t('detail.groupList') }}</div>
+                  <button
+                    type="button"
+                    class="hover:bg-secondary flex w-full items-center gap-2 rounded-ui px-3 py-2 text-left"
+                    [attr.aria-pressed]="onList()"
+                    data-testid="group-list-toggle"
+                    (click)="toggleList()"
+                  >
+                    <span class="flex-1">{{ group.group()?.name }}</span>
+                    @if (onList()) {
+                      <ng-icon class="text-primary" name="lucideCheck" size="14" />
+                    }
+                  </button>
+                </div>
+              }
+            </div>
+            @if (trailerUrl()) {
+              <button hlmBtn variant="secondary" type="button" (click)="trailerOpen.set(true)">
+                <ng-icon name="lucidePlay" size="14" />
+                {{ t('detail.trailer') }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <div class="px-4 pb-12 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-8 lg:px-8">
+      <!-- right column on desktop: summary, about, where to watch, cast -->
+      <aside class="hidden space-y-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block">
+        <ng-container *ngTemplateOutlet="summary"></ng-container>
+        <ng-container *ngTemplateOutlet="info"></ng-container>
+      </aside>
+
+      <div class="min-w-0 lg:col-start-1 lg:row-start-1">
+        <div class="lg:hidden"><ng-container *ngTemplateOutlet="summary"></ng-container></div>
+
+        <div
+          class="bg-background sticky z-20 -mx-4 mt-6 flex gap-5 overflow-x-auto border-b px-4 lg:mx-0 lg:mt-0 lg:gap-7 lg:px-0"
+          style="top: var(--stk)"
+          role="tablist"
+        >
+          @for (k of ['opinions', 'discussion', 'info', 'timeline']; track k) {
+            <button
+              type="button"
+              role="tab"
+              class="tab whitespace-nowrap"
+              [class.tab-on]="tab() === k"
+              [class.lg:hidden]="k === 'info'"
+              [attr.aria-selected]="tab() === k"
+              (click)="tab.set($any(k))"
+            >
+              {{ t('detail.tab.' + k) }}
+              @if (k === 'opinions' && people().length) {
+                <span class="text-muted-foreground ml-1 text-xs">{{
+                  people().length + (me() ? 1 : 0)
+                }}</span>
+              }
+              @if (k === 'discussion' && discussionCount()) {
+                <span class="text-muted-foreground ml-1 text-xs">{{ discussionCount() }}</span>
+              }
+            </button>
+          }
+        </div>
+
+        <div class="min-h-[50svh] pt-4">
+          @switch (tab()) {
+            @case ('opinions') {
+              <div class="space-y-2">
+                @if (meUser(); as u) {
+                  <article
+                    class="rounded-card border border-l-4 px-4 py-2.5"
+                    style="
+                      background: color-mix(in oklab, var(--primary) 6%, var(--card));
+                      border-left-color: var(--line);
+                    "
+                    data-testid="my-card"
+                  >
+                    <div class="flex flex-wrap items-center gap-2">
+                      <app-avatar [initials]="u.initials" [seed]="u.id" [size]="22" />
+                      <b class="text-sm">{{ t('detail.you') }}</b>
+                      <span class="text-muted-foreground text-xs">
+                        @if (meState() !== 'scored' && meState() !== 'none') {
+                          {{ t('state.' + meState()) }}
+                        }
+                        @if (me()?.rating?.at; as at) {
+                          · {{ at | relativeTime: lang() }}
+                        }
+                      </span>
+                      @if (canWrite()) {
+                        <span class="ml-auto flex gap-1">
+                          @switch (meState()) {
+                            @case ('scored') {
+                              <a
+                                hlmBtn
+                                size="sm"
+                                variant="secondary"
+                                [routerLink]="['/film', id(), 'loggen']"
+                              >
+                                <ng-icon name="lucidePencil" size="12" />
+                                {{ t('detail.edit') }}
+                              </a>
+                            }
+                            @case ('seen') {
+                              <a hlmBtn size="sm" [routerLink]="['/film', id(), 'loggen']">{{
+                                t('detail.giveScore')
+                              }}</a>
+                            }
+                            @case ('notSeen') {
+                              <button
+                                hlmBtn
+                                size="sm"
+                                variant="secondary"
+                                type="button"
+                                (click)="answer('yes')"
+                              >
+                                {{ t('detail.seenAfterAll') }}
+                              </button>
+                            }
+                            @case ('unsure') {
+                              <button
+                                hlmBtn
+                                size="sm"
+                                variant="secondary"
+                                type="button"
+                                (click)="answer('yes')"
+                              >
+                                {{ t('detail.seenAfterAll') }}
+                              </button>
+                            }
+                            @default {
+                              <button
+                                hlmBtn
+                                size="sm"
+                                type="button"
+                                [attr.aria-label]="t('answer.yes')"
+                                [attr.title]="t('answer.yes')"
+                                (click)="answer('yes')"
+                              >
+                                <ng-icon name="lucideCheck" size="13" />
+                              </button>
+                              <button
+                                hlmBtn
+                                size="sm"
+                                variant="secondary"
+                                type="button"
+                                [attr.aria-label]="t('answer.no')"
+                                [attr.title]="t('answer.no')"
+                                (click)="answer('no')"
+                              >
+                                <ng-icon name="lucideX" size="12" />
+                              </button>
+                              <button
+                                hlmBtn
+                                size="sm"
+                                variant="secondary"
+                                type="button"
+                                [attr.aria-label]="t('answer.unsure')"
+                                [attr.title]="t('answer.unsure')"
+                                (click)="answer('unsure')"
+                              >
+                                <b class="w-3 text-center">?</b>
+                              </button>
+                            }
+                          }
+                        </span>
+                      }
+                      @if (mine(); as s) {
+                        <app-score-badge
+                          [class.ml-auto]="!canWrite()"
+                          [score]="s"
+                          data-testid="my-score"
+                        />
+                      }
+                    </div>
+                    @if (me()?.rating?.review; as review) {
+                      <p class="mt-2 text-[15px] leading-relaxed whitespace-pre-line">
+                        {{ review }}
+                      </p>
+                    }
+                  </article>
+                }
+                @for (p of people(); track p.user.id) {
+                  <app-opinion-card
+                    [opinion]="p"
+                    [mine]="mine()"
+                    [titleId]="id()"
+                    [group]="group.slug() ?? ''"
+                    [canWrite]="canWrite()"
+                  />
+                }
+              </div>
+            }
+            @case ('discussion') {
+              <app-thread
+                [titleId]="id()"
+                [group]="group.slug() ?? ''"
+                [canWrite]="canWrite()"
+                (countChange)="discussionCount.set($event)"
+              />
+            }
+            @case ('info') {
+              <div class="space-y-8"><ng-container *ngTemplateOutlet="info"></ng-container></div>
+            }
+            @case ('timeline') {
+              <app-title-timeline
+                [titleId]="id()"
+                [group]="group.slug() ?? ''"
+                [users]="users()"
+                [meId]="meId()"
+                [you]="t('detail.you')"
+              />
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- the group's numbers and everyone, one line each -->
+    <ng-template #summary>
+      <section class="bg-card divide-y rounded-card border" data-testid="title-summary">
+        <div class="grid grid-cols-5 py-3 text-center text-[11px]">
+          <div>
+            <div
+              class="text-lg font-bold tabular-nums"
+              [style.color]="mine() !== null ? scoreColor(mine()!) : null"
+            >
+              {{ mine() !== null ? format(mine()) : '?' }}
+            </div>
+            <div class="text-muted-foreground">{{ t('detail.you') | lowercase }}</div>
+          </div>
+          <div>
+            <div class="text-lg font-bold tabular-nums">{{ format(data()?.totals?.groupAvg) }}</div>
+            <div class="text-muted-foreground">
+              {{ t('detail.group', { n: data()?.totals?.groupN ?? 0 }) }}
+            </div>
+          </div>
+          <div>
+            <div class="text-lg font-bold tabular-nums">{{ format(m.imdb) }}</div>
+            <div class="text-muted-foreground">IMDb</div>
+          </div>
+          <div>
+            <div class="text-lg font-bold tabular-nums">{{ m.mc ?? '–' }}</div>
+            <div class="text-muted-foreground">MC</div>
+          </div>
+          <div>
+            <div class="text-lg font-bold tabular-nums">{{ percent(m.rt) }}</div>
+            <div class="text-muted-foreground">RT</div>
+          </div>
+        </div>
+        @for (p of people(); track p.user.id) {
+          <button
+            type="button"
+            class="hover:bg-secondary flex w-full items-center gap-2.5 px-3 py-1.5 text-left"
+            (click)="goTo(p.user.id)"
+          >
+            <app-avatar [initials]="p.user.initials" [seed]="p.user.id" [size]="24" />
+            <span class="min-w-0 flex-1 truncate text-sm">
+              {{ p.user.displayName }}
+              @if (stateOf(p) !== 'scored') {
+                <span class="text-muted-foreground text-xs"> · {{ t('state.' + stateOf(p)) }}</span>
+              }
+            </span>
+            @if (p.replies) {
+              <span class="text-muted-foreground text-[11px]">💬 {{ p.replies }}</span>
+            }
+            @let d = diff(p);
+            @if (d !== null) {
+              <app-score-delta [value]="d" />
+            }
+            @if (p.s; as s) {
+              <app-score-badge [score]="s" />
+            }
+          </button>
+        } @empty {
+          <p class="text-muted-foreground p-3 text-sm">{{ t('detail.nobodyYet') }}</p>
+        }
+      </section>
+    </ng-template>
+
+    <!-- about, where to watch, cast -->
+    <ng-template #info>
+      <section>
+        <h2 class="h-display text-2xl">{{ t('detail.about') }}</h2>
+        <dl class="mt-2 grid grid-cols-[8rem_1fr] gap-y-1 text-sm">
+          <dt class="text-muted-foreground">{{ t('detail.originalTitle') }}</dt>
+          <dd>{{ m.originalTitle }}</dd>
+          @if (runtime(); as r) {
+            <dt class="text-muted-foreground">{{ t('detail.runtime') }}</dt>
+            <dd>{{ r }}</dd>
+          }
+          @if (m.certification) {
+            <dt class="text-muted-foreground">{{ t('detail.certification') }}</dt>
+            <dd>{{ m.certification }}</dd>
+          }
+          @if (m.releaseDate) {
+            <dt class="text-muted-foreground">{{ t('detail.release') }}</dt>
+            <dd>{{ m.releaseDate | shortDate: lang() }}</dd>
+          }
+          @for (c of directors(); track c.personId) {
+            <dt class="text-muted-foreground">{{ t('detail.director') }}</dt>
+            <dd>
+              <a class="text-primary" [routerLink]="['/persoon', c.tmdbId]">{{ c.name }}</a>
+            </dd>
+          }
+          @for (c of writers(); track c.personId + c.job) {
+            <dt class="text-muted-foreground">{{ t('detail.writer') }}</dt>
+            <dd>
+              <a class="text-primary" [routerLink]="['/persoon', c.tmdbId]">{{ c.name }}</a>
+            </dd>
+          }
+        </dl>
+      </section>
+
+      @if (offers().length) {
+        <section>
+          <h2 class="h-display text-2xl">{{ t('detail.watch') }}</h2>
+          <div class="bg-card mt-2 divide-y rounded-card border">
+            @for (o of offers(); track o.offer) {
+              <div class="flex items-center gap-3 px-3 py-2 text-sm">
+                <span class="text-muted-foreground w-14">{{ t('detail.offer.' + o.offer) }}</span>
+                <span class="flex flex-wrap gap-1.5">
+                  @for (p of o.providers; track p.id) {
+                    @if (p.logo) {
+                      <img
+                        class="size-7 rounded-md"
+                        [src]="tmdb + 'w92' + p.logo"
+                        [alt]="p.name"
+                        [title]="p.name"
+                        width="28"
+                        height="28"
+                      />
+                    } @else {
+                      <span class="chip">{{ p.name }}</span>
+                    }
+                  }
+                </span>
+              </div>
+            }
+          </div>
+          <p class="text-muted-foreground mt-1 text-[11px]">{{ t('detail.justwatch') }}</p>
+        </section>
+      }
+
+      @if (m.cast.length) {
+        <section>
+          <h2 class="h-display text-2xl">{{ t('detail.cast') }}</h2>
+          <div class="mt-2 grid grid-cols-4 gap-3 sm:grid-cols-5">
+            @for (c of m.cast.slice(0, 10); track c.personId) {
+              <a class="min-w-0 text-center text-xs" [routerLink]="['/persoon', c.tmdbId]">
+                @if (c.profile) {
+                  <img
+                    class="bg-secondary mx-auto aspect-square w-full rounded-full object-cover"
+                    [src]="tmdb + 'w185' + c.profile"
+                    alt=""
+                    loading="lazy"
+                  />
+                } @else {
+                  <span class="bg-secondary mx-auto block aspect-square w-full rounded-full"></span>
+                }
+                <span class="mt-1 block truncate font-semibold">{{ c.name }}</span>
+                <span class="text-muted-foreground block truncate">{{ c.character }}</span>
+              </a>
+            }
+          </div>
+        </section>
+      }
+    </ng-template>
+
+    @if (trailerOpen()) {
+      <div
+        class="fixed inset-0 z-50 grid place-items-center bg-black/85 p-4"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="t('detail.trailer')"
+      >
+        <div class="w-full max-w-4xl">
+          <div class="mb-2 flex items-center justify-between text-sm text-white/80">
+            <span>{{ t('detail.trailer') }} · {{ m.title }}</span>
+            <button
+              hlmBtn
+              size="sm"
+              variant="secondary"
+              type="button"
+              [attr.aria-label]="t('detail.close')"
+              (click)="trailerOpen.set(false)"
+            >
+              <ng-icon name="lucideX" size="14" />
+            </button>
+          </div>
+          <div class="relative aspect-video overflow-hidden rounded-ui bg-black">
+            <iframe
+              class="absolute inset-0 h-full w-full"
+              [src]="trailerUrl()"
+              [title]="t('detail.trailer')"
+              allow="autoplay; encrypted-media"
+              allowfullscreen
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    }
+  } @else {
+    <div class="space-y-3 px-4 pt-20 lg:px-8" aria-busy="true">
+      <div class="skeleton h-10 w-2/3"></div>
+      <div class="skeleton h-24"></div>
+      <div class="skeleton h-64"></div>
+    </div>
+  }
+</ng-container>

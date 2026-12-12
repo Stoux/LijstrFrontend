@@ -1,4 +1,12 @@
-import type { FilmOverlay, FilmSnapshot, Op, UserRef } from '../src/app/core/api/models';
+import type {
+  FilmOverlay,
+  FilmSnapshot,
+  MyTitle,
+  Op,
+  PersonOpinion,
+  TitleDetail,
+  UserRef,
+} from '../src/app/core/api/models';
 import { generateFixture } from '../src/app/dev/vlist-spike/fixture';
 
 // Fictional people only: the mock's users first (robin is id 1, the viewer), then four more.
@@ -90,5 +98,101 @@ export function filmOverlay(snapshot: FilmSnapshot, viewerId: number, pins: numb
     pins,
     open: { todo: open, forYou: 0, noScore: 0, notSeen: 0 },
     filled: { pct, open, total, low: pct < 80, behind: open >= 5, showBehind: open >= 20 },
+  };
+}
+
+const REVIEWS = [
+  'Mooi gefilmd, alleen het einde had korter gekund.',
+  'Tweede keer gezien en nu pas snap ik waarom iedereen erover begon. Het tempo klopt ineens.',
+  'Niet mijn ding. Te lang, te weinig gebeurd.',
+];
+
+/** The viewer's state for a title, from the snapshot row. */
+export function myTitleOf(snapshot: FilmSnapshot, titleId: number, viewerId: number): MyTitle {
+  const op = snapshot.rows.find((r) => r.id === titleId)?.ops.find((o) => o.u === viewerId);
+  return {
+    titleId,
+    a: op?.a ?? 'none',
+    w: !!op?.w,
+    noScoreOk: false,
+    rating:
+      op?.s != null
+        ? {
+            id: titleId * 100 + viewerId,
+            s: op.s,
+            spoiler: false,
+            visibility: 'group',
+            at: `${op.d ?? '2026-01-01'}T20:00:00Z`,
+            review: op.r ? REVIEWS[titleId % REVIEWS.length] : null,
+          }
+        : null,
+    earlier: [],
+    watches: [],
+  };
+}
+
+/** A title page in the API's shape, everything fictional and built from the snapshot row. */
+export function titleDetail(
+  snapshot: FilmSnapshot,
+  titleId: number,
+  viewerId: number,
+  me: MyTitle,
+  onList: boolean,
+): TitleDetail | null {
+  const row = snapshot.rows.find((r) => r.id === titleId);
+  if (!row) {
+    return null;
+  }
+  const users = new Map(snapshot.members.map((m) => [m.id, m]));
+  const people: PersonOpinion[] = row.ops
+    .filter((o) => o.u !== viewerId && users.has(o.u))
+    .map((o, i) => ({
+      user: users.get(o.u)!,
+      a: o.a,
+      w: !!o.w,
+      s: o.s ?? null,
+      review: o.r && o.s != null ? REVIEWS[(titleId + i) % REVIEWS.length] : null,
+      spoiler: false,
+      at: o.d ? `${o.d}T20:00:00Z` : null,
+      replies: i === 0 ? 1 : 0,
+      earlier: [],
+    }))
+    .sort((a, b) => (b.s ?? -1) - (a.s ?? -1));
+  return {
+    title: {
+      id: row.id,
+      kind: 'movie',
+      title: row.title,
+      originalTitle: row.title,
+      year: row.year,
+      runtime: row.runtime,
+      poster: null,
+      backdrop: null,
+      overview:
+        'Een verzonnen film voor de tests: niemand heeft hem ooit gemaakt, iedereen heeft er een mening over.',
+      genres: ['Drama'],
+      imdb: row.imdb,
+      imdbVotes: row.imdbVotes,
+      mc: row.mc,
+      rt: 81,
+      certification: '12',
+      releaseDate: `${row.year}-03-14`,
+      providers: [{ id: 8, name: 'Netflix', logo: null, offer: 'flatrate' }],
+      cast: [
+        { personId: 1, tmdbId: 1002, name: 'Ben Acteur', character: 'De hoofdrol', profile: null },
+      ],
+      crew: [{ personId: 2, tmdbId: 1001, name: 'Ada Regisseur', job: 'Director', profile: null }],
+      videos: [],
+    },
+    group: { id: 1, slug: 'de-lijstr-og', name: 'De Lijstr OG' },
+    lists: [{ group: { id: 1, slug: 'de-lijstr-og', name: 'De Lijstr OG' }, onList }],
+    totals: {
+      groupAvg: row.groupAvg,
+      groupN: row.groupN,
+      imdb: row.imdb,
+      mine: me.rating?.s ?? null,
+    },
+    me,
+    people,
   };
 }

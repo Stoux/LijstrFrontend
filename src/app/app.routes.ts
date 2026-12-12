@@ -25,6 +25,7 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', loadChildren: () => import('./home/home.routes') },
       { path: 'films', loadChildren: () => import('./films/films.routes') },
+      { path: 'film', loadChildren: () => import('./films/title.routes') },
       { path: 'series', loadChildren: () => import('./series/series.routes') },
       { path: 'lijsten', loadChildren: () => import('./lists/lists.routes') },
       {

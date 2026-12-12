@@ -13,6 +13,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideExternalLink, lucideX } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { FilmStore } from '../data/film-store';
+import { TitlePage } from './title-page';
 
 /**
  * A title opened from the films list: an overlay with its own URL on top of the list (first hop,
@@ -21,14 +22,14 @@ import { FilmStore } from '../data/film-store';
  */
 @Component({
   selector: 'app-title-overlay',
-  imports: [RouterLink, NgIcon, TranslocoDirective],
+  imports: [RouterLink, NgIcon, TranslocoDirective, TitlePage],
   providers: [provideIcons({ lucideX, lucideExternalLink })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'close()' },
   template: `
     <div
       *transloco="let t; prefix: 'films.detail'"
-      class="fixed inset-0 z-40 flex justify-end"
+      class="fixed inset-0 z-[45] flex justify-end"
       data-testid="title-overlay"
     >
       <!-- the dimmed list beside the panel closes it; keyboard users have Escape and the X -->
@@ -39,13 +40,14 @@ import { FilmStore } from '../data/film-store';
         [attr.aria-label]="t('close')"
         (click)="close()"
       ></button>
+      <!-- sticky bits inside stick to the panel: below the buttons on mobile, at the top on desktop -->
       <div
-        class="bg-background relative h-full w-full overflow-y-auto overscroll-contain lg:max-w-4xl lg:border-l"
+        class="bg-background relative h-full w-full overflow-y-auto overscroll-contain [--stk:3.75rem] lg:max-w-5xl lg:border-l lg:[--stk:0px]"
         role="dialog"
         aria-modal="true"
         [attr.aria-label]="record()?.title ?? ''"
       >
-        <div class="sticky top-0 z-10 flex justify-end gap-2 p-3">
+        <div class="sticky top-0 z-30 flex h-0 justify-end gap-2 overflow-visible p-3">
           <a
             [routerLink]="['/film', id()]"
             class="bg-background/80 text-muted-foreground grid size-9 place-items-center rounded-full border backdrop-blur"
@@ -63,19 +65,13 @@ import { FilmStore } from '../data/film-store';
             <ng-icon name="lucideX" size="16" />
           </button>
         </div>
-        <div class="-mt-15">
-          <ng-content />
-          @if (!projected()) {
-            <h1 class="h-display px-6 pt-16 text-4xl">{{ record()?.title }}</h1>
-          }
-        </div>
+        <app-title-page [id]="id()" [overlay]="true" />
       </div>
     </div>
   `,
 })
 export class TitleOverlay {
   readonly id = input.required({ transform: numberAttribute });
-  readonly projected = input(false);
 
   private readonly router = inject(Router);
   private readonly location = inject(Location);

@@ -1,15 +1,17 @@
 import type { Page, Request, Route } from '@playwright/test';
 import type {
   AdminUser,
+  Comment,
   Group,
   Invite,
   InvitePreview,
   Me,
+  MyTitle,
   Passkey,
   UserRef,
 } from '../src/app/core/api/models';
 import { initialsOf } from '../src/app/shared/ui/avatar';
-import { filmOverlay, filmSnapshot } from './film-fixture';
+import { filmOverlay, filmSnapshot, myTitleOf, titleDetail } from './film-fixture';
 
 // Fictional people only.
 export const PING = { app: 'lijstr', version: '3.0.0-SNAPSHOT', time: '2026-12-12T10:00:00Z' };
@@ -104,6 +106,18 @@ export class MockApi {
   };
   films = filmSnapshot(this.users.map(ref));
   pins: number[] = [];
+  /** Your state per title once a test or a write touched it; else read from the snapshot. */
+  myTitles = new Map<number, MyTitle>();
+  offList = new Set<number>();
+  failWrites = false;
+  comments: { titleId: number; onUser: number | null; comment: Comment }[] = [];
+  private undos = new Map<string, MyTitle>();
+  private nextId = 1000;
+  private query = new URLSearchParams();
+
+  myTitle(titleId: number): MyTitle {
+    return this.myTitles.get(titleId) ?? myTitleOf(this.films, titleId, this.me?.id ?? 0);
+  }
   resetTokens = new Set(['reset123']);
   credentialIds = new Set<string>();
 
@@ -148,6 +162,7 @@ export class MockApi {
     const path = url.pathname.replace(/^\/api\/v1/, '');
     const method = request.method();
     const body = parseBody(request);
+    this.query = url.searchParams;
     this.requestHeaders = await request.allHeaders();
     this.requests.push({ method, path, body, headers: this.requestHeaders });
 
@@ -328,6 +343,72 @@ export class MockApi {
     }
     if ((m = path.match(/^\/groups\/([^/]+)\/films\/me$/))) {
       return needMe() ?? filmOverlay(this.films, this.me?.id ?? 0, this.pins);
+    }
+    if ((m = path.match(/^\/titles\/(\d+)$/)) && method === 'GET') {
+      const id = Number(m[1]);
+      const detail = titleDetail(
+        this.films,
+        id,
+        this.me?.id ?? 0,
+        this.myTitle(id),
+        !this.offList.has(id),
+      );
+      return needMe() ?? detail ?? fail(404, 'not_found');
+    }
+    if ((m = path.match(/^\/titles\/(\d+)\/comments$/))) {
+      const id = Number(m[1]);
+      if (method === 'POST') {
+        const comment: Comment = {
+          id: this.nextId++,
+          author: ref(this.users.find((u) => u.id === this.me?.id) ?? this.users[0]),
+          bodyMd: body['bodyMd'] as string,
+          spoiler: !!body['spoiler'],
+          visibility: 'group',
+          parentId: (body['parentId'] as number | null) ?? null,
+          createdAt: new Date().toISOString(),
+          deleted: false,
+        };
+        this.comments.push({
+          titleId: id,
+          onUser: (body['onUser'] as number | null) ?? null,
+          comment,
+        });
+        return comment;
+      }
+      const on = this.query.get('on');
+      const onUser = on ? Number(on) : null;
+      return this.comments
+        .filter((c) => c.titleId === id && c.onUser === onUser)
+        .map((c) => c.comment);
+    }
+    if ((m = path.match(/^\/titles\/(\d+)\/timeline$/))) {
+      return [
+        { at: '2026-12-01T20:00:00Z', kind: 'rating', user: 2, s: 7.5 },
+        { at: '2026-11-02T20:00:00Z', kind: 'added', user: 1 },
+      ];
+    }
+    if ((m = path.match(/^\/titles\/(\d+)\/state$/)) && method === 'PUT') {
+      if (this.failWrites) return fail(500, 'internal_error');
+      const id = Number(m[1]);
+      const before = this.myTitle(id);
+      const token = `undo-${this.nextId++}`;
+      this.undos.set(token, before);
+      const after: MyTitle = { ...before, ...body } as MyTitle;
+      this.myTitles.set(id, after);
+      return { ...after, undo: token };
+    }
+    if ((m = path.match(/^\/undo\/([^/]+)$/)) && method === 'POST') {
+      const before = this.undos.get(m[1]);
+      if (!before) return fail(400, 'token_invalid');
+      this.undos.delete(m[1]);
+      this.myTitles.set(before.titleId, before);
+      return before;
+    }
+    if ((m = path.match(/^\/groups\/([^/]+)\/titles\/(\d+)$/))) {
+      const id = Number(m[2]);
+      if (method === 'POST') this.offList.delete(id);
+      else this.offList.add(id);
+      return undefined;
     }
     if (path === '/me/reviewer-pins' && method === 'PUT') {
       this.pins = (body['userIds'] as number[]) ?? [];
