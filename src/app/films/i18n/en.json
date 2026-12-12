@@ -213,6 +213,7 @@
     "want": "Want to see",
     "noScore": "No score",
     "save": "Save",
+    "scoreLabel": "Score",
     "previous": "Previous",
     "skip": "Skip",
     "keys": "G seen · N not seen · ? not sure · W want to see · → skip · ← previous · after G: 1-9 (0 = 10), ← → ±.1, Enter save, Z no score",

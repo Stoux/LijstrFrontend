@@ -218,6 +218,7 @@
     "want": "Wil zien",
     "noScore": "Zonder cijfer",
     "save": "Opslaan",
+    "scoreLabel": "Cijfer",
     "previous": "Vorige",
     "skip": "Overslaan",
     "keys": "G gezien · N niet gezien · ? weet niet · W wil zien · → overslaan · ← vorige · na G: 1-9 (0 = 10), ← → ±.1, Enter opslaan, Z zonder cijfer",

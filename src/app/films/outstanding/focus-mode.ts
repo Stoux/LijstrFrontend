@@ -20,7 +20,8 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import type { Answer, StateRequest } from '../../core/api/models';
-import { formatScore, round1, scoreColor } from '../../shared/calc/scores';
+import { formatScore, scoreColor } from '../../shared/calc/scores';
+import { ScoreInput, nudgeScore } from '../../shared/ui/score-input';
 import type { FilmRec } from '../data/film-records';
 import { F_WANT } from '../data/film-records';
 import { FilmStore } from '../data/film-store';
@@ -34,7 +35,7 @@ import type { OpenRow } from './outstanding-page';
  */
 @Component({
   selector: 'app-focus-mode',
-  imports: [NgIcon, TranslocoDirective, HlmButtonImports],
+  imports: [NgIcon, TranslocoDirective, HlmButtonImports, ScoreInput],
   providers: [
     provideIcons({ lucideBookmark, lucideCheck, lucideChevronLeft, lucideChevronRight, lucideX }),
   ],
@@ -92,32 +93,7 @@ import type { OpenRow } from './outstanding-page';
 
             @if (rating()) {
               <div class="mt-6" data-testid="focus-score">
-                <div class="flex items-center justify-center gap-4">
-                  <button hlmBtn variant="secondary" size="sm" type="button" (click)="nudge(-0.1)">
-                    −.1
-                  </button>
-                  <output
-                    class="h-display w-32 text-7xl tabular-nums"
-                    [style.color]="score() !== null ? color(score()!) : 'var(--faint)'"
-                    >{{ text(score()) }}</output
-                  >
-                  <button hlmBtn variant="secondary" size="sm" type="button" (click)="nudge(0.1)">
-                    +.1
-                  </button>
-                </div>
-                <div class="mt-4 grid grid-cols-5 gap-1.5">
-                  @for (n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track n) {
-                    <button
-                      hlmBtn
-                      variant="secondary"
-                      size="sm"
-                      type="button"
-                      (click)="score.set(n)"
-                    >
-                      {{ n }}
-                    </button>
-                  }
-                </div>
+                <app-score-input mode="quick" [label]="t('scoreLabel')" [(value)]="score" />
                 <div class="mt-4 grid grid-cols-2 gap-2">
                   <button hlmBtn variant="secondary" type="button" (click)="answer('yes')">
                     {{ t('noScore') }}
@@ -257,7 +233,7 @@ export class FocusMode implements OnInit {
   }
 
   protected nudge(by: number): void {
-    this.score.set(Math.min(10, Math.max(1, round1((this.score() ?? 7) + by))));
+    this.score.set(nudgeScore(this.score(), by));
   }
 
   protected answer(a: Answer): void {

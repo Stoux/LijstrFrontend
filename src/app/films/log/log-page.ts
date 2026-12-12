@@ -21,9 +21,9 @@ import type { LogMode, LogRequest, WatchRequest } from '../../core/api/models';
 import { CurrentGroup } from '../../core/auth/current-group';
 import { Language } from '../../core/i18n/i18n';
 import { valueOr } from '../../core/resource';
-import { formatScore, round1, scoreColor } from '../../shared/calc/scores';
 import { Avatar } from '../../shared/ui/avatar';
 import { ScoreBadge } from '../../shared/ui/score-badge';
+import { ScoreInput } from '../../shared/ui/score-input';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 import { TitleWrites } from '../data/title-writes';
 import { TMDB } from '../list/cells';
@@ -31,10 +31,6 @@ import { TMDB } from '../list/cells';
 export type When = 'now' | 'date' | 'undated';
 /** Stored as `whereKind`; labels live in i18n. */
 export const WHERE = ['cinema', 'netflix', 'prime', 'tv', 'download', 'other'] as const;
-
-const MIN = 1;
-const MAX = 10;
-const START = 7;
 
 /** "2026-12-12" in Amsterdam, for the date input and "Vandaag". */
 function todayIso(): string {
@@ -48,7 +44,15 @@ function todayIso(): string {
  */
 @Component({
   selector: 'app-log-page',
-  imports: [NgIcon, TranslocoDirective, HlmButtonImports, Avatar, ScoreBadge, ShortDatePipe],
+  imports: [
+    NgIcon,
+    TranslocoDirective,
+    HlmButtonImports,
+    Avatar,
+    ScoreBadge,
+    ScoreInput,
+    ShortDatePipe,
+  ],
   providers: [provideIcons({ lucideEye, lucideUsers })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -110,8 +114,6 @@ export class LogPage {
   protected readonly logsWatch = computed(
     () => !(this.rated() && this.mode() === 'edit') && !this.noWatch(),
   );
-  protected readonly color = computed(() => scoreColor(this.score() ?? START));
-  protected readonly scoreText = computed(() => formatScore(this.score()));
 
   protected watchLine(t: (key: string, params?: object) => string): string {
     const parts = [
@@ -131,14 +133,8 @@ export class LogPage {
     return parts.join(' · ');
   }
 
-  protected nudge(by: number): void {
-    const next = round1((this.score() ?? START) + by);
-    this.score.set(Math.min(MAX, Math.max(MIN, next)));
-    this.unchanged.set(false);
-  }
-
-  protected slide(value: string): void {
-    this.score.set(round1(Number(value)));
+  protected setScore(value: number | null): void {
+    this.score.set(value);
     this.unchanged.set(false);
   }
 
