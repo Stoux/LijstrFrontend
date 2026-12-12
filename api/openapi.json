@@ -3,6 +3,90 @@
   "info": { "title": "Lijstr API", "version": "3.0.0-SNAPSHOT" },
   "servers": [{ "url": "" }],
   "paths": {
+    "/api/v1/admin/episode-order-suggestions": {
+      "get": {
+        "operationId": "adminListEpisodeOrderSuggestions",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/OrderSuggestionView" }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Open suggestions, oldest first",
+        "tags": ["shows"]
+      }
+    },
+    "/api/v1/admin/episode-order-suggestions/{id}/approve": {
+      "post": {
+        "operationId": "adminApproveEpisodeOrderSuggestion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/EpisodeOrder" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Switch the show to the suggested order",
+        "tags": ["shows"]
+      }
+    },
+    "/api/v1/admin/episode-order-suggestions/{id}/reject": {
+      "post": {
+        "operationId": "adminRejectEpisodeOrderSuggestion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "No Content" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["shows"]
+      }
+    },
     "/api/v1/admin/groups": {
       "get": {
         "operationId": "adminListGroups",
@@ -268,6 +352,43 @@
           }
         },
         "tags": ["admin"]
+      }
+    },
+    "/api/v1/admin/shows/{id}/episode-order": {
+      "put": {
+        "operationId": "adminSetEpisodeOrder",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/SetOrderRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/EpisodeOrder" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Pick a TMDB episode group, or null for aired order",
+        "tags": ["shows"]
       }
     },
     "/api/v1/admin/unmatched-titles": {
@@ -615,6 +736,487 @@
         "tags": ["titles"]
       }
     },
+    "/api/v1/connections": {
+      "get": {
+        "operationId": "listConnections",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ConnectionView" }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["integrations"]
+      },
+      "post": {
+        "operationId": "createConnection",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateConnectionRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/CreatedConnection" } }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Save a connection after a passing test",
+        "tags": ["integrations"]
+      }
+    },
+    "/api/v1/connections/candidates": {
+      "get": {
+        "operationId": "listConnectionCandidates",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/UserRef" } }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "People from your groups, for mapping and access",
+        "tags": ["integrations"]
+      }
+    },
+    "/api/v1/connections/test": {
+      "post": {
+        "operationId": "testConnection",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/TestRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ServerInfo" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Test a server before saving it",
+        "tags": ["integrations"]
+      }
+    },
+    "/api/v1/connections/{id}": {
+      "delete": {
+        "operationId": "deleteConnection",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "No Content" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["integrations"]
+      },
+      "get": {
+        "operationId": "getConnection",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ConnectionView" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["integrations"]
+      },
+      "patch": {
+        "operationId": "updateConnection",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateConnectionRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ConnectionView" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "A new URL or API key is tested first",
+        "tags": ["integrations"]
+      }
+    },
+    "/api/v1/connections/{id}/access": {
+      "get": {
+        "operationId": "getConnectionAccess",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/UserRef" } }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["integrations"]
+      },
+      "put": {
+        "operationId": "setConnectionAccess",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/AccessRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/UserRef" } }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["integrations"]
+      }
+    },
+    "/api/v1/connections/{id}/accounts": {
+      "get": {
+        "operationId": "listConnectionAccounts",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/AccountView" }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Server accounts with suggested or confirmed Lijstr users",
+        "tags": ["integrations"]
+      }
+    },
+    "/api/v1/connections/{id}/accounts/{serverUserId}": {
+      "put": {
+        "operationId": "mapConnectionAccount",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          { "in": "path", "name": "serverUserId", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/MapAccountRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/AccountView" }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Confirm, change or reject a mapping",
+        "tags": ["integrations"]
+      }
+    },
+    "/api/v1/connections/{id}/seerr-targets": {
+      "get": {
+        "operationId": "listSeerrTargets",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          {
+            "in": "query",
+            "name": "show",
+            "required": false,
+            "schema": { "type": "boolean", "default": false }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/SeerrTarget" }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Seerr's Radarr / Sonarr servers, profiles and folders",
+        "tags": ["integrations"]
+      }
+    },
+    "/api/v1/connections/{id}/sync": {
+      "post": {
+        "operationId": "syncConnectionLibrary",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SyncResult" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Full library scan now",
+        "tags": ["integrations"]
+      }
+    },
+    "/api/v1/connections/{id}/test": {
+      "post": {
+        "operationId": "retestConnection",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ServerInfo" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["integrations"]
+      }
+    },
+    "/api/v1/connections/{id}/webhook": {
+      "post": {
+        "operationId": "regenerateWebhook",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/WebhookUrl" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "A new webhook URL; the old one stops working",
+        "tags": ["integrations"]
+      }
+    },
     "/api/v1/discover/films": {
       "get": {
         "operationId": "discoverFilms",
@@ -646,6 +1248,172 @@
         },
         "summary": "An Ontdek shelf (TMDB, NL), with Verwacht where we have the title",
         "tags": ["films"]
+      }
+    },
+    "/api/v1/episodes/{id}": {
+      "get": {
+        "operationId": "getEpisode",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          { "in": "query", "name": "group", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/EpisodePage" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["series"]
+      }
+    },
+    "/api/v1/episodes/{id}/checkin": {
+      "post": {
+        "operationId": "checkin",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CheckinRequest" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/CheckinResult" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "SxEy gezien; DELETE /watches/{watchId} takes it back",
+        "tags": ["series"]
+      }
+    },
+    "/api/v1/episodes/{id}/opinion": {
+      "put": {
+        "operationId": "setEpisodeOpinion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/EpisodeOpinionRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MyEpisode" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Number and/or thumb; overwrites, nulls clear",
+        "tags": ["series"]
+      }
+    },
+    "/api/v1/episodes/{id}/reactions/{emoji}": {
+      "delete": {
+        "operationId": "removeEpisodeReaction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          { "in": "path", "name": "emoji", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MyEpisode" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["series"]
+      },
+      "put": {
+        "operationId": "addEpisodeReaction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          { "in": "path", "name": "emoji", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MyEpisode" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["series"]
       }
     },
     "/api/v1/groups/{slug}": {
@@ -760,6 +1528,59 @@
         "tags": ["films"]
       }
     },
+    "/api/v1/groups/{slug}/shows": {
+      "get": {
+        "operationId": "getShowSnapshot",
+        "parameters": [
+          { "in": "path", "name": "slug", "required": true, "schema": { "type": "string" } },
+          { "in": "query", "name": "lang", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ShowSnapshot" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "The whole Series list of a group; If-None-Match → 304",
+        "tags": ["series"]
+      }
+    },
+    "/api/v1/groups/{slug}/shows/me": {
+      "get": {
+        "operationId": "getShowOverlay",
+        "parameters": [
+          { "in": "path", "name": "slug", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ShowOverlay" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Your own rows, pins, Up next and Achterstand counts",
+        "tags": ["series"]
+      }
+    },
     "/api/v1/groups/{slug}/titles/{titleId}": {
       "delete": {
         "operationId": "removeFromGroupList",
@@ -810,6 +1631,30 @@
         },
         "summary": "Put a title on the group list (members)",
         "tags": ["films"]
+      }
+    },
+    "/api/v1/ical/{token}.ics": {
+      "get": {
+        "operationId": "calendarFeed",
+        "parameters": [
+          { "in": "path", "name": "token", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": { "text/calendar": { "schema": { "type": "string" } } },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "The iCal feed itself (secret URL, no session)",
+        "tags": ["series"]
       }
     },
     "/api/v1/invites/{token}": {
@@ -1231,6 +2076,56 @@
         "tags": ["me"]
       }
     },
+    "/api/v1/me/calendar": {
+      "get": {
+        "operationId": "getCalendar",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "description": "Comma separated: watching, wish, returning, reviewers",
+            "in": "query",
+            "name": "layers",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "in": "query",
+            "name": "specials",
+            "required": false,
+            "schema": { "type": "boolean", "default": false }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Calendar" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Episodes and premieres in [from, to], by layer",
+        "tags": ["series"]
+      }
+    },
     "/api/v1/me/dashboard/films": {
       "get": {
         "operationId": "getDashboardFilms",
@@ -1257,6 +2152,65 @@
         },
         "summary": "Per group with films: open counts and how much you filled in",
         "tags": ["films"]
+      }
+    },
+    "/api/v1/me/ical": {
+      "delete": {
+        "operationId": "revokeCalendarFeed",
+        "responses": {
+          "200": { "content": {}, "description": "OK" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["series"]
+      },
+      "get": {
+        "operationId": "getCalendarFeed",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/FeedUrl" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Your iCal feed URL, if you made one",
+        "tags": ["series"]
+      },
+      "post": {
+        "operationId": "rotateCalendarFeed",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/FeedUrl" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "A new secret feed URL; the old one stops working",
+        "tags": ["series"]
       }
     },
     "/api/v1/me/passkeys": {
@@ -1371,6 +2325,34 @@
         "tags": ["me"]
       }
     },
+    "/api/v1/me/request-targets": {
+      "get": {
+        "operationId": "listRequestTargets",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/RequestTarget" }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Seerr connections you may request through",
+        "tags": ["integrations"]
+      }
+    },
     "/api/v1/me/reviewer-pins": {
       "put": {
         "operationId": "setReviewerPins",
@@ -1400,6 +2382,160 @@
         },
         "summary": "Your reviewer columns, in order",
         "tags": ["films"]
+      }
+    },
+    "/api/v1/me/suggestions": {
+      "get": {
+        "operationId": "listPlaybackSuggestions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": { "type": "string", "default": "nl" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/PlaybackSuggestionView" }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Open playback suggestions, newest first",
+        "tags": ["integrations"]
+      }
+    },
+    "/api/v1/me/suggestions/confirm": {
+      "post": {
+        "operationId": "confirmPlaybackSuggestions",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/BatchRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ConfirmResult" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Batch confirm, e.g. a binge",
+        "tags": ["integrations"]
+      }
+    },
+    "/api/v1/me/suggestions/{id}/confirm": {
+      "post": {
+        "operationId": "confirmPlaybackSuggestion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ConfirmRequest" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ConfirmResult" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Log the played movie or episodes as watched",
+        "tags": ["integrations"]
+      }
+    },
+    "/api/v1/me/suggestions/{id}/dismiss": {
+      "post": {
+        "operationId": "dismissPlaybackSuggestion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "No Content" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["integrations"]
+      }
+    },
+    "/api/v1/me/up-next": {
+      "get": {
+        "operationId": "getUpNext",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/UpNextItem" }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "First unseen aired episode of every show you watch, rewatches too",
+        "tags": ["series"]
       }
     },
     "/api/v1/me/watchlist": {
@@ -1479,6 +2615,35 @@
         "tags": ["ping"]
       }
     },
+    "/api/v1/requests": {
+      "post": {
+        "operationId": "placeRequest",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/PlaceRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/RequestPlaced" } }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Request a title in Seerr as your linked account",
+        "tags": ["integrations"]
+      }
+    },
     "/api/v1/search": {
       "get": {
         "operationId": "search",
@@ -1509,6 +2674,347 @@
         },
         "summary": "Our catalog first (typo tolerant), then TMDB for what we don't have",
         "tags": ["films"]
+      }
+    },
+    "/api/v1/shows/undo/{token}": {
+      "post": {
+        "operationId": "undoShow",
+        "parameters": [
+          { "in": "path", "name": "token", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MyShow" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Takes back a season-state or log write",
+        "tags": ["series"]
+      }
+    },
+    "/api/v1/shows/{id}": {
+      "get": {
+        "operationId": "getShow",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          { "in": "query", "name": "group", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ShowDetail" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Show page; people come from ?group or your first group listing it",
+        "tags": ["series"]
+      }
+    },
+    "/api/v1/shows/{id}/episode-groups": {
+      "get": {
+        "operationId": "listEpisodeGroups",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/EpisodeGroupRef" }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "TMDB's alternative episode orders for a show",
+        "tags": ["shows"]
+      }
+    },
+    "/api/v1/shows/{id}/episode-order-suggestions": {
+      "post": {
+        "operationId": "suggestEpisodeOrder",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/SuggestOrderRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OrderSuggestionView" }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Suggest a TMDB episode group; lands in the admin queue",
+        "tags": ["shows"]
+      }
+    },
+    "/api/v1/shows/{id}/log": {
+      "post": {
+        "operationId": "logShow",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ShowLogRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MyShow" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Series or season score + review; stop = wil stoppen",
+        "tags": ["series"]
+      }
+    },
+    "/api/v1/shows/{id}/rewatch": {
+      "delete": {
+        "operationId": "stopRewatch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MyShow" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Ends the run; the first run's progress stays",
+        "tags": ["series"]
+      },
+      "post": {
+        "operationId": "startRewatch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MyShow" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Opnieuw kijken: a run with its own progress; 409 when one runs",
+        "tags": ["series"]
+      }
+    },
+    "/api/v1/shows/{id}/seasons": {
+      "put": {
+        "operationId": "setSeasonStates",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/SeasonsRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MyShow" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Hele serie in één keer: per season all / upto / some / unsure / none",
+        "tags": ["series"]
+      }
+    },
+    "/api/v1/shows/{id}/seasons/{n}": {
+      "get": {
+        "operationId": "getSeason",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          {
+            "in": "path",
+            "name": "n",
+            "required": true,
+            "schema": { "type": "integer", "format": "int32" }
+          },
+          { "in": "query", "name": "group", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SeasonPage" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["series"]
+      }
+    },
+    "/api/v1/shows/{id}/settings": {
+      "put": {
+        "operationId": "setShowSettings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ShowSettingsRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MyShow" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Your status and the specials toggle for this show",
+        "tags": ["series"]
       }
     },
     "/api/v1/titles/ensure": {
@@ -1589,6 +3095,13 @@
             "name": "on",
             "required": false,
             "schema": { "type": "integer", "format": "int64" }
+          },
+          {
+            "description": "Episode id",
+            "in": "query",
+            "name": "episode",
+            "required": false,
+            "schema": { "type": "integer", "format": "int64" }
           }
         ],
         "responses": {
@@ -1609,7 +3122,7 @@
             "description": "Any error"
           }
         },
-        "summary": "A person's thread (on=userId) or the discussion (no on)",
+        "summary": "A person's thread (on), an episode's (episode) or the discussion",
         "tags": ["titles"]
       },
       "post": {
@@ -1839,6 +3352,31 @@
         "tags": ["films"]
       }
     },
+    "/api/v1/users/{username}/shows": {
+      "get": {
+        "operationId": "getProfileShows",
+        "parameters": [
+          { "in": "path", "name": "username", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ProfileShowsView" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["series"]
+      }
+    },
     "/api/v1/watches/{id}": {
       "delete": {
         "operationId": "deleteWatch",
@@ -1924,6 +3462,27 @@
         },
         "required": ["displayName", "email", "password", "username"]
       },
+      "AccessRequest": {
+        "type": "object",
+        "properties": {
+          "userIds": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int64" },
+            "uniqueItems": true
+          }
+        },
+        "required": ["userIds"]
+      },
+      "AccountView": {
+        "type": "object",
+        "properties": {
+          "serverUserId": { "type": "string" },
+          "serverUserName": { "type": "string" },
+          "state": { "$ref": "#/components/schemas/MappingState" },
+          "user": { "oneOf": [{ "$ref": "#/components/schemas/UserRef" }, { "type": "null" }] }
+        },
+        "required": ["serverUserId", "serverUserName", "state"]
+      },
       "AdminUser": {
         "type": "object",
         "properties": {
@@ -1935,6 +3494,7 @@
           "groups": { "type": "array", "items": { "$ref": "#/components/schemas/GroupRef" } },
           "hasPassword": { "type": "boolean" },
           "id": { "type": "integer", "format": "int64" },
+          "initials": { "type": "string" },
           "lastSeenAt": { "type": ["string", "null"], "format": "date-time" },
           "passkeyCount": { "type": "integer", "format": "int32" },
           "permissions": {
@@ -1951,6 +3511,7 @@
           "groups",
           "hasPassword",
           "id",
+          "initials",
           "passkeyCount",
           "permissions",
           "username"
@@ -1978,6 +3539,45 @@
           "watches": { "type": "integer", "format": "int32" }
         },
         "required": ["comments", "keptExisting", "listItems", "ratings", "states", "watches"]
+      },
+      "Bar": {
+        "type": "object",
+        "properties": {
+          "k": { "type": "integer", "format": "int32" },
+          "n": { "type": "integer", "format": "int32" },
+          "p": { "type": "integer", "format": "int32" },
+          "s": { "type": ["number", "null"], "format": "double" },
+          "v": { "type": ["string", "null"] }
+        },
+        "required": ["k", "n", "p"]
+      },
+      "BatchRequest": {
+        "type": "object",
+        "properties": {
+          "ids": { "type": "array", "items": { "type": "integer", "format": "int64" } }
+        },
+        "required": ["ids"]
+      },
+      "Calendar": {
+        "type": "object",
+        "properties": {
+          "backlog": { "type": "integer", "format": "int32" },
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/CalendarItem" } }
+        },
+        "required": ["backlog", "items"]
+      },
+      "CalendarItem": {
+        "type": "object",
+        "properties": {
+          "at": { "type": ["string", "null"], "format": "date-time" },
+          "date": { "type": "string", "format": "date" },
+          "ep": { "$ref": "#/components/schemas/EpisodeBrief" },
+          "kind": { "type": "string" },
+          "layer": { "$ref": "#/components/schemas/Layer" },
+          "seen": { "type": "boolean" },
+          "show": { "$ref": "#/components/schemas/ShowCard" }
+        },
+        "required": ["date", "ep", "kind", "layer", "seen", "show"]
       },
       "Candidate": {
         "type": "object",
@@ -2007,6 +3607,29 @@
         },
         "required": ["newPassword"]
       },
+      "CheckinRequest": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "When; absent = now"
+          },
+          "run": { "type": "boolean", "description": "Count it in your running rewatch" }
+        }
+      },
+      "CheckinResult": {
+        "type": "object",
+        "properties": {
+          "finale": { "oneOf": [{ "$ref": "#/components/schemas/Finale" }, { "type": "null" }] },
+          "mine": { "$ref": "#/components/schemas/MyEpisode" },
+          "progress": { "$ref": "#/components/schemas/Progress" },
+          "seriesEnd": { "type": "boolean" },
+          "upNext": { "oneOf": [{ "$ref": "#/components/schemas/Ep" }, { "type": "null" }] },
+          "watchId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["mine", "progress", "seriesEnd", "watchId"]
+      },
       "Comment": {
         "type": "object",
         "properties": {
@@ -2035,6 +3658,11 @@
         "type": "object",
         "properties": {
           "bodyMd": { "type": "string", "maxLength": 20000, "minLength": 0 },
+          "episodeId": {
+            "type": ["integer", "null"],
+            "format": "int64",
+            "description": "An episode of this show; absent = the discussion"
+          },
           "onUser": {
             "type": ["integer", "null"],
             "format": "int64",
@@ -2043,12 +3671,78 @@
           "parentId": {
             "type": ["integer", "null"],
             "format": "int64",
-            "description": "Discussion only: the top-level comment this answers"
+            "description": "Discussion and episodes: the top-level comment this answers"
           },
           "spoiler": { "type": "boolean" },
           "visibility": { "type": "string", "pattern": "public|members" }
         },
         "required": ["bodyMd"]
+      },
+      "ConfirmRequest": {
+        "type": "object",
+        "properties": {
+          "episodeIds": {
+            "type": ["array", "null"],
+            "items": { "type": "integer", "format": "int64" },
+            "uniqueItems": true
+          }
+        }
+      },
+      "ConfirmResult": {
+        "type": "object",
+        "properties": { "watches": { "type": "integer", "format": "int32" } },
+        "required": ["watches"]
+      },
+      "ConnectionKind": { "type": "string", "enum": ["jellyfin", "plex", "seerr"] },
+      "ConnectionSettings": {
+        "type": "object",
+        "properties": {
+          "movieDefaults": {
+            "oneOf": [{ "$ref": "#/components/schemas/SeerrDefaults" }, { "type": "null" }]
+          },
+          "serverId": { "type": ["string", "null"] },
+          "showDefaults": {
+            "oneOf": [{ "$ref": "#/components/schemas/SeerrDefaults" }, { "type": "null" }]
+          }
+        }
+      },
+      "ConnectionView": {
+        "type": "object",
+        "properties": {
+          "autoLog": { "type": "boolean" },
+          "baseUrl": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "hasWebhook": { "type": "boolean" },
+          "id": { "type": "integer", "format": "int64" },
+          "kind": { "$ref": "#/components/schemas/ConnectionKind" },
+          "lastEventAt": { "type": ["string", "null"], "format": "date-time" },
+          "lastOkAt": { "type": ["string", "null"], "format": "date-time" },
+          "lastSyncAt": { "type": ["string", "null"], "format": "date-time" },
+          "libraryItems": { "type": "integer", "format": "int32" },
+          "name": { "type": "string" },
+          "settings": { "$ref": "#/components/schemas/ConnectionSettings" }
+        },
+        "required": [
+          "autoLog",
+          "baseUrl",
+          "createdAt",
+          "hasWebhook",
+          "id",
+          "kind",
+          "libraryItems",
+          "name",
+          "settings"
+        ]
+      },
+      "CreateConnectionRequest": {
+        "type": "object",
+        "properties": {
+          "apiKey": { "type": "string", "minLength": 1 },
+          "baseUrl": { "type": "string", "pattern": "^https?://.+" },
+          "kind": { "$ref": "#/components/schemas/ConnectionKind" },
+          "name": { "type": "string", "maxLength": 60, "minLength": 0 }
+        },
+        "required": ["apiKey", "baseUrl", "kind", "name"]
       },
       "CreateGroupRequest": {
         "type": "object",
@@ -2094,6 +3788,14 @@
         },
         "required": ["displayName", "email", "username"]
       },
+      "CreatedConnection": {
+        "type": "object",
+        "properties": {
+          "connection": { "$ref": "#/components/schemas/ConnectionView" },
+          "webhookUrl": { "type": ["string", "null"] }
+        },
+        "required": ["connection"]
+      },
       "CrewMember": {
         "type": "object",
         "properties": {
@@ -2128,6 +3830,121 @@
         "properties": { "id": { "type": "integer", "format": "int64" } },
         "required": ["id"]
       },
+      "Ep": {
+        "type": "object",
+        "properties": {
+          "e": { "type": "integer", "format": "int32" },
+          "id": { "type": "integer", "format": "int64" },
+          "s": { "type": "integer", "format": "int32" }
+        },
+        "required": ["e", "id", "s"]
+      },
+      "EpisodeBrief": {
+        "type": "object",
+        "properties": {
+          "airAt": { "type": ["string", "null"], "format": "date-time" },
+          "airDate": { "type": ["string", "null"], "format": "date" },
+          "e": { "type": "integer", "format": "int32" },
+          "id": { "type": "integer", "format": "int64" },
+          "name": { "type": ["string", "null"] },
+          "s": { "type": "integer", "format": "int32" }
+        },
+        "required": ["e", "id", "s"]
+      },
+      "EpisodeCell": {
+        "type": "object",
+        "properties": {
+          "comment": { "type": "boolean" },
+          "e": { "type": "integer", "format": "int32" },
+          "reactions": { "type": "array", "items": { "type": "string" } },
+          "s": { "type": ["number", "null"], "format": "double" },
+          "seen": { "type": "boolean" },
+          "t": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": ["comment", "e", "reactions", "seen"]
+      },
+      "EpisodeGroupRef": {
+        "type": "object",
+        "properties": {
+          "description": { "type": ["string", "null"] },
+          "episodes": { "type": "integer", "format": "int32" },
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "seasons": { "type": "integer", "format": "int32" },
+          "type": { "type": "string" }
+        },
+        "required": ["episodes", "id", "name", "seasons", "type"]
+      },
+      "EpisodeInfo": {
+        "type": "object",
+        "properties": {
+          "airAt": { "type": ["string", "null"], "format": "date-time" },
+          "airDate": { "type": ["string", "null"], "format": "date" },
+          "e": { "type": "integer", "format": "int32" },
+          "id": { "type": "integer", "format": "int64" },
+          "imdb": { "type": ["number", "null"], "format": "double" },
+          "name": { "type": ["string", "null"] },
+          "overview": { "type": ["string", "null"] },
+          "runtime": { "type": ["integer", "null"], "format": "int32" },
+          "s": { "type": "integer", "format": "int32" },
+          "still": { "type": ["string", "null"] },
+          "votes": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": ["e", "id", "s"]
+      },
+      "EpisodeOpinionRequest": {
+        "type": "object",
+        "properties": {
+          "s": {
+            "type": ["number", "null"],
+            "format": "double",
+            "description": "1.0-10.0; null clears"
+          },
+          "t": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "description": "1 or -1; null clears"
+          }
+        }
+      },
+      "EpisodeOrder": {
+        "type": "object",
+        "properties": { "groupId": { "type": ["string", "null"] }, "order": { "type": "string" } },
+        "required": ["order"]
+      },
+      "EpisodePage": {
+        "type": "object",
+        "properties": {
+          "episode": { "$ref": "#/components/schemas/EpisodeInfo" },
+          "mine": { "oneOf": [{ "$ref": "#/components/schemas/EpisodeCell" }, { "type": "null" }] },
+          "people": { "type": "array", "items": { "$ref": "#/components/schemas/EpisodePerson" } },
+          "showId": { "type": "integer", "format": "int64" },
+          "tally": { "$ref": "#/components/schemas/Tally" }
+        },
+        "required": ["episode", "people", "showId", "tally"]
+      },
+      "EpisodePerson": {
+        "type": "object",
+        "properties": {
+          "comments": { "type": "integer", "format": "int32" },
+          "reactions": { "type": "array", "items": { "type": "string" } },
+          "s": { "type": ["number", "null"], "format": "double" },
+          "seen": { "type": "boolean" },
+          "t": { "type": ["integer", "null"], "format": "int32" },
+          "user": { "$ref": "#/components/schemas/UserRef" }
+        },
+        "required": ["comments", "reactions", "seen", "user"]
+      },
+      "EpisodeRef": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "name": { "type": ["string", "null"] },
+          "number": { "type": "integer", "format": "int32" },
+          "season": { "type": "integer", "format": "int32" }
+        },
+        "required": ["id", "number", "season"]
+      },
       "ErrorCode": {
         "type": "string",
         "description": "Stable error code, the frontend translates by it",
@@ -2139,6 +3956,7 @@
           "forbidden",
           "not_found",
           "method_not_allowed",
+          "conflict",
           "not_acceptable",
           "payload_too_large",
           "unsupported_media_type",
@@ -2151,9 +3969,13 @@
           "username_taken",
           "email_taken",
           "token_invalid",
-          "invite_invalid"
+          "invite_invalid",
+          "reauth_required",
+          "connection_failed",
+          "not_mapped"
         ]
       },
+      "FeedUrl": { "type": "object", "properties": { "url": { "type": ["string", "null"] } } },
       "Filled": {
         "type": "object",
         "properties": {
@@ -2227,6 +4049,14 @@
         },
         "required": ["genres", "groupId", "members", "people", "providers", "rows", "version"]
       },
+      "Finale": {
+        "type": "object",
+        "properties": {
+          "calculated": { "type": ["number", "null"], "format": "double" },
+          "n": { "type": "integer", "format": "int32" }
+        },
+        "required": ["n"]
+      },
       "Group": {
         "type": "object",
         "properties": {
@@ -2258,6 +4088,25 @@
         },
         "required": ["id", "name", "slug"]
       },
+      "HeatCell": {
+        "type": "object",
+        "properties": {
+          "k": { "type": "integer", "format": "int32" },
+          "n": { "type": "integer", "format": "int32" },
+          "review": { "type": "boolean" },
+          "score": { "type": ["number", "null"], "format": "double" },
+          "seenPct": { "type": "integer", "format": "int32" }
+        },
+        "required": ["k", "n", "review", "seenPct"]
+      },
+      "HeatRow": {
+        "type": "object",
+        "properties": {
+          "cells": { "type": "array", "items": { "$ref": "#/components/schemas/HeatCell" } },
+          "u": { "type": ["integer", "null"], "format": "int64" }
+        },
+        "required": ["cells"]
+      },
       "Invite": {
         "type": "object",
         "properties": {
@@ -2288,6 +4137,7 @@
         "type": "object",
         "properties": { "note": { "type": ["string", "null"], "maxLength": 500, "minLength": 0 } }
       },
+      "Layer": { "type": "string", "enum": ["watching", "wish", "returning", "reviewers"] },
       "ListChanges": {
         "type": "object",
         "properties": {
@@ -2394,6 +4244,15 @@
         },
         "required": ["login", "password"]
       },
+      "MapAccountRequest": {
+        "type": "object",
+        "properties": {
+          "state": { "$ref": "#/components/schemas/MappingState" },
+          "userId": { "type": ["integer", "null"], "format": "int64" }
+        },
+        "required": ["state"]
+      },
+      "MappingState": { "type": "string", "enum": ["suggested", "confirmed", "rejected"] },
       "Me": {
         "type": "object",
         "properties": {
@@ -2426,6 +4285,17 @@
           "username"
         ]
       },
+      "MyEpisode": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "reactions": { "type": "array", "items": { "type": "string" } },
+          "s": { "type": ["number", "null"], "format": "double" },
+          "seen": { "type": "boolean" },
+          "t": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": ["id", "reactions", "seen"]
+      },
       "MyRating": {
         "type": "object",
         "properties": {
@@ -2437,6 +4307,44 @@
           "visibility": { "type": "string" }
         },
         "required": ["at", "id", "spoiler", "visibility"]
+      },
+      "MyShow": {
+        "type": "object",
+        "properties": {
+          "a": { "$ref": "#/components/schemas/Answer" },
+          "earlier": { "type": "array", "items": { "$ref": "#/components/schemas/RatingVersion" } },
+          "includeSpecials": { "type": "boolean" },
+          "progress": { "$ref": "#/components/schemas/Progress" },
+          "rating": { "oneOf": [{ "$ref": "#/components/schemas/MyRating" }, { "type": "null" }] },
+          "run": { "oneOf": [{ "$ref": "#/components/schemas/RunView" }, { "type": "null" }] },
+          "seasonRatings": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SeasonRating" }
+          },
+          "seasonStates": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SeasonStateView" }
+          },
+          "status": {
+            "oneOf": [{ "$ref": "#/components/schemas/ShowStatus" }, { "type": "null" }]
+          },
+          "statusSet": { "type": "boolean" },
+          "titleId": { "type": "integer", "format": "int64" },
+          "undo": { "type": ["string", "null"] },
+          "upNext": { "oneOf": [{ "$ref": "#/components/schemas/Ep" }, { "type": "null" }] },
+          "w": { "type": "boolean" }
+        },
+        "required": [
+          "a",
+          "earlier",
+          "includeSpecials",
+          "progress",
+          "seasonRatings",
+          "seasonStates",
+          "statusSet",
+          "titleId",
+          "w"
+        ]
       },
       "MyTitle": {
         "type": "object",
@@ -2475,6 +4383,15 @@
         },
         "required": ["name"]
       },
+      "NextAir": {
+        "type": "object",
+        "properties": {
+          "at": { "type": "string", "format": "date" },
+          "e": { "type": "integer", "format": "int32" },
+          "s": { "type": "integer", "format": "int32" }
+        },
+        "required": ["at", "e", "s"]
+      },
       "Op": {
         "type": "object",
         "properties": {
@@ -2507,6 +4424,24 @@
           "suggestedBy": { "type": ["integer", "null"], "format": "int64" }
         },
         "required": ["id", "seenBy"]
+      },
+      "OrderSuggestionView": {
+        "type": "object",
+        "properties": {
+          "createdAt": { "type": "string", "format": "date-time" },
+          "currentOrder": { "type": "string" },
+          "groupId": { "type": "string" },
+          "groupName": { "type": ["string", "null"] },
+          "id": { "type": "integer", "format": "int64" },
+          "note": { "type": ["string", "null"] },
+          "show": {
+            "oneOf": [{ "$ref": "#/components/schemas/TitleSummary" }, { "type": "null" }]
+          },
+          "suggestedBy": {
+            "oneOf": [{ "$ref": "#/components/schemas/UserRef" }, { "type": "null" }]
+          }
+        },
+        "required": ["createdAt", "currentOrder", "groupId", "id"]
       },
       "OutstandingView": {
         "type": "object",
@@ -2551,6 +4486,14 @@
           "title": { "$ref": "#/components/schemas/TitleHit" }
         },
         "required": ["role", "title"]
+      },
+      "PersonEpisodes": {
+        "type": "object",
+        "properties": {
+          "rows": { "type": "array", "items": { "$ref": "#/components/schemas/EpisodeCell" } },
+          "u": { "type": "integer", "format": "int64" }
+        },
+        "required": ["rows", "u"]
       },
       "PersonOpinion": {
         "type": "object",
@@ -2603,6 +4546,27 @@
         },
         "required": ["userIds"]
       },
+      "PlaceRequest": {
+        "type": "object",
+        "properties": {
+          "connectionId": { "type": ["integer", "null"], "format": "int64" },
+          "seasons": { "type": "array", "items": { "type": "integer", "format": "int32" } },
+          "titleId": { "type": "integer", "format": "int64", "exclusiveMinimum": 0 }
+        },
+        "required": ["seasons", "titleId"]
+      },
+      "PlaybackSuggestionView": {
+        "type": "object",
+        "properties": {
+          "connectionName": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "episodes": { "type": "array", "items": { "$ref": "#/components/schemas/EpisodeRef" } },
+          "id": { "type": "integer", "format": "int64" },
+          "playedAt": { "type": "array", "items": { "type": "string", "format": "date-time" } },
+          "title": { "$ref": "#/components/schemas/TitleSummary" }
+        },
+        "required": ["connectionName", "createdAt", "episodes", "id", "playedAt", "title"]
+      },
       "ProblemDetail": {
         "type": "object",
         "description": "RFC 9457 problem with a stable error code",
@@ -2634,6 +4598,37 @@
         },
         "required": ["diary", "stats", "titles"]
       },
+      "ProfileShow": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "op": { "$ref": "#/components/schemas/SeriesOp" },
+          "poster": { "type": ["string", "null"] },
+          "subtitle": { "type": ["string", "null"] },
+          "title": { "type": "string" },
+          "year": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": ["id", "op", "title"]
+      },
+      "ProfileShowStats": {
+        "type": "object",
+        "properties": {
+          "avg": { "type": ["number", "null"], "format": "double" },
+          "episodes": { "type": "integer", "format": "int32" },
+          "finished": { "type": "integer", "format": "int32" },
+          "shows": { "type": "integer", "format": "int32" },
+          "watching": { "type": "integer", "format": "int32" }
+        },
+        "required": ["episodes", "finished", "shows", "watching"]
+      },
+      "ProfileShowsView": {
+        "type": "object",
+        "properties": {
+          "shows": { "type": "array", "items": { "$ref": "#/components/schemas/ProfileShow" } },
+          "stats": { "$ref": "#/components/schemas/ProfileShowStats" }
+        },
+        "required": ["shows", "stats"]
+      },
       "ProfileStats": {
         "type": "object",
         "properties": {
@@ -2660,6 +4655,24 @@
           "year": { "type": ["integer", "null"], "format": "int32" }
         },
         "required": ["a", "id", "title"]
+      },
+      "Progress": {
+        "type": "object",
+        "properties": {
+          "aired": { "type": "integer", "format": "int32" },
+          "last": { "oneOf": [{ "$ref": "#/components/schemas/Ep" }, { "type": "null" }] },
+          "lastAt": { "type": ["string", "null"], "format": "date-time" },
+          "next": { "oneOf": [{ "$ref": "#/components/schemas/Ep" }, { "type": "null" }] },
+          "pct": { "type": "integer", "format": "int32" },
+          "seen": { "type": "integer", "format": "int32" },
+          "status": {
+            "oneOf": [{ "$ref": "#/components/schemas/ShowStatus" }, { "type": "null" }]
+          },
+          "statusSet": { "type": "boolean" },
+          "text": { "type": ["string", "null"] },
+          "tier": { "$ref": "#/components/schemas/Tier" }
+        },
+        "required": ["aired", "pct", "seen", "statusSet", "tier"]
       },
       "ProviderOffer": {
         "type": "object",
@@ -2704,10 +4717,37 @@
         },
         "required": ["at", "id"]
       },
+      "ReactionCount": {
+        "type": "object",
+        "properties": {
+          "count": { "type": "integer", "format": "int32" },
+          "emoji": { "type": "string" }
+        },
+        "required": ["count", "emoji"]
+      },
       "RenamePasskeyRequest": {
         "type": "object",
         "properties": { "name": { "type": "string", "maxLength": 60, "minLength": 0 } },
         "required": ["name"]
+      },
+      "RequestPlaced": {
+        "type": "object",
+        "properties": {
+          "connectionId": { "type": "integer", "format": "int64" },
+          "requestId": { "type": ["integer", "null"], "format": "int64" },
+          "status": { "type": "string" }
+        },
+        "required": ["connectionId", "status"]
+      },
+      "RequestTarget": {
+        "type": "object",
+        "properties": {
+          "connectionId": { "type": "integer", "format": "int64" },
+          "linked": { "type": "boolean" },
+          "name": { "type": "string" },
+          "ownerId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["connectionId", "linked", "name", "ownerId"]
       },
       "ResolveRequest": {
         "type": "object",
@@ -2724,6 +4764,15 @@
         },
         "required": ["unmatched"]
       },
+      "RunView": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "progress": { "$ref": "#/components/schemas/Progress" },
+          "startedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["id", "progress", "startedAt"]
+      },
       "SearchResult": {
         "type": "object",
         "properties": {
@@ -2731,6 +4780,274 @@
           "tmdb": { "type": "array", "items": { "$ref": "#/components/schemas/TitleHit" } }
         },
         "required": ["local", "tmdb"]
+      },
+      "SeasonPage": {
+        "type": "object",
+        "properties": {
+          "cells": { "type": "array", "items": { "$ref": "#/components/schemas/PersonEpisodes" } },
+          "episodes": { "type": "array", "items": { "$ref": "#/components/schemas/EpisodeInfo" } },
+          "mine": {
+            "type": ["array", "null"],
+            "items": { "$ref": "#/components/schemas/EpisodeCell" }
+          },
+          "people": { "type": "array", "items": { "$ref": "#/components/schemas/UserRef" } },
+          "reviews": { "type": "array", "items": { "$ref": "#/components/schemas/SeasonReview" } },
+          "season": { "$ref": "#/components/schemas/SeasonSummary" },
+          "tally": { "type": "array", "items": { "$ref": "#/components/schemas/Tally" } }
+        },
+        "required": ["cells", "episodes", "people", "reviews", "season", "tally"]
+      },
+      "SeasonRating": {
+        "type": "object",
+        "properties": {
+          "earlier": { "type": "array", "items": { "$ref": "#/components/schemas/RatingVersion" } },
+          "n": { "type": "integer", "format": "int32" },
+          "rating": { "$ref": "#/components/schemas/MyRating" }
+        },
+        "required": ["earlier", "n", "rating"]
+      },
+      "SeasonReview": {
+        "type": "object",
+        "properties": {
+          "rating": { "$ref": "#/components/schemas/MyRating" },
+          "user": { "$ref": "#/components/schemas/UserRef" }
+        },
+        "required": ["rating", "user"]
+      },
+      "SeasonStateKind": { "type": "string", "enum": ["all", "upto", "some", "unsure"] },
+      "SeasonStateRequest": {
+        "type": "object",
+        "properties": {
+          "n": { "type": "integer", "format": "int32" },
+          "state": {
+            "type": "string",
+            "description": "all, upto, some, unsure or none",
+            "pattern": "all|upto|some|unsure|none"
+          },
+          "upto": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": ["n", "state"]
+      },
+      "SeasonStateView": {
+        "type": "object",
+        "properties": {
+          "n": { "type": "integer", "format": "int32" },
+          "state": { "$ref": "#/components/schemas/SeasonStateKind" },
+          "upto": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": ["n", "state"]
+      },
+      "SeasonSummary": {
+        "type": "object",
+        "properties": {
+          "airDate": { "type": ["string", "null"], "format": "date" },
+          "aired": { "type": "integer", "format": "int32" },
+          "episodes": { "type": "integer", "format": "int32" },
+          "imdb": { "type": ["number", "null"], "format": "double" },
+          "n": { "type": "integer", "format": "int32" },
+          "name": { "type": ["string", "null"] },
+          "poster": { "type": ["string", "null"] }
+        },
+        "required": ["aired", "episodes", "n"]
+      },
+      "SeasonsRequest": {
+        "type": "object",
+        "properties": {
+          "a": { "oneOf": [{ "$ref": "#/components/schemas/Answer" }, { "type": "null" }] },
+          "states": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SeasonStateRequest" }
+          }
+        },
+        "required": ["states"]
+      },
+      "SeerrDefaults": {
+        "type": "object",
+        "properties": {
+          "is4k": { "type": "boolean" },
+          "profileId": { "type": ["integer", "null"], "format": "int32" },
+          "rootFolder": { "type": ["string", "null"] },
+          "serverId": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": ["is4k"]
+      },
+      "SeerrOption": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int32" },
+          "name": { "type": "string" }
+        },
+        "required": ["id", "name"]
+      },
+      "SeerrTarget": {
+        "type": "object",
+        "properties": {
+          "is4k": { "type": "boolean" },
+          "isDefault": { "type": "boolean" },
+          "name": { "type": "string" },
+          "profiles": { "type": "array", "items": { "$ref": "#/components/schemas/SeerrOption" } },
+          "rootFolders": { "type": "array", "items": { "type": "string" } },
+          "serverId": { "type": "integer", "format": "int32" }
+        },
+        "required": ["is4k", "isDefault", "name", "profiles", "rootFolders", "serverId"]
+      },
+      "SeriesOp": {
+        "type": "object",
+        "properties": {
+          "a": { "$ref": "#/components/schemas/Answer" },
+          "bars": { "type": "array", "items": { "$ref": "#/components/schemas/Bar" } },
+          "d": { "type": ["string", "null"], "format": "date" },
+          "pct": { "type": "integer", "format": "int32" },
+          "r": { "type": ["boolean", "null"] },
+          "s": { "type": ["number", "null"], "format": "double" },
+          "seen": { "type": "integer", "format": "int32" },
+          "st": { "oneOf": [{ "$ref": "#/components/schemas/ShowStatus" }, { "type": "null" }] },
+          "sx": { "type": ["boolean", "null"] },
+          "t": { "type": ["string", "null"] },
+          "tier": { "$ref": "#/components/schemas/Tier" },
+          "u": { "type": "integer", "format": "int64" },
+          "w": { "type": ["boolean", "null"] }
+        },
+        "required": ["a", "bars", "pct", "seen", "tier", "u"]
+      },
+      "ServerInfo": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "serverId": { "type": ["string", "null"] },
+          "version": { "type": ["string", "null"] }
+        },
+        "required": ["name"]
+      },
+      "SetOrderRequest": {
+        "type": "object",
+        "properties": { "groupId": { "type": ["string", "null"] } }
+      },
+      "ShowCard": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "poster": { "type": ["string", "null"] },
+          "subtitle": { "type": ["string", "null"] },
+          "title": { "type": "string" }
+        },
+        "required": ["id", "title"]
+      },
+      "ShowDetail": {
+        "type": "object",
+        "properties": {
+          "anthology": { "type": "boolean" },
+          "group": { "oneOf": [{ "$ref": "#/components/schemas/GroupRef" }, { "type": "null" }] },
+          "heat": { "type": "array", "items": { "$ref": "#/components/schemas/HeatRow" } },
+          "lists": { "type": "array", "items": { "$ref": "#/components/schemas/ListEntry" } },
+          "me": { "oneOf": [{ "$ref": "#/components/schemas/MyShow" }, { "type": "null" }] },
+          "order": { "type": "string" },
+          "people": { "type": "array", "items": { "$ref": "#/components/schemas/ShowPerson" } },
+          "seasons": { "type": "array", "items": { "$ref": "#/components/schemas/SeasonSummary" } },
+          "status": { "type": ["string", "null"] },
+          "title": { "$ref": "#/components/schemas/TitleMeta" },
+          "totals": { "$ref": "#/components/schemas/Totals" }
+        },
+        "required": ["anthology", "heat", "lists", "order", "people", "seasons", "title", "totals"]
+      },
+      "ShowLogRequest": {
+        "type": "object",
+        "properties": {
+          "mode": { "$ref": "#/components/schemas/LogMode" },
+          "rating": {
+            "oneOf": [{ "$ref": "#/components/schemas/RatingRequest" }, { "type": "null" }]
+          },
+          "season": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "description": "Season number; absent = the whole series"
+          },
+          "stop": {
+            "type": "boolean",
+            "description": "Wil stoppen: also set your status to stopped"
+          }
+        },
+        "required": ["mode"]
+      },
+      "ShowOverlay": {
+        "type": "object",
+        "properties": {
+          "behind": { "type": "integer", "format": "int32" },
+          "mine": { "type": "array", "items": { "$ref": "#/components/schemas/SeriesOp" } },
+          "pins": { "type": "array", "items": { "type": "integer", "format": "int64" } },
+          "upNext": { "type": "integer", "format": "int32" },
+          "version": { "type": "string" }
+        },
+        "required": ["behind", "mine", "pins", "upNext", "version"]
+      },
+      "ShowPerson": {
+        "type": "object",
+        "properties": {
+          "a": { "$ref": "#/components/schemas/Answer" },
+          "at": { "type": ["string", "null"], "format": "date-time" },
+          "lastReplyAt": { "type": ["string", "null"], "format": "date-time" },
+          "progress": { "$ref": "#/components/schemas/Progress" },
+          "replies": { "type": "integer", "format": "int32" },
+          "review": { "type": ["string", "null"] },
+          "s": { "type": ["number", "null"], "format": "double" },
+          "spoiler": { "type": "boolean" },
+          "sx": { "type": "boolean" },
+          "user": { "$ref": "#/components/schemas/UserRef" },
+          "w": { "type": "boolean" }
+        },
+        "required": ["a", "progress", "replies", "spoiler", "sx", "user", "w"]
+      },
+      "ShowRow": {
+        "type": "object",
+        "properties": {
+          "addedAt": { "type": "string", "format": "date" },
+          "addedBy": { "type": ["integer", "null"], "format": "int64" },
+          "comments": { "type": "integer", "format": "int32" },
+          "genres": { "type": "array", "items": { "type": "integer", "format": "int32" } },
+          "groupAvg": { "type": ["number", "null"], "format": "double" },
+          "groupN": { "type": "integer", "format": "int32" },
+          "id": { "type": "integer", "format": "int64" },
+          "imdb": { "type": ["number", "null"], "format": "double" },
+          "nextAir": { "oneOf": [{ "$ref": "#/components/schemas/NextAir" }, { "type": "null" }] },
+          "ops": { "type": "array", "items": { "$ref": "#/components/schemas/SeriesOp" } },
+          "poster": { "type": ["string", "null"] },
+          "seasons": { "type": "integer", "format": "int32" },
+          "status": { "type": ["string", "null"] },
+          "subtitle": { "type": ["string", "null"] },
+          "title": { "type": "string" },
+          "year": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": ["addedAt", "comments", "genres", "groupN", "id", "ops", "seasons", "title"]
+      },
+      "ShowSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "includeSpecials": {
+            "type": ["string", "null"],
+            "description": "on, off or auto (your default); absent = leave",
+            "pattern": "on|off|auto"
+          },
+          "status": {
+            "type": ["string", "null"],
+            "description": "watching, stopped, archived, finished or auto (derived); absent = leave",
+            "pattern": "watching|stopped|archived|finished|auto"
+          }
+        }
+      },
+      "ShowSnapshot": {
+        "type": "object",
+        "properties": {
+          "genres": { "type": "object", "additionalProperties": { "type": "string" } },
+          "groupId": { "type": "integer", "format": "int64" },
+          "members": { "type": "array", "items": { "$ref": "#/components/schemas/UserRef" } },
+          "rows": { "type": "array", "items": { "$ref": "#/components/schemas/ShowRow" } },
+          "version": { "type": "string" }
+        },
+        "required": ["genres", "groupId", "members", "rows", "version"]
+      },
+      "ShowStatus": {
+        "type": "string",
+        "enum": ["watching", "stopped", "archived", "finished", "asked"]
       },
       "SkipRequest": {
         "type": "object",
@@ -2745,6 +5062,45 @@
           "w": { "type": ["boolean", "null"] }
         }
       },
+      "SuggestOrderRequest": {
+        "type": "object",
+        "properties": {
+          "groupId": { "type": "string", "minLength": 1 },
+          "note": { "type": ["string", "null"], "maxLength": 500, "minLength": 0 }
+        },
+        "required": ["groupId"]
+      },
+      "SyncResult": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "integer", "format": "int32" },
+          "removed": { "type": "integer", "format": "int32" }
+        },
+        "required": ["items", "removed"]
+      },
+      "Tally": {
+        "type": "object",
+        "properties": {
+          "avg": { "type": ["number", "null"], "format": "double" },
+          "down": { "type": "integer", "format": "int32" },
+          "e": { "type": "integer", "format": "int32" },
+          "n": { "type": "integer", "format": "int32" },
+          "split": { "type": "boolean" },
+          "top": { "type": "array", "items": { "$ref": "#/components/schemas/ReactionCount" } },
+          "up": { "type": "integer", "format": "int32" }
+        },
+        "required": ["down", "e", "n", "split", "top", "up"]
+      },
+      "TestRequest": {
+        "type": "object",
+        "properties": {
+          "apiKey": { "type": "string", "minLength": 1 },
+          "baseUrl": { "type": "string", "pattern": "^https?://.+" },
+          "kind": { "$ref": "#/components/schemas/ConnectionKind" }
+        },
+        "required": ["apiKey", "baseUrl", "kind"]
+      },
+      "Tier": { "type": "string", "enum": ["none", "started", "pct", "done", "partial"] },
       "TimelineEvent": {
         "type": "object",
         "properties": {
@@ -2891,6 +5247,29 @@
         },
         "required": ["candidates", "id", "oldMovieId", "oldTitle", "skipped", "waiting"]
       },
+      "UpNextItem": {
+        "type": "object",
+        "properties": {
+          "behind": { "type": "integer", "format": "int32" },
+          "ep": { "$ref": "#/components/schemas/EpisodeBrief" },
+          "lastAt": { "type": ["string", "null"], "format": "date-time" },
+          "run": { "type": ["integer", "null"], "format": "int64" },
+          "show": { "$ref": "#/components/schemas/ShowCard" }
+        },
+        "required": ["behind", "ep", "show"]
+      },
+      "UpdateConnectionRequest": {
+        "type": "object",
+        "properties": {
+          "apiKey": { "type": ["string", "null"], "maxLength": 2147483647, "minLength": 1 },
+          "autoLog": { "type": ["boolean", "null"] },
+          "baseUrl": { "type": ["string", "null"], "pattern": "^https?://.+" },
+          "name": { "type": ["string", "null"], "maxLength": 60, "minLength": 1 },
+          "settings": {
+            "oneOf": [{ "$ref": "#/components/schemas/ConnectionSettings" }, { "type": "null" }]
+          }
+        }
+      },
       "UpdateGroupRequest": {
         "type": "object",
         "properties": {
@@ -2909,6 +5288,10 @@
       "UpdateMeRequest": {
         "type": "object",
         "properties": {
+          "currentPassword": {
+            "type": ["string", "null"],
+            "description": "Needed to change the e-mail of an account with a password; passkey-only accounts need a login of the last 10 minutes instead (else 403 reauth_required)"
+          },
           "displayName": { "type": ["string", "null"], "maxLength": 50, "minLength": 1 },
           "email": {
             "type": ["string", "null"],
@@ -3007,6 +5390,11 @@
           "year": { "type": ["integer", "null"], "format": "int32" }
         },
         "required": ["genres", "id", "providers", "since", "title"]
+      },
+      "WebhookUrl": {
+        "type": "object",
+        "properties": { "url": { "type": "string" } },
+        "required": ["url"]
       }
     }
   }

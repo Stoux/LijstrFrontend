@@ -12,6 +12,7 @@ export interface AdminUser {
   groups: Array<GroupRef>;
   hasPassword: boolean;
   id: number;
+  initials: string;
   lastSeenAt?: (string | null);
   passkeyCount: number;
   permissions: Array<Permission>;

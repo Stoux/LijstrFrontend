@@ -14,6 +14,7 @@ export const ERROR_CODE: ErrorCode[] = [
   'forbidden',
   'not_found',
   'method_not_allowed',
+  'conflict',
   'not_acceptable',
   'payload_too_large',
   'unsupported_media_type',
@@ -26,5 +27,8 @@ export const ERROR_CODE: ErrorCode[] = [
   'username_taken',
   'email_taken',
   'token_invalid',
-  'invite_invalid'
+  'invite_invalid',
+  'reauth_required',
+  'connection_failed',
+  'not_mapped'
 ];
