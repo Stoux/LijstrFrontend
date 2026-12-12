@@ -58,6 +58,10 @@ export const routes: Routes = [
         path: 'account',
         loadChildren: () => import('./account/account.routes').then((m) => m.accountRoutes),
       },
+      {
+        path: 'profiel',
+        loadChildren: () => import('./account/account.routes').then((m) => m.profileRoutes),
+      },
       { path: 'groep', loadChildren: groups },
       { path: 'openstaand', loadChildren: () => import('./films/outstanding.routes') },
       { path: 'wil-zien', loadChildren: () => import('./films/watchlist.routes') },

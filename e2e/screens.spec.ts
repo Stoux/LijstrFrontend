@@ -25,6 +25,7 @@ const APP_ROUTES = [
   '/jaar',
   '/zoeken',
   '/account',
+  '/profiel/fleur',
   '/instellingen',
   '/instellingen/account',
   '/instellingen/taal',

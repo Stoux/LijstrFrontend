@@ -1,0 +1,194 @@
+<ng-container *transloco="let t; prefix: 'films.profile'">
+  @if (notFound()) {
+    <p class="text-muted-foreground py-10 text-center" role="alert" data-testid="profile-not-found">
+      {{ t('notFound') }}
+    </p>
+  } @else if (stats(); as s) {
+    @if (s.filled; as f) {
+      <p
+        class="text-sm"
+        [class.text-primary]="f.low"
+        [class.font-semibold]="f.low"
+        data-testid="profile-filled"
+      >
+        {{ t('filled', { pct: f.pct }) }}
+        @if (self() && f.open) {
+          · <a class="link" routerLink="/openstaand">{{ t('open', { n: f.open }) }}</a>
+        }
+      </p>
+    }
+    <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="profile-tiles">
+      <div class="bg-card rounded-card border p-3">
+        <div class="label">{{ t('tile.seen') }}</div>
+        <div class="h-display text-3xl tabular-nums">{{ s.seen }}</div>
+        <div class="text-muted-foreground text-xs">{{ t('tile.scored', { n: s.scored }) }}</div>
+      </div>
+      <div class="bg-card rounded-card border p-3">
+        <div class="label">{{ t('tile.reviews') }}</div>
+        <div class="h-display text-3xl tabular-nums">{{ s.reviews }}</div>
+      </div>
+      <div class="bg-card rounded-card border p-3">
+        <div class="label">{{ t('tile.avg') }}</div>
+        <div class="h-display text-3xl tabular-nums" [style.color]="s.avg ? color(s.avg) : null">
+          {{ s.avg ? format(s.avg) : '–' }}
+        </div>
+      </div>
+      <div class="bg-card rounded-card border p-3">
+        <div class="label">{{ t('tile.diary') }}</div>
+        <div class="h-display text-3xl tabular-nums">{{ data()?.diary?.length ?? 0 }}</div>
+      </div>
+    </div>
+
+    <div class="mt-6 flex gap-5 overflow-x-auto border-b" role="tablist">
+      @for (k of ['ratings', 'reviews', 'diary']; track k) {
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          [class.tab-on]="tab() === k"
+          [attr.aria-selected]="tab() === k"
+          (click)="tab.set($any(k))"
+        >
+          {{ t('tab.' + k) }}
+        </button>
+      }
+    </div>
+
+    @switch (tab()) {
+      @case ('ratings') {
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <span class="label mr-auto">{{ t('count', { n: grid().length }) }}</span>
+          @for (f of ['all', 'scored', 'seen']; track f) {
+            <button
+              type="button"
+              class="chip"
+              [class.chip-on]="filter() === f"
+              [attr.aria-pressed]="filter() === f"
+              (click)="setFilter($any(f))"
+            >
+              {{ t('filter.' + f) }}
+            </button>
+          }
+          <select
+            #sortSelect
+            class="input h-8 w-auto py-0 text-xs"
+            [attr.aria-label]="t('sortLabel')"
+            [value]="sort()"
+            (change)="setSort(sortSelect.value)"
+          >
+            @for (o of ['recent', 'score', 'title', 'year']; track o) {
+              <option [value]="o">{{ t('sort.' + o) }}</option>
+            }
+          </select>
+        </div>
+        <ul
+          class="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-6"
+          data-testid="profile-grid"
+        >
+          @for (x of page(); track x.id) {
+            <li class="min-w-0" data-testid="profile-title">
+              <a
+                [routerLink]="['/film', x.id]"
+                [attr.title]="x.title + (x.year ? ' (' + x.year + ')' : '')"
+              >
+                <span class="bg-secondary relative block aspect-[2/3] overflow-hidden rounded-ui">
+                  @if (x.poster) {
+                    <img
+                      class="h-full w-full object-cover"
+                      [src]="tmdb + 'w185' + x.poster"
+                      alt=""
+                      loading="lazy"
+                    />
+                  } @else {
+                    <span
+                      class="text-muted-foreground absolute inset-0 grid place-items-center p-2 text-center text-[11px]"
+                      >{{ x.title }}</span
+                    >
+                  }
+                  @if (x.s; as score) {
+                    <b
+                      class="bg-background/85 absolute right-1 bottom-1 rounded px-1 text-xs tabular-nums"
+                      [style.color]="color(score)"
+                      >{{ format(score) }}</b
+                    >
+                  }
+                </span>
+              </a>
+            </li>
+          } @empty {
+            <li class="text-muted-foreground col-span-full py-6 text-sm">{{ t('none') }}</li>
+          }
+        </ul>
+        @if (page().length < grid().length) {
+          <div class="mt-4 text-center">
+            <button type="button" class="chip" (click)="more()">
+              {{ t('more', { n: grid().length - page().length }) }}
+            </button>
+          </div>
+        }
+      }
+      @case ('reviews') {
+        <ul class="mt-4 divide-y" data-testid="profile-reviews">
+          @for (x of reviews(); track x.id) {
+            <li class="py-2.5">
+              <a [routerLink]="['/film', x.id]" class="flex items-center gap-3">
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate font-semibold">{{ x.title }}</span>
+                  <span class="text-muted-foreground text-xs">
+                    {{ x.year }}
+                    @if (x.d) {
+                      · {{ x.d | shortDate: lang() }}
+                    }
+                  </span>
+                </span>
+                @if (x.s; as score) {
+                  <b class="tabular-nums" [style.color]="color(score)">{{ format(score) }}</b>
+                }
+              </a>
+            </li>
+          } @empty {
+            <li class="text-muted-foreground py-6 text-sm">{{ t('noReviews') }}</li>
+          }
+        </ul>
+      }
+      @case ('diary') {
+        <div class="mt-4" data-testid="profile-diary">
+          @for (month of diary(); track month.key) {
+            <section class="mb-5">
+              <div class="label mb-2 flex">
+                <span>{{ month.label }}</span>
+                <span class="ml-auto tabular-nums">{{ month.items.length }}</span>
+              </div>
+              <ul class="divide-y">
+                @for (e of month.items; track e.at + e.id) {
+                  <li class="flex items-center gap-3 py-2 text-sm">
+                    <span class="text-muted-foreground w-14 shrink-0 text-xs">{{
+                      e.at | shortDate: lang()
+                    }}</span>
+                    <a [routerLink]="['/film', e.id]" class="min-w-0 flex-1 truncate">{{
+                      e.title?.title ?? '#' + e.id
+                    }}</a>
+                    @if (e.partial) {
+                      <span class="chip">{{ t('partial') }}</span>
+                    }
+                    @if (e.title?.s; as score) {
+                      <b class="tabular-nums" [style.color]="color(score)">{{ format(score) }}</b>
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          } @empty {
+            <p class="text-muted-foreground py-6 text-sm">{{ t('noDiary') }}</p>
+          }
+        </div>
+      }
+    }
+  } @else {
+    <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-busy="true">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="skeleton h-20"></div>
+      }
+    </div>
+  }
+</ng-container>

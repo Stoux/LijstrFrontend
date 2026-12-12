@@ -21,6 +21,7 @@ import {
   localHit,
   myTitleOf,
   outstandingOf,
+  profileFilmsOf,
   titleDetail,
   tmdbHit,
   watchlistOf,
@@ -663,6 +664,11 @@ export class MockApi {
         });
       }
       return { id };
+    }
+    if ((m = path.match(/^\/users\/([^/]+)\/films$/))) {
+      const user = this.films.members.find((u) => u.username === m![1]);
+      if (!user) return fail(404, 'not_found');
+      return needMe() ?? profileFilmsOf(this.films, user.id, user.id === this.me?.id);
     }
     if ((m = path.match(/^\/people\/(\d+)$/))) {
       if (this.tmdbOff) return fail(503, 'service_unavailable', { reason: 'tmdb_off' });

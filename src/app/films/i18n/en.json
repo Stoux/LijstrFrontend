@@ -92,6 +92,29 @@
     "leave": "Skip it",
     "leaveHelp": "Stays without a score, don't ask again"
   },
+  "profile": {
+    "settings": "Settings",
+    "notFound": "This profile doesn't exist, or you can't see it.",
+    "filled": "{{ pct }}% filled in",
+    "open": "{{ n }} still open",
+    "tile": {
+      "seen": "Films",
+      "scored": "{{ n }} scored",
+      "reviews": "Reviews",
+      "avg": "Avg. score",
+      "diary": "Viewings"
+    },
+    "tab": { "ratings": "Scores", "reviews": "Reviews", "diary": "Diary" },
+    "count": "{{ n }} films",
+    "filter": { "all": "All", "scored": "Scored", "seen": "Seen" },
+    "sortLabel": "Sort",
+    "sort": { "recent": "Recent", "score": "Score", "title": "Title", "year": "Year" },
+    "none": "Nothing found.",
+    "more": "Show more ({{ n }})",
+    "noReviews": "No reviews yet.",
+    "noDiary": "No dated viewings yet.",
+    "partial": "partly"
+  },
   "person": {
     "known": { "acting": "Actor", "directing": "Director" },
     "job": {

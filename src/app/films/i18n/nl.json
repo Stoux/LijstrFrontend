@@ -97,6 +97,29 @@
     "leave": "Laat maar",
     "leaveHelp": "Blijft zonder cijfer, niet meer vragen"
   },
+  "profile": {
+    "settings": "Instellingen",
+    "notFound": "Dit profiel bestaat niet, of je mag het niet zien.",
+    "filled": "{{ pct }}% ingevuld",
+    "open": "{{ n }} nog open",
+    "tile": {
+      "seen": "Films",
+      "scored": "{{ n }} met cijfer",
+      "reviews": "Reviews",
+      "avg": "Gem. cijfer",
+      "diary": "Kijkbeurten"
+    },
+    "tab": { "ratings": "Cijfers", "reviews": "Reviews", "diary": "Dagboek" },
+    "count": "{{ n }} films",
+    "filter": { "all": "Alles", "scored": "Met cijfer", "seen": "Gezien" },
+    "sortLabel": "Sorteren",
+    "sort": { "recent": "Recent", "score": "Cijfer", "title": "Titel", "year": "Jaar" },
+    "none": "Niks gevonden.",
+    "more": "Toon meer ({{ n }})",
+    "noReviews": "Nog geen reviews.",
+    "noDiary": "Nog geen gedateerde kijkbeurten.",
+    "partial": "deels"
+  },
   "person": {
     "known": { "acting": "Acteur", "directing": "Regisseur" },
     "job": {
