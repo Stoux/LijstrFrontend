@@ -108,6 +108,11 @@
       "saved": "Saved",
       "password": "Password",
       "currentPassword": "Current password",
+      "currentPasswordForEmail": "Current password (needed for a new e-mail address)",
+      "reauth": "Log in again to change your e-mail address: your last login was more than 10 minutes ago.",
+      "reauthPasskey": "Log in again with passkey",
+      "reauthLogout": "Log out and log in again",
+      "reauthFailed": "That didn't work. Try again.",
       "newPassword": "New password",
       "changePassword": "Change",
       "passwordChanged": "Password changed"

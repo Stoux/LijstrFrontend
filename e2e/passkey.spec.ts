@@ -60,6 +60,32 @@ test('after accepting an invite, the passkey prompt registers one', async ({ pag
   expect(api.passkeys).toHaveLength(1);
 });
 
+test('a passkey-only account logs in again before a new e-mail', async ({ page, api }) => {
+  await virtualAuthenticator(page);
+  api.passkeyOnly = true;
+  api.loginAs('robin');
+  await page.goto('/instellingen/account');
+  await page.getByRole('button', { name: 'Passkey toevoegen' }).click();
+  await expect(page.getByText('Passkey toegevoegd')).toBeVisible();
+  api.freshLogin = false;
+
+  await page.getByLabel('E-mail', { exact: true }).fill('robin@nieuw.nl');
+  // no password to ask for
+  await expect(page.getByTestId('email-current-password')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Opslaan' }).click();
+  const reauth = page.getByTestId('email-reauth');
+  await expect(reauth).toContainText('Log opnieuw in');
+
+  await reauth.getByRole('button', { name: 'Opnieuw inloggen met passkey' }).click();
+  await expect(page.getByText('Opgeslagen')).toBeVisible();
+  await expect(reauth).toHaveCount(0);
+  await expect(page.getByLabel('E-mail', { exact: true })).toHaveValue('robin@nieuw.nl');
+  expect(api.requestsTo('PATCH', '/me').map((r) => r.body)).toEqual([
+    { displayName: 'Robin Vos', email: 'robin@nieuw.nl' },
+    { displayName: 'Robin Vos', email: 'robin@nieuw.nl' },
+  ]);
+});
+
 test('rename and remove a passkey', async ({ page, api }) => {
   api.passkeys.push({
     id: 1,

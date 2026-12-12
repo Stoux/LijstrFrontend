@@ -81,6 +81,8 @@
     "weak_password": "Kies een wachtwoord van minstens 8 tekens.",
     "token_invalid": "Deze link werkt niet meer. Hij is al gebruikt of ouder dan een uur.",
     "invite_invalid": "Deze uitnodiging werkt niet (meer).",
+    "reauth_required": "Log eerst opnieuw in.",
+    "conflict": "Dit is net door iemand anders gewijzigd. Herlaad en probeer het opnieuw.",
     "passkey_failed": "Die passkey kennen we niet. Log in met je wachtwoord."
   },
   "validation": {

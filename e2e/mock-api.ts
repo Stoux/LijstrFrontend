@@ -230,6 +230,10 @@ export class MockApi {
   resetTokens = new Set(['reset123']);
   credentialIds = new Set<string>();
 
+  /** The logged-in account has no password, only passkeys. */
+  passkeyOnly = false;
+  /** Logged in within the last 10 minutes (needed for a passkey-only e-mail change). */
+  freshLogin = true;
   me: Me | null = this.toMe(this.users[0]);
   sessionExpired = false;
   readonly requests: LoggedRequest[] = [];
@@ -246,7 +250,7 @@ export class MockApi {
       profilePublic: true,
       permissions: user.permissions,
       groups: user.groups,
-      hasPassword: true,
+      hasPassword: !this.passkeyOnly,
       passkeyCount: this.passkeys.length,
     };
   }
@@ -377,19 +381,28 @@ export class MockApi {
       if (!this.credentialIds.has(String(body['id']))) return fail(400, 'invalid_credentials');
       this.me = this.toMe(this.users[0]);
       this.sessionExpired = false;
+      this.freshLogin = true;
       return this.me;
     }
 
     if (path === '/me' && method === 'GET') return needMe() ?? this.me;
     if (path === '/me' && method === 'PATCH') {
       if (!this.me) return fail(401, 'unauthenticated');
+      if (body['email'] && body['email'] !== this.me.email) {
+        if (this.me.hasPassword && body['currentPassword'] !== PASSWORD) {
+          return fail(400, 'invalid_credentials');
+        }
+        if (!this.me.hasPassword && !this.freshLogin) return fail(403, 'reauth_required');
+      }
       if (
         body['email'] &&
         this.users.some((u) => u.email === body['email'] && u.id !== this.me?.id)
       ) {
         return fail(409, 'email_taken');
       }
-      this.me = { ...this.me, ...body };
+      const changes = { ...body };
+      delete changes['currentPassword'];
+      this.me = { ...this.me, ...changes };
       return this.me;
     }
     if (path === '/me/password' && method === 'POST') {

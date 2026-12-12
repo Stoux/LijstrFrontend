@@ -81,6 +81,8 @@
     "weak_password": "Pick a password of at least 8 characters.",
     "token_invalid": "This link no longer works. It was used already or is older than an hour.",
     "invite_invalid": "This invite doesn't work (anymore).",
+    "reauth_required": "Log in again first.",
+    "conflict": "Someone else just changed this. Reload and try again.",
     "passkey_failed": "We don't know that passkey. Log in with your password."
   },
   "validation": {

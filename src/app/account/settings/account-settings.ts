@@ -6,18 +6,20 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
-import { FormField, FormRoot, email, form, required } from '@angular/forms/signals';
+import { FormField, FormRoot, email, form, required, submit } from '@angular/forms/signals';
+import { Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { Api } from '../../core/api/api';
 import { changePassword } from '../../core/api/fn/me/change-password';
 import { Auth } from '../../core/auth/auth';
 import { apiContext } from '../../core/http/api-context';
-import { submitErrors } from '../../core/http/problem';
+import { problemOf, submitErrors } from '../../core/http/problem';
 import { Notifier } from '../../core/notify/notifier';
 import { Avatar } from '../../shared/ui/avatar';
 import { FieldErrors, FormError } from '../../shared/ui/form-errors';
 import { PasswordInput } from '../../shared/ui/password-input';
+import { PasskeyLogin } from '../auth/passkey-login';
 import { newPassword } from '../auth/password-rules';
 import { PasskeyList } from './passkey-list';
 
@@ -34,6 +36,7 @@ import { PasskeyList } from './passkey-list';
     PasswordInput,
     PasskeyList,
   ],
+  providers: [PasskeyLogin],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (auth.me(); as me) {
@@ -72,6 +75,37 @@ import { PasskeyList } from './passkey-list';
             />
             <app-field-errors [state]="profile.email()" />
           </label>
+          @if (emailChanged() && hasPassword()) {
+            <label class="block" data-testid="email-current-password">
+              <span class="label">{{ t('currentPasswordForEmail') }}</span>
+              <app-password-input class="mt-1 block" [field]="profile.currentPassword" />
+              <app-field-errors [state]="profile.currentPassword()" />
+            </label>
+          }
+          @if (reauth()) {
+            <div class="card space-y-2 p-3 text-sm" role="alert" data-testid="email-reauth">
+              <p>{{ t('reauth') }}</p>
+              @if (passkey.failed()) {
+                <p class="text-bad text-xs">{{ t('reauthFailed') }}</p>
+              }
+              @if (passkey.supported) {
+                <button
+                  hlmBtn
+                  size="sm"
+                  variant="secondary"
+                  type="button"
+                  [disabled]="passkey.busy()"
+                  (click)="reauthenticate()"
+                >
+                  {{ t('reauthPasskey') }}
+                </button>
+              } @else {
+                <button hlmBtn size="sm" variant="secondary" type="button" (click)="relogin()">
+                  {{ t('reauthLogout') }}
+                </button>
+              }
+            </div>
+          }
           <button
             hlmBtn
             size="sm"
@@ -119,38 +153,89 @@ export class AccountSettings {
   private readonly transloco = inject(TranslocoService);
   protected readonly auth = inject(Auth);
 
+  protected readonly passkey = inject(PasskeyLogin);
+  private readonly router = inject(Router);
+
+  protected readonly hasPassword = computed(() => this.auth.me()?.hasPassword ?? true);
+
   private readonly profileModel = linkedSignal(() => ({
     displayName: this.auth.me()?.displayName ?? '',
     email: this.auth.me()?.email ?? '',
+    currentPassword: '',
   }));
+  protected readonly emailChanged = computed(
+    () =>
+      this.profileModel().email.trim().toLowerCase() !==
+      (this.auth.me()?.email ?? '').trim().toLowerCase(),
+  );
   protected readonly profileDirty = computed(() => {
     const me = this.auth.me();
     const model = this.profileModel();
-    return !!me && (model.displayName !== me.displayName || model.email !== me.email);
+    return !!me && (model.displayName !== me.displayName || this.emailChanged());
   });
+  /** A passkey-only account moving its e-mail without a login of the last 10 minutes. */
+  protected readonly reauth = signal(false);
   protected readonly profile = form(
     this.profileModel,
     (p) => {
       required(p.displayName);
       required(p.email);
       email(p.email);
+      // an open session alone doesn't move the account to another address
+      required(p.currentPassword, { when: () => this.emailChanged() && this.hasPassword() });
     },
     {
       submission: {
         action: async (field) => {
           try {
-            await this.auth.update(this.profileModel(), ['email_taken']);
-            this.notifier.success(this.transloco.translate('account.settings.account.saved'));
+            await this.saveProfile();
             return undefined;
           } catch (error) {
-            return submitErrors(error, field, { email_taken: field.email });
+            if (problemOf(error)?.errorCode === 'reauth_required') {
+              this.reauth.set(true);
+              return undefined;
+            }
+            return submitErrors(error, field, {
+              email_taken: field.email,
+              invalid_credentials: field.currentPassword,
+            });
           }
         },
       },
     },
   );
 
-  protected readonly hasPassword = computed(() => this.auth.me()?.hasPassword ?? true);
+  /** "Opnieuw inloggen met passkey", then the same save again. */
+  protected async reauthenticate(): Promise<void> {
+    // the login sets `me`, which resets the linked model: keep what was typed
+    const typed = this.profileModel();
+    if (await this.passkey.run()) {
+      this.profileModel.set(typed);
+      await submit(this.profile);
+    }
+  }
+
+  /** Without passkey support here: log in again on the login page, back to settings after. */
+  protected async relogin(): Promise<void> {
+    const back = this.router.url;
+    await this.auth.logout();
+    await this.router.navigate(['/login'], { queryParams: { terug: back } });
+  }
+
+  private async saveProfile(): Promise<void> {
+    const model = this.profileModel();
+    const moving = this.emailChanged();
+    await this.auth.update(
+      {
+        displayName: model.displayName,
+        email: model.email,
+        ...(moving && this.hasPassword() ? { currentPassword: model.currentPassword } : {}),
+      },
+      ['email_taken', 'invalid_credentials', 'rate_limited', 'reauth_required'],
+    );
+    this.reauth.set(false);
+    this.notifier.success(this.transloco.translate('account.settings.account.saved'));
+  }
   private readonly passwordModel = signal({ current: '', next: '' });
   protected readonly password = form(
     this.passwordModel,

@@ -217,6 +217,26 @@ test('an expired session logs in again in place and keeps what was typed', async
   ]);
 });
 
+test('a new e-mail address needs the current password', async ({ page, api }) => {
+  await page.goto('/instellingen/account');
+  await expect(page.getByTestId('email-current-password')).toHaveCount(0);
+  await page.getByLabel('E-mail', { exact: true }).fill('robin@nieuw.nl');
+  const current = page.getByLabel(/^Huidig wachtwoord \(nodig/);
+  await current.fill('fout-wachtwoord');
+  await page.getByRole('button', { name: 'Opslaan' }).click();
+  await expect(page.getByTestId('email-current-password')).toContainText('Klopt niet.');
+
+  await current.fill(PASSWORD);
+  await page.getByRole('button', { name: 'Opslaan' }).click();
+  await expect(page.getByText('Opgeslagen')).toBeVisible();
+  expect(api.requestsTo('PATCH', '/me').at(-1)?.body).toEqual({
+    displayName: 'Robin Vos',
+    email: 'robin@nieuw.nl',
+    currentPassword: PASSWORD,
+  });
+  await expect(page.getByTestId('email-current-password')).toHaveCount(0);
+});
+
 test('"someone else" from the session dialog goes to login and back', async ({ page, api }) => {
   await page.goto('/instellingen/privacy');
   const toggle = page.getByRole('switch', { name: 'Publiek profiel' });

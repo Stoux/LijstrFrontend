@@ -111,6 +111,11 @@
       "saved": "Opgeslagen",
       "password": "Wachtwoord",
       "currentPassword": "Huidig wachtwoord",
+      "currentPasswordForEmail": "Huidig wachtwoord (nodig voor een nieuw e-mailadres)",
+      "reauth": "Log opnieuw in om je e-mailadres te wijzigen: je laatste login is langer dan 10 minuten geleden.",
+      "reauthPasskey": "Opnieuw inloggen met passkey",
+      "reauthLogout": "Uitloggen en opnieuw inloggen",
+      "reauthFailed": "Dat lukte niet. Probeer het nog eens.",
       "newPassword": "Nieuw wachtwoord",
       "changePassword": "Wijzigen",
       "passwordChanged": "Wachtwoord gewijzigd"
