@@ -16,24 +16,15 @@ import { Auth } from '../../core/auth/auth';
 import { CurrentGroup } from '../../core/auth/current-group';
 import { Avatar } from '../../shared/ui/avatar';
 import { FilmStore } from '../data/film-store';
-import { ProfileShows } from '../../series/profile/profile-shows';
 import { ProfileFilms } from './profile-films';
 
 /**
- * A profile, films part: `/account` is yours, `/profiel/:username` anyone's you may see. The name
- * comes from your session or the group's members (the films view itself has no user block).
+ * A profile, films and series: `/account` is yours, `/profiel/:username` anyone's you may see.
+ * The name comes from your session or the group's members (the views have no user block).
  */
 @Component({
   selector: 'app-profile-page',
-  imports: [
-    RouterLink,
-    NgIcon,
-    TranslocoDirective,
-    HlmButtonImports,
-    Avatar,
-    ProfileFilms,
-    ProfileShows,
-  ],
+  imports: [RouterLink, NgIcon, TranslocoDirective, HlmButtonImports, Avatar, ProfileFilms],
   providers: [provideIcons({ lucideSettings })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -62,7 +53,6 @@ import { ProfileFilms } from './profile-films';
           }
         </header>
         <app-profile-films class="mt-4" [username]="w.username" [self]="self()" />
-        <app-profile-shows class="mt-8" [username]="w.username" />
       }
     </div>
   `,

@@ -13,6 +13,8 @@ test.describe('profile, films', () => {
       `${view.stats.scored} met cijfer`,
     );
 
+    // Robin watches series too: Films narrows the grid back to films only
+    await page.getByRole('button', { name: 'Films', exact: true }).click();
     const grid = page.getByTestId('profile-title');
     await expect(grid).toHaveCount(Math.min(60, view.titles.length));
     await page.getByRole('button', { name: 'Met cijfer' }).click();
