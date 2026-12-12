@@ -206,8 +206,11 @@ test('an expired session logs in again in place and keeps what was typed', async
 
 test('"someone else" from the session dialog goes to login and back', async ({ page, api }) => {
   await page.goto('/instellingen/privacy');
+  const toggle = page.getByRole('switch', { name: 'Publiek profiel' });
+  // expire only once the app booted logged in, else its own /me call gets the 401
+  await expect(toggle).toBeVisible();
   api.sessionExpired = true;
-  await page.getByRole('switch', { name: 'Publiek profiel' }).click();
+  await toggle.click();
   await page.getByRole('button', { name: 'Iemand anders? Uitloggen' }).click();
 
   await expect(page).toHaveURL('/login?terug=%2Finstellingen%2Fprivacy');
