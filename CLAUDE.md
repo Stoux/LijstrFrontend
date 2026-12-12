@@ -15,6 +15,7 @@ Angular 22 (standalone, signals, zoneless, strict) + Tailwind 4 + spartan/ng, pn
 | E2E (Playwright, `/api` mocked)                                     | `pnpm e2e`, smoke only: `pnpm e2e:smoke` |
 | Regenerate API client from `api/openapi.json`                       | `pnpm api`                               |
 | Copy spec from the backend build, then regenerate                   | `pnpm api:sync`                          |
+| List-engine measurements (390 px, 4x CPU, WebKit iPhone)            | `pnpm perf`                              |
 
 **Always validate before calling something done:** `pnpm lint && pnpm format:check && pnpm test
 && pnpm build`, plus `pnpm e2e` when UI or routing changed. All at zero: no `eslint-disable`,
@@ -41,6 +42,11 @@ Angular 22 (standalone, signals, zoneless, strict) + Tailwind 4 + spartan/ng, pn
   toast + Sentry. Codes a screen shows itself go in `apiContext({ inline: [...] })`.
   Translate by `errors.<code>` / `validation.<kind>`, never show the English `title`.
 - WebAuthn endpoints live only in `core/auth/webauthn.ts`.
+- Big lists: `app-virtual-list` + `app-jumper` (`shared/vlist/`). The window scrolls, row heights
+  are computed (`size`), only expanded rows are `measured`; grids are chunked rows. TanStack
+  Virtual is used only inside `virtual-list.ts`.
+- Dev-only pages (spikes, fixtures) live in `src/app/dev/`, routed via `dev/dev.routes.ts`; prod
+  builds swap that file for an empty one. Try the list engine at `/dev/lijst`.
 - Check permissions, never roles.
 - Terse "why" comments, no meta-comments, leave existing comments alone. No em dashes anywhere.
 - Styling: tokens in `src/styles.css` (cinema mood, ported from the prototype). Spartan uses the
