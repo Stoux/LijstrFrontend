@@ -1,0 +1,8 @@
+{
+  "$schema": "node_modules/ng-openapi-gen/ng-openapi-gen-schema.json",
+  "input": "api/openapi.json",
+  "output": "src/app/core/api",
+  "enumStyle": "alias",
+  "ignoreUnusedModels": false,
+  "indexFile": true
+}
