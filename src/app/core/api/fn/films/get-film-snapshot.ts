@@ -16,6 +16,11 @@ export interface GetFilmSnapshot$Params {
  * Text language when logged out (nl/en)
  */
   lang?: string;
+
+/**
+ * Only the N (at most 200) most recently added rows, without ETag: the first paint
+ */
+  head?: number;
 }
 
 export function getFilmSnapshot(http: HttpClient, rootUrl: string, params: GetFilmSnapshot$Params, context?: HttpContext): Observable<StrictHttpResponse<FilmSnapshot>> {
@@ -23,6 +28,7 @@ export function getFilmSnapshot(http: HttpClient, rootUrl: string, params: GetFi
   if (params) {
     rb.path('slug', params.slug, {});
     rb.query('lang', params.lang, {});
+    rb.query('head', params.head, {});
   }
 
   return http.request(

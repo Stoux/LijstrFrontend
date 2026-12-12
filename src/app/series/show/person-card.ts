@@ -16,17 +16,19 @@ import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 import { deltaText, epCode, progressLine } from '../calc/series-display';
 import { SeriesApi } from '../data/series-api';
 import type { Ep, ShowComment } from '../data/series-models';
+import { SeasonReview } from './season-review';
 import type { PersonView } from './show-view';
 
 const LONG = 420;
 
 /**
  * One person on Meningen: where they are, their series score and review (hidden while they're
- * further than you), and the thread on it. A series-local thread until the shared one lands.
+ * further than you), and the thread on it, then their season reviews with their own threads.
+ * A series-local thread until the shared one lands.
  */
 @Component({
   selector: 'app-show-person-card',
-  imports: [NgIcon, TranslocoDirective, ShortDatePipe],
+  imports: [NgIcon, TranslocoDirective, ShortDatePipe, SeasonReview],
   providers: [provideIcons({ lucideCheck, lucideEyeOff, lucideMessageCircle })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -151,6 +153,20 @@ const LONG = 420;
         >
           <ng-icon name="lucideMessageCircle" size="12" /> {{ t('reply') }}
         </button>
+      }
+
+      @if (person().seasons.length) {
+        <div class="mt-3 space-y-2.5 border-t pt-2.5" data-testid="person-seasons">
+          @for (x of person().seasons; track x.season.n) {
+            <app-season-review
+              [showId]="showId()"
+              [group]="group()"
+              [user]="person().user"
+              [season]="x.season"
+              [gated]="x.gated"
+            />
+          }
+        </div>
       }
     </article>
   `,

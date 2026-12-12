@@ -33,7 +33,8 @@
             }
             <div class="min-w-0 flex-1">
               <div class="label text-primary!">
-                {{ years() }} · {{ t('seasonsCount', { n: seasons().length }) }}
+                {{ networkNames() }}{{ networkNames() ? ' · ' : '' }}{{ years() }} ·
+                {{ t('seasonsCount', { n: seasons().length }) }}
               </div>
               <h1 class="h-display mt-1 text-4xl lg:text-6xl" data-testid="show-title">
                 {{ d.title.title }}
@@ -382,6 +383,8 @@
       <section>
         <h2 class="h-display mb-2 text-xl">{{ t('about.title') }}</h2>
         <dl class="grid grid-cols-[100px_1fr] gap-y-1 text-[13px]">
+          <dt class="text-muted-foreground">{{ t('about.network') }}</dt>
+          <dd>{{ networkNames() || '–' }}</dd>
           <dt class="text-muted-foreground">{{ t('about.status') }}</dt>
           <dd>{{ d.status ? t('status.' + d.status) : '–' }}</dd>
           <dt class="text-muted-foreground">{{ t('about.seasons') }}</dt>

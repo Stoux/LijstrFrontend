@@ -187,8 +187,14 @@ export class CalendarPage {
     return epCode(item.ep);
   }
 
+  /** A film on your Wil zien that comes out (`release`): no episode, `show` is the film. */
+  protected isFilm(item: CalendarItem): boolean {
+    return item.kind === 'release' || !item.ep;
+  }
+
   protected link(item: CalendarItem): unknown[] {
-    return ['/series', item.show.id, 'aflevering', item.ep.id];
+    if (this.isFilm(item)) return ['/film', item.show.id];
+    return ['/series', item.show.id, 'aflevering', item.ep?.id];
   }
 
   protected time(item: CalendarItem): string {
@@ -230,15 +236,16 @@ export class CalendarPage {
   }
 
   protected seen(item: CalendarItem): boolean {
-    return item.seen || this.seenHere().has(item.ep.id);
+    return item.seen || (!!item.ep && this.seenHere().has(item.ep.id));
   }
 
   protected canCheckIn(item: CalendarItem): boolean {
-    return item.layer === 'watching' && this.aired(item) && !this.seen(item);
+    return !!item.ep && item.layer === 'watching' && this.aired(item) && !this.seen(item);
   }
 
   protected async checkIn(item: CalendarItem): Promise<void> {
     const { ep, show } = item;
+    if (!ep) return;
     this.seenHere.update((s) => new Set([...s, ep.id]));
     try {
       await this.checkin.open({

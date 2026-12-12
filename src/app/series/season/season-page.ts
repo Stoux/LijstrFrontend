@@ -19,7 +19,9 @@ import { CurrentGroup } from '../../core/auth/current-group';
 import { Language } from '../../core/i18n/i18n';
 import { memberColor, TMDB } from '../../films/list/cells';
 import { formatScore, scoreColor } from '../../shared/calc/scores';
+import type { PersonSeason } from '../../core/api/models';
 import { ScoreInput } from '../../shared/ui/score-input';
+import { SeasonReview } from '../show/season-review';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 import { episodeHeat } from '../calc/series-display';
 import { FIXED_REACTIONS, KIND_THUMBS, seasonScore, showsNumber } from '../calc/series-scores';
@@ -55,6 +57,7 @@ interface Who {
     ShortDatePipe,
     HeatCellView,
     ScoreInput,
+    SeasonReview,
   ],
   providers: [provideIcons({ lucideArrowLeft, lucideCheck, lucidePencil })],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -185,6 +188,12 @@ export class SeasonPage {
   protected readonly tallyOf = computed(
     () => new Map((this.season()?.tally ?? []).map((t) => [t.e, t])),
   );
+
+  /** Their season part from the show page: replies count for the thread. */
+  protected personSeason(userId: number): PersonSeason | null {
+    const person = this.show()?.people.find((p) => p.user.id === userId);
+    return person?.seasons.find((s) => s.n === this.n()) ?? null;
+  }
 
   protected nameOf(id: number): Who | undefined {
     return this.who().find((w) => w.user.id === id);

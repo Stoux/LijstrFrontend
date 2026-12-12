@@ -4,7 +4,7 @@
 import { NextAir } from '../models/next-air';
 import { SeriesOp } from '../models/series-op';
 export interface ShowRow {
-  addedAt: string;
+  addedAt?: (string | null);
   addedBy?: (number | null);
   comments: number;
   genres: Array<number>;
@@ -12,6 +12,8 @@ export interface ShowRow {
   groupN: number;
   id: number;
   imdb?: (number | null);
+  listed: boolean;
+  networks: Array<number>;
   nextAir?: (NextAir | null);
   ops: Array<SeriesOp>;
   poster?: (string | null);

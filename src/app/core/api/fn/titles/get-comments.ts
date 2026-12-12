@@ -19,6 +19,11 @@ export interface GetComments$Params {
   on?: number;
 
 /**
+ * With on: their season review's thread
+ */
+  season?: number;
+
+/**
  * Episode id
  */
   episode?: number;
@@ -30,6 +35,7 @@ export function getComments(http: HttpClient, rootUrl: string, params: GetCommen
     rb.path('id', params.id, {});
     rb.query('group', params.group, {});
     rb.query('on', params.on, {});
+    rb.query('season', params.season, {});
     rb.query('episode', params.episode, {});
   }
 

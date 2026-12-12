@@ -74,6 +74,22 @@ export class SeriesMock {
           : null,
       },
       shows,
+      // the last two episodes of each started show, two days apart
+      diary: shows.slice(0, 6).flatMap((s, i) =>
+        [1, 2].map((e) => ({
+          id: s.id,
+          episodeId: s.id * 10_000 + 100 + e,
+          s: 1,
+          e,
+          at: `2026-12-${String(10 - i).padStart(2, '0')}T2${e}:00:00Z`,
+          precision: 'exact' as const,
+          rewatch: false,
+        })),
+      ),
+      user: {
+        user: this.people.find((p) => p.id === userId) as UserRef,
+        profilePublic: false,
+      },
     };
   }
 
@@ -139,6 +155,17 @@ export class SeriesMock {
           layer: n % 2 ? 'returning' : 'reviewers',
           show: card(other),
           ep: { id: other.id * 10_000 + 101, s: 1, e: 1, name: null },
+          seen: false,
+        });
+      }
+      if (n % 5 === 0) {
+        // a film from your Wil zien comes out: no episode, `show` is the film
+        items.push({
+          date: key,
+          at: null,
+          kind: 'release',
+          layer: 'wish',
+          show: { id: 3, title: 'De Stille Rivier', poster: null },
           seen: false,
         });
       }

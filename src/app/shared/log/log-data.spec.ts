@@ -24,6 +24,7 @@ function detail(): ShowDetail {
       videos: [],
     },
     anthology: false,
+    networks: [],
     order: 'aired',
     lists: [],
     seasons: [],
@@ -48,6 +49,7 @@ function detail(): ShowDetail {
       s: id === 1 ? 7.6 : id === 2 ? 8.2 : null,
       spoiler: false,
       replies: 0,
+      seasons: [],
       progress,
     })),
     me: {

@@ -5,12 +5,14 @@ import { GroupRef } from '../models/group-ref';
 import { ListEntry } from '../models/list-entry';
 import { MyTitle } from '../models/my-title';
 import { PersonOpinion } from '../models/person-opinion';
+import { TitleListEntry } from '../models/title-list-entry';
 import { TitleMeta } from '../models/title-meta';
 import { Totals } from '../models/totals';
 export interface TitleDetail {
   group?: (GroupRef | null);
   lists: Array<ListEntry>;
   me?: (MyTitle | null);
+  myLists: Array<TitleListEntry>;
   people: Array<PersonOpinion>;
   title: TitleMeta;
   totals: Totals;

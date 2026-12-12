@@ -4,10 +4,16 @@
 import { Filled } from '../models/filled';
 import { Op } from '../models/op';
 import { OpenCounts } from '../models/open-counts';
+import { ServerCopy } from '../models/server-copy';
 export interface FilmOverlay {
   filled: Filled;
-  mine: Array<Op>;
+  mine: {
+[key: string]: Op;
+};
   open: OpenCounts;
   pins: Array<number>;
+  servers: {
+[key: string]: Array<ServerCopy>;
+};
   version: string;
 }

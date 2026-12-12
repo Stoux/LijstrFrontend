@@ -35,10 +35,22 @@ export type ProfileSort = 'recent' | 'score' | 'title' | 'year';
 
 const PAGE = 60;
 
+interface DiaryItem {
+  at: string;
+  precision: string;
+  partial: boolean;
+  rewatch: boolean;
+  kind: 'movie' | 'show';
+  id: number;
+  /** "S2E3" for a watched episode. */
+  episode: string | null;
+  title: ProfileItem | undefined;
+}
+
 interface DiaryMonth {
   key: string;
   label: string;
-  items: { at: string; partial: boolean; title: ProfileItem | undefined; id: number }[];
+  items: DiaryItem[];
 }
 
 interface Tile {
@@ -164,23 +176,44 @@ export class ProfileFilms {
   );
   protected readonly recent = computed(() => [...this.items()].sort(byRecent).slice(0, 5));
 
-  /** Film viewings per month; series episodes aren't in the profile API yet. */
+  /** Film viewings and watched episodes per month, as Alles / Films / Series asks. */
   protected readonly diary = computed<DiaryMonth[]>(() => {
-    if (this.hasShows() && this.type() === 'show') return [];
-    const byId = new Map(this.films().map((x) => [x.id, x]));
+    const type = this.hasShows() ? this.type() : 'movie';
+    const byKey = new Map(this.items().map((x) => [x.key, x]));
+    const entries: DiaryItem[] = [
+      ...(type === 'show' ? [] : (this.data()?.diary ?? [])).map((e) => ({
+        at: e.at,
+        precision: e.precision,
+        partial: e.partial,
+        rewatch: false,
+        kind: 'movie' as const,
+        id: e.id,
+        episode: null,
+        title: byKey.get(`m${e.id}`),
+      })),
+      ...(type === 'movie' ? [] : (this.shows()?.diary ?? [])).map((e) => ({
+        at: e.at,
+        precision: e.precision,
+        partial: false,
+        rewatch: e.rewatch,
+        kind: 'show' as const,
+        id: e.id,
+        episode: `S${e.s}E${e.e}`,
+        title: byKey.get(`s${e.id}`),
+      })),
+    ]
+      .filter((e) => e.precision !== 'none')
+      .sort((a, b) => b.at.localeCompare(a.at));
     const months = new Map<string, DiaryMonth>();
     const format = new Intl.DateTimeFormat(this.lang(), {
       month: 'long',
       year: 'numeric',
       timeZone: 'Europe/Amsterdam',
     });
-    const entries = [...(this.data()?.diary ?? [])]
-      .filter((e) => e.precision !== 'none')
-      .sort((a, b) => b.at.localeCompare(a.at));
     for (const e of entries) {
       const key = e.at.slice(0, 7);
       const month = months.get(key) ?? { key, label: format.format(new Date(e.at)), items: [] };
-      month.items.push({ at: e.at, partial: e.partial, title: byId.get(e.id), id: e.id });
+      month.items.push(e);
       months.set(key, month);
     }
     return [...months.values()];

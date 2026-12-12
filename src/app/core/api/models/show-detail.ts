@@ -5,6 +5,7 @@ import { GroupRef } from '../models/group-ref';
 import { HeatRow } from '../models/heat-row';
 import { ListEntry } from '../models/list-entry';
 import { MyShow } from '../models/my-show';
+import { NetworkRef } from '../models/network-ref';
 import { SeasonSummary } from '../models/season-summary';
 import { ShowPerson } from '../models/show-person';
 import { TitleMeta } from '../models/title-meta';
@@ -15,6 +16,7 @@ export interface ShowDetail {
   heat: Array<HeatRow>;
   lists: Array<ListEntry>;
   me?: (MyShow | null);
+  networks: Array<NetworkRef>;
   order: string;
   people: Array<ShowPerson>;
   seasons: Array<SeasonSummary>;

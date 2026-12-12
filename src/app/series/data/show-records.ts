@@ -16,6 +16,7 @@ import {
   type SeriesSnapshot,
   opProgress,
 } from './series-models';
+import type { NextAir } from '../../core/api/models';
 
 export { A_NO, A_NONE, A_UNSURE, A_YES, F_REVIEW, F_WANT } from '../../shared/data/member-ops';
 
@@ -33,7 +34,7 @@ export interface ShowRec extends MemberOps {
   readonly networks: readonly number[];
   readonly genres: readonly number[];
   readonly seasons: number;
-  readonly nextAir: { s: number; e: number; at: string } | null;
+  readonly nextAir: NextAir | null;
   readonly addedAt: number;
   readonly groupAvg: number | null;
   readonly groupN: number;
@@ -67,7 +68,7 @@ function recordOf(row: SeriesRow, slots: number, slotOf: ReadonlyMap<number, num
     poster: row.poster ?? null,
     imdb: row.imdb ?? null,
     status: row.status ?? null,
-    networks: row.networks ?? [],
+    networks: row.networks,
     genres: row.genres,
     seasons: row.seasons,
     nextAir: row.nextAir ?? null,

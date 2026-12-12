@@ -52,7 +52,7 @@ import { seriesScope } from '../series-scope';
                   [routerLink]="['/series', x.show.id]"
                   class="bg-secondary relative block aspect-video overflow-hidden rounded-ui"
                 >
-                  @if (x.show.poster; as img) {
+                  @if (x.show.backdrop ?? x.show.poster; as img) {
                     <img class="h-full w-full object-cover" [src]="tmdb + 'w500' + img" alt="" />
                   }
                   <span

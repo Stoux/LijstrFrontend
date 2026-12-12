@@ -122,6 +122,9 @@ export class ShowPage {
   ]);
   protected readonly mePerson = computed(() => this.people().find((p) => p.isMe) ?? null);
   protected readonly seasons = computed(() => (this.d()?.seasons ?? []).filter((s) => s.n > 0));
+  protected readonly networkNames = computed(() =>
+    (this.d()?.networks ?? []).map((n) => n.name).join(', '),
+  );
   /** What's on the server per season comes with the backend's availability; until then none. */
   protected readonly requestSeasons = computed(() =>
     this.seasons().map((s) => ({ n: s.n, present: false })),

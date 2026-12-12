@@ -9,7 +9,9 @@ export interface ProfileTitle {
   imdb?: (number | null);
   poster?: (string | null);
   r?: (boolean | null);
+  review?: (string | null);
   s?: (number | null);
+  spoiler?: (boolean | null);
   subtitle?: (string | null);
   title: string;
   year?: (number | null);

@@ -112,7 +112,7 @@
     "watching": "Watching now",
     "recent": "Recent",
     "seriesTag": "series",
-    "noSeriesDiary": "Episodes aren't in the diary yet.",
+    "rewatch": "rewatch",
     "tab": { "ratings": "Scores", "reviews": "Reviews", "diary": "Diary" },
     "count": { "all": "{{ n }} titles", "movie": "{{ n }} films", "show": "{{ n }} series" },
     "filter": { "all": "All", "scored": "Scored", "seen": "Seen" },
