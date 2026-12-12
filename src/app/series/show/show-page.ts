@@ -25,6 +25,8 @@ import { formatScore, scoreColor } from '../../shared/calc/scores';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 import { deltaText, epCode, progressLine } from '../calc/series-display';
 import { seriesScore } from '../calc/series-scores';
+import { Checkin } from '../checkin/checkin';
+import { CheckinSheet } from '../checkin/checkin-sheet';
 import { SeriesApi } from '../data/series-api';
 import type { Ep, MyShow, ShowDetail, ShowStatus } from '../data/series-models';
 import { ShowStore } from '../data/show-store';
@@ -61,6 +63,7 @@ const WIDE = '(min-width: 64rem)';
     ShowDiscussion,
     ShowTimeline,
     OrderDialog,
+    CheckinSheet,
   ],
   providers: [provideIcons({ lucideCalendar, lucideEllipsis })],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,6 +77,7 @@ export class ShowPage {
   private readonly auth = inject(Auth);
   private readonly store = inject(ShowStore);
   private readonly router = inject(Router);
+  private readonly checkinSheet = inject(Checkin);
   private readonly notifier = inject(Notifier);
   private readonly transloco = inject(TranslocoService);
   protected readonly group = inject(CurrentGroup);
@@ -225,7 +229,18 @@ export class ShowPage {
   }
 
   protected async checkin(event: { ep: Ep; run: boolean }): Promise<void> {
-    const result = await this.api.checkin(event.ep.id, event.run ? { run: true } : {});
+    const title = this.d()?.title;
+    const before = this.me();
+    const result = await this.checkinSheet.open({
+      show: { id: this.id(), title: title?.title ?? '', poster: title?.poster },
+      ep: event.ep,
+      run: event.run,
+      onUndo: () => {
+        this.me.set(before);
+        if (before) this.store.patchProgress(this.id(), before.progress);
+        this.detail.reload();
+      },
+    });
     this.me.update((me) =>
       !me
         ? me
@@ -237,11 +252,6 @@ export class ShowPage {
       this.store.patchProgress(this.id(), result.progress);
     }
     this.store.stale();
-    this.notifier.undoable(
-      this.transloco.translate('series.show.checkedIn', { code: epCode(event.ep) }),
-      this.transloco.translate('series.show.undo'),
-      () => void this.api.undoWatch(result.watchId).then(() => this.detail.reload()),
-    );
     this.detail.reload();
   }
 

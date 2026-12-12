@@ -50,20 +50,63 @@ test.describe('show page', () => {
     await expect(page.getByTestId('timeline')).toContainText('IMDb 8.1 → 8.2');
   });
 
-  test('checks in the next episode from your line and offers undo', async ({ page, api }) => {
+  test('checks in the next episode in place and rates it in the sheet', async ({ page, api }) => {
     const show = watchingShow(api);
-    const before = show.viewers.find((v) => v.user.id === 1)?.seen ?? 0;
+    // S1E2 next: never a finale
+    const me = show.viewers.find((v) => v.user.id === 1);
+    if (me) me.seen = 1;
+    const before = 1;
     await page.goto(`/series/${show.id}`);
     const button = page.getByTestId('checkin-next');
     const code = (await button.textContent())?.trim() ?? '';
     await button.click();
-    await expect(page.getByText(`✓ ${code} gezien`)).toBeVisible();
+    const sheet = page.getByTestId('checkin-sheet');
+    await expect(sheet).toContainText(`${code} gezien`);
     await expect(page.getByTestId('progress-card')).toContainText(`Jij: ${code}`);
     expect(show.viewers.find((v) => v.user.id === 1)?.seen).toBe(before + 1);
-    await page.getByRole('button', { name: 'Ongedaan' }).click();
+
+    await sheet.getByRole('button', { name: /Goed/ }).click();
+    await sheet.getByRole('button', { name: '😂' }).click();
+    await sheet.getByRole('button', { name: /Opmerking/ }).click();
+    await sheet.getByRole('textbox', { name: 'Opmerking' }).fill('Wat een plot twist.');
+    await expect(page.getByTestId('checkin-done')).toContainText('👍 · 😂 · 💬');
+    await page.getByTestId('checkin-done').click();
+    await expect(sheet).toHaveCount(0);
+    const epId = Number(
+      api.requests
+        .find((r) => r.method === 'POST' && r.path.endsWith('/checkin'))
+        ?.path.split('/')[2],
+    );
+    expect(api.requestsTo('PUT', `/episodes/${epId}/opinion`).at(-1)?.body).toEqual({ t: 1 });
+    expect(api.requestsTo('POST', `/titles/${show.id}/comments`).at(-1)?.body).toMatchObject({
+      bodyMd: 'Wat een plot twist.',
+      episode: epId,
+    });
+  });
+
+  test('Ongedaan in the sheet takes the check-in back', async ({ page, api }) => {
+    const show = watchingShow(api);
+    await page.goto(`/series/${show.id}`);
+    const before = (await page.getByTestId('progress-card').textContent()) ?? '';
+    await page.getByTestId('checkin-next').click();
+    await page.getByTestId('checkin-sheet').getByRole('button', { name: 'Ongedaan' }).click();
+    await expect(page.getByTestId('checkin-sheet')).toHaveCount(0);
     await expect
       .poll(() => api.requests.some((r) => r.method === 'DELETE' && r.path.startsWith('/watches/')))
       .toBe(true);
+    expect(before).toContain('Jij:');
+  });
+
+  test('the last episode of a season continues with the finale', async ({ page, api }) => {
+    const show = watchingShow(api);
+    const me = show.viewers.find((v) => v.user.id === 1);
+    if (me) me.seen = show.aired[0] - 1;
+    await page.goto(`/series/${show.id}`);
+    await page.getByTestId('checkin-next').click();
+    await expect(page.getByTestId('checkin-done')).toContainText('Verder');
+    await page.getByTestId('checkin-done').click();
+    await expect(page.getByTestId('checkin-finale')).toHaveText('Seizoen 1 uitgekeken');
+    await expect(page.getByTestId('checkin-sheet')).toContainText('Berekend: 7.6');
   });
 
   test('stopping asks first, then shows the stop in red', async ({ page, api }) => {

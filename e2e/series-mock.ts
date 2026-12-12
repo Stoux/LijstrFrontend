@@ -81,13 +81,15 @@ export class SeriesMock {
       const show = this.show(Math.floor(id / 10_000));
       if (!show) return NOT_SERIES;
       const { progress } = checkIn(show, me, id, body['run'] === true);
+      const season = Math.floor((id % 10_000) / 100);
+      const last = id % 100 === show.aired[season - 1];
       return {
         watchId: ++this.watchId,
         mine: { e: id % 100, seen: true, reactions: [] },
         progress,
         upNext: progress.next ?? null,
-        finale: null,
-        seriesEnd: progress.tier === 'done',
+        finale: last ? { n: season, calculated: 7.6 } : null,
+        seriesEnd: last && season === show.aired.length && show.status !== 'returning',
       };
     }
     if (method === 'DELETE' && /^\/watches\/\d+$/.test(path)) return undefined;
