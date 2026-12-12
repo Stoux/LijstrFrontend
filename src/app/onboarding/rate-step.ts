@@ -59,14 +59,33 @@ const POOL = 60;
           <div class="card p-5">
             <div class="text-muted-foreground text-center text-sm">{{ t('question') }}</div>
             <app-score-input class="mt-3" [(value)]="score" [label]="t('question')" />
-            <div class="mt-5 grid grid-cols-3 gap-2">
-              <button hlmBtn variant="secondary" type="button" (click)="next()">
+            <!-- on a phone: Opslaan full width on top, the two skips below -->
+            <div class="mt-5 grid grid-cols-2 gap-2 lg:grid-cols-3">
+              <button
+                hlmBtn
+                variant="secondary"
+                class="h-auto min-h-9 whitespace-normal"
+                type="button"
+                (click)="next()"
+              >
                 {{ t('notSeen') }}
               </button>
-              <button hlmBtn variant="secondary" type="button" (click)="seen()">
+              <button
+                hlmBtn
+                variant="secondary"
+                class="h-auto min-h-9 whitespace-normal"
+                type="button"
+                (click)="seen()"
+              >
                 {{ t('noScore') }}
               </button>
-              <button hlmBtn type="button" [disabled]="score() === null" (click)="save()">
+              <button
+                hlmBtn
+                class="order-first col-span-2 lg:order-none lg:col-span-1"
+                type="button"
+                [disabled]="score() === null"
+                (click)="save()"
+              >
                 {{ t('save') }}
               </button>
             </div>
