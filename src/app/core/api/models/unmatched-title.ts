@@ -5,6 +5,7 @@ import { Candidate } from '../models/candidate';
 import { TitleSummary } from '../models/title-summary';
 export interface UnmatchedTitle {
   candidates: Array<Candidate>;
+  discarded: boolean;
   id: number;
   imdbId?: (string | null);
   oldMovieId: number;

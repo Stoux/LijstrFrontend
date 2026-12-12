@@ -4,12 +4,16 @@
 import { Answer } from '../models/answer';
 import { PersonSeason } from '../models/person-season';
 import { Progress } from '../models/progress';
+import { Reaction } from '../models/reaction';
 import { UserRef } from '../models/user-ref';
 export interface ShowPerson {
   a: Answer;
   at?: (string | null);
+  editedAt?: (string | null);
   lastReplyAt?: (string | null);
   progress: Progress;
+  ratingId?: (number | null);
+  reactions: Array<Reaction>;
   replies: number;
   review?: (string | null);
   s?: (number | null);
