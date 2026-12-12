@@ -103,6 +103,28 @@
                       <ng-icon class="text-primary" name="lucideCheck" size="14" />
                     }
                   </button>
+                  @if (myLists().length) {
+                    <div class="label px-3 pt-3 pb-1">{{ t('detail.myLists') }}</div>
+                    @for (l of myLists(); track l.id) {
+                      <button
+                        type="button"
+                        class="hover:bg-secondary flex w-full items-center gap-2 rounded-ui px-3 py-2 text-left"
+                        [attr.aria-pressed]="l.onList"
+                        data-testid="my-list-toggle"
+                        (click)="toggleMyList(l.id)"
+                      >
+                        <span class="min-w-0 flex-1 truncate">
+                          {{ l.name }}
+                          @if (l.group; as g) {
+                            <span class="text-muted-foreground text-xs">· {{ g.name }}</span>
+                          }
+                        </span>
+                        @if (l.onList) {
+                          <ng-icon class="text-primary" name="lucideCheck" size="14" />
+                        }
+                      </button>
+                    }
+                  }
                 </div>
               }
             </div>

@@ -1,9 +1,12 @@
 import type { HttpContext } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
 import { getFilmOverlay } from '../../core/api/fn/films/get-film-overlay';
-import type { FilmOverlay, FilmSnapshot, ProviderRef } from '../../core/api/models';
+import type { FilmOverlay, FilmSnapshot, Op, ProviderRef } from '../../core/api/models';
 import { GroupListStore } from '../../shared/data/group-list-store';
 import { type FilmRec, hydrateFilms } from './film-records';
+
+/** The first paint on a cold start: the newest rows, about two screens. */
+const HEAD_ROWS = 60;
 
 /**
  * The group's films list: the shared snapshot (ETag-revalidated, cached in IndexedDB) plus your
@@ -22,8 +25,16 @@ export class FilmStore extends GroupListStore<FilmSnapshot, FilmOverlay, FilmRec
     return `/api/v1/groups/${encodeURIComponent(slug)}/films`;
   }
 
+  protected override headUrl(slug: string): string {
+    return `${this.snapshotUrl(slug)}?head=${HEAD_ROWS}`;
+  }
+
   protected fetchOverlay(slug: string, context: HttpContext): Promise<FilmOverlay> {
     return this.api.invoke(getFilmOverlay, { slug }, context);
+  }
+
+  protected override ownOps(overlay: FilmOverlay): Readonly<Record<string, Op>> {
+    return overlay.mine;
   }
 
   protected hydrate(snapshot: FilmSnapshot, viewerId: number | null) {

@@ -103,7 +103,9 @@ export function filmOverlay(snapshot: FilmSnapshot, viewerId: number, pins: numb
   const pct = Math.floor((100 * (total - open)) / total);
   return {
     version: snapshot.version,
-    mine: [],
+    mine: Object.fromEntries(
+      snapshot.rows.flatMap((r) => r.ops.filter((o) => o.u === viewerId).map((o) => [r.id, o])),
+    ),
     pins,
     open: { todo: open, forYou: 0, noScore: 0, notSeen: 0 },
     filled: { pct, open, total, low: pct < 80, behind: open >= 5, showBehind: open >= 20 },
@@ -128,6 +130,9 @@ export function profileFilmsOf(
       a: op.a,
       s: op.s ?? null,
       r: !!op.r,
+      // fictional review text; every other one marked as a spoiler
+      review: op.r ? `Over ${row.title}: mooi gefilmd, het einde bleef hangen.` : null,
+      spoiler: op.r ? row.id % 2 === 0 : null,
       d: op.d ?? null,
     });
     if (op.a === 'yes' && op.d) {
@@ -155,6 +160,11 @@ export function profileFilmsOf(
             showBehind: open >= 20,
           }
         : null,
+    },
+    user: {
+      user: snapshot.members.find((u) => u.id === userId) ?? snapshot.members[0],
+      profilePublic: userId !== 3,
+      filled: self ? pct : null,
     },
     titles,
     diary,

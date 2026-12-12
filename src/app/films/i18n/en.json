@@ -10,6 +10,7 @@
     "onWatchlist": "On your watchlist",
     "onList": "On a list",
     "groupList": "Group list",
+    "myLists": "Lists",
     "trailer": "Trailer",
     "tab": {
       "opinions": "Opinions",
@@ -121,6 +122,8 @@
     "none": "Nothing found.",
     "more": "Show more ({{ n }})",
     "noReviews": "No reviews yet.",
+    "spoiler": "Contains spoilers. Tap to read.",
+    "private": "Only visible to your groups",
     "noDiary": "No dated viewings yet.",
     "partial": "partly"
   },

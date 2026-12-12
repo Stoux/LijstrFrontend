@@ -10,6 +10,7 @@
     "onWatchlist": "Op je wil-zien",
     "onList": "Op een lijst",
     "groupList": "Groepslijst",
+    "myLists": "Lijsten",
     "trailer": "Trailer",
     "tab": {
       "opinions": "Meningen",
@@ -126,6 +127,8 @@
     "none": "Niks gevonden.",
     "more": "Toon meer ({{ n }})",
     "noReviews": "Nog geen reviews.",
+    "spoiler": "Bevat spoilers. Tik om te lezen.",
+    "private": "Alleen zichtbaar voor je groepen",
     "noDiary": "Nog geen gedateerde kijkbeurten.",
     "partial": "deels"
   },

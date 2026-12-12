@@ -104,6 +104,14 @@ export class ProfileFilms {
     valueOr(this.loadedShows, null as ProfileShowsView | null),
   );
   protected readonly stats = computed(() => this.data()?.stats ?? null);
+  /** Who this is, from whichever view answered (the page header shows it). */
+  readonly user = computed(() => this.data()?.user ?? this.shows()?.user ?? null);
+  /** Spoiler reviews opened by a tap. */
+  protected readonly revealed = signal<ReadonlySet<string>>(new Set());
+
+  protected reveal(key: string): void {
+    this.revealed.update((set) => new Set([...set, key]));
+  }
   protected readonly notFound = computed(() => !!this.loaded.error());
   /** The Alles / Films / Series chips: only when they watch series too. */
   protected readonly hasShows = computed(() => (this.shows()?.shows.length ?? 0) > 0);

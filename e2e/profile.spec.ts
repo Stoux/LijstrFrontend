@@ -27,7 +27,25 @@ test.describe('profile, films', () => {
     await page.getByRole('tab', { name: 'Dagboek' }).click();
     await expect(page.getByTestId('profile-diary').locator('section').first()).toBeVisible();
     await page.getByRole('tab', { name: 'Reviews' }).click();
-    await expect(page.getByTestId('profile-reviews').locator('li')).toHaveCount(view.stats.reviews);
+    const reviews = page.getByTestId('profile-reviews');
+    await expect(reviews.locator('li')).toHaveCount(view.stats.reviews);
+    const open = view.titles.filter((x) => x.review && !x.spoiler).length;
+    await expect(reviews.getByTestId('review-text')).toHaveCount(open);
+    await expect(reviews.getByTestId('review-text').first()).toContainText('mooi gefilmd');
+    const spoilers = reviews.getByTestId('review-spoiler');
+    const hidden = await spoilers.count();
+    expect(hidden).toBeGreaterThan(0);
+    await spoilers.first().click();
+    await expect(reviews.getByTestId('review-text')).toHaveCount(open + 1);
+    await expect(spoilers).toHaveCount(hidden - 1);
+  });
+
+  test('a profile only for the groups says so', async ({ page }) => {
+    await page.goto('/profiel/joris');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Joris Bakker');
+    await expect(page.getByTestId('profile-private')).toHaveText(
+      'Alleen zichtbaar voor je groepen',
+    );
   });
 
   test("someone else's, from the group", async ({ page }) => {

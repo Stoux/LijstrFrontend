@@ -9,6 +9,8 @@ const myCard = (page: Page) => page.getByTestId('my-card');
 test.describe('title page', () => {
   test('opens as an overlay from the list, then as its own page', async ({ page }) => {
     await page.goto('/films');
+    // past the first-paint head, so the rows don't re-sort under the click
+    await expect(page.getByText('De Lijstr OG · 240 films')).toBeVisible();
     const link = page.locator('app-virtual-list > [data-key] a').first();
     const title = (await link.getByTestId('row-title').textContent())?.trim() ?? '';
     await link.click();
@@ -58,6 +60,14 @@ test.describe('title page', () => {
     await page.getByTestId('group-list-toggle').click();
     await expect(page.getByTestId('group-list-toggle')).toHaveAttribute('aria-pressed', 'false');
     expect(api.requestsTo('DELETE', `/groups/de-lijstr-og/titles/${film.id}`)).toHaveLength(1);
+
+    // your lists, with what's already on them
+    const mine = page.getByTestId('my-list-toggle');
+    await expect(mine).toHaveCount(2);
+    await expect(mine.filter({ hasText: 'Mijn top 3' })).toHaveAttribute('aria-pressed', 'false');
+    await mine.filter({ hasText: 'Mijn top 3' }).click();
+    await expect(mine.filter({ hasText: 'Mijn top 3' })).toHaveAttribute('aria-pressed', 'true');
+    expect(api.requestsTo('POST', '/lists/2/items').at(-1)?.body).toEqual({ titleId: film.id });
 
     await page.getByRole('tab', { name: 'Discussie' }).click();
     await expect(page.getByText('Nog geen discussie. Begin er een.')).toBeVisible();

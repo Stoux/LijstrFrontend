@@ -17,6 +17,16 @@ test.describe('films list', () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test('a cold start paints the newest rows first, then the whole list', async ({ page, api }) => {
+    api.fullSnapshotDelay = 1500;
+    await page.goto('/films');
+    await expect(page.getByText('De Lijstr OG · 60 films')).toBeVisible();
+    await expect(page.getByText('De Lijstr OG · 240 films')).toBeVisible();
+    expect(api.requestsTo('GET', '/groups/de-lijstr-og/films').map((r) => r.query)).toContainEqual({
+      head: '60',
+    });
+  });
+
   test('sorts by title, filters by search and seen, and jumps', async ({ page, isMobile }) => {
     await page.goto('/films');
     await page.getByRole('combobox', { name: 'Sorteren' }).selectOption('title');

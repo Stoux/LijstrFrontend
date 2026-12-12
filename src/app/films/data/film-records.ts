@@ -80,8 +80,8 @@ export interface Hydrated extends Slots {
 }
 
 /**
- * Snapshot rows into records once. Your own ops come from the snapshot too: the overlay's `mine`
- * has no title ids yet (contract gap), and every write bumps the snapshot version anyway.
+ * Snapshot rows into records once. Your own ops are in the snapshot too; the store lays the
+ * overlay's fresher `mine` over them.
  */
 export function hydrateFilms(snapshot: FilmSnapshot, viewerId: number | null): Hydrated {
   const slots = slotsOf(snapshot.members, viewerId);
