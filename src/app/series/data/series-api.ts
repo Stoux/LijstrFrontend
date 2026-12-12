@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type {
+  CalendarLayer,
+  CalendarView,
   CheckinResult,
   EpisodeDetail,
   EpisodeGroup,
@@ -109,6 +111,32 @@ export class SeriesApi {
 
   upNext(): Promise<UpNextItem[]> {
     return this.get('/me/up-next');
+  }
+
+  calendar(params: {
+    from: string;
+    to: string;
+    layers: readonly CalendarLayer[];
+    specials: boolean;
+  }): Promise<CalendarView> {
+    return this.get('/me/calendar', {
+      from: params.from,
+      to: params.to,
+      layers: params.layers.join(','),
+      specials: String(params.specials),
+    });
+  }
+
+  ical(): Promise<{ url?: string | null }> {
+    return this.get('/me/ical');
+  }
+
+  newIcal(): Promise<{ url: string }> {
+    return this.send('POST', '/me/ical');
+  }
+
+  stopIcal(): Promise<void> {
+    return this.send('DELETE', '/me/ical');
   }
 
   /** M3 thread API: a person's thread (`on`) or the discussion. */

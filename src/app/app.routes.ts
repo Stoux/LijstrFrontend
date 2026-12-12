@@ -61,7 +61,7 @@ export const routes: Routes = [
       // nav items from the prototype that no feature owns yet
       { path: 'openstaand', title: 'nav.outstanding', loadComponent: placeholder },
       { path: 'ontdek', title: 'nav.discover', loadComponent: placeholder },
-      { path: 'kalender', title: 'nav.calendar', loadComponent: placeholder },
+      { path: 'kalender', loadChildren: () => import('./series/calendar.routes') },
       { path: 'zoeken', title: 'nav.search', loadComponent: placeholder },
       { path: 'over', title: 'nav.about', loadComponent: about },
       ...devRoutes,

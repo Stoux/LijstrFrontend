@@ -354,6 +354,27 @@ export interface UpNextItem {
   lastAt?: string | null;
 }
 
+export type CalendarLayer = 'watching' | 'wish' | 'returning' | 'reviewers';
+
+export interface CalendarItem {
+  at: string;
+  /** No TVmaze time: a date only. */
+  allDay: boolean;
+  kind: 'episode' | 'premiere' | 'film';
+  layer: CalendarLayer;
+  show?: ShowCard | null;
+  film?: ShowCard | null;
+  ep?: (Ep & { name?: string | null }) | null;
+  seen?: boolean | null;
+}
+
+/** `GET /me/calendar` */
+export interface CalendarView {
+  items: CalendarItem[];
+  /** Aired episodes of shows you watch that you haven't seen. */
+  backlog: number;
+}
+
 export interface ShowComment {
   id: number;
   author: UserRef;

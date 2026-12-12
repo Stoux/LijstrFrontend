@@ -38,6 +38,56 @@ export class SeriesMock {
   snapshot: SeriesSnapshot;
   comments: ShowComment[] = [];
   private watchId = 100;
+  icalUrl: string | null = null;
+
+  /**
+   * Two items a day across the range, relative to the browser's today: aired episodes of a show
+   * you watch (seen when over a week old), plus premieres, a returning show and a film.
+   */
+  private calendar(from: string, to: string) {
+    const watching = this.world.filter((s) => s.viewers.some((v) => v.user.id === 1 && !v.stopped));
+    const today = new Date().toISOString().slice(0, 10);
+    const items = [];
+    const card = (s: WorldShow) => ({ id: s.id, title: s.title, poster: null, year: s.year });
+    for (let d = new Date(`${from}T12:00:00Z`); d.toISOString().slice(0, 10) < to;) {
+      const key = d.toISOString().slice(0, 10);
+      const n = Math.floor(d.getTime() / 86_400_000);
+      const show = watching[n % watching.length];
+      const e = (n % 6) + 1;
+      items.push({
+        at: `${key}T20:00:00Z`,
+        allDay: false,
+        kind: 'episode',
+        layer: 'watching',
+        show: card(show),
+        ep: { id: show.id * 10_000 + 100 + e, s: 1, e, name: null },
+        seen: key < today && Math.floor((Date.parse(today) - d.getTime()) / 86_400_000) > 7,
+      });
+      if (n % 3 === 0) {
+        const other = this.world[(n * 7) % this.world.length];
+        items.push({
+          at: key,
+          allDay: true,
+          kind: n % 2 ? 'premiere' : 'episode',
+          layer: n % 2 ? 'returning' : 'reviewers',
+          show: card(other),
+          ep: { id: other.id * 10_000 + 101, s: 1, e: 1, name: null },
+          seen: false,
+        });
+      }
+      if (n % 5 === 0) {
+        items.push({
+          at: key,
+          allDay: true,
+          kind: 'film',
+          layer: 'wish',
+          film: { id: 9000 + (n % 50), title: 'Het Laatste Licht', poster: null, year: 2026 },
+        });
+      }
+      d = new Date(d.getTime() + 86_400_000);
+    }
+    return { items, backlog: 7 };
+  }
 
   constructor(base: UserRef[]) {
     this.people = members(base);
@@ -93,6 +143,18 @@ export class SeriesMock {
       };
     }
     if (method === 'DELETE' && /^\/watches\/\d+$/.test(path)) return undefined;
+    if (method === 'GET' && path === '/me/calendar') {
+      return this.calendar(ctx.query.get('from') ?? TODAY, ctx.query.get('to') ?? TODAY);
+    }
+    if (path === '/me/ical') {
+      if (method === 'POST') {
+        this.icalUrl = `http://localhost/ical/tok${++this.watchId}.ics`;
+      } else if (method === 'DELETE') {
+        this.icalUrl = null;
+        return undefined;
+      }
+      return { url: this.icalUrl };
+    }
     if ((m = path.match(/^\/episodes\/(\d+)(\/.*)?$/))) {
       const id = Number(m[1]);
       const show = this.show(Math.floor(id / 10_000));
