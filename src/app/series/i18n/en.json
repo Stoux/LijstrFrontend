@@ -1,4 +1,87 @@
 {
   "title": "Series",
-  "intro": "Series, seasons and who is where."
+  "intro": "Series, seasons and who is where.",
+  "show": {
+    "close": "Close"
+  },
+  "list": {
+    "heading": "Series",
+    "count": "{{ n }} series",
+    "loading": "Loading the list…",
+    "failed": "The list won't load. Try again in a bit.",
+    "retry": "Retry",
+    "empty": "No series with these filters.",
+    "sort": {
+      "label": "Sort",
+      "activity": "Recent activity",
+      "reviewers": "Reviewers ⌀",
+      "mine": "Your progress",
+      "group": "Group ⌀",
+      "imdb": "IMDb",
+      "title": "Title",
+      "year": "Year",
+      "member": "Score by {{ name }}",
+      "reverse": "Reverse order"
+    },
+    "status": {
+      "label": "Your progress",
+      "all": "All",
+      "watching": "Watching",
+      "notStarted": "Not started",
+      "done": "Finished"
+    },
+    "search": "Search the list",
+    "filters": {
+      "button": "Filters",
+      "title": "Filters",
+      "genre": "Genre",
+      "network": "Network / service",
+      "running": "Still running",
+      "withReview": "With a review by your reviewers",
+      "withDiscussion": "With discussion",
+      "clear": "Clear filters",
+      "done": "Done"
+    },
+    "reviewers": {
+      "button": "Reviewers ({{ n }})",
+      "title": "Reviewers",
+      "text": "Who you see next to yourself in the list.",
+      "all": "Everyone",
+      "none": "Nobody",
+      "done": "Done"
+    },
+    "head": {
+      "title": "Series",
+      "you": "You",
+      "reviewers": "Reviewers",
+      "group": "Group",
+      "imdb": "IMDb"
+    },
+    "row": {
+      "returning": "Running",
+      "ended": "Ended",
+      "canceled": "Canceled",
+      "season": "1 season",
+      "seasons": "{n} seasons",
+      "next": "{code} on {date}",
+      "avg": "avg"
+    },
+    "bucket": {
+      "week": "This week",
+      "weekShort": "Wk",
+      "month": "This month",
+      "monthShort": "Mo",
+      "year": "This year",
+      "yearShort": "Yr",
+      "old": "Older",
+      "oldShort": "Old",
+      "p100": "Finished",
+      "p100Short": "✓",
+      "none": "None",
+      "noneShort": "–"
+    },
+    "jump": "Jump through the list",
+    "top": "To the top",
+    "bottom": "To the bottom"
+  }
 }

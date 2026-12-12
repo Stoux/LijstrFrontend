@@ -1,4 +1,87 @@
 {
   "title": "Series",
-  "intro": "Series, seizoenen en wie waar is."
+  "intro": "Series, seizoenen en wie waar is.",
+  "show": {
+    "close": "Sluiten"
+  },
+  "list": {
+    "heading": "Series",
+    "count": "{{ n }} series",
+    "loading": "Lijst laden…",
+    "failed": "De lijst laadt niet. Probeer het zo nog eens.",
+    "retry": "Opnieuw",
+    "empty": "Geen series met deze filters.",
+    "sort": {
+      "label": "Sorteren",
+      "activity": "Recente activiteit",
+      "reviewers": "Reviewers ⌀",
+      "mine": "Jouw voortgang",
+      "group": "Groep ⌀",
+      "imdb": "IMDb",
+      "title": "Titel",
+      "year": "Jaar",
+      "member": "Cijfer van {{ name }}",
+      "reverse": "Volgorde omdraaien"
+    },
+    "status": {
+      "label": "Jouw voortgang",
+      "all": "Alles",
+      "watching": "Ik kijk",
+      "notStarted": "Niet begonnen",
+      "done": "Uitgekeken"
+    },
+    "search": "Zoek in lijst",
+    "filters": {
+      "button": "Filters",
+      "title": "Filters",
+      "genre": "Genre",
+      "network": "Zender / dienst",
+      "running": "Loopt nog",
+      "withReview": "Met review van je reviewers",
+      "withDiscussion": "Met discussie",
+      "clear": "Wis filters",
+      "done": "Klaar"
+    },
+    "reviewers": {
+      "button": "Reviewers ({{ n }})",
+      "title": "Reviewers",
+      "text": "Wie je naast jezelf in de lijst ziet.",
+      "all": "Iedereen",
+      "none": "Niemand",
+      "done": "Klaar"
+    },
+    "head": {
+      "title": "Serie",
+      "you": "Jij",
+      "reviewers": "Reviewers",
+      "group": "Groep",
+      "imdb": "IMDb"
+    },
+    "row": {
+      "returning": "Loopt nog",
+      "ended": "Afgelopen",
+      "canceled": "Gestopt",
+      "season": "1 seizoen",
+      "seasons": "{n} seizoenen",
+      "next": "{code} op {date}",
+      "avg": "gem."
+    },
+    "bucket": {
+      "week": "Deze week",
+      "weekShort": "Wk",
+      "month": "Deze maand",
+      "monthShort": "Mnd",
+      "year": "Dit jaar",
+      "yearShort": "Jr",
+      "old": "Ouder",
+      "oldShort": "Oud",
+      "p100": "Uitgekeken",
+      "p100Short": "✓",
+      "none": "Zonder",
+      "noneShort": "–"
+    },
+    "jump": "Springen in de lijst",
+    "top": "Naar boven",
+    "bottom": "Naar beneden"
+  }
 }
