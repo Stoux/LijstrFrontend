@@ -2,6 +2,22 @@
   "title": "Integraties",
   "intro": "Koppel je mediaserver, dan komt wat je kijkt vanzelf binnen.",
   "kicker": "Je eigen servers",
+  "servers": {
+    "own": "Integraties",
+    "ownText": "Je eigen Jellyfin, Plex en Seerr koppelen",
+    "access": "Servers die je mag gebruiken",
+    "linked": "account gekoppeld",
+    "notLinked": "nog niet gekoppeld",
+    "none": "Niemand gaf je nog toegang tot een server."
+  },
+  "suggestions": {
+    "title": "Gezien op de server?",
+    "text": "Uitgekeken op een gekoppelde server. Vink uit wat je niet zelf keek.",
+    "pick": "{{ title }} loggen",
+    "dismiss": "{{ title }}: niet loggen",
+    "confirm": "{{ n }} bevestigen",
+    "logged": "{{ n }} kijkbeurten gelogd"
+  },
   "add": "Koppeling",
   "edit": {
     "connection": "Verbinding",

@@ -22,6 +22,7 @@ import { Language } from '../../core/i18n/i18n';
 import { Notifier } from '../../core/notify/notifier';
 import { TMDB } from '../../films/list/cells';
 import { formatScore, scoreColor } from '../../shared/calc/scores';
+import { ServerBadge } from '../../shared/server/server-badge';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 import { deltaText, epCode, progressLine } from '../calc/series-display';
 import { seriesScore } from '../calc/series-scores';
@@ -66,6 +67,7 @@ const WIDE = '(min-width: 64rem)';
     OrderDialog,
     CheckinSheet,
     EntryModal,
+    ServerBadge,
   ],
   providers: [provideIcons({ lucideCalendar, lucideEllipsis })],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -120,6 +122,10 @@ export class ShowPage {
   ]);
   protected readonly mePerson = computed(() => this.people().find((p) => p.isMe) ?? null);
   protected readonly seasons = computed(() => (this.d()?.seasons ?? []).filter((s) => s.n > 0));
+  /** What's on the server per season comes with the backend's availability; until then none. */
+  protected readonly requestSeasons = computed(() =>
+    this.seasons().map((s) => ({ n: s.n, present: false })),
+  );
   protected readonly hasSpecials = computed(() => (this.d()?.seasons ?? []).some((s) => s.n === 0));
   protected readonly widths = computed(() => this.seasons().map((s) => s.aired));
   protected readonly imdbCells = computed(

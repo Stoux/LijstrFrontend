@@ -97,4 +97,74 @@ test.describe('integrations', () => {
     await page.goto('/instellingen/integraties');
     await expect(page.getByTestId('new-connection')).toHaveCount(0);
   });
+
+  test('a Seerr connection: Type → Verbinding → Aanvragen → Toegang', async ({ page, api }) => {
+    await page.goto('/instellingen/integraties/nieuw');
+    await page.getByTestId('step-type').getByRole('button', { name: /Seerr/ }).click();
+    await page.getByRole('textbox', { name: 'Base URL' }).fill('https://aanvragen.voorbeeld.nl');
+    await page.getByLabel('API-key').fill('sleutel123');
+    await page.getByRole('button', { name: 'Verbinding testen' }).click();
+    await page.getByTestId('step-next').click();
+
+    await expect(page.getByTestId('seerr-server-show')).toHaveValue('2');
+    await page.getByTestId('step-next').click();
+    const id = api.integrations.connections[0].id;
+    expect(api.requestsTo('PATCH', `/connections/${id}`).at(-1)?.body).toEqual({
+      settings: {
+        movieDefaults: { serverId: 1, is4k: false, profileId: 4, rootFolder: '/media/films' },
+        showDefaults: { serverId: 2, is4k: false, profileId: 4, rootFolder: '/media/series' },
+      },
+    });
+    await expect(page.getByTestId('step-access')).toBeVisible();
+    await page.getByTestId('step-next').click();
+    await expect(page).toHaveURL('/instellingen/integraties');
+  });
+});
+
+test.describe('playback suggestions and requests', () => {
+  test('the dashboard confirms a batch of suggestions', async ({ page, api }) => {
+    await page.goto('/');
+    const card = page.getByTestId('suggestions');
+    await expect(card.getByTestId('suggestion')).toHaveCount(3);
+    await expect(card).toContainText('S1E1, S1E2');
+    await card.getByRole('checkbox', { name: 'Het Laatste Licht loggen' }).uncheck();
+    await expect(page.getByTestId('suggestions-confirm')).toHaveText(/2 bevestigen/i);
+    await page.getByTestId('suggestions-confirm').click();
+    await expect(card.getByTestId('suggestion')).toHaveCount(1);
+    expect(api.requestsTo('POST', '/me/suggestions/confirm').at(-1)?.body).toEqual({
+      ids: [1, 3],
+    });
+
+    await card.getByRole('button', { name: 'Het Laatste Licht: niet loggen' }).click();
+    await expect(page.getByTestId('suggestions')).toHaveCount(0);
+    expect(api.requestsTo('POST', '/me/suggestions/2/dismiss')).toHaveLength(1);
+  });
+
+  test('request a film through Seerr from its page', async ({ page, api }) => {
+    await page.goto('/film/3');
+    // the summary is in the desktop sidebar and above the tabs on mobile: the visible one
+    const badge = page.getByTestId('server-badge').filter({ visible: true });
+    await expect(badge).toContainText('Niet op een server');
+    await badge.getByTestId('request-open').click();
+    await page.getByTestId('request-send').click();
+    await expect(badge).toContainText('Aangevraagd');
+    expect(api.requestsTo('POST', '/requests').at(-1)?.body).toEqual({
+      titleId: 3,
+      connectionId: 90,
+      seasons: [],
+    });
+  });
+
+  test('request series seasons', async ({ page, api }) => {
+    await page.goto('/series/5001');
+    const badge = page.getByTestId('server-badge').filter({ visible: true });
+    await badge.getByTestId('request-open').click();
+    const dialog = page.getByTestId('request-dialog');
+    await dialog.getByText('S1', { exact: true }).click();
+    await expect(page.getByTestId('request-send')).toContainText('15 seizoenen aanvragen');
+    await page.getByTestId('request-send').click();
+    expect(
+      (api.requestsTo('POST', '/requests').at(-1)?.body as { seasons: number[] }).seasons,
+    ).toHaveLength(15);
+  });
 });

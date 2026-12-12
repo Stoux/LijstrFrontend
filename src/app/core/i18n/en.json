@@ -83,7 +83,34 @@
     "invite_invalid": "This invite doesn't work (anymore).",
     "reauth_required": "Log in again first.",
     "conflict": "Someone else just changed this. Reload and try again.",
-    "passkey_failed": "We don't know that passkey. Log in with your password."
+    "passkey_failed": "We don't know that passkey. Log in with your password.",
+    "connection_failed": "The server doesn't answer. Check the URL and the key.",
+    "not_mapped": "Your account isn't linked on that server yet. Ask the owner."
+  },
+  "server": {
+    "badge": {
+      "available": "On {{ server }}",
+      "state": {
+        "partial": "Partly on the server",
+        "requested": "Requested",
+        "downloading": "Downloading",
+        "missing": "Not on a server"
+      },
+      "canFetch": "{{ name }} can fetch it",
+      "request": "Request"
+    },
+    "request": {
+      "title": "Request {{ title }}",
+      "via": "Request via {{ name }}",
+      "seasons": "Seasons",
+      "present": "{{ seasons }} are there already.",
+      "target": "Via",
+      "notLinked": "Your account isn't linked on that server yet. Ask the owner.",
+      "send": "Request",
+      "sendSeasons": "Request {{ n }} seasons",
+      "sent": "Requested via {{ name }}",
+      "cancel": "Cancel"
+    }
   },
   "validation": {
     "required": "Fill this in.",

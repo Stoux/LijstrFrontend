@@ -2,6 +2,22 @@
   "title": "Integrations",
   "intro": "Connect your media server and what you watch comes in by itself.",
   "kicker": "Your own servers",
+  "servers": {
+    "own": "Integrations",
+    "ownText": "Connect your own Jellyfin, Plex and Seerr",
+    "access": "Servers you may use",
+    "linked": "account linked",
+    "notLinked": "not linked yet",
+    "none": "Nobody gave you access to a server yet."
+  },
+  "suggestions": {
+    "title": "Watched on the server?",
+    "text": "Finished on a linked server. Untick what you didn't watch yourself.",
+    "pick": "Log {{ title }}",
+    "dismiss": "{{ title }}: don't log",
+    "confirm": "Confirm {{ n }}",
+    "logged": "{{ n }} viewings logged"
+  },
   "add": "Connection",
   "edit": {
     "connection": "Connection",
