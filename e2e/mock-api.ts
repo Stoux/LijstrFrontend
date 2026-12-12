@@ -5,6 +5,8 @@ import type {
   Group,
   Invite,
   InvitePreview,
+  ListDetail,
+  ListSummary,
   LogRequest,
   Me,
   MyTitle,
@@ -72,6 +74,16 @@ export interface LoggedRequest {
   headers: Record<string, string>;
 }
 
+interface MockList {
+  id: number;
+  name: string;
+  description: string | null;
+  /** Group slug for a group list, null for your own. */
+  group: string | null;
+  ownerId: number;
+  items: { titleId: number; note: string | null; by: number }[];
+}
+
 type InviteState = InvitePreview | { reason: 'expired' | 'used' | 'revoked' | 'unknown' };
 
 /**
@@ -128,6 +140,77 @@ export class MockApi {
   private undos = new Map<string, MyTitle>();
   private nextId = 1000;
   private query = new URLSearchParams();
+
+  lists: MockList[] = [
+    {
+      id: 1,
+      name: 'Kerstfilms',
+      description: 'Elk jaar in december.',
+      group: OG.slug,
+      ownerId: 1,
+      items: [3, 5, 8, 13].map((titleId, i) => ({
+        titleId,
+        note: i === 0 ? 'Traditie sinds 2015' : null,
+        by: i % 2 ? 2 : 1,
+      })),
+    },
+    {
+      id: 2,
+      name: 'Mijn top 3',
+      description: null,
+      group: null,
+      ownerId: 1,
+      items: [21, 34, 55].map((titleId) => ({ titleId, note: null, by: 1 })),
+    },
+    {
+      id: 3,
+      name: 'Fleurs favorieten',
+      description: null,
+      group: null,
+      ownerId: 2,
+      items: [8].map((titleId) => ({ titleId, note: null, by: 2 })),
+    },
+  ];
+
+  private listSummary(list: MockList): ListSummary {
+    const owner = this.users.find((u) => u.id === list.ownerId) ?? this.users[0];
+    const contributors = [...new Set(list.items.map((i) => i.by))]
+      .map((id) => this.users.find((u) => u.id === id))
+      .filter((u): u is AdminUser => !!u)
+      .map(ref);
+    return {
+      id: list.id,
+      name: list.name,
+      slug: list.name.toLowerCase().replace(/\W+/g, '-'),
+      description: list.description,
+      owner: list.group ? { group: { id: 1, slug: OG.slug, name: OG.name } } : { user: ref(owner) },
+      count: list.items.length,
+      posters: [],
+      contributors,
+      updatedAt: '2026-12-10T10:00:00Z',
+    };
+  }
+
+  private listDetail(list: MockList): ListDetail {
+    const canEdit = !!list.group || list.ownerId === this.me?.id;
+    return {
+      list: this.listSummary(list),
+      canEdit,
+      items: list.items.map((i) => {
+        const row = this.films.rows.find((r) => r.id === i.titleId);
+        const by = this.users.find((u) => u.id === i.by);
+        return {
+          id: i.titleId,
+          title: row?.title ?? `#${i.titleId}`,
+          year: row?.year ?? null,
+          poster: null,
+          note: i.note,
+          addedBy: by ? ref(by) : null,
+          addedAt: '2026-12-01T10:00:00Z',
+        };
+      }),
+    };
+  }
 
   myTitle(titleId: number): MyTitle {
     return this.myTitles.get(titleId) ?? myTitleOf(this.films, titleId, this.me?.id ?? 0);
@@ -482,6 +565,67 @@ export class MockApi {
       if (method === 'POST') this.offList.delete(id);
       else this.offList.add(id);
       return undefined;
+    }
+    if (path === '/lists' && method === 'GET') {
+      return (
+        needMe() ?? {
+          mine: this.lists
+            .filter((l) => !l.group && l.ownerId === this.me?.id)
+            .map((l) => this.listSummary(l)),
+          groups: this.lists.filter((l) => l.group).map((l) => this.listSummary(l)),
+        }
+      );
+    }
+    if (path === '/lists' && method === 'POST') {
+      const list: MockList = {
+        id: this.nextId++,
+        name: body['name'] as string,
+        description: (body['description'] as string | null) ?? null,
+        group: (body['group'] as string | null) ?? null,
+        ownerId: this.me?.id ?? 1,
+        items: [],
+      };
+      this.lists.push(list);
+      return this.listDetail(list);
+    }
+    if ((m = path.match(/^\/lists\/(\d+)(\/.*)?$/))) {
+      const list = this.lists.find((l) => l.id === Number(m![1]));
+      if (!list) return fail(404, 'not_found');
+      const rest = m[2] ?? '';
+      if (rest === '' && method === 'GET') return this.listDetail(list);
+      if (rest === '' && method === 'PATCH') {
+        if (typeof body['name'] === 'string') list.name = body['name'];
+        if ('description' in body)
+          list.description = (body['description'] as string | null) ?? null;
+        return this.listDetail(list);
+      }
+      if (rest === '' && method === 'DELETE') {
+        this.lists = this.lists.filter((l) => l !== list);
+        return undefined;
+      }
+      if (rest === '/items' && method === 'POST') {
+        list.items.push({
+          titleId: body['titleId'] as number,
+          note: (body['note'] as string) ?? null,
+          by: this.me?.id ?? 1,
+        });
+        return this.listDetail(list);
+      }
+      const item = rest.match(/^\/items\/(\d+)$/);
+      if (item && method === 'PATCH') {
+        const it = list.items.find((i) => i.titleId === Number(item[1]));
+        if (it) it.note = (body['note'] as string | null) ?? null;
+        return this.listDetail(list);
+      }
+      if (item && method === 'DELETE') {
+        list.items = list.items.filter((i) => i.titleId !== Number(item[1]));
+        return this.listDetail(list);
+      }
+      if (rest === '/order' && method === 'PUT') {
+        const order = body['titleIds'] as number[];
+        list.items.sort((a, b) => order.indexOf(a.titleId) - order.indexOf(b.titleId));
+        return this.listDetail(list);
+      }
     }
     if (path === '/search') {
       const q = (this.query.get('q') ?? '').toLowerCase();

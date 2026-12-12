@@ -18,6 +18,7 @@ const APP_ROUTES = [
   '/inbox',
   '/kalender',
   '/lijsten',
+  '/lijsten/1',
   '/stats',
   '/jaar',
   '/zoeken',
