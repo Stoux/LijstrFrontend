@@ -146,8 +146,8 @@ export class InvitePage {
     },
     {
       submission: {
-        // logged out, the invite takes login + password itself: that also brings back a
-        // deactivated account, which couldn't log in first
+        // logged out, the invite takes login + password itself; a deactivated account gets
+        // `account_deactivated` (only an admin brings it back)
         action: async (field) => {
           try {
             const me = await this.api.invoke(

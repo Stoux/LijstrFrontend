@@ -419,7 +419,8 @@ export class MockApi {
         if (!this.me && body?.['login']) {
           const user = checkLogin();
           if (typeof user === 'function') return user;
-          user.deactivated = false;
+          // only an admin brings a deactivated account back
+          if (user.deactivated) return fail(400, 'account_deactivated');
           this.me = this.toMe(user);
         }
         return needMe() ?? this.me;

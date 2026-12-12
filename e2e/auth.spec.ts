@@ -139,9 +139,8 @@ test.describe('invites', () => {
     });
   });
 
-  test('an existing (even deactivated) account joins with its login', async ({ page, api }) => {
+  test('an existing account joins with its login', async ({ page, api }) => {
     api.loginAs(null);
-    api.users[3].deactivated = true;
     await page.goto('/uitnodiging/bestaand123');
     await expect(page.getByRole('heading', { name: 'Log in om lid te worden' })).toBeVisible();
     // this invite is for existing accounts only
@@ -160,6 +159,20 @@ test.describe('invites', () => {
       password: PASSWORD,
     });
     expect(api.requestsTo('POST', '/auth/login')).toHaveLength(0);
+  });
+
+  test('a deactivated account cannot join through an invite', async ({ page, api }) => {
+    api.loginAs(null);
+    api.users[3].deactivated = true;
+    await page.goto('/uitnodiging/bestaand123');
+    await page.getByLabel('Gebruikersnaam of e-mail').fill('lotte');
+    await page.getByLabel('Wachtwoord', { exact: true }).fill(PASSWORD);
+    await page.getByRole('button', { name: 'Inloggen en lid worden' }).click();
+
+    await expect(page.getByTestId('form-error')).toHaveText(
+      'Dit account is gedeactiveerd. Vraag de admin.',
+    );
+    await expect(page.getByRole('heading', { name: 'Log in om lid te worden' })).toBeVisible();
   });
 
   test('a logged-in user joins with one click', async ({ page, api }) => {

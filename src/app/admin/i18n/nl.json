@@ -35,7 +35,7 @@
     "email": "E-mail (optioneel)",
     "emailPlaceholder": "naam@voorbeeld.nl",
     "emailHint": "Dan sturen we de link ook per mail.",
-    "forExistingUser": "Voor iemand met een account (ook gedeactiveerd)",
+    "forExistingUser": "Voor iemand met een account",
     "create": "Link maken",
     "link": "Uitnodigingslink",
     "copy": "Kopiëren",

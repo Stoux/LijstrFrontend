@@ -180,7 +180,7 @@ export class InvitesSection {
   protected readonly multiGroup = computed(() => this.groups().length > 1);
 
   protected readonly addToGroup = signal(true);
-  /** For someone who already has an account (or a deactivated one to bring back). */
+  /** For someone who already has an account. */
   protected readonly forExistingUser = signal(false);
   protected readonly groupId = signal<number | null>(null);
   protected readonly created = signal<Invite | null>(null);
