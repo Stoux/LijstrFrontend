@@ -230,6 +230,9 @@ importers:
       '@spartan-ng/brain':
         specifier: ^1.11.3
         version: 1.11.3(1c1654a46ee9113de371c13df0112d2e)
+      '@tanstack/angular-virtual':
+        specifier: 6.1.20
+        version: 6.1.20(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -2556,6 +2559,14 @@ packages:
 
   '@tailwindcss/postcss@4.3.5':
     resolution: {integrity: sha512-FAV37Tlx9wBiT/hkfgVD0Q6CWsP2oUX3lf28nrfjW8+ksILjnpuFulUqWDfNR4/ZiEHHDRBX8DUTzD1Rys687A==}
+
+  '@tanstack/angular-virtual@6.1.20':
+    resolution: {integrity: sha512-wimOyfLySJKFYcepcc57xMrKycc5ieA050t9MWJfDU/glrgTsY8x0AkKXaVb5+6elMWa9AcC6aVHXVjNSlqejw==}
+    peerDependencies:
+      '@angular/core': '>=20.0.0'
+
+  '@tanstack/virtual-core@3.20.0':
+    resolution: {integrity: sha512-rCoZM0eKlBOwhpZu9Ai/RRyGV4E8z4IrPRYB4wikodOAm70Ty322FEILocX/ZFC8x4AwUBbD7nC4DSDO0gZ93A==}
 
   '@ts-morph/common@0.26.1':
     resolution: {integrity: sha512-Sn28TGl/4cFpcM+jwsH1wLncYq3FtN/BIpem+HOygfBWPT5pAeS5dB4VFVzV8FbnOKHpDLZmvAl4AjPEev5idA==}
@@ -6948,6 +6959,13 @@ snapshots:
       '@tailwindcss/oxide': 4.3.5
       postcss: 8.5.34
       tailwindcss: 4.3.5
+
+  '@tanstack/angular-virtual@6.1.20(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))':
+    dependencies:
+      '@angular/core': 22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)
+      '@tanstack/virtual-core': 3.20.0
+
+  '@tanstack/virtual-core@3.20.0': {}
 
   '@ts-morph/common@0.26.1':
     dependencies:
