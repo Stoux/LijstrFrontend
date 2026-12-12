@@ -52,9 +52,6 @@ export interface PageSection {
         >
           <ng-icon name="lucideArrowLeft" size="14" />{{ title() }}
         </a>
-        @if (kicker()) {
-          <div class="label hidden lg:block">{{ kicker() }}</div>
-        }
         <h1 class="h-display hidden text-4xl lg:block lg:text-5xl">{{ title() }}</h1>
         <h1 class="h-display text-3xl lg:hidden">{{ current().label }}</h1>
         <div class="mt-5 grid gap-6 lg:grid-cols-[210px_1fr]">
