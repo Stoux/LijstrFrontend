@@ -26,6 +26,7 @@ import {
   tmdbHit,
   watchlistOf,
 } from './film-fixture';
+import { NOT_SERIES, SeriesMock } from './series-mock';
 
 // Fictional people only.
 export const PING = { app: 'lijstr', version: '3.0.0-SNAPSHOT', time: '2026-12-12T10:00:00Z' };
@@ -140,6 +141,7 @@ export class MockApi {
     verlopen123: { reason: 'expired' },
   };
   films = filmSnapshot(this.users.map(ref));
+  series = new SeriesMock(this.users.map(ref));
   pins: number[] = [];
   /** Your state per title once a test or a write touched it; else read from the snapshot. */
   myTitles = new Map<number, MyTitle>();
@@ -316,6 +318,14 @@ export class MockApi {
     let m: RegExpMatchArray | null;
 
     if (path === '/ping') return PING;
+
+    const series = this.series.dispatch(method, path, body, {
+      meId: this.me?.id ?? null,
+      pins: this.pins,
+      ifNoneMatch: this.requestHeaders['if-none-match'],
+      query: this.query,
+    });
+    if (series !== NOT_SERIES) return needMe() ?? series;
 
     if (method === 'POST' && path === '/auth/login') {
       const user = checkLogin();

@@ -1,0 +1,435 @@
+<ng-container *transloco="let t; prefix: 'series.show'">
+  @if (d(); as d) {
+    <section class="relative pb-10" data-testid="show-page">
+      <div class="absolute inset-x-0 top-0 h-[44svh] overflow-hidden lg:h-[480px]">
+        @if (d.title.backdrop; as b) {
+          <img class="h-full w-full object-cover" [src]="tmdb + 'w1280' + b" alt="" />
+        } @else {
+          <div
+            class="h-full w-full"
+            style="
+              background: radial-gradient(120% 80% at 70% 0%, var(--surface-2), var(--background));
+            "
+          ></div>
+        }
+        <div
+          class="absolute inset-0"
+          style="background: linear-gradient(to bottom, transparent 20%, var(--background) 96%)"
+        ></div>
+      </div>
+
+      <div
+        class="relative grid grid-cols-1 gap-x-8 gap-y-8 px-4 pt-[24svh] lg:grid-cols-[minmax(0,1fr)_340px] lg:px-8 lg:pt-28"
+      >
+        <!-- title, actions and your own line -->
+        <div class="min-w-0 lg:col-start-1 lg:row-start-1">
+          <div class="flex items-end gap-4 lg:gap-6">
+            @if (d.title.poster; as p) {
+              <img
+                class="w-24 shrink-0 rounded-ui shadow-xl lg:w-36"
+                [src]="tmdb + 'w342' + p"
+                alt=""
+              />
+            }
+            <div class="min-w-0 flex-1">
+              <div class="label text-primary!">
+                {{ years() }} · {{ t('seasonsCount', { n: seasons().length }) }}
+              </div>
+              <h1 class="h-display mt-1 text-4xl lg:text-6xl" data-testid="show-title">
+                {{ d.title.title }}
+              </h1>
+              @if (d.title.originalTitle !== d.title.title) {
+                <div class="text-muted-foreground mt-1 text-sm">
+                  {{ t('original', { title: d.title.originalTitle }) }}
+                </div>
+              }
+            </div>
+            <button
+              type="button"
+              class="bg-background/70 grid size-9 shrink-0 place-items-center self-start rounded-full border backdrop-blur"
+              [hlmDropdownMenuTrigger]="more"
+              [attr.aria-label]="t('moreActions')"
+              data-testid="show-more"
+            >
+              <ng-icon name="lucideEllipsis" size="16" />
+            </button>
+            <ng-template #more>
+              <hlm-dropdown-menu class="w-64">
+                <button hlmDropdownMenuItem type="button" (triggered)="orderOpen.set(true)">
+                  {{ t('order.menu') }}
+                </button>
+              </hlm-dropdown-menu>
+            </ng-template>
+          </div>
+          @if (d.title.overview; as overview) {
+            <button
+              type="button"
+              class="text-foreground/80 mt-4 block max-w-xl text-left text-sm lg:line-clamp-none"
+              [class.line-clamp-3]="!overviewOpen()"
+              (click)="overviewOpen.set(!overviewOpen())"
+            >
+              {{ overview }}
+            </button>
+          }
+          <app-show-progress-card
+            class="mt-4"
+            [me]="me()"
+            [bars]="mePerson()?.bars ?? []"
+            [widths]="widths()"
+            [runtime]="d.title.runtime ?? null"
+            [calculated]="myCalculated()"
+            [groupLine]="groupLine()"
+            (checkin)="checkin($event)"
+            (status)="setStatus($event)"
+            (rewatch)="rewatch($event)"
+            (entry)="openEntry($event)"
+            (begin)="begin()"
+          />
+        </div>
+
+        <!-- desktop right column -->
+        <aside
+          class="hidden min-w-0 space-y-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block"
+        >
+          <ng-container *ngTemplateOutlet="summary" />
+          <ng-container *ngTemplateOutlet="sidebar" />
+        </aside>
+
+        <!-- tabs -->
+        <div class="min-w-0 lg:col-start-1">
+          <div class="lg:hidden"><ng-container *ngTemplateOutlet="summary" /></div>
+          <div
+            class="bg-background sticky top-0 z-20 -mx-4 mt-6 flex gap-5 overflow-x-auto border-b pr-14 pl-4 lg:mx-0 lg:mt-0 lg:gap-7 lg:px-0"
+            role="tablist"
+          >
+            @for (tb of tabs(); track tb.id) {
+              <button
+                type="button"
+                role="tab"
+                class="h-display -mb-px border-b-2 py-2.5 text-base whitespace-nowrap"
+                [class.border-primary]="tab() === tb.id"
+                [class.border-transparent]="tab() !== tb.id"
+                [class.text-muted-foreground]="tab() !== tb.id"
+                [class.lg:hidden]="tb.id === 'info'"
+                [attr.aria-selected]="tab() === tb.id"
+                (click)="setTab(tb.id)"
+              >
+                {{ t('tab.' + tb.id) }}
+                @if (tb.n) {
+                  <span class="num text-muted-foreground ml-1 text-xs">{{ tb.n }}</span>
+                }
+              </button>
+            }
+          </div>
+          <div class="min-h-[50svh] pt-4">
+            @switch (tab()) {
+              @case ('men') {
+                @if (people().length) {
+                  @if (people().some((p) => p.started || p.s !== null)) {
+                    <app-show-heatmap
+                      class="mb-6"
+                      [people]="people()"
+                      [seasons]="seasons()"
+                      [imdbCells]="imdbCells()"
+                      [imdbSeries]="d.totals.imdb ?? null"
+                      [reach]="me() ? reach() : 999"
+                      [serieFirst]="!wide()"
+                      (season)="openSeason($event)"
+                    />
+                  }
+                  <div class="space-y-2">
+                    @for (p of people(); track p.user.id) {
+                      <app-show-person-card
+                        [person]="p"
+                        [showId]="id()"
+                        [group]="group.slug() ?? ''"
+                        [next]="p.isMe ? (me()?.progress?.next ?? null) : null"
+                        [mineStarted]="(me()?.progress?.seen ?? 0) > 0"
+                        [flash]="flash() === p.user.id"
+                        (checkin)="checkin({ ep: $event, run: false })"
+                      />
+                    }
+                  </div>
+                } @else {
+                  <p class="text-muted-foreground text-sm">{{ t('nobody') }}</p>
+                }
+              }
+              @case ('sea') {
+                <section data-testid="seasons-tab">
+                  <div class="mb-3 flex items-center justify-between">
+                    <h2 class="h-display text-2xl">{{ t('tab.sea') }}</h2>
+                    @if (hasSpecials() && me()) {
+                      <span class="text-muted-foreground flex items-center gap-2 text-xs">
+                        {{ t('specials') }}
+                        <button
+                          type="button"
+                          role="switch"
+                          class="toggle"
+                          [attr.aria-label]="t('specials')"
+                          [attr.aria-checked]="me()?.includeSpecials ?? false"
+                          (click)="setSpecials(!(me()?.includeSpecials ?? false))"
+                        >
+                          <span class="sr-only">{{ t('specials') }}</span>
+                        </button>
+                      </span>
+                    }
+                  </div>
+                  <div class="grid grid-cols-3 gap-3 sm:grid-cols-5">
+                    @for (s of seasons(); track s.n) {
+                      <a class="block min-w-0" [routerLink]="['/series', id(), 'seizoen', s.n]">
+                        <div class="bg-secondary relative aspect-[2/3] overflow-hidden rounded-ui">
+                          @if (s.poster ?? d.title.poster; as p) {
+                            <img
+                              class="h-full w-full object-cover"
+                              [src]="tmdb + 'w185' + p"
+                              alt=""
+                            />
+                          } @else {
+                            <span
+                              class="h-display text-muted-foreground absolute inset-0 grid place-items-center text-3xl"
+                              >S{{ s.n }}</span
+                            >
+                          }
+                          @if (seasonAvg().get(s.n); as avg) {
+                            <b
+                              class="bg-background/85 num absolute top-1 right-1 rounded px-1 text-xs"
+                              [style.color]="color(avg)"
+                              >{{ score(avg) }}</b
+                            >
+                          }
+                        </div>
+                        <div class="mt-1 truncate text-xs font-semibold">
+                          {{ s.name ?? t('season', { n: s.n }) }}
+                        </div>
+                        <div class="text-muted-foreground text-[11px]">
+                          {{ t('episodesShort', { n: s.episodes }) }} · {{ s.airDate?.slice(0, 4) }}
+                        </div>
+                        @if (me()) {
+                          <div class="bg-surface-2 mt-1 h-[3px] overflow-hidden rounded-full">
+                            <div class="bg-primary h-full" [style.width.%]="mySeasonPct(s.n)"></div>
+                          </div>
+                        }
+                      </a>
+                    }
+                  </div>
+                  <div class="text-muted-foreground mt-3 text-xs">
+                    {{
+                      t('orderLine', {
+                        order: d.order === 'aired' ? t('aired') : d.order,
+                      })
+                    }}
+                  </div>
+                </section>
+              }
+              @case ('dis') {
+                <app-show-discussion [showId]="id()" [group]="group.slug() ?? ''" />
+              }
+              @case ('tl') {
+                <app-show-timeline
+                  [showId]="id()"
+                  [group]="group.slug() ?? ''"
+                  [people]="peopleRefs()"
+                  [meId]="meId()"
+                />
+              }
+              @case ('info') {
+                <div class="space-y-8"><ng-container *ngTemplateOutlet="sidebar" /></div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- summary: totals + one line per person (bar, where they are, score) -->
+    <ng-template #summary>
+      <section
+        class="card divide-y lg:backdrop-blur-xl"
+        style="background: color-mix(in oklab, var(--surface) 90%, transparent)"
+        data-testid="show-summary"
+      >
+        <div class="grid grid-cols-4 py-3 text-center text-[11px]">
+          <div>
+            <div class="num text-lg font-bold" [style.color]="color(d.totals.mine)">
+              {{ (d.totals.mine ?? null) !== null ? score(d.totals.mine) : '?' }}
+            </div>
+            <div class="text-muted-foreground">{{ t('totals.you') }}</div>
+          </div>
+          <div>
+            <div class="num text-lg font-bold">{{ score(d.totals.groupAvg) }}</div>
+            <div class="text-muted-foreground">{{ t('totals.group', { n: d.totals.groupN }) }}</div>
+          </div>
+          <div>
+            <div class="num text-lg font-bold">{{ score(d.totals.imdb) }}</div>
+            <div class="text-muted-foreground">IMDb</div>
+          </div>
+          <div>
+            <div class="num text-lg font-bold">{{ watchingNow() }}</div>
+            <div class="text-muted-foreground">{{ t('totals.watching') }}</div>
+          </div>
+        </div>
+        @for (p of people(); track p.user.id) {
+          @let line = lineOf(p);
+          <button
+            type="button"
+            class="hover:bg-secondary grid w-full grid-cols-[auto_5.5rem_minmax(0,1fr)_2.25rem_2.5rem] items-center gap-x-2.5 px-3 py-1.5 text-left"
+            [style.background]="
+              p.isMe ? 'color-mix(in oklab, var(--primary) 6%, transparent)' : null
+            "
+            (click)="go(p)"
+          >
+            <span class="fl-avatar size-6! text-[9px]!" [style.background]="p.color">{{
+              p.user.initials
+            }}</span>
+            <span class="min-w-0 truncate text-sm" [class.font-semibold]="p.isMe">{{
+              p.user.displayName.split(' ')[0]
+            }}</span>
+            <span class="min-w-0">
+              @if (p.started) {
+                <app-season-bar
+                  class="hidden lg:block"
+                  [bars]="p.bars"
+                  [widths]="widths()"
+                  [height]="5"
+                />
+              }
+              <span
+                class="block truncate text-[11px]"
+                [class.text-bad]="line.key === 'stoppedAt'"
+                [class.text-muted-foreground]="line.key !== 'stoppedAt'"
+                >{{ t('progress.' + line.key, { at: line.at }) }}
+                @if (p.review) {
+                  · ✎
+                }
+                @if (p.replies) {
+                  · 💬 {{ p.replies }}
+                }
+              </span>
+            </span>
+            <span
+              class="num text-right text-[11px] font-semibold"
+              [style.color]="(p.delta ?? 0) >= 0 ? 'var(--good)' : 'var(--bad)'"
+              >{{ p.delta !== null ? delta(p.delta) : '' }}</span
+            >
+            <b class="num text-right" [style.color]="color(p.s) ?? 'var(--faint)'">{{
+              score(p.s)
+            }}</b>
+            @if (p.started) {
+              <app-season-bar
+                class="col-span-full mt-1 lg:hidden"
+                [bars]="p.bars"
+                [widths]="widths()"
+                [height]="4"
+              />
+            }
+          </button>
+        }
+      </section>
+    </ng-template>
+
+    <!-- next episode, where to watch, about -->
+    <ng-template #sidebar>
+      <section>
+        <h2 class="h-display mb-2 text-xl">{{ t('next.title') }}</h2>
+        @if (nextAir(); as n) {
+          <div class="card flex items-center gap-3 p-3">
+            <span
+              class="bg-secondary text-muted-foreground grid size-9 place-items-center rounded-ui"
+            >
+              <ng-icon name="lucideCalendar" size="16" />
+            </span>
+            <div class="flex-1 text-sm">
+              <b>{{ code(n) }}</b>
+              <div class="text-muted-foreground text-xs">
+                {{ n.at | shortDate: language.current() }}
+              </div>
+            </div>
+          </div>
+        } @else {
+          <div class="text-muted-foreground text-sm">
+            {{ d.status === 'returning' ? t('next.unknown') : t('next.ended') }}
+          </div>
+        }
+      </section>
+      @if (streams().length) {
+        <section>
+          <h2 class="h-display mb-2 text-xl">{{ t('watch.title') }}</h2>
+          <div class="card flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
+            <span class="text-muted-foreground w-12 text-xs">{{ t('watch.stream') }}</span>
+            @for (p of streams(); track p.id) {
+              @if (p.logo) {
+                <img
+                  class="size-6 rounded-md"
+                  [src]="tmdb + 'w92' + p.logo"
+                  [alt]="p.name"
+                  [title]="p.name"
+                />
+              } @else {
+                <span class="chip">{{ p.name }}</span>
+              }
+            }
+          </div>
+          <div class="text-faint mt-1.5 text-[10px]">{{ t('watch.source') }}</div>
+        </section>
+      }
+      <section>
+        <h2 class="h-display mb-2 text-xl">{{ t('about.title') }}</h2>
+        <dl class="grid grid-cols-[100px_1fr] gap-y-1 text-[13px]">
+          <dt class="text-muted-foreground">{{ t('about.status') }}</dt>
+          <dd>{{ d.status ? t('status.' + d.status) : '–' }}</dd>
+          <dt class="text-muted-foreground">{{ t('about.seasons') }}</dt>
+          <dd>{{ t('about.seasonsLine', { n: seasons().length, e: totalEpisodes() }) }}</dd>
+          <dt class="text-muted-foreground">{{ t('about.genres') }}</dt>
+          <dd>{{ d.title.genres.join(', ') || '–' }}</dd>
+        </dl>
+        @if (d.title.cast.length) {
+          <div class="label mt-4 mb-2">{{ t('about.cast') }}</div>
+          <div class="flex gap-3 overflow-x-auto pb-1">
+            @for (c of d.title.cast.slice(0, 12); track c.personId) {
+              <div class="w-20 shrink-0 text-center">
+                @if (c.profile) {
+                  <img
+                    class="bg-secondary mx-auto size-16 rounded-full object-cover"
+                    [src]="tmdb + 'w185' + c.profile"
+                    alt=""
+                  />
+                } @else {
+                  <span class="bg-secondary mx-auto block size-16 rounded-full"></span>
+                }
+                <div class="mt-1 truncate text-xs font-semibold">{{ c.name }}</div>
+                <div class="text-muted-foreground truncate text-[10px]">{{ c.character }}</div>
+              </div>
+            }
+          </div>
+        }
+      </section>
+    </ng-template>
+
+    @if (entry() !== null) {
+      <app-entry-modal
+        [show]="d.title"
+        [seasonInfo]="d.seasons"
+        [running]="d.status === 'returning'"
+        [answer]="entry() ?? ''"
+        (saved)="entrySaved()"
+        (closed)="entryClosed()"
+      />
+    }
+    @if (orderOpen()) {
+      <app-order-dialog
+        [showId]="id()"
+        [current]="d.order === 'aired' ? t('aired') : d.order"
+        (closed)="orderOpen.set(false)"
+      />
+    }
+  } @else if (detail.error()) {
+    <p class="text-muted-foreground p-8 text-center text-sm" role="alert">{{ t('failed') }}</p>
+  } @else {
+    <div class="space-y-4 px-4 py-20 lg:px-8" aria-busy="true">
+      <div class="skeleton h-56"></div>
+      <div class="skeleton h-10 w-1/3"></div>
+      <div class="skeleton h-64"></div>
+    </div>
+  }
+</ng-container>
+<app-checkin-sheet />

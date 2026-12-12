@@ -1,0 +1,339 @@
+<ng-container *transloco="let t; prefix: 'series.season'">
+  @if (season(); as s) {
+    <div class="px-4 py-6 lg:px-8" data-testid="season-page">
+      <a
+        [routerLink]="['/series', id()]"
+        class="label hover:text-foreground inline-flex items-center gap-1"
+      >
+        <ng-icon name="lucideArrowLeft" size="12" /> {{ show()?.title?.title }}
+      </a>
+      <div class="mt-3 flex items-end gap-4">
+        @if (s.season.poster ?? show()?.title?.poster; as p) {
+          <img class="w-16 rounded-ui lg:w-20" [src]="tmdb + 'w185' + p" alt="" />
+        }
+        <div>
+          <h1 class="h-display text-4xl lg:text-5xl">{{ t('title', { n: n() }) }}</h1>
+          <div class="text-muted-foreground text-sm">
+            {{ s.season.airDate?.slice(0, 4) }} · {{ t('episodes', { n: s.season.episodes }) }}
+            @if (mine().length) {
+              · {{ seasonDone() ? t('youAll') : t('youSeen', { n: seenCount(), of: aired() }) }}
+            }
+          </div>
+        </div>
+      </div>
+      <nav class="mt-4 flex flex-wrap gap-1.5" [attr.aria-label]="t('seasons')">
+        @for (x of seasons(); track x.n) {
+          <a
+            class="chip"
+            [class.chip-on]="x.n === n()"
+            [routerLink]="['/series', id(), 'seizoen', x.n]"
+            [attr.aria-current]="x.n === n() ? 'page' : null"
+            >S{{ x.n }}</a
+          >
+        }
+      </nav>
+
+      <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div class="min-w-0 space-y-10">
+          <!-- who thought what, per episode -->
+          <section>
+            <div class="mb-3 flex items-end justify-between gap-3">
+              <h2 class="h-display text-2xl whitespace-nowrap">{{ t('heat') }}</h2>
+              <span class="text-muted-foreground hidden text-right text-xs sm:block">{{
+                t('legend')
+              }}</span>
+            </div>
+            <div class="-mx-4 flex gap-2 lg:mx-0" data-testid="season-heat">
+              <div class="flex w-[88px] shrink-0 flex-col gap-[3px] pl-4 lg:pl-0">
+                <div class="h-5"></div>
+                @for (row of grid(); track row.who.user.id) {
+                  <div class="flex h-6 min-w-0 items-center gap-1.5">
+                    <span class="fl-avatar" [style.background]="row.who.color">{{
+                      row.who.user.initials
+                    }}</span>
+                    <span class="truncate text-xs" [class.font-semibold]="row.who.isMe">{{
+                      row.who.isMe ? t('you') : row.who.user.displayName.split(' ')[0]
+                    }}</span>
+                  </div>
+                }
+                <div class="flex h-6 items-center">
+                  <span class="rounded bg-[#f5c518] px-1 text-[9px] font-bold text-black"
+                    >IMDb</span
+                  >
+                </div>
+              </div>
+              <div class="min-w-0 flex-1 overflow-x-auto pr-4 lg:pr-0">
+                <div
+                  class="grid gap-[3px]"
+                  [style.grid-template-columns]="
+                    'repeat(' + s.episodes.length + ', minmax(24px, 1fr))'
+                  "
+                  [style.min-width.px]="s.episodes.length * 27"
+                >
+                  @for (ep of s.episodes; track ep.id) {
+                    <a
+                      class="num text-faint hover:text-foreground h-5 text-center text-[10px]"
+                      [routerLink]="['/series', id(), 'aflevering', ep.id]"
+                      >E{{ ep.e }}</a
+                    >
+                  }
+                  @for (row of grid(); track row.who.user.id) {
+                    @for (c of row.cells; track c.e) {
+                      <app-heat-cell [view]="c.view" [height]="24" [mine]="row.who.isMe" />
+                    }
+                  }
+                  @for (c of imdbRow(); track c.e) {
+                    <app-heat-cell [view]="c.view" [height]="24" />
+                  }
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- season reviews -->
+          @if (s.reviews.length) {
+            <section>
+              <div class="mb-3 flex items-end justify-between">
+                <h2 class="h-display text-2xl">{{ t('reviews') }}</h2>
+                <span class="text-muted-foreground text-xs">{{ s.reviews.length }}</span>
+              </div>
+              <div class="space-y-2">
+                @for (r of s.reviews; track r.user.id) {
+                  <article class="card border-l-4 border-l-primary p-4" data-testid="season-review">
+                    <div class="flex items-center gap-2">
+                      <span class="fl-avatar" [style.background]="nameOf(r.user.id)?.color">{{
+                        r.user.initials
+                      }}</span>
+                      <b class="text-sm">{{ r.user.displayName.split(' ')[0] }}</b>
+                      <b class="num ml-auto" [style.color]="color(r.rating.s)">{{
+                        score(r.rating.s)
+                      }}</b>
+                    </div>
+                    @if (r.rating.review; as review) {
+                      @if (
+                        !seasonDone() && r.user.id !== meId() && !revealed().has('r' + r.user.id)
+                      ) {
+                        <button
+                          type="button"
+                          class="mt-2 block text-left text-sm blur-[5px] select-none"
+                          [attr.aria-label]="t('reveal')"
+                          (click)="reveal('r' + r.user.id)"
+                        >
+                          {{ review }}
+                        </button>
+                        <div class="text-muted-foreground mt-1 text-xs">{{ t('reviewGated') }}</div>
+                      } @else {
+                        <p class="mt-2 text-sm whitespace-pre-line">{{ review }}</p>
+                      }
+                    }
+                  </article>
+                }
+              </div>
+            </section>
+          }
+
+          <!-- episodes -->
+          <section>
+            <div class="mb-3 flex items-center justify-between">
+              <h2 class="h-display text-2xl">{{ t('episodesTitle') }}</h2>
+              @if (show()?.me) {
+                <button
+                  hlmBtn
+                  variant="secondary"
+                  size="sm"
+                  type="button"
+                  [attr.aria-pressed]="editing()"
+                  (click)="editing.set(!editing())"
+                >
+                  <ng-icon name="lucidePencil" size="12" />
+                  {{ editing() ? t('done') : t('fillIn') }}
+                </button>
+              }
+            </div>
+            <ol class="divide-y">
+              @for (ep of s.episodes; track ep.id) {
+                @let my = myByE().get(ep.e);
+                @let tally = tallyOf().get(ep.e);
+                <li class="flex gap-3 py-3" data-testid="episode-row">
+                  <a
+                    class="bg-secondary relative aspect-video w-28 shrink-0 overflow-hidden rounded-ui lg:w-32"
+                    [routerLink]="['/series', id(), 'aflevering', ep.id]"
+                  >
+                    @if (ep.still; as still) {
+                      <img
+                        class="h-full w-full object-cover"
+                        [class.blur-md]="hidden(ep)"
+                        [src]="tmdb + 'w300' + still"
+                        alt=""
+                        loading="lazy"
+                      />
+                    }
+                    <span
+                      class="bg-background/85 absolute bottom-1 left-1 rounded px-1 text-[10px] font-semibold"
+                      >E{{ ep.e }}</span
+                    >
+                  </a>
+                  <div class="min-w-0 flex-1">
+                    @if (hidden(ep)) {
+                      <button
+                        type="button"
+                        class="text-muted-foreground text-left text-sm"
+                        (click)="reveal('e' + ep.e)"
+                      >
+                        🔒 {{ t('hiddenTitle', { n: ep.e }) }}
+                      </button>
+                    } @else {
+                      <a
+                        class="block truncate text-sm font-semibold hover:underline"
+                        [routerLink]="['/series', id(), 'aflevering', ep.id]"
+                        >{{ ep.name ?? t('episode', { n: ep.e }) }}</a
+                      >
+                    }
+                    <div class="text-muted-foreground text-[11px]">
+                      {{ ep.airDate | shortDate: language.current() }}
+                      @if (ep.runtime) {
+                        · {{ t('minutes', { n: ep.runtime }) }}
+                      }
+                      @if (tally?.split) {
+                        · <span class="chip text-[9px]!">{{ t('split') }}</span>
+                      }
+                    </div>
+                    <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
+                      @for (x of rowsFor(ep); track x.w.user.id) {
+                        <span
+                          class="bg-secondary inline-flex items-center gap-1 rounded-full py-0.5 pr-1.5 pl-0.5"
+                        >
+                          <span
+                            class="fl-avatar size-4! text-[7px]!"
+                            [style.background]="x.w.color"
+                            >{{ x.w.user.initials }}</span
+                          >
+                          @if (x.r?.s; as sc) {
+                            <b class="num" [style.color]="color(sc)">{{ score(sc) }}</b>
+                          }
+                          @if (x.r?.t === 1) {
+                            👍
+                          } @else if (x.r?.t === -1) {
+                            👎
+                          }
+                          @for (e of x.r?.reactions ?? []; track e) {
+                            <span>{{ e }}</span>
+                          }
+                        </span>
+                      }
+                    </div>
+                    @if (editing()) {
+                      <div
+                        class="mt-2 flex flex-wrap items-center gap-1.5"
+                        data-testid="episode-edit"
+                      >
+                        @if (!my?.seen) {
+                          <button hlmBtn size="sm" type="button" (click)="markSeen(ep)">
+                            <ng-icon name="lucideCheck" size="12" /> {{ t('seen') }}
+                          </button>
+                        }
+                        <button
+                          type="button"
+                          class="chip"
+                          [class.chip-on]="my?.t === 1"
+                          [attr.aria-pressed]="my?.t === 1"
+                          [attr.aria-label]="t('good')"
+                          (click)="thumb(ep, 1)"
+                        >
+                          👍
+                        </button>
+                        <button
+                          type="button"
+                          class="chip"
+                          [class.chip-on]="my?.t === -1"
+                          [attr.aria-pressed]="my?.t === -1"
+                          [attr.aria-label]="t('meh')"
+                          (click)="thumb(ep, -1)"
+                        >
+                          👎
+                        </button>
+                        @for (e of reactions; track e) {
+                          <button
+                            type="button"
+                            class="chip"
+                            [class.chip-on]="my?.reactions?.includes(e)"
+                            [attr.aria-pressed]="!!my?.reactions?.includes(e)"
+                            (click)="react(ep, e)"
+                          >
+                            {{ e }}
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                </li>
+              }
+            </ol>
+          </section>
+        </div>
+
+        <!-- your season + extern -->
+        <aside class="space-y-4 lg:sticky lg:top-6 lg:self-start">
+          @if (show()?.me) {
+            <section class="card p-4" data-testid="my-season">
+              <div class="label mb-2">{{ t('mine') }}</div>
+              @if (myScoreShown(); as v) {
+                <div class="flex items-baseline gap-2">
+                  <b
+                    class="num text-3xl"
+                    [class.italic]="myScore().kind !== 1"
+                    [style.color]="color(v)"
+                    >{{ myScore().kind === 3 ? '~' : '' }}{{ score(v) }}</b
+                  >
+                  <span class="text-muted-foreground text-xs">{{
+                    myScore().kind === 1 ? t('own') : t('calculated')
+                  }}</span>
+                </div>
+                <div class="text-muted-foreground mt-1 text-xs">
+                  {{ t('coverage', { n: myScore().numbered, of: aired() }) }}
+                </div>
+              } @else {
+                <div class="text-sm font-semibold">{{ t('noScore') }}</div>
+                <div class="text-muted-foreground mt-1 text-xs">
+                  {{ t('noScoreText', { n: myScore().numbered, of: aired(), need: needed() }) }}
+                </div>
+              }
+              <div class="text-muted-foreground mt-2 text-xs">
+                {{ t('seenLine', { n: seenCount(), of: aired() }) }}
+                @if (ups()) {
+                  · 👍 ×{{ ups() }}
+                }
+              </div>
+              <button
+                hlmBtn
+                variant="secondary"
+                size="sm"
+                type="button"
+                class="mt-3 w-full"
+                (click)="editing.set(true)"
+              >
+                {{ t('moreDetails') }}
+              </button>
+            </section>
+          }
+          @if (s.season.imdb; as imdb) {
+            <section class="card p-4 text-sm">
+              <div class="label mb-2">{{ t('extern') }}</div>
+              <div class="flex justify-between">
+                <span class="text-muted-foreground">{{ t('imdbAvg') }}</span>
+                <b class="num">{{ score(imdb) }}</b>
+              </div>
+            </section>
+          }
+        </aside>
+      </div>
+    </div>
+  } @else if (seasonRes.error()) {
+    <p class="text-muted-foreground p-8 text-center text-sm" role="alert">{{ t('failed') }}</p>
+  } @else {
+    <div class="space-y-4 px-4 py-6 lg:px-8" aria-busy="true">
+      <div class="skeleton h-16 w-1/2"></div>
+      <div class="skeleton h-48"></div>
+    </div>
+  }
+</ng-container>

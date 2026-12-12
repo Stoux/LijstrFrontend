@@ -4,8 +4,6 @@ import { devRoutes } from './dev/dev.routes';
 import { PublicLayout } from './shell/public-layout';
 import { Shell } from './shell/shell';
 
-const placeholder = () =>
-  import('./shared/ui/route-placeholder-page').then((m) => m.RoutePlaceholderPage);
 const auth = () => import('./account/auth/auth.routes');
 const groups = () => import('./groups/groups.routes');
 const about = () => import('./system/about-page').then((m) => m.AboutPage);
@@ -77,8 +75,7 @@ export const routes: Routes = [
         path: 'persoon',
         loadChildren: () => import('./films/hits.routes').then((m) => m.personRoutes),
       },
-      // nav items from the prototype that no feature owns yet
-      { path: 'kalender', title: 'nav.calendar', loadComponent: placeholder },
+      { path: 'kalender', loadChildren: () => import('./series/calendar.routes') },
       { path: 'over', title: 'nav.about', loadComponent: about },
       ...devRoutes,
       {

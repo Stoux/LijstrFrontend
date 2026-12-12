@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = 4300;
+// E2E_PORT lets a second worktree run its own server next to another one on 4300
+const port = Number(process.env['E2E_PORT'] ?? 4300);
 // "localhost", not an IP: WebAuthn needs a domain as relying party id
 const origin = `http://localhost:${port}`;
 

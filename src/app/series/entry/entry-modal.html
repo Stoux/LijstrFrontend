@@ -1,0 +1,368 @@
+<div
+  *transloco="let t; prefix: 'series.entry'"
+  class="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 lg:items-center"
+>
+  <button
+    type="button"
+    tabindex="-1"
+    class="absolute inset-0 cursor-default"
+    [attr.aria-label]="t('close')"
+    (click)="closed.emit()"
+  ></button>
+  <div
+    class="bg-surface relative flex max-h-[95dvh] w-full flex-col overflow-hidden rounded-t-2xl shadow-2xl lg:w-[460px] lg:rounded-2xl"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="t('title', { title: show().title })"
+    data-testid="entry-modal"
+  >
+    <div class="flex items-center gap-2 border-b px-4 py-2.5">
+      <div class="flex-1 truncate text-sm font-semibold">
+        {{ t('title', { title: show().title }) }}
+      </div>
+      <button
+        type="button"
+        class="hover:bg-secondary grid size-8 place-items-center rounded-full"
+        [attr.aria-label]="t('close')"
+        (click)="closed.emit()"
+      >
+        <ng-icon name="lucideX" size="16" />
+      </button>
+    </div>
+
+    <div class="overflow-y-auto p-4">
+      <!-- step dots -->
+      <div class="flex gap-1.5">
+        @for (
+          s of ans() === 'yes' || !ans() ? ['seen', 'how'] : ['seen'];
+          track s;
+          let i = $index
+        ) {
+          <div class="flex-1">
+            <div
+              class="h-1 rounded-full"
+              [class.bg-primary]="i + 1 <= step()"
+              [class.bg-secondary]="i + 1 > step()"
+            ></div>
+            <div
+              class="mt-1 text-[10px]"
+              [class.font-semibold]="i + 1 === step()"
+              [class.text-muted-foreground]="i + 1 !== step()"
+            >
+              {{ t('step.' + s) }}
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (done()) {
+        <div class="mt-6 text-center" data-testid="entry-done">
+          <div class="text-3xl">✓</div>
+          <div class="mt-1 font-semibold">{{ t('saved') }}</div>
+          <div class="text-muted-foreground mt-1 text-xs">
+            @switch (ans()) {
+              @case ('no') {
+                {{ t('savedNo') }}
+              }
+              @case ('unsure') {
+                {{ t('savedUnsure') }}
+              }
+              @case ('want') {
+                {{ t('savedWant') }}
+              }
+              @default {
+                {{ t('summary.' + summary().key, summary()) }}
+                @if (status(); as st) {
+                  · {{ t('status.' + st) }}
+                }
+              }
+            }
+          </div>
+          @if (ans() === 'yes' && known()) {
+            <a
+              class="mt-5 flex items-center gap-3 border-t pt-4 text-left"
+              [routerLink]="['/series', show().id, 'seizoen', 1]"
+              (click)="closed.emit()"
+            >
+              <span class="flex-1">
+                <span class="block text-sm font-semibold">{{ t('moreDetails') }}</span>
+                <span class="text-muted-foreground block text-xs">{{ t('moreDetailsText') }}</span>
+              </span>
+              <span class="text-primary">→</span>
+            </a>
+          }
+          <button hlmBtn type="button" class="mt-4 w-full" (click)="closed.emit()">
+            {{ t('done') }}
+          </button>
+        </div>
+      } @else if (step() === 1) {
+        <div class="mt-4">
+          <div class="text-sm font-semibold">{{ t('seenIt') }}</div>
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            <button hlmBtn type="button" (click)="pick('yes')">✓ {{ t('yes') }}</button>
+            <button
+              hlmBtn
+              variant="secondary"
+              type="button"
+              [disabled]="saving()"
+              (click)="pick('unsure')"
+            >
+              ? {{ t('unsure') }}
+            </button>
+            <button
+              hlmBtn
+              variant="secondary"
+              type="button"
+              [disabled]="saving()"
+              (click)="pick('no')"
+            >
+              ✕ {{ t('no') }}
+            </button>
+            <button
+              hlmBtn
+              variant="secondary"
+              type="button"
+              [disabled]="saving()"
+              (click)="pick('want')"
+            >
+              <ng-icon name="lucideBookmark" size="13" /> {{ t('want') }}
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="mt-4">
+          <div class="text-sm font-semibold">{{ t('how') }}</div>
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            @for (h of hows; track h) {
+              <button
+                hlmBtn
+                size="sm"
+                type="button"
+                class="h-auto! py-2 text-sm! leading-tight whitespace-normal! normal-case! tracking-normal!"
+                [variant]="how() === h ? 'default' : 'secondary'"
+                [attr.aria-pressed]="how() === h"
+                (click)="setHow(h)"
+              >
+                {{ t('howOption.' + h) }}
+              </button>
+            }
+          </div>
+
+          @if (how() === 'upto') {
+            <div class="mt-3 flex flex-wrap gap-1" data-testid="entry-upto">
+              @for (s of seasons(); track s.n) {
+                <button
+                  type="button"
+                  class="chip px-2.5!"
+                  [class.chip-on]="upto() === s.n"
+                  (click)="setUpto(s.n)"
+                >
+                  S{{ s.n }}
+                </button>
+              }
+            </div>
+          } @else if (how() === 'ep') {
+            <div class="mt-3">
+              <div class="text-muted-foreground mb-1 text-xs">{{ t('lastEpisode') }}</div>
+              <div class="flex gap-2">
+                <select
+                  #es
+                  class="input w-auto! py-1.5! text-sm!"
+                  [attr.aria-label]="t('season')"
+                  (change)="setEp(+es.value, 1)"
+                >
+                  @for (s of seasons(); track s.n) {
+                    <option [value]="s.n" [selected]="s.n === epSeason()">
+                      {{ t('seasonN', { n: s.n }) }}
+                    </option>
+                  }
+                </select>
+                <select
+                  #ee
+                  class="input min-w-0 flex-1 py-1.5! text-sm!"
+                  [attr.aria-label]="t('episode')"
+                  (change)="setEp(epSeason(), +ee.value)"
+                >
+                  @for (e of epOptions(); track e) {
+                    <option [value]="e" [selected]="e === epNumber()">E{{ e }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+          } @else if (how() === 'tv') {
+            <div class="mt-3">
+              <div class="text-muted-foreground text-xs">{{ t('tvText') }}</div>
+              <div class="mt-2 flex flex-wrap gap-1 text-xs">
+                <button
+                  type="button"
+                  class="chip"
+                  [class.chip-on]="tvYear() === null"
+                  (click)="setTv(null)"
+                >
+                  {{ t('noIdea') }}
+                </button>
+                @for (y of years(); track y) {
+                  <button
+                    type="button"
+                    class="chip num px-2!"
+                    [class.chip-on]="tvYear() === y"
+                    (click)="setTv(y)"
+                  >
+                    {{ y }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <div class="text-muted-foreground mt-4 text-xs">
+            {{ how() ? t('adjust') : t('perSeason') }}
+          </div>
+          <div class="-mx-4 mt-2 flex gap-2.5 overflow-x-auto px-4 pb-1" data-testid="entry-strip">
+            @for (s of seasons(); track s.n) {
+              @let m = map()[s.n];
+              <div class="w-[30%] shrink-0">
+                <div class="relative">
+                  @if (poster(s.n); as src) {
+                    <img
+                      class="aspect-[2/3] w-full rounded-ui object-cover transition"
+                      [class.opacity-30]="m === 'none'"
+                      [class.grayscale]="m === 'none'"
+                      [src]="src"
+                      alt=""
+                      draggable="false"
+                    />
+                  } @else {
+                    <div
+                      class="bg-secondary h-display text-muted-foreground grid aspect-[2/3] w-full place-items-center rounded-ui text-2xl"
+                      [class.opacity-30]="m === 'none'"
+                    >
+                      S{{ s.n }}
+                    </div>
+                  }
+                  <span
+                    class="chip absolute top-1 left-1 bg-black/65! px-1.5! py-0! text-[10px]! text-white!"
+                    >S{{ s.n }}</span
+                  >
+                </div>
+                <div
+                  class="num mt-1 text-center text-[10px]"
+                  [class.text-primary]="isNumber(m)"
+                  [class.font-semibold]="isNumber(m)"
+                  [class.text-muted-foreground]="!isNumber(m)"
+                >
+                  {{
+                    isNumber(m)
+                      ? t('uptoOf', { e: m, of: s.eps })
+                      : (s.year ?? '') + ' · ' + t('eps', { n: s.eps })
+                  }}
+                </div>
+                <div class="mt-1 grid grid-cols-3 divide-x overflow-hidden rounded-ui border">
+                  @for (o of marks; track o.mark) {
+                    <button
+                      type="button"
+                      class="h-7 text-sm font-bold"
+                      [class.bg-primary]="o.mark === 'all' && markOn(s.n, o.mark)"
+                      [class.text-primary-foreground]="o.mark === 'all' && markOn(s.n, o.mark)"
+                      [style.background]="
+                        o.mark !== 'all' && markOn(s.n, o.mark)
+                          ? 'color-mix(in oklab, var(--foreground) 22%, transparent)'
+                          : null
+                      "
+                      [attr.aria-pressed]="markOn(s.n, o.mark)"
+                      [attr.aria-label]="t(o.key, { n: s.n })"
+                      (click)="toggle(s.n, o.mark)"
+                    >
+                      {{ o.label }}
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+          <div class="text-faint mt-2 truncate text-[11px]">{{ t('legend') }}</div>
+
+          <div class="mt-2 flex h-1.5 gap-px overflow-hidden rounded-full" aria-hidden="true">
+            @for (b of bar(); track b.n) {
+              <span
+                class="bg-secondary relative h-full"
+                [style.flex-grow]="b.grow"
+                [style.background]="
+                  b.mark === 'all'
+                    ? 'var(--primary)'
+                    : b.mark === 'some'
+                      ? 'repeating-linear-gradient(135deg, color-mix(in oklab, var(--muted-foreground) 75%, transparent) 0 1.5px, transparent 1.5px 3.5px)'
+                      : b.mark === 'unsure'
+                        ? 'repeating-linear-gradient(135deg, color-mix(in oklab, var(--muted-foreground) 40%, transparent) 0 1.5px, transparent 1.5px 3.5px)'
+                        : null
+                "
+              >
+                @if (isNumber(b.mark)) {
+                  <span class="bg-primary absolute inset-y-0 left-0" [style.width.%]="b.pct"></span>
+                }
+              </span>
+            }
+          </div>
+          <div class="mt-1.5 text-xs" data-testid="entry-summary">
+            <b class="num">{{ t('summary.' + summary().key, summary()) }}</b>
+          </div>
+
+          @if (case() === 'ask' || case() === 'epask') {
+            <div class="bg-secondary mt-4 rounded-ui p-3">
+              <div class="text-sm font-semibold">{{ t('stillWatching') }}</div>
+              <div class="mt-2 grid grid-cols-2 gap-2">
+                <button
+                  hlmBtn
+                  size="sm"
+                  type="button"
+                  class="normal-case! tracking-normal!"
+                  [variant]="status() === 'watching' ? 'default' : 'secondary'"
+                  (click)="watch.set('watching')"
+                >
+                  ▶ {{ t('keepWatching') }}
+                </button>
+                <button
+                  hlmBtn
+                  size="sm"
+                  type="button"
+                  class="normal-case! tracking-normal!"
+                  [variant]="status() === 'stopped' ? 'default' : 'secondary'"
+                  (click)="watch.set('stopped')"
+                >
+                  ⏸ {{ t('stopped') }}
+                </button>
+              </div>
+            </div>
+          } @else if (case() === 'caughtup') {
+            <div class="text-muted-foreground mt-3 flex items-center gap-2 text-xs">
+              <span class="flex-1">{{ t('caughtUp') }}</span>
+              <label class="inline-flex shrink-0 items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  [checked]="unfollow()"
+                  (change)="unfollow.set(!unfollow())"
+                />
+                {{ t('unfollow') }}
+              </label>
+            </div>
+          } @else if (case() === 'done') {
+            <div class="text-muted-foreground mt-3 text-xs">🏁 {{ t('finished') }}</div>
+          }
+
+          @if (canSave()) {
+            <button
+              hlmBtn
+              type="button"
+              class="mt-4 w-full"
+              [disabled]="saving()"
+              (click)="save()"
+              data-testid="entry-save"
+            >
+              {{ t('save') }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>
