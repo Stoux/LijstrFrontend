@@ -110,6 +110,14 @@
     "api": "API",
     "web": "Web"
   },
+  "picker": {
+    "title": "Reviewers",
+    "text": "Who you see next to yourself in the list.",
+    "behind": "{{ n }} behind",
+    "all": "Everyone",
+    "none": "No one",
+    "done": "Done"
+  },
   "writes": {
     "saved": "Saved",
     "undo": "Undo",

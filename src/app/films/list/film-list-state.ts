@@ -38,8 +38,6 @@ const NO_FILTERS: FilmFilters = {
 
 /** Reviewers shown when you never picked any: the most active members. */
 const DEFAULT_PINS = 6;
-/** "N achter" in the picker from this many open (calculations: Filled.PICKER_FROM). */
-export const BEHIND_FROM = 20;
 
 /** Bucket labels come from i18n; the page hands them in. */
 export type BucketLabels = (key: string) => { short: string; label: string };

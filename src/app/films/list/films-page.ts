@@ -34,13 +34,8 @@ import { VirtualList, VirtualRow } from '../../shared/vlist/virtual-list';
 import { A_NONE, type FilmRec } from '../data/film-records';
 import { FilmStore } from '../data/film-store';
 import { memberColor } from './cells';
-import {
-  BEHIND_FROM,
-  type FilmLayout,
-  FilmListState,
-  type FilmSort,
-  type SeenFilter,
-} from './film-list-state';
+import { type ReviewerOption, ReviewerPicker } from '../../shared/ui/reviewer-picker';
+import { type FilmLayout, FilmListState, type FilmSort, type SeenFilter } from './film-list-state';
 import {
   FilmCard,
   FilmMatrixRow,
@@ -99,6 +94,7 @@ const LAYOUTS: { id: FilmLayout; icon: string }[] = [
     FilmPoster,
     FilmMatrixRow,
     FilmSkeleton,
+    ReviewerPicker,
   ],
   providers: [
     provideIcons({
@@ -139,8 +135,6 @@ export class FilmsPage {
   protected readonly stickyTop = signal(0);
   protected readonly width = signal(0);
   protected readonly pickerOpen = signal(false);
-  /** Picker edits stay local until "Klaar", then one PUT. */
-  private readonly pickedPins = signal<number[] | null>(null);
   protected readonly filtersOpen = signal(false);
   protected readonly personQuery = signal('');
 
@@ -159,18 +153,22 @@ export class FilmsPage {
   protected readonly reviewers = computed(() =>
     this.memberViews().filter((_, slot) => slot !== this.store.viewerSlot()),
   );
-  /** Open (unanswered) titles per member, for "N achter" in the picker. */
-  protected readonly behind = computed(() => {
+  /** The picker's rows: every other member with their open (unanswered) titles. */
+  protected readonly pickerOptions = computed<ReviewerOption[]>(() => {
     const records = this.store.records();
-    return this.store.members().map((_, slot) => {
-      let open = 0;
-      for (const r of records) {
-        if (r.a[slot] === A_NONE) open++;
-      }
-      return open;
-    });
+    const viewer = this.store.viewerSlot();
+    return this.store
+      .members()
+      .map((user, slot) => {
+        let open = 0;
+        for (const r of records) {
+          if (r.a[slot] === A_NONE) open++;
+        }
+        return { user, open, slot };
+      })
+      .filter((o) => o.slot !== viewer)
+      .map(({ user, open }) => ({ user, open }));
   });
-  protected readonly behindFrom = BEHIND_FROM;
 
   protected readonly genreOptions = computed(() =>
     Object.entries(this.store.genres())
@@ -439,36 +437,13 @@ export class FilmsPage {
     this.backToTop();
   }
 
-  protected isPinned(userId: number): boolean {
-    return this.pickerPins().includes(userId);
-  }
-
-  protected togglePin(userId: number): void {
-    const pins = this.pickerPins();
-    this.pickedPins.set(
-      pins.includes(userId) ? pins.filter((id) => id !== userId) : [...pins, userId],
-    );
-  }
-
   protected openPicker(): void {
-    this.pickedPins.set(null);
     this.pickerOpen.set(true);
   }
 
-  protected setAllPins(all: boolean): void {
-    this.pickedPins.set(all ? this.reviewers().map((m) => m.id) : []);
+  protected savePins(ids: number[]): void {
+    void this.store.setPins(ids);
   }
-
-  protected async closePicker(): Promise<void> {
-    this.pickerOpen.set(false);
-    const picked = this.pickedPins();
-    if (picked) {
-      await this.store.setPins(picked);
-      this.pickedPins.set(null);
-    }
-  }
-
-  protected readonly pickerPins = computed(() => this.pickedPins() ?? this.state.pins());
 
   /** A new order starts at the top (only when the list was scrolled past its start). */
   private backToTop(): void {

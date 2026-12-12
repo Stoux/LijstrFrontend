@@ -304,13 +304,7 @@
       "done": "Klaar"
     },
     "reviewers": {
-      "button": "Reviewers ({{ n }})",
-      "title": "Reviewers",
-      "text": "Wie je naast jezelf in de lijst ziet.",
-      "behind": "{{ n }} achter",
-      "all": "Iedereen",
-      "none": "Niemand",
-      "done": "Klaar"
+      "button": "Reviewers ({{ n }})"
     },
     "head": {
       "title": "Titel",

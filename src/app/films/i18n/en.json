@@ -299,13 +299,7 @@
       "done": "Done"
     },
     "reviewers": {
-      "button": "Reviewers ({{ n }})",
-      "title": "Reviewers",
-      "text": "Who you see next to yourself in the list.",
-      "behind": "{{ n }} behind",
-      "all": "Everyone",
-      "none": "No one",
-      "done": "Done"
+      "button": "Reviewers ({{ n }})"
     },
     "head": {
       "title": "Title",
