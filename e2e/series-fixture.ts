@@ -2,8 +2,13 @@ import type {
   Answer,
   Bar,
   Ep,
+  EpisodeDetail,
+  EpisodeInfo,
+  EpisodeTally,
   HeatRow,
+  MyEpisode,
   MyShow,
+  SeasonDetail,
   Progress,
   ScoreKind,
   SeasonInfo,
@@ -104,6 +109,8 @@ export interface WorldShow {
   answer?: Answer;
   /** Episodes seen in the viewer's rewatch run, null = no run. */
   run?: number | null;
+  /** The viewer's own episode opinions after writes. */
+  mineEps?: Map<number, EpisodeOpinion>;
 }
 
 const REVIEWS = [
@@ -465,4 +472,165 @@ export function checkIn(show: WorldShow, viewer: UserRef, episodeId: number, run
   mine.seen = Math.max(mine.seen, index + 1);
   mine.lastAt = `${TODAY}T20:00:00Z`;
   return { progress: progressOf(show, mine) };
+}
+
+const EP_NAMES = ['De val', 'Nachtdienst', 'Het archief', 'Oude bekenden', 'Laag water', 'Signaal'];
+const RX = ['🔥', '😂', '😭', '🤯', '😱', '😴'];
+
+/** A stable pseudo-random number per key, for episode opinions. */
+function hash(key: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+  return ((h >>> 0) % 1000) / 1000;
+}
+
+export interface EpisodeOpinion {
+  s: number | null;
+  t: 1 | -1 | null;
+  reactions: string[];
+}
+
+/** A viewer's take on one episode (your own ones live in `show.mineEps` after writes). */
+export function opinionOf(show: WorldShow, v: Viewer, epId: number): EpisodeOpinion {
+  const own = show.mineEps?.get(epId);
+  if (own && v.user.id === 1) return own;
+  const r = hash(`${v.user.id}:${epId}`);
+  return {
+    s: r < 0.25 ? r1(5 + hash(`s${v.user.id}:${epId}`) * 4.9) : null,
+    t: r >= 0.25 && r < 0.45 ? 1 : r >= 0.45 && r < 0.52 ? -1 : null,
+    reactions: r > 0.88 ? [RX[epId % RX.length]] : [],
+  };
+}
+
+export function seasonDetail(show: WorldShow, n: number, viewerId: number | null): SeasonDetail {
+  const start = show.aired.slice(0, n - 1).reduce((a, b) => a + b, 0);
+  const episodes: EpisodeInfo[] = Array.from({ length: show.aired[n - 1] }, (_, i) => ({
+    id: show.id * 10_000 + n * 100 + i + 1,
+    e: i + 1,
+    name: `${EP_NAMES[i % EP_NAMES.length]}${i >= EP_NAMES.length ? ' ' + (Math.floor(i / 6) + 1) : ''}`,
+    overview: 'Iemand verdwijnt, iemand anders weet meer dan hij zegt.',
+    airDate: `${show.year + n - 1}-09-${String(1 + (i % 28)).padStart(2, '0')}`,
+    runtime: 42,
+    still: null,
+    imdb: r1(6.8 + hash(`imdb${show.id}:${n}:${i}`) * 2.6),
+    votes: 1000,
+  }));
+  const seenBy = (v: Viewer, i: number) => v.seen > start + i;
+  const cells = show.viewers
+    .filter((v) => v.seen > start)
+    .map((v) => ({
+      u: v.user.id,
+      rows: episodes.map((ep, i) => {
+        const o = opinionOf(show, v, ep.id);
+        const seen = seenBy(v, i);
+        return {
+          e: ep.e,
+          seen,
+          s: seen ? o.s : null,
+          t: seen ? o.t : null,
+          reactions: seen ? o.reactions : [],
+          comment: false,
+        };
+      }),
+    }));
+  const tally: EpisodeTally[] = episodes.map((ep, i) => {
+    const votes = show.viewers.filter((v) => seenBy(v, i)).map((v) => opinionOf(show, v, ep.id));
+    const scores = votes.filter((o) => o.s != null).map((o) => o.s as number);
+    return {
+      e: ep.e,
+      up: votes.filter((o) => o.t === 1).length,
+      down: votes.filter((o) => o.t === -1).length,
+      avg: scores.length ? r1(scores.reduce((a, b) => a + b, 0) / scores.length) : null,
+      n: scores.length,
+      split: false,
+      top: [],
+    };
+  });
+  const me = show.viewers.find((v) => v.user.id === viewerId);
+  const reviewer = show.viewers.find(
+    (v) => v.user.id !== viewerId && v.seasonScores[n - 1] != null,
+  );
+  return {
+    season: showDetail(show, viewerId).seasons[n - 1],
+    episodes,
+    cells,
+    tally,
+    reviews: reviewer
+      ? [
+          {
+            user: reviewer.user,
+            rating: {
+              id: 50 + n,
+              at: reviewer.lastAt,
+              s: reviewer.seasonScores[n - 1],
+              review: 'Rustig begin, maar vanaf de tweede helft keek ik er elke avond naar uit.',
+              spoiler: false,
+            },
+            replies: 0,
+          },
+        ]
+      : [],
+    mine: me
+      ? episodes.map((ep, i) => {
+          const o = opinionOf(show, me, ep.id);
+          return { e: ep.e, seen: seenBy(me, i), s: o.s, t: o.t, reactions: o.reactions };
+        })
+      : [],
+  };
+}
+
+export function episodeDetail(
+  show: WorldShow,
+  episodeId: number,
+  viewerId: number | null,
+): EpisodeDetail {
+  const s = Math.floor((episodeId % 10_000) / 100);
+  const season = seasonDetail(show, s, viewerId);
+  const ep = season.episodes.find((e) => e.id === episodeId) ?? season.episodes[0];
+  const index = episodeIndex(show, episodeId);
+  const people = show.viewers.map((v) => {
+    const o = opinionOf(show, v, episodeId);
+    const seen = v.seen > index;
+    return {
+      user: v.user,
+      seen,
+      s: seen ? o.s : null,
+      t: seen ? o.t : null,
+      reactions: seen ? o.reactions : [],
+      comments: 0,
+    };
+  });
+  const mine = season.mine.find((m) => m.e === ep.e) ?? null;
+  return {
+    episode: { ...ep, s },
+    show: { id: show.id, title: show.title, poster: null, year: show.year },
+    people,
+    tally: season.tally.find((t) => t.e === ep.e) as EpisodeTally,
+    mine: viewerId == null ? null : (mine ?? { e: ep.e, seen: false, reactions: [] }),
+  };
+}
+
+/** Your opinion on one episode, as `PUT …/opinion` and the reaction calls write it. */
+export function writeOpinion(
+  show: WorldShow,
+  viewerId: number,
+  episodeId: number,
+  change: { s?: number | null; t?: 1 | -1 | null; toggle?: string; on?: boolean },
+): MyEpisode {
+  show.mineEps ??= new Map();
+  const viewer = show.viewers.find((v) => v.user.id === viewerId);
+  const base = viewer
+    ? opinionOf(show, viewer, episodeId)
+    : { s: null, t: null, reactions: [] as string[] };
+  const next: EpisodeOpinion = { ...base, ...show.mineEps.get(episodeId) };
+  if ('s' in change) next.s = change.s ?? null;
+  if ('t' in change) next.t = change.t ?? null;
+  if (change.toggle) {
+    next.reactions = change.on
+      ? [...new Set([...next.reactions, change.toggle])]
+      : next.reactions.filter((r) => r !== change.toggle);
+  }
+  show.mineEps.set(episodeId, next);
+  const seen = !!viewer && viewer.seen > episodeIndex(show, episodeId);
+  return { e: episodeId % 100, seen, ...next };
 }

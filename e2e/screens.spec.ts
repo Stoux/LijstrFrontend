@@ -7,6 +7,8 @@ const APP_ROUTES = [
   '/films',
   '/series',
   '/series/1',
+  '/series/1/seizoen/3',
+  '/series/1/aflevering/10305',
   '/openstaand',
   '/ontdek',
   '/feed',

@@ -301,6 +301,24 @@ export interface SeasonDetail {
   mine: MyEpisode[];
 }
 
+export interface EpisodePerson {
+  user: UserRef;
+  seen: boolean;
+  s?: number | null;
+  t?: 1 | -1 | null;
+  reactions: string[];
+  comments: number;
+}
+
+/** `GET /episodes/{id}`; `episode.s` is its season in the show's effective order. */
+export interface EpisodeDetail {
+  episode: EpisodeInfo & { s: number };
+  show: ShowCard;
+  people: EpisodePerson[];
+  tally: EpisodeTally;
+  mine?: MyEpisode | null;
+}
+
 export interface ShowCard {
   id: number;
   title: string;

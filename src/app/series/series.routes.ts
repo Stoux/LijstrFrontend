@@ -13,6 +13,16 @@ export default [
     providers: [seriesScope],
     children: [
       {
+        path: ':id/seizoen/:n',
+        title: 'nav.series',
+        loadComponent: () => import('./season/season-page').then((m) => m.SeasonPage),
+      },
+      {
+        path: ':id/aflevering/:ep',
+        title: 'nav.series',
+        loadComponent: () => import('./episode/episode-page').then((m) => m.EpisodePage),
+      },
+      {
         path: '',
         title: 'nav.series',
         component: SeriesPage,

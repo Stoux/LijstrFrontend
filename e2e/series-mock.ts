@@ -9,12 +9,15 @@ import {
   TODAY,
   type WorldShow,
   checkIn,
+  episodeDetail,
   members,
   myShowOf,
   seriesOverlay,
   seriesSnapshot,
+  seasonDetail,
   seriesWorld,
   showDetail,
+  writeOpinion,
 } from './series-fixture';
 
 export const NOT_SERIES = Symbol('not-series');
@@ -88,6 +91,23 @@ export class SeriesMock {
       };
     }
     if (method === 'DELETE' && /^\/watches\/\d+$/.test(path)) return undefined;
+    if ((m = path.match(/^\/episodes\/(\d+)(\/.*)?$/))) {
+      const id = Number(m[1]);
+      const show = this.show(Math.floor(id / 10_000));
+      const rest = m[2] ?? '';
+      if (!show) return NOT_SERIES;
+      if (method === 'GET' && rest === '') return episodeDetail(show, id, me?.id ?? null);
+      if (!me) return NOT_SERIES;
+      if (method === 'PUT' && rest === '/opinion') return writeOpinion(show, me.id, id, body);
+      const rx = rest.match(/^\/reactions\/(.+)$/);
+      if (rx) {
+        return writeOpinion(show, me.id, id, {
+          toggle: decodeURIComponent(rx[1]),
+          on: method === 'PUT',
+        });
+      }
+      return NOT_SERIES;
+    }
     if (/^\/titles\/\d+\/comments$/.test(path)) {
       if (method === 'POST' && me) {
         const c = this.comment(
@@ -96,8 +116,11 @@ export class SeriesMock {
           String(body['bodyMd']),
           body['spoiler'] === true,
         );
-        if (body['onUser'] == null) this.comments.push(c);
+        if (body['onUser'] == null && body['episode'] == null) this.comments.push(c);
         return c;
+      }
+      if (ctx.query.has('episode')) {
+        return [this.comment(91, this.people[1], 'Die cliffhanger, zeg.', false)];
       }
       if (ctx.query.has('on')) {
         return [this.comment(90, this.people[3], 'Kijk je nog verder?', false)];
@@ -118,6 +141,8 @@ export class SeriesMock {
     me: UserRef | undefined,
   ): Result {
     if (method === 'GET' && rest === '') return showDetail(show, me?.id ?? null);
+    const season = rest.match(/^\/seasons\/(\d+)$/);
+    if (method === 'GET' && season) return seasonDetail(show, Number(season[1]), me?.id ?? null);
     if (method === 'GET' && rest === '/episode-groups') {
       return [
         { id: 'g-dvd', name: 'DVD-volgorde', type: 3, seasons: show.aired.length, episodes: 120 },
@@ -143,7 +168,7 @@ export class SeriesMock {
       id,
       author,
       bodyMd,
-      createdAt: `${TODAY}T0${id}:00:00Z`,
+      createdAt: `${TODAY}T${String(id % 24).padStart(2, '0')}:00:00Z`,
       deleted: false,
       spoiler,
       visibility: 'members',

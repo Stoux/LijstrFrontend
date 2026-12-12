@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type {
   CheckinResult,
+  EpisodeDetail,
   EpisodeGroup,
   MyEpisode,
   MyShow,
@@ -31,6 +32,23 @@ export class SeriesApi {
 
   season(id: number, n: number, group: string | null): Promise<SeasonDetail> {
     return this.get(`/shows/${id}/seasons/${n}`, group ? { group } : {});
+  }
+
+  episode(id: number, group: string | null): Promise<EpisodeDetail> {
+    return this.get(`/episodes/${id}`, group ? { group } : {});
+  }
+
+  /** Episode comments: the M3 thread API with `episode`. */
+  episodeComments(titleId: number, group: string, episode: number): Promise<ShowComment[]> {
+    return this.get(`/titles/${titleId}/comments`, { group, episode });
+  }
+
+  postEpisodeComment(
+    titleId: number,
+    episode: number,
+    body: { bodyMd: string; spoiler?: boolean },
+  ): Promise<ShowComment> {
+    return this.send('POST', `/titles/${titleId}/comments`, { ...body, episode });
   }
 
   checkin(episodeId: number, body: { at?: string; run?: boolean } = {}): Promise<CheckinResult> {

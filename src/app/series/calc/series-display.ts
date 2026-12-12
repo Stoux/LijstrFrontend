@@ -60,6 +60,36 @@ export function heatView(
   };
 }
 
+/** An episode cell: seen = filled, colour = score, else 👍 good / 👎 bad, else grey. */
+export function episodeHeat(row: {
+  seen: boolean;
+  s?: number | null;
+  t?: 1 | -1 | null;
+  comment?: boolean;
+}): HeatView {
+  const scored = row.s != null;
+  if (!row.seen && !scored && !row.t) {
+    return { ...heatView(null), review: !!row.comment };
+  }
+  const colour = scored
+    ? tint(row.s as number)
+    : row.t === 1
+      ? 'var(--good)'
+      : row.t === -1
+        ? 'var(--bad)'
+        : GREY_SEEN;
+  return {
+    fill: 100,
+    colour,
+    text: scored ? formatScore(row.s) : '',
+    italic: false,
+    dim: false,
+    dark: scored || !!row.t,
+    review: !!row.comment,
+    empty: false,
+  };
+}
+
 /** A whole-series cell (explicit or calculated series score), always full. */
 export function seriesHeat(score: number | null | undefined, explicit: boolean): HeatView {
   return heatView(

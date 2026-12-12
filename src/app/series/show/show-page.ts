@@ -10,6 +10,7 @@ import {
   resource,
   signal,
 } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCalendar, lucideEllipsis } from '@ng-icons/lucide';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -47,6 +48,7 @@ const WIDE = '(min-width: 64rem)';
   selector: 'app-show-page',
   imports: [
     NgTemplateOutlet,
+    RouterLink,
     NgIcon,
     TranslocoDirective,
     HlmButtonImports,
@@ -71,6 +73,7 @@ export class ShowPage {
   private readonly api = inject(SeriesApi);
   private readonly auth = inject(Auth);
   private readonly store = inject(ShowStore);
+  private readonly router = inject(Router);
   private readonly notifier = inject(Notifier);
   private readonly transloco = inject(TranslocoService);
   protected readonly group = inject(CurrentGroup);
@@ -272,6 +275,10 @@ export class ShowPage {
     this.notifier.success(
       this.transloco.translate(start ? 'series.show.rewatchStarted' : 'series.show.rewatchEnded'),
     );
+  }
+
+  protected openSeason(n: number): void {
+    void this.router.navigate(['/series', this.id(), 'seizoen', n]);
   }
 
   protected openEntry(answer: EntryAnswer): void {

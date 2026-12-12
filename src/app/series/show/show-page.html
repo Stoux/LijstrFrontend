@@ -135,6 +135,7 @@
                       [imdbSeries]="d.totals.imdb ?? null"
                       [reach]="me() ? reach() : 999"
                       [serieFirst]="!wide()"
+                      (season)="openSeason($event)"
                     />
                   }
                   <div class="space-y-2">
@@ -176,7 +177,7 @@
                   </div>
                   <div class="grid grid-cols-3 gap-3 sm:grid-cols-5">
                     @for (s of seasons(); track s.n) {
-                      <div class="block min-w-0">
+                      <a class="block min-w-0" [routerLink]="['/series', id(), 'seizoen', s.n]">
                         <div class="bg-secondary relative aspect-[2/3] overflow-hidden rounded-ui">
                           @if (s.poster ?? d.title.poster; as p) {
                             <img
@@ -209,7 +210,7 @@
                             <div class="bg-primary h-full" [style.width.%]="mySeasonPct(s.n)"></div>
                           </div>
                         }
-                      </div>
+                      </a>
                     }
                   </div>
                   <div class="text-muted-foreground mt-3 text-xs">

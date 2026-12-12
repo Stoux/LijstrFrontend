@@ -2,6 +2,7 @@ import type { Progress } from '../data/series-models';
 import {
   deltaText,
   epCode,
+  episodeHeat,
   heatView,
   hoursLeft,
   isCalculated,
@@ -64,6 +65,19 @@ describe('series display', () => {
 
     // a season score without tracked episodes (imported) fills the cell
     expect(heatView({ score: 8, k: 1, seenPct: 0, review: false }).fill).toBe(100);
+  });
+
+  it('colours episode cells by score, else thumb, else grey', () => {
+    expect(episodeHeat({ seen: false }).empty).toBe(true);
+    expect(episodeHeat({ seen: false, comment: true }).review).toBe(true);
+    expect(episodeHeat({ seen: true, s: 8.25 })).toMatchObject({
+      text: '8.3',
+      fill: 100,
+      dark: true,
+    });
+    expect(episodeHeat({ seen: true, t: 1 }).colour).toBe('var(--good)');
+    expect(episodeHeat({ seen: true, t: -1 }).colour).toBe('var(--bad)');
+    expect(episodeHeat({ seen: true }).colour).toContain('color-mix');
   });
 
   it('makes series cells full, italic when calculated', () => {

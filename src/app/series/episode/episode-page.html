@@ -1,0 +1,275 @@
+<ng-container *transloco="let t; prefix: 'series.episode'">
+  @if (d(); as d) {
+    <div class="px-4 py-6 lg:px-8" data-testid="episode-page">
+      <div class="flex items-center justify-between gap-2">
+        <a
+          [routerLink]="['/series', id(), 'seizoen', d.episode.s]"
+          class="label hover:text-foreground inline-flex min-w-0 items-center gap-1 truncate"
+        >
+          <ng-icon name="lucideArrowLeft" size="12" /> {{ d.show.title }} ·
+          {{ t('season', { n: d.episode.s }) }}
+        </a>
+        <span class="flex gap-1.5">
+          @if (neighbours().prev; as prev) {
+            <a
+              class="grid size-8 place-items-center rounded-ui border"
+              [routerLink]="['/series', id(), 'aflevering', prev]"
+              [attr.aria-label]="t('prev')"
+              ><ng-icon name="lucideChevronLeft" size="14"
+            /></a>
+          }
+          @if (neighbours().next; as next) {
+            <a
+              class="grid size-8 place-items-center rounded-ui border"
+              [routerLink]="['/series', id(), 'aflevering', next]"
+              [attr.aria-label]="t('next')"
+              ><ng-icon name="lucideChevronRight" size="14"
+            /></a>
+          }
+        </span>
+      </div>
+
+      <div class="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div class="min-w-0 space-y-8">
+          <div>
+            <button
+              type="button"
+              class="bg-secondary relative block aspect-video w-full overflow-hidden rounded-card"
+              [disabled]="open()"
+              [attr.aria-label]="open() ? null : t('reveal')"
+              (click)="revealed.set(true)"
+            >
+              @if (d.episode.still; as still) {
+                <img
+                  class="h-full w-full object-cover"
+                  [class.blur-xl]="!open()"
+                  [src]="tmdb + 'w780' + still"
+                  alt=""
+                />
+              }
+              <span
+                class="bg-background/85 absolute bottom-2 left-2 rounded px-1.5 py-0.5 text-xs font-semibold"
+                >{{ code() }}</span
+              >
+              @if (!open()) {
+                <span class="text-muted-foreground absolute inset-0 grid place-items-center text-sm"
+                  >🔒 {{ t('hidden') }}</span
+                >
+              }
+            </button>
+            <div class="text-muted-foreground mt-3 text-sm">
+              {{ code() }} · {{ d.episode.airDate | shortDate: language.current() }}
+              @if (d.episode.runtime) {
+                · {{ t('minutes', { n: d.episode.runtime }) }}
+              }
+            </div>
+            <h1 class="h-display mt-1 text-4xl lg:text-5xl" data-testid="episode-title">
+              {{ open() ? (d.episode.name ?? code()) : code() }}
+            </h1>
+            @if (open() && d.episode.overview) {
+              <p class="mt-3 max-w-2xl text-sm">{{ d.episode.overview }}</p>
+            }
+          </div>
+
+          <section>
+            <div class="mb-3 flex items-end justify-between">
+              <h2 class="h-display text-2xl">{{ t('heat') }}</h2>
+              <span class="text-muted-foreground text-xs">{{
+                t('sawIt', { n: watched().length })
+              }}</span>
+            </div>
+            <div class="flex flex-wrap gap-2" data-testid="episode-heat">
+              @for (p of watched(); track p.user.id) {
+                <div class="w-16 text-center">
+                  <app-heat-cell [view]="p.view" [height]="40" [mine]="p.isMe" />
+                  <div class="mt-1 flex items-center justify-center gap-1 text-[11px]">
+                    <span class="fl-avatar size-3.5! text-[6px]!" [style.background]="p.color">{{
+                      p.user.initials
+                    }}</span>
+                    <span class="truncate">{{
+                      p.isMe ? t('you') : p.user.displayName.split(' ')[0]
+                    }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+            <div class="text-muted-foreground mt-3 text-xs">
+              @for (r of d.tally.top; track r[0]) {
+                <span class="mr-2">{{ r[0] }} ×{{ r[1] }}</span>
+              }
+              @if (d.tally.avg || d.tally.up || d.tally.down) {
+                @if (d.tally.avg; as avg) {
+                  ⌀ <b [style.color]="color(avg)">{{ score(avg) }}</b> ({{ d.tally.n }})
+                }
+                @if (d.tally.up) {
+                  · 👍 ×{{ d.tally.up }}
+                }
+                @if (d.tally.down) {
+                  · 👎 ×{{ d.tally.down }}
+                }
+                @if (d.tally.split) {
+                  · <span class="chip text-[9px]!">{{ t('split') }}</span>
+                }
+              } @else {
+                {{ t('noScores') }}
+              }
+            </div>
+            @if (notYet().length) {
+              <div class="text-muted-foreground mt-1 text-xs">
+                {{ t('notYet', { names: notYet().join(', ') }) }}
+              </div>
+            }
+          </section>
+
+          <section>
+            <div class="mb-3 flex items-end justify-between">
+              <h2 class="h-display text-2xl">{{ t('opinions') }}</h2>
+              <span class="text-muted-foreground text-xs">{{
+                t('commentsCount', { n: comments().length })
+              }}</span>
+            </div>
+            <div class="space-y-2">
+              @for (p of opinions(); track p.user.id) {
+                <div
+                  class="card flex items-center gap-2 border-l-4 px-4 py-3"
+                  data-testid="episode-opinion"
+                >
+                  <span class="fl-avatar" [style.background]="p.color">{{ p.user.initials }}</span>
+                  <b class="text-sm">{{ p.user.displayName.split(' ')[0] }}</b>
+                  @if (p.t === 1) {
+                    <span>👍</span>
+                  } @else if (p.t === -1) {
+                    <span>👎</span>
+                  }
+                  @for (e of p.reactions; track e) {
+                    <span>{{ e }}</span>
+                  }
+                  <b class="num ml-auto" [style.color]="color(p.s) ?? 'var(--faint)'">{{
+                    score(p.s)
+                  }}</b>
+                </div>
+              }
+              @for (c of comments(); track c.id) {
+                <div class="card px-4 py-3 text-sm" data-testid="episode-comment">
+                  <b>{{ c.author.displayName.split(' ')[0] }}</b>
+                  <span class="text-muted-foreground text-xs">
+                    {{ c.createdAt | shortDate: language.current() }}</span
+                  >
+                  @if ((c.spoiler || !open()) && c.author.id !== meId()) {
+                    <button
+                      type="button"
+                      class="mt-1 block text-left blur-[5px] select-none"
+                      [attr.aria-label]="t('reveal')"
+                      (click)="revealed.set(true)"
+                    >
+                      {{ c.bodyMd }}
+                    </button>
+                  } @else {
+                    <div class="mt-1 whitespace-pre-line">{{ c.bodyMd }}</div>
+                  }
+                </div>
+              }
+            </div>
+          </section>
+        </div>
+
+        <!-- your episode -->
+        <aside class="lg:sticky lg:top-6 lg:self-start">
+          @if (meId() !== null) {
+            <section class="card space-y-4 p-4" data-testid="my-episode">
+              <div class="flex items-center justify-between">
+                <span class="label">{{ t('mine') }}</span>
+                @if (seen()) {
+                  <span class="chip chip-on"
+                    ><ng-icon name="lucideCheck" size="11" /> {{ t('seen') }}</span
+                  >
+                } @else {
+                  <button hlmBtn size="sm" type="button" (click)="markSeen()">
+                    <ng-icon name="lucideCheck" size="12" /> {{ t('markSeen') }}
+                  </button>
+                }
+              </div>
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  class="bg-secondary grid size-10 place-items-center rounded-full border text-lg"
+                  [class.border-primary]="mine()?.t === 1"
+                  [attr.aria-pressed]="mine()?.t === 1"
+                  [attr.aria-label]="t('good')"
+                  (click)="thumb(1)"
+                >
+                  👍
+                </button>
+                <button
+                  type="button"
+                  class="bg-secondary grid size-10 place-items-center rounded-full border text-lg"
+                  [class.border-primary]="mine()?.t === -1"
+                  [attr.aria-pressed]="mine()?.t === -1"
+                  [attr.aria-label]="t('meh')"
+                  (click)="thumb(-1)"
+                >
+                  👎
+                </button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                @for (e of reactions; track e) {
+                  <button
+                    type="button"
+                    class="bg-secondary grid size-9 place-items-center rounded-full border"
+                    [class.border-primary]="mine()?.reactions?.includes(e)"
+                    [attr.aria-pressed]="!!mine()?.reactions?.includes(e)"
+                    (click)="react(e)"
+                  >
+                    {{ e }}
+                  </button>
+                }
+                <form
+                  class="flex"
+                  (submit)="$event.preventDefault(); extraReaction(more.value); more.value = ''"
+                >
+                  <input
+                    #more
+                    class="input size-9 p-0! text-center"
+                    maxlength="8"
+                    placeholder="+"
+                    [attr.aria-label]="t('moreReaction')"
+                  />
+                </form>
+              </div>
+              <form
+                class="space-y-2"
+                (submit)="$event.preventDefault(); post(body.value); body.value = ''"
+              >
+                <textarea
+                  #body
+                  rows="3"
+                  class="input resize-y"
+                  [placeholder]="t('commentPlaceholder')"
+                  [attr.aria-label]="t('comment')"
+                ></textarea>
+                <div class="flex items-center gap-2">
+                  <label class="text-muted-foreground flex items-center gap-1.5 text-xs">
+                    <input
+                      type="checkbox"
+                      [checked]="spoiler()"
+                      (change)="spoiler.set(!spoiler())"
+                    />
+                    {{ t('spoiler') }}
+                  </label>
+                  <button hlmBtn size="sm" type="submit" class="ml-auto">{{ t('save') }}</button>
+                </div>
+              </form>
+            </section>
+          }
+        </aside>
+      </div>
+    </div>
+  } @else if (res.error()) {
+    <p class="text-muted-foreground p-8 text-center text-sm" role="alert">{{ t('failed') }}</p>
+  } @else {
+    <div class="space-y-4 px-4 py-6 lg:px-8" aria-busy="true">
+      <div class="skeleton aspect-video max-w-3xl"></div>
+      <div class="skeleton h-10 w-1/3"></div>
+    </div>
+  }
+</ng-container>
