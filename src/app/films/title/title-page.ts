@@ -47,6 +47,7 @@ import { valueOr } from '../../core/resource';
 import { delta, formatScore, scoreColor } from '../../shared/calc/scores';
 import { Avatar } from '../../shared/ui/avatar';
 import { RelativeTimePipe } from '../../shared/ui/relative-time.pipe';
+import { ServerBadge } from '../../shared/server/server-badge';
 import { ScoreBadge, ScoreDelta } from '../../shared/ui/score-badge';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 import { TitleWrites, withState } from '../../shared/titles/title-writes';
@@ -77,6 +78,7 @@ const OFFERS = ['flatrate', 'free', 'ads', 'rent', 'buy'];
     ShortDatePipe,
     ScoreBadge,
     ScoreDelta,
+    ServerBadge,
     OpinionCard,
     Thread,
     TitleTimeline,

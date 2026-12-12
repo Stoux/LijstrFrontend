@@ -9,6 +9,7 @@ import { getDashboardFilms } from '../core/api/fn/films/get-dashboard-films';
 import type { GroupProgress } from '../core/api/models';
 import { Auth } from '../core/auth/auth';
 import { valueOr } from '../core/resource';
+import { SuggestionsCard } from '../integrations/suggestions-card';
 import { UpNext } from '../series/up-next/up-next';
 
 interface TodoRow {
@@ -19,12 +20,13 @@ interface TodoRow {
 }
 
 /**
- * Home: the "Je loopt N films achter" banner, Up next, then the films rows of Te doen, each
- * straight into the right Openstaand bucket. Feed and the rest come with M5.
+ * Home: the "Je loopt N films achter" banner, Up next, "Gezien op de server?" (until the inbox),
+ * then the films rows of Te doen, each straight into the right Openstaand bucket. Feed and the
+ * rest come with M5.
  */
 @Component({
   selector: 'app-home-page',
-  imports: [RouterLink, NgIcon, TranslocoDirective, HlmButtonImports, UpNext],
+  imports: [RouterLink, NgIcon, TranslocoDirective, HlmButtonImports, UpNext, SuggestionsCard],
   providers: [provideIcons({ lucideChevronRight, lucidePlay })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -63,6 +65,7 @@ interface TodoRow {
       }
 
       <app-up-next class="mt-6" />
+      <app-suggestions-card class="mt-5" />
 
       @if (dashboard.isLoading()) {
         <div class="skeleton mt-5 h-40" aria-busy="true"></div>

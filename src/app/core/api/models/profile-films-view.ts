@@ -4,8 +4,10 @@
 import { DiaryEntry } from '../models/diary-entry';
 import { ProfileStats } from '../models/profile-stats';
 import { ProfileTitle } from '../models/profile-title';
+import { ProfileUser } from '../models/profile-user';
 export interface ProfileFilmsView {
   diary: Array<DiaryEntry>;
   stats: ProfileStats;
   titles: Array<ProfileTitle>;
+  user: ProfileUser;
 }

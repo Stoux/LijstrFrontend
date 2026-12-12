@@ -20,6 +20,8 @@ export interface ProfileItem {
   d: string;
   seen: boolean;
   review: boolean;
+  /** Series: the review itself (films don't send it), null when it has spoilers. */
+  reviewText: string | null;
   /** Series: "S2E5", "✓", "~ losse afl.". */
   progress: string | null;
   watching: boolean;
@@ -39,6 +41,7 @@ export function filmItems(titles: readonly ProfileTitle[]): ProfileItem[] {
     d: x.d ?? '',
     seen: x.a === 'yes',
     review: !!x.r,
+    reviewText: null,
     progress: null,
     watching: false,
     pct: 0,
@@ -59,7 +62,8 @@ export function showItems(shows: readonly ProfileShow[]): ProfileItem[] {
       explicit: !!x.op.sx,
       d: x.op.d ?? '',
       seen: x.op.seen > 0,
-      review: !!x.op.r,
+      review: !!x.op.r || !!x.review,
+      reviewText: x.spoiler ? null : (x.review ?? null),
       progress: line.key === 'done' ? '✓' : 'text' in line ? line.text : null,
       watching: x.op.st === 'watching',
       pct: x.op.pct,

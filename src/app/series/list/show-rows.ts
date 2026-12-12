@@ -40,10 +40,11 @@ abstract class ShowRowBase {
 
   protected readonly nextAir = computed(() => {
     const next = this.rec().nextAir;
-    if (!next) {
+    const at = next?.airAt ?? next?.at;
+    if (!next || !at) {
       return '';
     }
-    const date = new Date(next.at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+    const date = new Date(at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
     return this.texts().next(epCode(next), date.replace('.', ''));
   });
 }

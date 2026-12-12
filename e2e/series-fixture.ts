@@ -283,7 +283,9 @@ export function seriesSnapshot(world: WorldShow[], people: UserRef[]): SeriesSna
     version: 'v1',
     members: people,
     genres: GENRES,
-    networks: NETWORKS,
+    networks: Object.fromEntries(
+      Object.entries(NETWORKS).map(([id, name]) => [id, { id: Number(id), name }]),
+    ),
     rows: world.map((show): SeriesRow => {
       const scored = show.viewers.filter((v) => v.seriesScore != null);
       const nextSeason = show.aired.length;
@@ -307,6 +309,7 @@ export function seriesSnapshot(world: WorldShow[], people: UserRef[]): SeriesSna
           : null,
         groupN: scored.length,
         comments: show.comments,
+        listed: true,
         ops: show.viewers.map((v) => opOf(show, v)),
       };
     }),
@@ -314,7 +317,7 @@ export function seriesSnapshot(world: WorldShow[], people: UserRef[]): SeriesSna
 }
 
 export function seriesOverlay(pins: number[]): SeriesOverlay {
-  return { version: 'v1', mine: [], pins, upNext: 4, behind: 12 };
+  return { version: 'v1', mine: {}, servers: {}, pins, upNext: 4, behind: 12 };
 }
 
 export function showDetail(show: WorldShow, viewerId: number | null): ShowDetail {
@@ -359,9 +362,23 @@ export function showDetail(show: WorldShow, viewerId: number | null): ShowDetail
     review: v.review,
     spoiler: false,
     progress: progressOf(show, v),
-    earlier: [],
     replies: v.review ? 1 : 0,
     lastReplyAt: v.review ? isoDay(3) + 'T10:00:00Z' : null,
+    // explicit season scores, every other one with a few words
+    seasons: show.aired.flatMap((_, i) =>
+      v.explicitSeasons[i] && v.seasonScores[i] != null
+        ? [
+            {
+              n: i + 1,
+              s: v.seasonScores[i],
+              review: i % 2 === 0 ? `Seizoen ${i + 1} bleef spannend tot het eind.` : null,
+              spoiler: false,
+              at: v.lastAt,
+              replies: i === 0 ? 1 : 0,
+            },
+          ]
+        : [],
+    ),
   }));
   const mineV = show.viewers.find((v) => v.user.id === viewerId);
   const scored = show.viewers.filter((v) => v.seriesScore != null && v.user.id !== viewerId);
@@ -387,6 +404,7 @@ export function showDetail(show: WorldShow, viewerId: number | null): ShowDetail
       videos: [],
     },
     status: show.status,
+    networks: show.networks.map((id) => ({ id, name: NETWORKS[id] })),
     anthology: false,
     order: 'aired',
     group: { id: 1, slug: 'de-lijstr-og', name: 'De Lijstr OG' },

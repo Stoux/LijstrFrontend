@@ -1,6 +1,7 @@
 import { memberColor } from '../../films/list/cells';
 import { round1 } from '../../shared/calc/scores';
 import { personRank, reviewGated } from '../calc/series-display';
+import type { PersonSeason } from '../../core/api/models';
 import type { Bar, HeatCell, MyShow, Progress, ShowDetail, UserRef } from '../data/series-models';
 
 export interface PersonView {
@@ -19,6 +20,8 @@ export interface PersonView {
   /** Their series score minus yours. */
   delta: number | null;
   gated: boolean;
+  /** Their season scores / reviews; gated until you finished that season. */
+  seasons: { season: PersonSeason; gated: boolean }[];
 }
 
 export const barsOf = (cells: readonly HeatCell[] | null | undefined): Bar[] =>
@@ -33,6 +36,9 @@ export function peopleOf(
   const heat = new Map(detail.heat.filter((h) => h.u != null).map((h) => [h.u, h.cells]));
   const myScore = detail.totals.mine ?? null;
   const myProgress = mine?.progress ?? null;
+  const myDone = new Set(
+    (heat.get(meId ?? -1) ?? []).filter((c) => c.seenPct >= 100).map((c) => c.n),
+  );
   const views = detail.people.map((person): PersonView => {
     const isMe = person.user.id === meId;
     const p = isMe && myProgress ? myProgress : person.progress;
@@ -52,6 +58,9 @@ export function peopleOf(
       bars: barsOf(cells),
       delta: !isMe && person.s != null && myScore != null ? round1(person.s - myScore) : null,
       gated: !isMe && !!person.review && reviewGated(myProgress, p, person.spoiler),
+      seasons: (person.seasons ?? [])
+        .filter((s) => s.review || s.s != null)
+        .map((season) => ({ season, gated: !isMe && !myDone.has(season.n) })),
     };
   });
   const me = views.filter((v) => v.isMe);

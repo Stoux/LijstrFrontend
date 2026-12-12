@@ -223,6 +223,9 @@
                           · {{ x.d | shortDate: lang() }}
                         }
                       </span>
+                      @if (x.reviewText; as text) {
+                        <span class="mt-0.5 line-clamp-2 block text-sm">{{ text }}</span>
+                      }
                     </span>
                     @if (x.s; as score) {
                       <b class="tabular-nums" [style.color]="color(score)">{{ format(score) }}</b>
@@ -243,18 +246,26 @@
                     <span class="ml-auto tabular-nums">{{ month.items.length }}</span>
                   </div>
                   <ul class="divide-y">
-                    @for (e of month.items; track e.at + e.id) {
-                      <li class="flex items-center gap-3 py-2 text-sm">
+                    @for (e of month.items; track e.at + e.kind + e.id + (e.episode ?? '')) {
+                      <li class="flex items-center gap-3 py-2 text-sm" data-testid="diary-item">
                         <span class="text-muted-foreground w-14 shrink-0 text-xs">{{
                           e.at | shortDate: lang()
                         }}</span>
-                        <a [routerLink]="['/film', e.id]" class="min-w-0 flex-1 truncate">{{
-                          e.title?.title ?? '#' + e.id
-                        }}</a>
+                        <a
+                          [routerLink]="[e.kind === 'show' ? '/series' : '/film', e.id]"
+                          class="min-w-0 flex-1 truncate"
+                          >{{ e.title?.title ?? '#' + e.id
+                          }}<span class="text-muted-foreground">{{
+                            e.episode ? ' · ' + e.episode : ''
+                          }}</span></a
+                        >
                         @if (e.partial) {
                           <span class="chip">{{ t('partial') }}</span>
                         }
-                        @if (e.title?.s; as score) {
+                        @if (e.rewatch) {
+                          <span class="chip text-[10px]!">↻ {{ t('rewatch') }}</span>
+                        }
+                        @if (!e.episode && e.title?.s; as score) {
                           <b class="tabular-nums" [style.color]="color(score)">{{
                             format(score)
                           }}</b>
@@ -265,7 +276,7 @@
                 </section>
               } @empty {
                 <p class="text-muted-foreground py-6 text-sm">
-                  {{ hasShows() && type() === 'show' ? t('noSeriesDiary') : t('noDiary') }}
+                  {{ t('noDiary') }}
                 </p>
               }
             </div>

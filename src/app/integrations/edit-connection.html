@@ -1,0 +1,200 @@
+<div *transloco="let t; prefix: 'integrations'" class="max-w-4xl px-4 py-6 lg:px-8">
+  <a routerLink="/instellingen/integraties" class="label">← {{ t('title') }}</a>
+  @if (connection(); as c) {
+    <h1 class="h-display mt-1 truncate text-4xl">{{ c.name }}</h1>
+    <div class="text-muted-foreground text-sm">{{ t('kind.' + c.kind) }}</div>
+
+    <div class="mt-6 space-y-5">
+      <section class="card space-y-4 p-5" data-testid="edit-connection">
+        <div class="font-semibold">{{ t('edit.connection') }}</div>
+        <label class="block">
+          <span class="label">{{ t('field.name') }}</span>
+          <input
+            #nameInput
+            class="input mt-1"
+            [value]="name()"
+            (input)="name.set(nameInput.value)"
+          />
+        </label>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="block">
+            <span class="label">{{ t('field.baseUrl') }}</span>
+            <input
+              #urlInput
+              class="input mt-1 font-mono text-sm!"
+              [value]="baseUrl()"
+              (input)="baseUrl.set(urlInput.value)"
+            />
+          </label>
+          <label class="block">
+            <span class="label">{{
+              c.kind === 'plex' ? t('field.plexToken') : t('field.apiKey')
+            }}</span>
+            <input
+              #keyInput
+              type="password"
+              autocomplete="off"
+              class="input mt-1 font-mono"
+              [placeholder]="t('edit.keyKept')"
+              [value]="apiKey()"
+              (input)="apiKey.set(keyInput.value)"
+            />
+          </label>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button hlmBtn variant="secondary" size="sm" type="button" (click)="retest()">
+            <ng-icon name="lucideRefreshCw" size="12" /> {{ t('test.run') }}
+          </button>
+          <span
+            class="text-xs"
+            [class.text-good]="test() === 'ok'"
+            [class.text-bad]="test() === 'failed'"
+            role="status"
+          >
+            @switch (test()) {
+              @case ('testing') {
+                {{ t('test.testing') }}
+              }
+              @case ('ok') {
+                ✓ {{ info()?.name }}{{ info()?.version ? ' ' + info()?.version : '' }}
+              }
+              @case ('failed') {
+                {{ error() ?? t('test.failed') }}
+              }
+            }
+          </span>
+        </div>
+      </section>
+
+      @if (c.kind !== 'seerr') {
+        <section class="card space-y-3 p-5">
+          <div class="font-semibold">{{ t('edit.playback') }}</div>
+          <label class="flex items-center justify-between gap-4 text-sm">
+            <span>
+              {{ t('edit.autoLog') }}
+              <span class="text-muted-foreground block text-xs">{{ t('edit.autoLogText') }}</span>
+            </span>
+            <input
+              type="checkbox"
+              class="size-4 shrink-0"
+              [checked]="autoLog()"
+              (change)="autoLog.set(!autoLog())"
+              data-testid="auto-log"
+            />
+          </label>
+        </section>
+
+        <section class="card space-y-3 p-5">
+          <div class="font-semibold">{{ t('webhook.title') }}</div>
+          <app-webhook-block [kind]="c.kind" [connectionId]="c.id" [(url)]="webhookUrl" />
+          @if (!webhookUrl()) {
+            <p class="text-muted-foreground text-xs">{{ t('webhook.hidden') }}</p>
+          }
+          <p class="text-muted-foreground text-xs">
+            @if (c.lastEventAt) {
+              {{ t('webhook.last') }} {{ c.lastEventAt | relativeTime: language.current() }}
+            } @else {
+              {{ t('webhook.none') }}
+            }
+          </p>
+        </section>
+
+        <section class="card p-5" data-testid="library-sync">
+          <div class="flex items-center justify-between gap-3">
+            <div class="font-semibold">{{ t('sync.title') }}</div>
+            <button
+              hlmBtn
+              variant="secondary"
+              size="sm"
+              type="button"
+              [disabled]="syncing()"
+              (click)="sync()"
+            >
+              <ng-icon name="lucideRefreshCw" size="12" /> {{ t('sync.now') }}
+            </button>
+          </div>
+          <div class="mt-3 grid grid-cols-2 gap-3 text-center text-sm">
+            <div>
+              <div class="h-display num text-2xl">
+                {{ c.libraryItems.toLocaleString(language.current()) }}
+              </div>
+              <div class="text-muted-foreground text-xs">{{ t('sync.items') }}</div>
+            </div>
+            <div>
+              <div class="h-display text-2xl">
+                {{ c.lastSyncAt ? (c.lastSyncAt | relativeTime: language.current()) : '–' }}
+              </div>
+              <div class="text-muted-foreground text-xs">{{ t('sync.last') }}</div>
+            </div>
+          </div>
+          @if (synced(); as s) {
+            <p class="text-good mt-2 text-xs" role="status">
+              {{ t('sync.done', { items: s.items, removed: s.removed }) }}
+            </p>
+          }
+          <p class="text-muted-foreground mt-2 text-xs">{{ t('sync.text') }}</p>
+        </section>
+      } @else {
+        <section class="card space-y-5 p-5">
+          <div class="font-semibold">{{ t('seerr.title') }}</div>
+          <app-seerr-defaults [connectionId]="c.id" [value]="c.settings.movieDefaults ?? null" />
+          <app-seerr-defaults
+            [connectionId]="c.id"
+            [show]="true"
+            [value]="c.settings.showDefaults ?? null"
+          />
+        </section>
+      }
+
+      <section class="card p-5">
+        <div class="font-semibold">{{ t('access.title') }}</div>
+        <p class="text-muted-foreground mt-1 text-sm">{{ t('access.edit') }}</p>
+        <app-access-picker class="mt-3" [people]="candidates()" [(selected)]="access" />
+      </section>
+
+      @if (c.kind !== 'seerr') {
+        <section class="card p-5">
+          <div class="font-semibold">{{ t('users.title') }}</div>
+          <p class="text-muted-foreground mt-1 text-sm">{{ t('users.edit') }}</p>
+          <app-account-mapping class="mt-3" [connectionId]="c.id" [people]="candidates()" />
+        </section>
+      }
+
+      <div class="flex flex-wrap items-center gap-2">
+        @if (confirmDelete()) {
+          <span class="text-sm">{{ t('edit.deleteAsk') }}</span>
+          <button hlmBtn variant="destructive" size="sm" type="button" (click)="remove()">
+            {{ t('edit.delete') }}
+          </button>
+          <button hlmBtn variant="ghost" size="sm" type="button" (click)="confirmDelete.set(false)">
+            {{ t('cancel') }}
+          </button>
+        } @else {
+          <button
+            hlmBtn
+            variant="ghost"
+            type="button"
+            class="text-bad"
+            (click)="confirmDelete.set(true)"
+          >
+            <ng-icon name="lucideTrash2" size="14" /> {{ t('edit.delete') }}
+          </button>
+        }
+        <a hlmBtn variant="secondary" class="ml-auto" routerLink="/instellingen/integraties">{{
+          t('cancel')
+        }}</a>
+        <button
+          hlmBtn
+          type="button"
+          [disabled]="saving() || !name().trim()"
+          (click)="save()"
+          data-testid="save-connection"
+        >
+          {{ t('edit.save') }}
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="skeleton mt-6 h-64"></div>
+  }
+</div>

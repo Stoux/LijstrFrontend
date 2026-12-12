@@ -7,7 +7,7 @@ import { ShowCard } from '../models/show-card';
 export interface CalendarItem {
   at?: (string | null);
   date: string;
-  ep: EpisodeBrief;
+  ep?: (EpisodeBrief | null);
   kind: string;
   layer: Layer;
   seen: boolean;

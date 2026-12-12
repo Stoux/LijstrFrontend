@@ -1,4 +1,133 @@
 {
   "title": "Integraties",
-  "intro": "Koppel je mediaserver, dan komt wat je kijkt vanzelf binnen."
+  "intro": "Koppel je mediaserver, dan komt wat je kijkt vanzelf binnen.",
+  "kicker": "Je eigen servers",
+  "servers": {
+    "own": "Integraties",
+    "ownText": "Je eigen Jellyfin, Plex en Seerr koppelen",
+    "access": "Servers die je mag gebruiken",
+    "linked": "account gekoppeld",
+    "notLinked": "nog niet gekoppeld",
+    "none": "Niemand gaf je nog toegang tot een server."
+  },
+  "suggestions": {
+    "title": "Gezien op de server?",
+    "text": "Uitgekeken op een gekoppelde server. Vink uit wat je niet zelf keek.",
+    "pick": "{{ title }} loggen",
+    "dismiss": "{{ title }}: niet loggen",
+    "confirm": "{{ n }} bevestigen",
+    "logged": "{{ n }} kijkbeurten gelogd"
+  },
+  "add": "Koppeling",
+  "edit": {
+    "connection": "Verbinding",
+    "keyKept": "Ongewijzigd laten",
+    "playback": "Playback",
+    "autoLog": "Automatisch loggen",
+    "autoLogText": "Uitgekeken playback direct als kijkbeurt, zonder te bevestigen. Staat standaard uit.",
+    "save": "Opslaan",
+    "saved": "Koppeling opgeslagen",
+    "delete": "Verwijderen",
+    "deleteAsk": "Koppeling en zijn webhook weg?"
+  },
+  "editLabel": "Bewerken",
+  "empty": {
+    "title": "Nog geen koppelingen",
+    "text": "Koppel je Jellyfin of Plex: playback komt dan als suggestie binnen bij de juiste mensen, en titels krijgen een badge \"op server\".",
+    "first": "Eerste koppeling"
+  },
+  "kind": { "jellyfin": "Jellyfin", "plex": "Plex", "seerr": "Seerr" },
+  "kindText": {
+    "jellyfin": "Playback via webhook, bibliotheek-sync, badge \"op server\"",
+    "plex": "Hetzelfde via Plex-webhooks (Plex Pass nodig)",
+    "seerr": "Titels aanvragen vanaf een film- of seriepagina"
+  },
+  "status": {
+    "seerr": "Aanvragen via Seerr",
+    "synced": "Gesynct, {{ items }} items",
+    "event": "Laatste event",
+    "waiting": "Nog geen events of sync"
+  },
+  "new": { "title": "Nieuwe koppeling", "steps": "Stappen" },
+  "step": {
+    "type": "Type",
+    "connection": "Verbinding",
+    "users": "Gebruikers",
+    "requests": "Aanvragen",
+    "access": "Toegang",
+    "webhook": "Webhook"
+  },
+  "field": {
+    "name": "Naam",
+    "baseUrl": "Base URL",
+    "apiKey": "API-key",
+    "plexToken": "Plex-token"
+  },
+  "test": {
+    "run": "Verbinding testen",
+    "first": "Eerst testen, dan verder.",
+    "testing": "Testen…",
+    "failed": "Geen verbinding. Check de URL en de key."
+  },
+  "users": {
+    "title": "Gebruikers koppelen",
+    "text": "Voorstellen op naam en e-mail, bevestig met ✓. Playback van gekoppelde accounts wordt een suggestie voor die persoon.",
+    "edit": "Server-account → Lijstr-persoon. Nieuwe accounts op de server komen hier als voorstel binnen."
+  },
+  "accounts": {
+    "suggested": "voorstel",
+    "linked": "gekoppeld",
+    "confirm": "{{ name }} bevestigen",
+    "reject": "{{ name }}: iemand anders",
+    "pick": "Wie is {{ name }}?",
+    "none": "niet koppelen",
+    "empty": "Geen accounts gevonden op de server.",
+    "confirmAll": "Alle voorstellen bevestigen ({{ n }})"
+  },
+  "seerr": {
+    "title": "Standaard voor aanvragen",
+    "text": "Quota en goedkeuring blijven in Seerr.",
+    "movies": "Films",
+    "shows": "Series",
+    "server": "Doelserver",
+    "quality": "Kwaliteit",
+    "noTargets": "Seerr heeft hier nog geen server voor."
+  },
+  "access": {
+    "title": "Toegang",
+    "media": "Wie ziet de badge \"op server\" bij titels.",
+    "seerr": "Wie mag via deze koppeling aanvragen.",
+    "edit": "Wie mag deze server gebruiken (badge \"op server\", aanvragen).",
+    "mapped": "Gekoppelde gebruikers staan al aan."
+  },
+  "webhook": {
+    "title": "Webhook",
+    "where": {
+      "jellyfin": "Jellyfin › Dashboard › Plugins › Webhook › Generic destination, met PlaybackStop en ItemAdded aan.",
+      "plex": "Plex › Instellingen › Webhooks › Toevoegen (Plex Pass nodig).",
+      "seerr": ""
+    },
+    "url": "Webhook-URL",
+    "copy": "Kopieer",
+    "regenerate": "Nieuwe URL maken (de oude werkt dan niet meer)",
+    "make": "URL tonen (maakt een nieuwe)",
+    "hidden": "De URL staat alleen bij het aanmaken in beeld. Een nieuwe maken zet de oude uit.",
+    "waiting": "Wachten op het eerste event… start iets op je server.",
+    "received": "✓ Eerste event ontvangen",
+    "poll": "Geen plugin? We kijken elke 10 minuten zelf wat er gekeken is.",
+    "last": "Laatste event:",
+    "none": "Nog geen events ontvangen."
+  },
+  "sync": {
+    "title": "Bibliotheek-sync",
+    "now": "Nu syncen",
+    "items": "items",
+    "last": "laatste sync",
+    "done": "{{ items }} items, {{ removed }} weg",
+    "text": "Volledige scan elke nacht, plus webhook-delta's."
+  },
+  "back": "Terug",
+  "cancel": "Annuleren",
+  "next": "Verder",
+  "done": "Klaar"
 }

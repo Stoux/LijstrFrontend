@@ -437,6 +437,16 @@
           />
           {{ t('filters.withDiscussion') }}
         </label>
+        @if (state.hasServers()) {
+          <label class="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              [checked]="state.filters().onServer"
+              (change)="toggleFilter('onServer')"
+            />
+            {{ t('filters.onServer') }}
+          </label>
+        }
         <div class="flex gap-2">
           <button
             hlmBtn

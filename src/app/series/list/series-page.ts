@@ -248,7 +248,7 @@ export class SeriesPage {
     this.backToTop();
   }
 
-  protected toggleFilter(key: 'running' | 'withReview' | 'withDiscussion'): void {
+  protected toggleFilter(key: 'running' | 'withReview' | 'withDiscussion' | 'onServer'): void {
     this.state.setFilter(key, !this.state.filters()[key]);
     this.backToTop();
   }

@@ -28,7 +28,10 @@ export class ShowStore extends GroupListStore<SeriesSnapshot, ShowOverlay, ShowR
 
   protected hydrate(snapshot: SeriesSnapshot, viewerId: number | null) {
     this.genres.set(snapshot.genres);
-    this.networks.set(snapshot.networks ?? {});
+    // the list only needs names; logos are for the show page
+    this.networks.set(
+      Object.fromEntries(Object.entries(snapshot.networks).map(([id, n]) => [id, n.name])),
+    );
     return hydrateShows(snapshot, viewerId);
   }
 

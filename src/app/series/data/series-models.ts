@@ -54,12 +54,8 @@ export type {
   UserRef,
 } from '../../core/api/models';
 
-// Networks are on their way into the spec (lead, 12 Dec); until then they're simply absent.
-export type SeriesRow = ShowRow & { networks?: number[] };
-export type SeriesSnapshot = Omit<ShowSnapshot, 'rows'> & {
-  rows: SeriesRow[];
-  networks?: Record<string, string>;
-};
+export type SeriesRow = ShowRow;
+export type SeriesSnapshot = ShowSnapshot;
 export type SeriesOverlay = ShowOverlay;
 export type SeasonInfo = SeasonSummary;
 export type SeasonDetail = SeasonPage;

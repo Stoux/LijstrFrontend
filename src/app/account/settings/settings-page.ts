@@ -13,6 +13,7 @@ import {
   lucideUsers,
 } from '@ng-icons/lucide';
 import { TranslocoDirective, translateObjectSignal } from '@jsverse/transloco';
+import { ServersSettings } from '../../integrations/servers-settings';
 import { type PageSection, SectionedPage } from '../../shared/ui/sectioned-page';
 import { AccountSettings } from './account-settings';
 import { LanguageSettings } from './language-settings';
@@ -35,7 +36,14 @@ type SectionTexts = Record<string, { label: string; description: string } | unde
 
 @Component({
   selector: 'app-settings-page',
-  imports: [TranslocoDirective, SectionedPage, AccountSettings, LanguageSettings, PrivacySettings],
+  imports: [
+    TranslocoDirective,
+    SectionedPage,
+    AccountSettings,
+    LanguageSettings,
+    PrivacySettings,
+    ServersSettings,
+  ],
   providers: [
     provideIcons({
       lucideBell,
@@ -69,6 +77,9 @@ type SectionTexts = Record<string, { label: string; description: string } | unde
         }
         @case ('privacy') {
           <app-privacy-settings />
+        }
+        @case ('servers') {
+          <app-servers-settings />
         }
         @default {
           <div class="card max-w-xl p-5">

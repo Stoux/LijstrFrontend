@@ -25,6 +25,8 @@ export interface FilmFilters {
   person: number | null;
   withReview: boolean;
   withDiscussion: boolean;
+  /** On a server you may use (overlay `servers`). */
+  onServer: boolean;
 }
 
 const NO_FILTERS: FilmFilters = {
@@ -34,6 +36,7 @@ const NO_FILTERS: FilmFilters = {
   person: null,
   withReview: false,
   withDiscussion: false,
+  onServer: false,
 };
 
 /** Reviewers shown when you never picked any: the most active members. */
@@ -68,9 +71,13 @@ export class FilmListState {
       (f.provider !== null ? 1 : 0) +
       (f.person !== null ? 1 : 0) +
       (f.withReview ? 1 : 0) +
-      (f.withDiscussion ? 1 : 0)
+      (f.withDiscussion ? 1 : 0) +
+      (f.onServer ? 1 : 0)
     );
   });
+
+  /** Someone gave you access to a server with something on it: offer the "Op server" filter. */
+  readonly hasServers = computed(() => Object.keys(this.store.overlay()?.servers ?? {}).length > 0);
 
   /** Pinned reviewers (user ids), or the most active members when you never picked. */
   readonly pins = computed(() => {
@@ -158,6 +165,7 @@ export class FilmListState {
     const seen = this.seen();
     const f = this.filters();
     const q = this.query().trim().toLowerCase();
+    const servers = f.onServer ? (this.store.overlay()?.servers ?? {}) : null;
 
     const indices: number[] = [];
     for (let i = 0; i < records.length; i++) {
@@ -174,6 +182,7 @@ export class FilmListState {
       if (f.decade !== null && (r.year === null || Math.floor(r.year / 10) * 10 !== f.decade))
         continue;
       if (f.withDiscussion && !r.comments) continue;
+      if (servers && !servers[r.id]?.length) continue;
       if (f.withReview && !reviewers.some((s) => r.f[s] & F_REVIEW)) continue;
       indices.push(i);
     }
