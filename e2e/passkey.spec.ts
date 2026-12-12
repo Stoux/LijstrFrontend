@@ -56,7 +56,7 @@ test('after accepting an invite, the passkey prompt registers one', async ({ pag
   await page.getByRole('button', { name: 'Account maken' }).click();
   await page.getByRole('button', { name: 'Passkey toevoegen' }).click();
 
-  await expect(page.getByRole('heading', { level: 1, name: /^Hoi / })).toBeVisible();
+  await expect(page).toHaveURL('/welkom?wie=nieuw');
   expect(api.passkeys).toHaveLength(1);
 });
 

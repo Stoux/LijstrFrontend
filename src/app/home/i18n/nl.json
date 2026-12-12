@@ -17,5 +17,11 @@
     "noScore": "Je zei ✓ maar gaf nooit een cijfer",
     "forYou": "Op je wil-zien, of iemand denkt dat je hem zag"
   },
-  "allDone": "Niets te doen. Alles ingevuld."
+  "allDone": "Niets te doen. Alles ingevuld.",
+  "welcome": {
+    "title": "Welkom bij de nieuwe Lijstr",
+    "text": "Kies je reviewers, rate een paar films en zet je series klaar. Duurt twee minuten.",
+    "start": "Beginnen",
+    "dismiss": "Niet nu"
+  }
 }

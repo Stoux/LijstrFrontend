@@ -32,6 +32,9 @@ import { PasskeyLogin } from './passkey-login';
 
 type Step = 'new' | 'existing' | 'passkey';
 
+/** A brand-new account goes through the welcome steps first. */
+const WELCOME = '/welkom?wie=nieuw';
+
 @Component({
   selector: 'app-invite-page',
   imports: [
@@ -117,7 +120,7 @@ export class InvitePage {
             if (this.webauthn.supported) {
               this.step.set('passkey');
             } else {
-              await this.router.navigateByUrl('/');
+              await this.router.navigateByUrl(WELCOME);
             }
             return undefined;
           } catch (error) {
@@ -187,7 +190,7 @@ export class InvitePage {
     this.passkeyAdding.set(true);
     try {
       await this.webauthn.register(label);
-      await this.router.navigateByUrl('/');
+      await this.router.navigateByUrl(WELCOME);
     } catch (error) {
       if (!(error instanceof PasskeyCancelled) && !(error instanceof HttpErrorResponse)) {
         throw error;
@@ -198,7 +201,7 @@ export class InvitePage {
   }
 
   protected skipPasskey(): void {
-    void this.router.navigateByUrl('/');
+    void this.router.navigateByUrl(WELCOME);
   }
 
   protected async logout(): Promise<void> {

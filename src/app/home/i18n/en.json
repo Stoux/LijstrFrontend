@@ -17,5 +17,11 @@
     "noScore": "You said ✓ but never gave a score",
     "forYou": "On your watchlist, or someone thinks you saw it"
   },
-  "allDone": "Nothing to do. All filled in."
+  "allDone": "Nothing to do. All filled in.",
+  "welcome": {
+    "title": "Welcome to the new Lijstr",
+    "text": "Pick your reviewers, rate a few films and set up your series. Takes two minutes.",
+    "start": "Start",
+    "dismiss": "Not now"
+  }
 }

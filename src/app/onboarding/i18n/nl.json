@@ -1,0 +1,71 @@
+{
+  "skip": "Overslaan",
+  "back": "Terug",
+  "next": "Verder",
+  "later": "Later",
+  "doneRating": "Klaar met raten",
+  "steps": {
+    "welcome": "Welkom",
+    "reviewers": "Reviewers",
+    "rate": "Raten",
+    "series": "Series",
+    "done": "Klaar"
+  },
+  "welcome": {
+    "label": "Welkom terug, {{ name }}",
+    "title": "Dit is de nieuwe Lijstr",
+    "scored": "films met cijfer",
+    "reviews": "reviews",
+    "kept": "Alles uit de oude Lijstr staat er nog, ook je eerdere ratings.",
+    "news": {
+      "series": {
+        "t": "Series",
+        "s": "Afleveringen afvinken, cijfers per seizoen, zien waar je groep is."
+      },
+      "seen": {
+        "t": "Gezien in één tik",
+        "s": "Vanaf je dashboard, met 👍/👎 en een reactie erbij."
+      },
+      "feed": { "t": "Feed en inbox", "s": "Wat je groep kijkt, en reacties op jouw reviews." },
+      "yir": { "t": "Year in Review", "s": "Elk jaar op 1 december, ook voor je oude jaren." }
+    }
+  },
+  "reviewers": {
+    "title": "Wie volg je?",
+    "text": "Je reviewers zijn de mensen wiens cijfers je naast de jouwe ziet. We beginnen met je hele groep; pin er een paar uit als je wilt.",
+    "scores": "{{ n }} cijfers",
+    "pinned": "gepind",
+    "follow": "volgen",
+    "hint": "Na een paar ratings stellen we mensen voor die raten zoals jij."
+  },
+  "rate": {
+    "title": "Rate wat je kent",
+    "text": "Populair in je groep. Zo leren we je smaak voor voorspellingen. Niet gezien? Door.",
+    "count": "{{ n }} van 10",
+    "countHint": "vanaf 10 worden voorspellingen zinvol",
+    "seenBy": "{{ n }} groepsleden zagen hem",
+    "question": "Welk cijfer geef je hem?",
+    "notSeen": "Niet gezien",
+    "noScore": "Gezien, geen cijfer",
+    "save": "Opslaan",
+    "saved": "{{ title }}: jij {{ mine }}, groep {{ group }}",
+    "empty": "Niks meer om te raten uit je groep. Op naar de volgende stap."
+  },
+  "series": {
+    "title": "Je series",
+    "text": "Zet in een paar tikken waar je nu bent. Importeren uit Trakt of IMDb komt later in Instellingen.",
+    "now": "Wat kijk je nu?",
+    "search": "Zoek een serie",
+    "added": "{{ n }} series bijgewerkt",
+    "hint": "Kies een serie en zet waar je bent; alles ervoor telt als gezien, zonder cijfer."
+  },
+  "done": {
+    "title": "Je bent er klaar voor",
+    "textNew": "Op je dashboard staat wat je groep zag en jij nog niet. Hoe meer je invult, hoe beter de voorspellingen.",
+    "textExisting": "Je films staan er nog, je series staan er nu ook. Op je dashboard staat wat je groep zag en jij nog niet invulde.",
+    "scores": "cijfers",
+    "series": "series",
+    "outstanding": "openstaand",
+    "toHome": "Naar je dashboard"
+  }
+}

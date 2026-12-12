@@ -1,0 +1,71 @@
+{
+  "skip": "Skip",
+  "back": "Back",
+  "next": "Next",
+  "later": "Later",
+  "doneRating": "Done rating",
+  "steps": {
+    "welcome": "Welcome",
+    "reviewers": "Reviewers",
+    "rate": "Rate",
+    "series": "Series",
+    "done": "Done"
+  },
+  "welcome": {
+    "label": "Welcome back, {{ name }}",
+    "title": "This is the new Lijstr",
+    "scored": "films with a score",
+    "reviews": "reviews",
+    "kept": "Everything from the old Lijstr is still here, your earlier ratings too.",
+    "news": {
+      "series": {
+        "t": "Series",
+        "s": "Tick off episodes, score seasons, see where your group is."
+      },
+      "seen": { "t": "Seen in one tap", "s": "From your dashboard, with 👍/👎 and a comment." },
+      "feed": {
+        "t": "Feed and inbox",
+        "s": "What your group watches, and replies to your reviews."
+      },
+      "yir": { "t": "Year in Review", "s": "Every year on 1 December, your old years too." }
+    }
+  },
+  "reviewers": {
+    "title": "Who do you follow?",
+    "text": "Your reviewers are the people whose scores you see next to yours. We start with your whole group; pin a few if you like.",
+    "scores": "{{ n }} scores",
+    "pinned": "pinned",
+    "follow": "follow",
+    "hint": "After a few ratings we suggest people who rate like you."
+  },
+  "rate": {
+    "title": "Rate what you know",
+    "text": "Popular in your group. This teaches us your taste for predictions. Not seen it? Skip.",
+    "count": "{{ n }} of 10",
+    "countHint": "predictions make sense from 10",
+    "seenBy": "{{ n }} group members saw it",
+    "question": "What score do you give it?",
+    "notSeen": "Not seen",
+    "noScore": "Seen, no score",
+    "save": "Save",
+    "saved": "{{ title }}: you {{ mine }}, group {{ group }}",
+    "empty": "Nothing left to rate from your group. On to the next step."
+  },
+  "series": {
+    "title": "Your series",
+    "text": "Set where you are in a few taps. Importing from Trakt or IMDb comes later in Settings.",
+    "now": "What are you watching now?",
+    "search": "Search a series",
+    "added": "{{ n }} series updated",
+    "hint": "Pick a series and set where you are; everything before counts as seen, without a score."
+  },
+  "done": {
+    "title": "You're all set",
+    "textNew": "Your dashboard shows what your group saw and you haven't. The more you fill in, the better the predictions.",
+    "textExisting": "Your films are still here, and now your series are too. Your dashboard shows what your group saw and you haven't filled in.",
+    "scores": "scores",
+    "series": "series",
+    "outstanding": "outstanding",
+    "toHome": "To your dashboard"
+  }
+}

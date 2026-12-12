@@ -130,7 +130,9 @@ test.describe('invites', () => {
     await expect(page.getByTestId('passkey-prompt')).toBeVisible();
     await page.getByRole('button', { name: 'Later' }).click();
 
-    await expect(page.getByRole('heading', { level: 1, name: /^Hoi / })).toBeVisible();
+    // a new account starts with the welcome steps
+    await expect(page).toHaveURL('/welkom?wie=nieuw');
+    await expect(page.getByTestId('onb-reviewers')).toBeVisible();
     expect(api.requestsTo('POST', '/invites/welkom123/accept').at(-1)?.body).toEqual({
       username: 'sam',
       displayName: 'Sam Dekker',

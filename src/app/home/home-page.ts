@@ -10,6 +10,7 @@ import type { GroupProgress } from '../core/api/models';
 import { Auth } from '../core/auth/auth';
 import { valueOr } from '../core/resource';
 import { SuggestionsCard } from '../integrations/suggestions-card';
+import { OnboardingState } from '../onboarding/onboarding-state';
 import { UpNext } from '../series/up-next/up-next';
 
 interface TodoRow {
@@ -33,6 +34,19 @@ interface TodoRow {
   template: `
     <div *transloco="let t; prefix: 'home'" class="max-w-5xl px-4 pt-4 pb-12 lg:px-8 lg:pt-8">
       <h1 class="h-display text-4xl lg:text-5xl">{{ t('hello', { name: firstName() }) }}</h1>
+
+      @if (!onboarding.done()) {
+        <div class="card mt-5 flex flex-wrap items-center gap-3 p-4" data-testid="welcome-nudge">
+          <div class="min-w-48 flex-1">
+            <div class="font-semibold">{{ t('welcome.title') }}</div>
+            <div class="text-muted-foreground text-xs">{{ t('welcome.text') }}</div>
+          </div>
+          <a hlmBtn size="sm" routerLink="/welkom">{{ t('welcome.start') }}</a>
+          <button hlmBtn size="sm" variant="ghost" type="button" (click)="onboarding.finish()">
+            {{ t('welcome.dismiss') }}
+          </button>
+        </div>
+      }
 
       @for (g of groups(); track g.group.id) {
         @if (g.filled.behind) {
@@ -111,6 +125,7 @@ interface TodoRow {
 export class HomePage {
   private readonly api = inject(Api);
   private readonly auth = inject(Auth);
+  protected readonly onboarding = inject(OnboardingState);
 
   protected readonly dashboard = resource({
     loader: () => this.api.invoke(getDashboardFilms, {}),

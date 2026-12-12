@@ -22,6 +22,11 @@ export const routes: Routes = [
   { path: 'nieuw-wachtwoord', loadChildren: () => auth().then((m) => m.resetRoutes) },
   { path: 'uitnodiging', loadChildren: () => auth().then((m) => m.inviteRoutes) },
   {
+    path: 'welkom',
+    canMatch: [loggedIn],
+    loadChildren: () => import('./onboarding/onboarding.routes'),
+  },
+  {
     path: '',
     component: Shell,
     canMatch: [loggedIn],

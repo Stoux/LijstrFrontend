@@ -4,6 +4,8 @@ import { expect, test } from './fixtures';
 // horizontal overflow or console errors. Add each new page here; screenshots land in the report.
 const APP_ROUTES = [
   '/',
+  '/welkom',
+  '/welkom?wie=nieuw',
   '/films',
   '/films/3',
   '/film/3',
