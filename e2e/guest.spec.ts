@@ -65,3 +65,18 @@ test('a member opening their own group goes to the app lists', async ({ page }) 
   await page.getByTestId('group-films').click();
   await expect(page).toHaveURL('/films');
 });
+
+test('a visitor opens a show from the public series list and closes it again', async ({
+  page,
+  api,
+}) => {
+  api.loginAs(null);
+  await page.goto('/groep/de-lijstr-og/series/');
+  await expect(page.getByText('220 series')).toBeVisible();
+  await page.locator('a[href^="/groep/de-lijstr-og/series/"]').first().click();
+  await expect(page.getByTestId('show-overlay')).toBeVisible();
+  await expect(page).toHaveURL(/\/groep\/de-lijstr-og\/series\/\d+$/);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('show-overlay')).toHaveCount(0);
+  await expect(page).toHaveURL('/groep/de-lijstr-og/series');
+});

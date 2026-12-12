@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideX } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { CurrentGroup } from '../../core/auth/current-group';
 import { ShowStore } from '../data/show-store';
 import { ShowPage } from './show-page';
 
@@ -67,6 +68,7 @@ export class ShowOverlay {
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly store = inject(ShowStore);
+  private readonly group = inject(CurrentGroup);
   protected readonly record = computed(() => this.store.recordById(this.id()));
 
   constructor() {
@@ -81,7 +83,7 @@ export class ShowOverlay {
     if (this.router.lastSuccessfulNavigation()?.previousNavigation) {
       this.location.back();
     } else {
-      void this.router.navigate(['/series']);
+      void this.router.navigate([`${this.group.base()}/series`]);
     }
   }
 }

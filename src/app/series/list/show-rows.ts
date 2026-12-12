@@ -1,5 +1,13 @@
-import { ChangeDetectionStrategy, Component, Directive, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Directive,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { CurrentGroup } from '../../core/auth/current-group';
 import { TMDB, scoreCell } from '../../films/list/cells';
 import type { MemberView } from '../../films/list/film-rows';
 import { epCode } from '../calc/series-display';
@@ -26,6 +34,9 @@ abstract class ShowRowBase {
   readonly texts = input.required<RowTexts>();
 
   protected readonly tmdb = TMDB;
+  private readonly currentGroup = inject(CurrentGroup);
+  /** `/series`, or under `/groep/<slug>` on a public group's list. */
+  protected readonly seriesPath = computed(() => `${this.currentGroup.base()}/series`);
 
   protected cellAt(slot: number) {
     return showCellOf(this.rec(), slot);
@@ -59,7 +70,7 @@ abstract class ShowRowBase {
     '[style.grid-template-columns]': 'columns()',
   },
   template: `
-    <a [routerLink]="['/series', rec().id]" class="flex min-w-0 items-center gap-3">
+    <a [routerLink]="[seriesPath(), rec().id]" class="flex min-w-0 items-center gap-3">
       @if (rec().poster; as p) {
         <img
           class="bg-secondary h-12 w-8 shrink-0 rounded-ui object-cover"
@@ -135,7 +146,7 @@ export class ShowTableRow extends ShowRowBase {
   host: { class: 'block h-full' },
   template: `
     <a
-      [routerLink]="['/series', rec().id]"
+      [routerLink]="[seriesPath(), rec().id]"
       class="flex h-full gap-3 px-4 py-3 shadow-[inset_0_-1px_var(--line)]"
     >
       @if (rec().poster; as p) {

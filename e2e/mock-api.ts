@@ -344,7 +344,9 @@ export class MockApi {
       query: this.query,
       servers: this.integrations.servers,
     });
-    if (series !== NOT_SERIES) return needMe() ?? series;
+    // like the backend: a group's show list and a show are public (public groups' read-only lists)
+    const publicSeries = method === 'GET' && /^\/(groups\/[^/]+\/shows|shows\/\d+)$/.test(path);
+    if (series !== NOT_SERIES) return publicSeries ? series : (needMe() ?? series);
     const stats = this.stats.dispatch(method, path, this.query);
     if (stats !== NOT_STATS) return needMe() ?? stats;
     const night = this.nights.dispatch(method, path, body, this.query, {
