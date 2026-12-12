@@ -1,10 +1,127 @@
 {
-  "stats": {
-    "title": "Stats",
-    "intro": "Numbers about you and the group."
+  "year": { "title": "Year in Review", "intro": "Your year in films and series." },
+  "title": "Your stats",
+  "groupTitle": "Group stats",
+  "failed": "Stats won't load. Try again in a bit.",
+  "expand": "Show more or less",
+  "none": "Nothing here yet.",
+  "showTag": "series",
+  "yirButton": "Year in Review {{ year }}",
+  "scope": { "personal": "Me", "group": "Group" },
+  "period": { "12m": "12 mo", "year": "{{ year }}", "all": "All" },
+  "periodNote": {
+    "12m": "Last 12 months",
+    "year": "This year, up to today",
+    "all": "All · old Lijstr has no watch dates: counts in scores, not in watch time"
   },
-  "year": {
-    "title": "Year in review",
-    "intro": "Your year in films and series."
+  "type": { "all": "All", "movie": "Films", "show": "Series" },
+  "noun": { "all": "titles", "movie": "films", "show": "series" },
+  "empty": {
+    "title": "Nothing in this period yet",
+    "text": "No viewings or scores in this period. Try All, where your old Lijstr counts too.",
+    "textAll": "You haven't logged anything yet. Stats get interesting after a few weeks of watching."
+  },
+  "kpi": {
+    "hours": "Watch time",
+    "hoursNote": { "12m": "last 12 months", "year": "this year", "all": "with a watch date" },
+    "films": "Films",
+    "filmsNote": "{{ n }} scored",
+    "shows": "Series",
+    "showsNote": "{{ n }} finished",
+    "rewatches": "Rewatched",
+    "rewatchesNote": "films",
+    "episodes": "Episodes",
+    "episodesNote": "in {{ n }} series",
+    "avg": "Avg. score",
+    "avgNote": { "all": "{{ n }} titles", "movie": "{{ n }} films", "show": "{{ n }} series" }
+  },
+  "watchTime": {
+    "perMonth": "Watch time per month",
+    "perYear": "Watch time per year",
+    "month": "Month",
+    "year": "Year",
+    "tip": "{{ label }}: {{ films }} films ({{ filmHours }}h), {{ episodes }} episodes ({{ showHours }}h)",
+    "filmCell": "{{ films }} · {{ hours }}h",
+    "showCell": "{{ episodes }} ep. · {{ hours }}h"
+  },
+  "scoring": {
+    "title": "How you score",
+    "note": "average {{ avg }} · {{ n }} {{ noun }}",
+    "showNote": "series = series score (own or calculated)",
+    "tip": "{{ from }}-{{ to }}: {{ n }} {{ noun }}"
+  },
+  "genres": {
+    "title": "Taste profile: genres",
+    "tip": "{{ name }}: {{ n }} {{ noun }}, avg. {{ avg }}"
+  },
+  "records": {
+    "title": "Streaks and records",
+    "binge": "Biggest binge",
+    "bingeValue": "{{ n }} ep.",
+    "finished": "Finished",
+    "finishedValue": "{{ n }} series",
+    "stopped": "stopped {{ n }}",
+    "noneStopped": "stopped nothing",
+    "streak": "Longest streak",
+    "days": "{{ n }} days",
+    "rewatched": "Most rewatched",
+    "strictest": "Strictest"
+  },
+  "where": {
+    "title": "Where you watched",
+    "kind": {
+      "cinema": "Cinema",
+      "netflix": "Netflix",
+      "prime": "Prime Video",
+      "tv": "TV",
+      "download": "Downloaded",
+      "other": "Other",
+      "unknown": "Unknown"
+    }
+  },
+  "imdb": {
+    "title": "You vs IMDb: biggest differences",
+    "tip": "{{ title }}: you {{ me }}, IMDb {{ imdb }}",
+    "lower": "you lower than IMDb",
+    "higher": "you higher"
+  },
+  "compare": {
+    "title": "Compare yourself",
+    "text": "How often you agree with the others, on films.",
+    "tip": "{{ name }}: {{ n }} films you both scored"
+  },
+  "group": {
+    "none": "Nothing here yet.",
+    "showTag": "series",
+    "you": "You",
+    "strict": {
+      "title": "Who's the strictest",
+      "tip": "{{ name }}: avg. {{ avg }} over {{ n }}",
+      "strictest": "is the strictest ({{ avg }})",
+      "kindest": "the kindest ({{ avg }}).",
+      "few": "Not enough scores yet to say who's the strictest."
+    },
+    "overlap": {
+      "title": "Taste overlap",
+      "text": "% agreement on films, all-time. Darker = more overlap, empty = too few scored together.",
+      "tip": "{{ a }} × {{ b }}: {{ pct }}%"
+    },
+    "watchers": {
+      "title": "Who watches the most",
+      "text": "Episodes watched, all series",
+      "tip": "{{ name }}: {{ n }} episodes"
+    },
+    "divisive": {
+      "title": "Most divisive",
+      "tip": "{{ title }}: {{ min }} to {{ max }}"
+    },
+    "consensus": { "title": "Consensus: everyone's a fan" },
+    "imdb": {
+      "title": "Us vs IMDb",
+      "text": "Group average minus IMDb",
+      "tip": "{{ title }}: us {{ avg }}, IMDb {{ imdb }}",
+      "milder": "we're kinder",
+      "stricter": "we're stricter (“overrated”)"
+    }
   }
 }

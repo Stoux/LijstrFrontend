@@ -25,6 +25,8 @@ const APP_ROUTES = [
   '/lijsten',
   '/lijsten/1',
   '/stats',
+  '/stats/groep',
+  '/stats?periode=alles&type=series',
   '/jaar',
   '/zoeken',
   '/account',
