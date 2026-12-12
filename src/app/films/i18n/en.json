@@ -49,6 +49,66 @@
     "earlier": "{{ n }} earlier ratings",
     "earlierRating": "Earlier rating"
   },
+  "open": {
+    "title": "Outstanding",
+    "intro": "What your group saw and you didn't fill in yet. While it's open, the group misses your opinion.",
+    "films": "Films",
+    "bucketsLabel": "Kind",
+    "bucket": {
+      "todo": "To fill in",
+      "forYou": "For you",
+      "noScore": "Needs a score",
+      "notSeen": "Not seen"
+    },
+    "bucketHelp": {
+      "todo": "No ✓ / × / ? yet",
+      "forYou": "On your watchlist, or someone thinks you saw it",
+      "noScore": "Seen, but never scored",
+      "notSeen": "You said not seen or not sure"
+    },
+    "hint": {
+      "todo": "{{ n }} to fill in",
+      "forYou": "{{ n }} for you",
+      "noScore": "{{ n }} seen without a score",
+      "notSeen": "{{ n }} not seen or not sure"
+    },
+    "empty": {
+      "todo": "All filled in. Nice.",
+      "forYou": "Nothing for you right now.",
+      "noScore": "A score on everything.",
+      "notSeen": "Nothing left as not seen or not sure."
+    },
+    "genre": "Genre",
+    "allGenres": "All genres",
+    "sortLabel": "Sort",
+    "sort": { "seen": "Most seen", "avg": "Group score", "year": "Newest first", "title": "Title" },
+    "focus": "One by one",
+    "seenBy": "seen {{ n }}×",
+    "yes": "Seen, give a score",
+    "no": "Not seen",
+    "unsure": "Not sure I saw it",
+    "want": "Want to see",
+    "giveScore": "Give a score",
+    "leave": "Skip it",
+    "leaveHelp": "Stays without a score, don't ask again"
+  },
+  "focus": {
+    "title": "One by one",
+    "close": "Close",
+    "seenBy": "seen {{ n }}× in the group",
+    "yes": "Seen",
+    "no": "Not seen",
+    "unsure": "Not sure",
+    "want": "Want to see",
+    "noScore": "No score",
+    "save": "Save",
+    "previous": "Previous",
+    "skip": "Skip",
+    "keys": "G seen · N not seen · ? not sure · W want to see · → skip · ← previous · after G: 1-9 (0 = 10), ← → ±.1, Enter save, Z no score",
+    "finished": "Done!",
+    "doneCount": "{{ n }} filled in",
+    "backToList": "Back to the list"
+  },
   "log": {
     "title": "Log a film",
     "editTitle": "Edit rating",

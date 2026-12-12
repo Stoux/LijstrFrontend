@@ -1,0 +1,81 @@
+import type { Page } from '@playwright/test';
+import type { LogRequest } from '../src/app/core/api/models';
+import { outstandingOf } from './film-fixture';
+import { expect, test } from './fixtures';
+
+const rows = (page: Page) => page.getByTestId('open-row');
+
+test.describe('Openstaand', () => {
+  test('answers a title in place and undoes it', async ({ page, api }) => {
+    const total = outstandingOf(api.films, 1).todo.length;
+    await page.goto('/openstaand');
+    await expect(page.getByTestId('bucket-todo')).toContainText(String(total));
+    const first = rows(page).first();
+    const title = (await first.locator('.font-semibold').first().textContent())?.trim() ?? '';
+
+    await first.getByRole('button', { name: 'Niet gezien' }).click();
+    await expect(rows(page).filter({ hasText: title })).toHaveCount(0);
+    await expect(page.getByTestId('bucket-todo')).toContainText(String(total - 1));
+    const id = api.films.rows.find((r) => r.title === title)!.id;
+    expect(api.requestsTo('PUT', `/titles/${id}/state`).at(-1)?.body).toEqual({ a: 'no' });
+    // answered "niet gezien": it moves to that bucket
+    await expect(page.getByTestId('bucket-notSeen')).toContainText(
+      String(outstandingOf(api.films, 1).notSeen.length),
+    );
+
+    await page.getByRole('button', { name: 'Ongedaan maken' }).click();
+    await expect(rows(page).filter({ hasText: title })).toHaveCount(1);
+    await expect(page.getByTestId('bucket-todo')).toContainText(String(total));
+  });
+
+  test('"Nog een cijfer": give one or leave it', async ({ page, api }) => {
+    await page.goto('/openstaand');
+    await page.getByTestId('bucket-noScore').click();
+    const before = await rows(page).count();
+    expect(before).toBeGreaterThan(1);
+
+    await rows(page).first().getByRole('button', { name: 'Laat maar' }).click();
+    await expect(rows(page)).toHaveCount(before - 1);
+    const put = api.requests.filter((r) => r.method === 'PUT' && r.path.endsWith('/state')).at(-1);
+    expect(put?.body).toEqual({ noScoreOk: true });
+
+    await rows(page).first().getByRole('button', { name: 'Cijfer geven' }).click();
+    await expect(page).toHaveURL(/\/film\/\d+\/loggen$/);
+  });
+
+  test('Eén voor één with the keyboard', async ({ page, api }) => {
+    const total = outstandingOf(api.films, 1).todo.length;
+    await page.goto('/openstaand?focus=1');
+    const focus = page.getByTestId('focus-mode');
+    await expect(focus.getByTestId('focus-counter')).toHaveText(`1 / ${total}`);
+    const firstTitle = (await focus.getByTestId('focus-title').textContent())?.trim();
+
+    await page.keyboard.press('n');
+    await expect(focus.getByTestId('focus-counter')).toHaveText(`2 / ${total}`);
+    const firstId = api.films.rows.find((r) => r.title === firstTitle)!.id;
+    expect(api.requestsTo('PUT', `/titles/${firstId}/state`).at(-1)?.body).toEqual({ a: 'no' });
+
+    const secondTitle = (await focus.getByTestId('focus-title').textContent())?.trim();
+    await page.keyboard.press('g');
+    await expect(focus.getByTestId('focus-score')).toBeVisible();
+    await expect(focus.getByRole('button', { name: 'Opslaan' })).toBeDisabled();
+    await page.keyboard.press('8');
+    await expect(focus.getByRole('button', { name: 'Opslaan' })).toBeEnabled();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await expect(focus.getByTestId('focus-counter')).toHaveText(`3 / ${total}`);
+    const secondId = api.films.rows.find((r) => r.title === secondTitle)!.id;
+    const log = api.requestsTo('POST', `/titles/${secondId}/log`).at(-1)?.body as LogRequest;
+    expect(log).toEqual({
+      mode: 'new',
+      rating: { s: 8.1, spoiler: false },
+      watch: { at: null, precision: 'none' },
+    });
+
+    await page.keyboard.press('ArrowLeft');
+    await expect(focus.getByTestId('focus-title')).toHaveText(secondTitle ?? '');
+    await page.keyboard.press('Escape');
+    await expect(focus).toHaveCount(0);
+    await expect(page).toHaveURL('/openstaand');
+  });
+});

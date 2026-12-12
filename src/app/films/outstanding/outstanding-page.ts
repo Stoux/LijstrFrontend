@@ -1,0 +1,202 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  resource,
+  signal,
+  untracked,
+} from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideBookmark, lucideCheck, lucidePencil, lucidePlay, lucideX } from '@ng-icons/lucide';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { Api } from '../../core/api/api';
+import { getOutstanding } from '../../core/api/fn/films/get-outstanding';
+import type { Answer, OpenEntry, OutstandingView, StateRequest } from '../../core/api/models';
+import { CurrentGroup } from '../../core/auth/current-group';
+import { valueOr } from '../../core/resource';
+import { formatScore, scoreColor } from '../../shared/calc/scores';
+import {
+  A_NO,
+  A_NONE,
+  A_UNSURE,
+  A_YES,
+  F_NO_SCORE_OK,
+  F_WANT,
+  type FilmRec,
+} from '../data/film-records';
+import { FilmStore } from '../data/film-store';
+import { TitleWrites, myTitleOf, withState } from '../data/title-writes';
+import { TMDB } from '../list/cells';
+import { FocusMode } from './focus-mode';
+
+export type Bucket = 'todo' | 'forYou' | 'noScore' | 'notSeen';
+export type OpenSort = 'seen' | 'avg' | 'year' | 'title';
+
+export const BUCKETS: Bucket[] = ['todo', 'forYou', 'noScore', 'notSeen'];
+
+export interface OpenRow {
+  entry: OpenEntry;
+  rec: FilmRec;
+}
+
+/** Still open for this bucket, by your current op (so answers and undo move rows live). */
+export function stillOpen(bucket: Bucket, rec: FilmRec, slot: number): boolean {
+  const a = rec.a[slot];
+  switch (bucket) {
+    case 'todo':
+    case 'forYou':
+      return a === A_NONE;
+    case 'noScore':
+      return a === A_YES && !rec.s[slot] && !(rec.f[slot] & F_NO_SCORE_OK);
+    case 'notSeen':
+      return a === A_NO || a === A_UNSURE;
+  }
+}
+
+/**
+ * Openstaand: what your group saw and you didn't fill in, in four buckets. Rows answer in place
+ * (optimistic, undo in the toast); ✓ opens the log flow, Eén voor één goes one title at a time.
+ */
+@Component({
+  selector: 'app-outstanding-page',
+  imports: [RouterLink, NgIcon, TranslocoDirective, HlmButtonImports, FocusMode],
+  providers: [provideIcons({ lucideBookmark, lucideCheck, lucidePencil, lucidePlay, lucideX })],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
+  templateUrl: './outstanding-page.html',
+})
+export class OutstandingPage {
+  /** `?focus=1` opens Eén voor één straight away (dashboard, sidebar). */
+  readonly focus = input<string>();
+
+  private readonly api = inject(Api);
+  private readonly router = inject(Router);
+  protected readonly store = inject(FilmStore);
+  private readonly writes = inject(TitleWrites);
+  protected readonly group = inject(CurrentGroup);
+  protected readonly tmdb = TMDB;
+  protected readonly buckets = BUCKETS;
+
+  protected readonly view = signal<Bucket>('todo');
+  protected readonly sort = signal<OpenSort>('seen');
+  protected readonly genre = signal<number | null>(null);
+  protected readonly focusOpen = signal(false);
+
+  protected readonly outstanding = resource({
+    params: () => this.group.slug() ?? undefined,
+    loader: ({ params }) => this.api.invoke(getOutstanding, { slug: params }),
+  });
+
+  private readonly byId = computed(() => new Map(this.store.records().map((r) => [r.id, r])));
+
+  /** Every bucket's rows that are still open, unsorted. */
+  protected readonly open = computed(() => {
+    const data = valueOr(this.outstanding, null as OutstandingView | null);
+    const byId = this.byId();
+    const slot = this.store.viewerSlot();
+    const result = {} as Record<Bucket, OpenRow[]>;
+    for (const bucket of BUCKETS) {
+      result[bucket] = (data?.[bucket] ?? [])
+        .map((entry) => ({ entry, rec: byId.get(entry.id) }))
+        .filter((r): r is OpenRow => !!r.rec && slot >= 0 && stillOpen(bucket, r.rec, slot));
+    }
+    return result;
+  });
+
+  protected readonly counts = computed(() => {
+    const open = this.open();
+    return Object.fromEntries(BUCKETS.map((b) => [b, open[b].length])) as Record<Bucket, number>;
+  });
+
+  protected readonly rows = computed(() => {
+    const genre = this.genre();
+    const rows = this.open()[this.view()].filter(
+      (r) => genre === null || r.rec.genres.includes(genre),
+    );
+    const by: Record<OpenSort, (a: OpenRow, b: OpenRow) => number> = {
+      seen: (a, b) => b.entry.seenBy - a.entry.seenBy,
+      avg: (a, b) => (b.entry.groupAvg ?? -1) - (a.entry.groupAvg ?? -1),
+      year: (a, b) => (b.rec.year ?? 0) - (a.rec.year ?? 0),
+      title: (a, b) => (a.rec.sortTitle < b.rec.sortTitle ? -1 : 1),
+    };
+    return rows.sort((a, b) => by[this.sort()](a, b) || a.rec.id - b.rec.id);
+  });
+
+  protected readonly genreOptions = computed(() =>
+    Object.entries(this.store.genres())
+      .map(([id, name]) => ({ id: Number(id), name }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
+  );
+  protected readonly loading = computed(
+    () => this.outstanding.isLoading() || (!this.store.loaded() && !this.store.failed()),
+  );
+
+  constructor() {
+    effect(() => {
+      const slug = this.group.slug();
+      if (slug) {
+        untracked(() => void this.store.open(slug).catch(() => undefined));
+      }
+    });
+    effect(() => {
+      if (this.focus() && this.store.loaded() && this.outstanding.hasValue()) {
+        untracked(() => this.focusOpen.set(true));
+      }
+    });
+  }
+
+  protected score(value: number | null | undefined): string {
+    return formatScore(value);
+  }
+
+  protected color(value: number | null | undefined): string | null {
+    return scoreColor(value);
+  }
+
+  protected genresOf(rec: FilmRec): string {
+    const names = this.store.genres();
+    return rec.genres
+      .slice(0, 2)
+      .map((id) => names[id])
+      .filter(Boolean)
+      .join(', ');
+  }
+
+  protected wants(rec: FilmRec): boolean {
+    const slot = this.store.viewerSlot();
+    return slot >= 0 && (rec.f[slot] & F_WANT) !== 0;
+  }
+
+  protected answer(rec: FilmRec, a: Answer): void {
+    this.write(rec, { a });
+  }
+
+  protected toggleWant(rec: FilmRec): void {
+    this.write(rec, { w: !this.wants(rec) });
+  }
+
+  protected leaveWithoutScore(rec: FilmRec): void {
+    this.write(rec, { noScoreOk: true });
+  }
+
+  protected log(rec: FilmRec): void {
+    void this.router.navigate(['/film', rec.id, 'loggen']);
+  }
+
+  protected closeFocus(): void {
+    this.focusOpen.set(false);
+    if (this.focus()) {
+      void this.router.navigate([], { queryParams: { focus: null }, replaceUrl: true });
+    }
+  }
+
+  private write(rec: FilmRec, body: StateRequest): void {
+    const previous = myTitleOf(rec.id, this.store.myOp(rec.id));
+    void this.writes.setState(rec.id, body, withState(previous, body), previous);
+  }
+}

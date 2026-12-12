@@ -12,7 +12,7 @@ import type {
   UserRef,
 } from '../src/app/core/api/models';
 import { initialsOf } from '../src/app/shared/ui/avatar';
-import { filmOverlay, filmSnapshot, myTitleOf, titleDetail } from './film-fixture';
+import { filmOverlay, filmSnapshot, myTitleOf, outstandingOf, titleDetail } from './film-fixture';
 
 // Fictional people only.
 export const PING = { app: 'lijstr', version: '3.0.0-SNAPSHOT', time: '2026-12-12T10:00:00Z' };
@@ -467,6 +467,9 @@ export class MockApi {
       if (method === 'POST') this.offList.delete(id);
       else this.offList.add(id);
       return undefined;
+    }
+    if (path.match(/^\/groups\/([^/]+)\/outstanding$/)) {
+      return needMe() ?? outstandingOf(this.films, this.me?.id ?? 0);
     }
     if (path === '/me/reviewer-pins' && method === 'PUT') {
       this.pins = (body['userIds'] as number[]) ?? [];

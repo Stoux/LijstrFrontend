@@ -49,6 +49,71 @@
     "earlier": "{{ n }} eerdere ratings",
     "earlierRating": "Eerdere rating"
   },
+  "open": {
+    "title": "Openstaand",
+    "intro": "Wat je groep zag en jij nog niet invulde. Zolang dit open staat mist de groep jouw mening.",
+    "films": "Films",
+    "bucketsLabel": "Soort",
+    "bucket": {
+      "todo": "Nog invullen",
+      "forYou": "Voor jou",
+      "noScore": "Nog een cijfer",
+      "notSeen": "Niet gezien"
+    },
+    "bucketHelp": {
+      "todo": "Nog geen ✓ / × / ? gegeven",
+      "forYou": "Op je wil-zien, of iemand denkt dat je hem zag",
+      "noScore": "Gezien, maar nooit een cijfer gegeven",
+      "notSeen": "Je zei niet gezien of weet niet"
+    },
+    "hint": {
+      "todo": "{{ n }} nog in te vullen",
+      "forYou": "{{ n }} voor jou",
+      "noScore": "{{ n }} gezien zonder cijfer",
+      "notSeen": "{{ n }} niet gezien of weet niet"
+    },
+    "empty": {
+      "todo": "Alles ingevuld. Lekker bezig.",
+      "forYou": "Niets voor jou op dit moment.",
+      "noScore": "Overal een cijfer bij.",
+      "notSeen": "Niets meer met niet gezien of weet niet."
+    },
+    "genre": "Genre",
+    "allGenres": "Alle genres",
+    "sortLabel": "Sorteren",
+    "sort": {
+      "seen": "Meest gezien",
+      "avg": "Groepscijfer",
+      "year": "Nieuwste eerst",
+      "title": "Titel"
+    },
+    "focus": "Eén voor één",
+    "seenBy": "{{ n }}× gezien",
+    "yes": "Gezien, cijfer geven",
+    "no": "Niet gezien",
+    "unsure": "Weet niet of ik hem zag",
+    "want": "Wil zien",
+    "giveScore": "Cijfer geven",
+    "leave": "Laat maar",
+    "leaveHelp": "Blijft zonder cijfer, niet meer vragen"
+  },
+  "focus": {
+    "title": "Eén voor één",
+    "close": "Sluiten",
+    "seenBy": "{{ n }}× gezien in de groep",
+    "yes": "Gezien",
+    "no": "Niet gezien",
+    "unsure": "Weet niet",
+    "want": "Wil zien",
+    "noScore": "Zonder cijfer",
+    "save": "Opslaan",
+    "previous": "Vorige",
+    "skip": "Overslaan",
+    "keys": "G gezien · N niet gezien · ? weet niet · W wil zien · → overslaan · ← vorige · na G: 1-9 (0 = 10), ← → ±.1, Enter opslaan, Z zonder cijfer",
+    "finished": "Klaar!",
+    "doneCount": "{{ n }} ingevuld",
+    "backToList": "Terug naar de lijst"
+  },
   "log": {
     "title": "Film loggen",
     "editTitle": "Rating bewerken",

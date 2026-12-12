@@ -1,0 +1,195 @@
+<div *transloco="let t; prefix: 'films.open'" class="px-4 pt-4 pb-12 lg:px-8 lg:pt-8">
+  <h1 class="h-display text-4xl lg:text-5xl">{{ t('title') }}</h1>
+  <p class="text-muted-foreground mt-1 text-sm">{{ t('intro') }}</p>
+
+  <div class="mt-5 flex gap-5 border-b">
+    <span class="tab tab-on">{{ group.group()?.name }} · {{ t('films') }}</span>
+  </div>
+
+  <div class="mt-4 flex flex-wrap items-center gap-2">
+    <div
+      class="flex flex-wrap rounded-ui border"
+      role="group"
+      [attr.aria-label]="t('bucketsLabel')"
+    >
+      @for (b of buckets; track b) {
+        <button
+          type="button"
+          class="px-3 py-1.5 text-xs font-semibold uppercase"
+          [class.text-primary]="view() === b"
+          [class.bg-secondary]="view() === b"
+          [attr.aria-pressed]="view() === b"
+          [attr.title]="t('bucketHelp.' + b)"
+          [attr.data-testid]="'bucket-' + b"
+          (click)="view.set(b)"
+        >
+          {{ t('bucket.' + b) }}
+          <span class="text-muted-foreground ml-1 tabular-nums">{{ counts()[b] }}</span>
+        </button>
+      }
+    </div>
+    <span class="flex-1"></span>
+    <select
+      #genreSelect
+      class="input h-8 w-auto py-0 text-xs"
+      [attr.aria-label]="t('genre')"
+      (change)="genre.set(genreSelect.value ? +genreSelect.value : null)"
+    >
+      <option value="">{{ t('allGenres') }}</option>
+      @for (g of genreOptions(); track g.id) {
+        <option [value]="g.id">{{ g.name }}</option>
+      }
+    </select>
+    <select
+      #sortSelect
+      class="input h-8 w-auto py-0 text-xs"
+      [attr.aria-label]="t('sortLabel')"
+      [value]="sort()"
+      (change)="sort.set($any(sortSelect.value))"
+    >
+      @for (s of ['seen', 'avg', 'year', 'title']; track s) {
+        <option [value]="s">{{ t('sort.' + s) }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="mt-4 flex items-center gap-3">
+    <p class="text-muted-foreground flex-1 text-sm" data-testid="open-hint">
+      {{ t('hint.' + view(), { n: rows().length }) }}
+    </p>
+    @if (view() === 'todo' && rows().length) {
+      <button hlmBtn size="sm" variant="secondary" type="button" (click)="focusOpen.set(true)">
+        <ng-icon name="lucidePlay" size="12" /> {{ t('focus') }}
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="mt-4 space-y-2" aria-busy="true">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="skeleton h-16"></div>
+      }
+    </div>
+  } @else {
+    <ul class="mt-2 divide-y" data-testid="open-list">
+      @for (r of rows(); track r.rec.id) {
+        <li class="flex items-center gap-3 py-2.5" data-testid="open-row">
+          <a [routerLink]="['/film', r.rec.id]" class="flex min-w-0 flex-1 items-center gap-3">
+            @if (r.rec.poster) {
+              <img
+                class="h-16 w-11 shrink-0 rounded-ui object-cover"
+                [src]="tmdb + 'w92' + r.rec.poster"
+                alt=""
+                loading="lazy"
+              />
+            } @else {
+              <span class="bg-secondary h-16 w-11 shrink-0 rounded-ui"></span>
+            }
+            <span class="min-w-0">
+              <span class="block truncate font-semibold">{{ r.rec.title }}</span>
+              <span class="text-muted-foreground block truncate text-xs">
+                {{ r.rec.year }}
+                @if (genresOf(r.rec); as g) {
+                  · {{ g }}
+                }
+                · {{ t('seenBy', { n: r.entry.seenBy }) }}
+              </span>
+            </span>
+          </a>
+          @if (r.entry.groupAvg; as avg) {
+            <span
+              class="hidden w-10 text-right font-bold tabular-nums sm:block"
+              [style.color]="color(avg)"
+              >{{ score(avg) }}</span
+            >
+          }
+          <span class="flex shrink-0 gap-1">
+            @switch (view()) {
+              @case ('noScore') {
+                <button
+                  hlmBtn
+                  size="sm"
+                  type="button"
+                  [attr.aria-label]="t('giveScore')"
+                  (click)="log(r.rec)"
+                >
+                  <ng-icon name="lucidePencil" size="12" />
+                  <span class="hidden sm:inline">{{ t('giveScore') }}</span>
+                </button>
+                <button
+                  hlmBtn
+                  size="sm"
+                  variant="secondary"
+                  type="button"
+                  [attr.title]="t('leaveHelp')"
+                  (click)="leaveWithoutScore(r.rec)"
+                >
+                  {{ t('leave') }}
+                </button>
+              }
+              @default {
+                <button
+                  hlmBtn
+                  size="sm"
+                  type="button"
+                  [attr.aria-label]="t('yes')"
+                  [attr.title]="t('yes')"
+                  (click)="log(r.rec)"
+                >
+                  <ng-icon name="lucideCheck" size="14" />
+                </button>
+                @if (view() !== 'notSeen') {
+                  <button
+                    hlmBtn
+                    size="sm"
+                    variant="secondary"
+                    type="button"
+                    [attr.aria-label]="t('no')"
+                    [attr.title]="t('no')"
+                    (click)="answer(r.rec, 'no')"
+                  >
+                    <ng-icon name="lucideX" size="13" />
+                  </button>
+                  <button
+                    hlmBtn
+                    size="sm"
+                    variant="secondary"
+                    type="button"
+                    [attr.aria-label]="t('unsure')"
+                    [attr.title]="t('unsure')"
+                    (click)="answer(r.rec, 'unsure')"
+                  >
+                    <b class="w-3.5 text-center">?</b>
+                  </button>
+                }
+                <button
+                  hlmBtn
+                  size="sm"
+                  variant="secondary"
+                  type="button"
+                  class="hidden sm:inline-flex"
+                  [class.text-primary]="wants(r.rec)"
+                  [attr.aria-label]="t('want')"
+                  [attr.aria-pressed]="wants(r.rec)"
+                  [attr.title]="t('want')"
+                  (click)="toggleWant(r.rec)"
+                >
+                  <ng-icon name="lucideBookmark" size="13" />
+                </button>
+              }
+            }
+          </span>
+        </li>
+      } @empty {
+        <li class="py-10 text-center" data-testid="open-empty">
+          <div class="text-4xl">🏁</div>
+          <p class="text-muted-foreground mt-2 text-sm">{{ t('empty.' + view()) }}</p>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (focusOpen()) {
+    <app-focus-mode [rows]="open().todo" (closed)="closeFocus()" />
+  }
+</div>

@@ -3,6 +3,8 @@ import type {
   FilmSnapshot,
   MyTitle,
   Op,
+  OpenEntry,
+  OutstandingView,
   PersonOpinion,
   TitleDetail,
   UserRef,
@@ -99,6 +101,22 @@ export function filmOverlay(snapshot: FilmSnapshot, viewerId: number, pins: numb
     open: { todo: open, forYou: 0, noScore: 0, notSeen: 0 },
     filled: { pct, open, total, low: pct < 80, behind: open >= 5, showBehind: open >= 20 },
   };
+}
+
+/** Openstaand from the snapshot: the same buckets the backend makes, disjoint. */
+export function outstandingOf(snapshot: FilmSnapshot, viewerId: number): OutstandingView {
+  const view: OutstandingView = { todo: [], forYou: [], noScore: [], notSeen: [] };
+  for (const row of snapshot.rows) {
+    const mine = row.ops.find((o) => o.u === viewerId);
+    const seenBy = row.ops.filter((o) => o.u !== viewerId && o.a === 'yes').length;
+    const entry: OpenEntry = { id: row.id, seenBy, groupAvg: row.groupAvg ?? null };
+    const a = mine?.a ?? 'none';
+    if (a === 'none' && mine?.w) view.forYou.push(entry);
+    else if (a === 'none' && seenBy > 0) view.todo.push(entry);
+    else if (a === 'yes' && mine?.s == null) view.noScore.push(entry);
+    else if (a === 'no' || a === 'unsure') view.notSeen.push(entry);
+  }
+  return view;
 }
 
 const REVIEWS = [

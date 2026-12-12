@@ -49,7 +49,7 @@ import { Avatar } from '../../shared/ui/avatar';
 import { RelativeTimePipe } from '../../shared/ui/relative-time.pipe';
 import { ScoreBadge, ScoreDelta } from '../../shared/ui/score-badge';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
-import { TitleWrites } from '../data/title-writes';
+import { TitleWrites, withState } from '../data/title-writes';
 import { TMDB } from '../list/cells';
 import { OpinionCard, stateKey } from './opinion-card';
 import { Thread } from './thread';
@@ -261,7 +261,7 @@ export class TitlePage {
       earlier: [],
       watches: [],
     };
-    const optimistic: MyTitle = { ...base, ...body } as MyTitle;
+    const optimistic = withState(base, body);
     this.me.set(optimistic);
     void this.writes.setState(this.id(), body, optimistic, previous);
   }
