@@ -1,6 +1,16 @@
 {
   "title": "Series",
   "intro": "Series, seizoenen en wie waar is.",
+  "upNext": {
+    "title": "Up next",
+    "all": "Alles",
+    "rewatch": "rewatch",
+    "toGo": "{{ n }} te gaan",
+    "seen": "{{ code }} gezien",
+    "nothing": "Je kijkt nu niks",
+    "nothingText": "Begin een serie, dan staat de volgende aflevering hier.",
+    "toSeries": "Naar de series"
+  },
   "calendar": {
     "title": "Kalender",
     "intro": "Datums zoals ze in Nederland verschijnen: TVmaze voor lopende series, anders TMDB.",

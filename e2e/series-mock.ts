@@ -40,6 +40,42 @@ export class SeriesMock {
   private watchId = 100;
   icalUrl: string | null = null;
 
+  /** Watching shows (and runs), first unseen episode, last watched first; the first 8. */
+  private upNext(viewerId: number) {
+    const items = [];
+    for (const show of this.world) {
+      const mine = myShowOf(show, viewerId);
+      const card = {
+        id: show.id,
+        title: show.title,
+        poster: null,
+        backdrop: null,
+        year: show.year,
+      };
+      if (mine.run?.progress.next) {
+        const p = mine.run.progress;
+        items.push({
+          show: card,
+          ep: p.next,
+          run: mine.run.id,
+          behind: p.aired - p.seen,
+          lastAt: `${TODAY}T21:00:00Z`,
+        });
+      }
+      const p = mine.progress;
+      if (p.status === 'watching' && p.next) {
+        items.push({
+          show: card,
+          ep: p.next,
+          run: null,
+          behind: p.aired - p.seen,
+          lastAt: p.lastAt,
+        });
+      }
+    }
+    return items.sort((a, b) => String(b.lastAt).localeCompare(String(a.lastAt))).slice(0, 8);
+  }
+
   /**
    * Two items a day across the range, relative to the browser's today: aired episodes of a show
    * you watch (seen when over a week old), plus premieres, a returning show and a film.
@@ -143,6 +179,9 @@ export class SeriesMock {
       };
     }
     if (method === 'DELETE' && /^\/watches\/\d+$/.test(path)) return undefined;
+    if (method === 'GET' && path === '/me/up-next' && me) {
+      return this.upNext(me.id);
+    }
     if (method === 'GET' && path === '/me/calendar') {
       return this.calendar(ctx.query.get('from') ?? TODAY, ctx.query.get('to') ?? TODAY);
     }
