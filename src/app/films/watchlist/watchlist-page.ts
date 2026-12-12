@@ -21,7 +21,7 @@ import { formatScore } from '../../shared/calc/scores';
 import { Avatar } from '../../shared/ui/avatar';
 import { A_YES, F_WANT } from '../data/film-records';
 import { FilmStore } from '../data/film-store';
-import { TitleWrites, myTitleOf, withState } from '../data/title-writes';
+import { TitleWrites, myTitleOf, withState } from '../../shared/titles/title-writes';
 import { TMDB } from '../list/cells';
 
 export type WatchSort =

@@ -25,7 +25,7 @@ import { ScoreInput, nudgeScore } from '../../shared/ui/score-input';
 import type { FilmRec } from '../data/film-records';
 import { F_WANT } from '../data/film-records';
 import { FilmStore } from '../data/film-store';
-import { TitleWrites, myTitleOf, withState } from '../data/title-writes';
+import { TitleWrites, myTitleOf, withState } from '../../shared/titles/title-writes';
 import { TMDB } from '../list/cells';
 import type { OpenRow } from './outstanding-page';
 

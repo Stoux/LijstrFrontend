@@ -31,7 +31,7 @@ import {
   type FilmRec,
 } from '../data/film-records';
 import { FilmStore } from '../data/film-store';
-import { TitleWrites, myTitleOf, withState } from '../data/title-writes';
+import { TitleWrites, myTitleOf, withState } from '../../shared/titles/title-writes';
 import { TMDB } from '../list/cells';
 import { FocusMode } from './focus-mode';
 

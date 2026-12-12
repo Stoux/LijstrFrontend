@@ -8,7 +8,7 @@ import type { TitleHit } from '../../core/api/models';
 import { CurrentGroup } from '../../core/auth/current-group';
 import { apiContext } from '../../core/http/api-context';
 import { Notifier } from '../../core/notify/notifier';
-import { TitleWrites, myTitleOf, withState } from './title-writes';
+import { TitleWrites, myTitleOf, withState } from '../../shared/titles/title-writes';
 
 /** Stable key for a hit, ours or TMDB's. */
 export const hitKey = (hit: TitleHit) => (hit.id ? `l${hit.id}` : `t${hit.tmdbId}`);

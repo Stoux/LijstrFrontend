@@ -25,7 +25,7 @@ import { Avatar } from '../../shared/ui/avatar';
 import { ScoreBadge } from '../../shared/ui/score-badge';
 import { ScoreInput } from '../../shared/ui/score-input';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
-import { TitleWrites } from '../data/title-writes';
+import { TitleWrites } from '../../shared/titles/title-writes';
 import { TMDB } from '../list/cells';
 
 export type When = 'now' | 'date' | 'undated';

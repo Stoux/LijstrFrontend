@@ -8,11 +8,21 @@ import { undo } from '../../core/api/fn/my-titles/undo';
 import type { LogRequest, MyTitle, Op, StateRequest } from '../../core/api/models';
 import { apiContext } from '../../core/http/api-context';
 import { Notifier } from '../../core/notify/notifier';
-import { FilmStore } from './film-store';
 
 export interface TitleChange {
   titleId: number;
   my: MyTitle;
+}
+
+/**
+ * Something that shows your state for titles (the films or series list store): it gets every new
+ * state, and may hold what it showed before an optimistic patch so a failed write puts it back
+ * exactly.
+ */
+export interface TitleStateListener {
+  apply(titleId: number, my: MyTitle): void;
+  /** What to run to put the title back as it is now; null when it doesn't show this title. */
+  hold?(titleId: number): (() => void) | null;
 }
 
 /** What a state write will make of your title (fields left out or null stay as they are). */
@@ -42,18 +52,25 @@ export function myTitleOf(titleId: number, op: Op | null): MyTitle {
 }
 
 /**
- * Every write on your own opinions: patch at once, send, take the server's answer, offer undo
- * (the token lives 10 minutes); on failure put everything back and say so.
+ * Every write on your own opinions, films and series alike (`/titles/{id}/...` takes both): patch
+ * at once, send, take the server's answer, offer undo in the undo bar (the token lives 10
+ * minutes); on failure put everything back and say so. Stores `register` to hear about changes.
  */
 @Injectable({ providedIn: 'root' })
 export class TitleWrites {
   private readonly api = inject(Api);
-  private readonly store = inject(FilmStore);
   private readonly notifier = inject(Notifier);
   private readonly transloco = inject(TranslocoService);
+  private readonly listeners = new Set<TitleStateListener>();
 
-  /** The last change per title, for screens holding their own copy (the title page). */
+  /** The last change, for screens holding their own copy of one title (the title page). */
   readonly changed = signal<TitleChange | null>(null);
+
+  /** Hear about every change; returns the way to stop. */
+  register(listener: TitleStateListener): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
 
   setState(
     titleId: number,
@@ -90,7 +107,7 @@ export class TitleWrites {
     previous: MyTitle | null,
     call: () => Promise<MyTitle>,
   ): Promise<MyTitle | null> {
-    const before = this.store.recordById(titleId);
+    const restores = [...this.listeners].map((l) => l.hold?.(titleId) ?? null);
     if (optimistic) {
       this.apply(titleId, optimistic);
     }
@@ -105,9 +122,7 @@ export class TitleWrites {
       }
       return my;
     } catch {
-      if (before) {
-        this.store.restore(before);
-      }
+      restores.forEach((restore) => restore?.());
       if (previous) {
         this.changed.set({ titleId, my: previous });
       }
@@ -117,7 +132,7 @@ export class TitleWrites {
   }
 
   private apply(titleId: number, my: MyTitle): void {
-    this.store.patchMine(titleId, my);
+    this.listeners.forEach((l) => l.apply(titleId, my));
     this.changed.set({ titleId, my });
   }
 

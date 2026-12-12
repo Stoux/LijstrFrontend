@@ -49,7 +49,7 @@ import { Avatar } from '../../shared/ui/avatar';
 import { RelativeTimePipe } from '../../shared/ui/relative-time.pipe';
 import { ScoreBadge, ScoreDelta } from '../../shared/ui/score-badge';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
-import { TitleWrites, withState } from '../data/title-writes';
+import { TitleWrites, withState } from '../../shared/titles/title-writes';
 import { TMDB } from '../list/cells';
 import { OpinionCard, stateKey } from './opinion-card';
 import { Thread } from './thread';
