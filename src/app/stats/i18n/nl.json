@@ -1,10 +1,127 @@
 {
-  "stats": {
-    "title": "Stats",
-    "intro": "Cijfers over jou en de groep."
+  "year": { "title": "Year in Review", "intro": "Je jaar in films en series." },
+  "title": "Jouw stats",
+  "groupTitle": "Groepsstats",
+  "failed": "De stats laden niet. Probeer het zo nog eens.",
+  "expand": "Meer of minder tonen",
+  "none": "Nog niks hier.",
+  "showTag": "serie",
+  "yirButton": "Year in Review {{ year }}",
+  "scope": { "personal": "Ik", "group": "Groep" },
+  "period": { "12m": "12 mnd", "year": "{{ year }}", "all": "Alles" },
+  "periodNote": {
+    "12m": "Afgelopen 12 maanden",
+    "year": "Dit jaar, t/m vandaag",
+    "all": "Alles · oude Lijstr heeft geen kijkdatum: wel in cijfers, niet in kijktijd"
   },
-  "year": {
-    "title": "Jaaroverzicht",
-    "intro": "Je jaar in films en series."
+  "type": { "all": "Alles", "movie": "Films", "show": "Series" },
+  "noun": { "all": "titels", "movie": "films", "show": "series" },
+  "empty": {
+    "title": "Nog niks in deze periode",
+    "text": "Geen kijkbeurten of cijfers in deze periode. Kijk eens onder Alles, daar telt ook je oude Lijstr mee.",
+    "textAll": "Je hebt nog niks gelogd. Stats worden interessant vanaf een paar weken kijken."
+  },
+  "kpi": {
+    "hours": "Kijktijd",
+    "hoursNote": { "12m": "afgelopen 12 mnd", "year": "dit jaar", "all": "met kijkdatum" },
+    "films": "Films",
+    "filmsNote": "{{ n }} met cijfer",
+    "shows": "Series",
+    "showsNote": "{{ n }} uitgekeken",
+    "rewatches": "Herkeken",
+    "rewatchesNote": "films",
+    "episodes": "Afleveringen",
+    "episodesNote": "in {{ n }} series",
+    "avg": "Gem. cijfer",
+    "avgNote": { "all": "{{ n }} titels", "movie": "{{ n }} films", "show": "{{ n }} series" }
+  },
+  "watchTime": {
+    "perMonth": "Kijktijd per maand",
+    "perYear": "Kijktijd per jaar",
+    "month": "Maand",
+    "year": "Jaar",
+    "tip": "{{ label }}: {{ films }} films ({{ filmHours }}u), {{ episodes }} afleveringen ({{ showHours }}u)",
+    "filmCell": "{{ films }} · {{ hours }}u",
+    "showCell": "{{ episodes }} afl. · {{ hours }}u"
+  },
+  "scoring": {
+    "title": "Hoe jij scoort",
+    "note": "gemiddeld {{ avg }} · {{ n }} {{ noun }}",
+    "showNote": "series = seriecijfer (eigen of berekend)",
+    "tip": "{{ from }}-{{ to }}: {{ n }} {{ noun }}"
+  },
+  "genres": {
+    "title": "Smaakprofiel: genres",
+    "tip": "{{ name }}: {{ n }} {{ noun }}, gem. {{ avg }}"
+  },
+  "records": {
+    "title": "Streaks en records",
+    "binge": "Grootste binge",
+    "bingeValue": "{{ n }} afl.",
+    "finished": "Uitgekeken",
+    "finishedValue": "{{ n }} series",
+    "stopped": "gestopt met {{ n }}",
+    "noneStopped": "nergens mee gestopt",
+    "streak": "Langste streak",
+    "days": "{{ n }} dagen",
+    "rewatched": "Vaakst herkeken",
+    "strictest": "Strengst"
+  },
+  "where": {
+    "title": "Waar je keek",
+    "kind": {
+      "cinema": "Bioscoop",
+      "netflix": "Netflix",
+      "prime": "Prime Video",
+      "tv": "Tv",
+      "download": "Gedownload",
+      "other": "Anders",
+      "unknown": "Onbekend"
+    }
+  },
+  "imdb": {
+    "title": "Jij vs IMDb: grootste verschillen",
+    "tip": "{{ title }}: jij {{ me }}, IMDb {{ imdb }}",
+    "lower": "jij lager dan IMDb",
+    "higher": "jij hoger"
+  },
+  "compare": {
+    "title": "Vergelijk jezelf",
+    "text": "Hoe vaak je het eens bent met de rest, op films.",
+    "tip": "{{ name }}: {{ n }} films samen een cijfer gegeven"
+  },
+  "group": {
+    "none": "Nog niks hier.",
+    "showTag": "serie",
+    "you": "Jij",
+    "strict": {
+      "title": "Wie is het strengst",
+      "tip": "{{ name }}: gem. {{ avg }} over {{ n }}",
+      "strictest": "is het strengst ({{ avg }})",
+      "kindest": "het mildst ({{ avg }}).",
+      "few": "Nog te weinig cijfers om te zeggen wie het strengst is."
+    },
+    "overlap": {
+      "title": "Smaakoverlap",
+      "text": "% eens op films, altijd. Donkerder = meer overlap, leeg = te weinig samen een cijfer gegeven.",
+      "tip": "{{ a }} × {{ b }}: {{ pct }}%"
+    },
+    "watchers": {
+      "title": "Wie kijkt het meest",
+      "text": "Afleveringen gezien, alle series",
+      "tip": "{{ name }}: {{ n }} afleveringen"
+    },
+    "divisive": {
+      "title": "Meest verdeeld",
+      "tip": "{{ title }}: {{ min }} tot {{ max }}"
+    },
+    "consensus": { "title": "Consensus: iedereen fan" },
+    "imdb": {
+      "title": "Wij vs IMDb",
+      "text": "Groepsgemiddelde min IMDb",
+      "tip": "{{ title }}: wij {{ avg }}, IMDb {{ imdb }}",
+      "milder": "wij milder",
+      "stricter": "wij strenger (“overrated”)"
+    }
   }
 }

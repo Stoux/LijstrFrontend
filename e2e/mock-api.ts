@@ -27,6 +27,7 @@ import {
   watchlistOf,
 } from './film-fixture';
 import { NOT_SERIES, SeriesMock } from './series-mock';
+import { NOT_STATS, StatsMock } from './stats-mock';
 
 // Fictional people only.
 export const PING = { app: 'lijstr', version: '3.0.0-SNAPSHOT', time: '2026-12-12T10:00:00Z' };
@@ -74,6 +75,7 @@ export interface LoggedRequest {
   path: string;
   body: unknown;
   headers: Record<string, string>;
+  query: Record<string, string>;
 }
 
 interface MockList {
@@ -142,6 +144,7 @@ export class MockApi {
   };
   films = filmSnapshot(this.users.map(ref));
   series = new SeriesMock(this.users.map(ref));
+  stats = new StatsMock(this.users.map(ref));
   pins: number[] = [];
   /** Your state per title once a test or a write touched it; else read from the snapshot. */
   myTitles = new Map<number, MyTitle>();
@@ -281,7 +284,13 @@ export class MockApi {
     // set after the await, right before the synchronous dispatch: requests run in parallel
     this.query = url.searchParams;
     this.requestHeaders = headers;
-    this.requests.push({ method, path, body, headers });
+    this.requests.push({
+      method,
+      path,
+      body,
+      headers,
+      query: Object.fromEntries(url.searchParams),
+    });
 
     const isAuthCall = path.startsWith('/auth/') || path === '/ping';
     if (this.sessionExpired && !isAuthCall) {
@@ -326,6 +335,8 @@ export class MockApi {
       query: this.query,
     });
     if (series !== NOT_SERIES) return needMe() ?? series;
+    const stats = this.stats.dispatch(method, path, this.query);
+    if (stats !== NOT_STATS) return needMe() ?? stats;
 
     if (method === 'POST' && path === '/auth/login') {
       const user = checkLogin();

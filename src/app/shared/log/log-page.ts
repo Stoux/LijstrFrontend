@@ -21,16 +21,13 @@ import type { LogMode, LogRequest, WatchRequest } from '../../core/api/models';
 import { CurrentGroup } from '../../core/auth/current-group';
 import { Language } from '../../core/i18n/i18n';
 import { valueOr } from '../../core/resource';
+import { TITLE_PATH, type TitleKind } from '../titles/title-path';
 import { TitleWrites } from '../titles/title-writes';
 import { Avatar } from '../ui/avatar';
 import { ScoreBadge } from '../ui/score-badge';
 import { ScoreInput } from '../ui/score-input';
 import { ShortDatePipe } from '../ui/short-date.pipe';
 import { TMDB } from '../ui/tmdb';
-
-export type TitleKind = 'movie' | 'show';
-/** Where a kind's own page lives (back to it after logging). */
-export const TITLE_PATH: Record<TitleKind, string> = { movie: '/film', show: '/serie' };
 
 export type When = 'now' | 'date' | 'undated';
 /** Stored as `whereKind`; labels live in i18n. */

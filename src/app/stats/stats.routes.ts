@@ -12,7 +12,10 @@ export const statsRoutes: Routes = [
   {
     path: '',
     providers: [scope],
-    children: [{ path: '', title: 'nav.stats', component: StatsPage }],
+    children: [
+      { path: '', title: 'nav.stats', component: StatsPage, data: { scope: 'personal' } },
+      { path: 'groep', title: 'nav.stats', component: StatsPage, data: { scope: 'group' } },
+    ],
   },
 ];
 
