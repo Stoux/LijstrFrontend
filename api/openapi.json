@@ -1454,6 +1454,13 @@
             "name": "lang",
             "required": false,
             "schema": { "type": "string" }
+          },
+          {
+            "description": "Only the N (at most 200) most recently added rows, without ETag: the first paint",
+            "in": "query",
+            "name": "head",
+            "required": false,
+            "schema": { "type": "integer", "format": "int32" }
           }
         ],
         "responses": {
@@ -2697,6 +2704,446 @@
         "tags": ["stats"]
       }
     },
+    "/api/v1/movie-nights": {
+      "post": {
+        "operationId": "createMovieNight",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CreateNight" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Night" } }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Host a new night; the group feeds the deck",
+        "tags": ["movie-night"]
+      }
+    },
+    "/api/v1/movie-nights/{code}": {
+      "get": {
+        "operationId": "movieNight",
+        "parameters": [
+          { "in": "path", "name": "code", "required": true, "schema": { "type": "string" } },
+          {
+            "in": "header",
+            "name": "X-Guest-Token",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Night" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "The night as you see it (also the polling fallback)",
+        "tags": ["movie-night"]
+      }
+    },
+    "/api/v1/movie-nights/{code}/answers": {
+      "put": {
+        "operationId": "answerMovieNight",
+        "parameters": [
+          { "in": "path", "name": "code", "required": true, "schema": { "type": "string" } },
+          {
+            "in": "header",
+            "name": "X-Guest-Token",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/Answers" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Night" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Your answers to the quick questions",
+        "tags": ["movie-night"]
+      }
+    },
+    "/api/v1/movie-nights/{code}/deck": {
+      "get": {
+        "operationId": "movieNightDeck",
+        "parameters": [
+          { "in": "path", "name": "code", "required": true, "schema": { "type": "string" } },
+          {
+            "in": "header",
+            "name": "X-Guest-Token",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": { "type": "integer", "format": "int32", "default": 0 }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": { "type": "integer", "format": "int32", "default": 20 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/DeckPage" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Deck cards from a position; the same order for everyone",
+        "tags": ["movie-night"]
+      }
+    },
+    "/api/v1/movie-nights/{code}/end": {
+      "post": {
+        "operationId": "endMovieNight",
+        "parameters": [
+          { "in": "path", "name": "code", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Night" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Host: end without a pick",
+        "tags": ["movie-night"]
+      }
+    },
+    "/api/v1/movie-nights/{code}/guests": {
+      "post": {
+        "operationId": "joinMovieNightAsGuest",
+        "parameters": [
+          { "in": "path", "name": "code", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/GuestRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/GuestJoin" } }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Join by name, no account; returns your guest token",
+        "tags": ["movie-night"]
+      }
+    },
+    "/api/v1/movie-nights/{code}/join": {
+      "post": {
+        "operationId": "joinMovieNight",
+        "parameters": [
+          { "in": "path", "name": "code", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Night" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Join with your account",
+        "tags": ["movie-night"]
+      }
+    },
+    "/api/v1/movie-nights/{code}/leave": {
+      "post": {
+        "operationId": "leaveMovieNight",
+        "parameters": [
+          { "in": "path", "name": "code", "required": true, "schema": { "type": "string" } },
+          {
+            "in": "header",
+            "name": "X-Guest-Token",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "No Content" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Leave the night",
+        "tags": ["movie-night"]
+      }
+    },
+    "/api/v1/movie-nights/{code}/log": {
+      "post": {
+        "operationId": "logMovieNight",
+        "parameters": [
+          { "in": "path", "name": "code", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/LogNight" } }
+          }
+        },
+        "responses": {
+          "204": { "description": "No Content" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Samen gezien: log the pick for you with the others as Gezien met",
+        "tags": ["movie-night"]
+      }
+    },
+    "/api/v1/movie-nights/{code}/pick": {
+      "post": {
+        "operationId": "pickMovieNight",
+        "parameters": [
+          { "in": "path", "name": "code", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/PickRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Night" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Host: pick a title, which ends the night",
+        "tags": ["movie-night"]
+      }
+    },
+    "/api/v1/movie-nights/{code}/questions": {
+      "post": {
+        "operationId": "movieNightQuestions",
+        "parameters": [
+          { "in": "path", "name": "code", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Night" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Host: on to the questions",
+        "tags": ["movie-night"]
+      }
+    },
+    "/api/v1/movie-nights/{code}/start": {
+      "post": {
+        "operationId": "startMovieNight",
+        "parameters": [
+          { "in": "path", "name": "code", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Night" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Host: start swiping with the answers so far",
+        "tags": ["movie-night"]
+      }
+    },
+    "/api/v1/movie-nights/{code}/stream": {
+      "get": {
+        "operationId": "movieNightStream",
+        "parameters": [
+          { "in": "path", "name": "code", "required": true, "schema": { "type": "string" } },
+          {
+            "in": "header",
+            "name": "X-Guest-Token",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          { "in": "query", "name": "guest", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": { "schema": { "$ref": "#/components/schemas/SseEmitter" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "SSE: a `night` event on every change; guests pass ?guest=",
+        "tags": ["movie-night"]
+      }
+    },
+    "/api/v1/movie-nights/{code}/votes/{titleId}": {
+      "put": {
+        "operationId": "voteMovieNight",
+        "parameters": [
+          { "in": "path", "name": "code", "required": true, "schema": { "type": "string" } },
+          {
+            "in": "path",
+            "name": "titleId",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          {
+            "in": "header",
+            "name": "X-Guest-Token",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/VoteRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/VoteResult" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Swipe: yes or no; others' votes stay hidden until the end",
+        "tags": ["movie-night"]
+      }
+    },
     "/api/v1/people/{tmdbId}": {
       "get": {
         "operationId": "getPerson",
@@ -3233,6 +3680,13 @@
             "schema": { "type": "integer", "format": "int64" }
           },
           {
+            "description": "With on: their season review's thread",
+            "in": "query",
+            "name": "season",
+            "required": false,
+            "schema": { "type": "integer", "format": "int32" }
+          },
+          {
             "description": "Episode id",
             "in": "query",
             "name": "episode",
@@ -3435,6 +3889,41 @@
           }
         },
         "tags": ["titles"]
+      }
+    },
+    "/api/v1/together": {
+      "get": {
+        "operationId": "watchTogether",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "users",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "default": [],
+              "items": { "type": "integer", "format": "int64" }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TogetherResponse" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Samen kijken: films you and the people picked want and none of you saw",
+        "tags": ["movie-night"]
       }
     },
     "/api/v1/undo/{token}": {
@@ -3653,7 +4142,26 @@
           "username"
         ]
       },
+      "Almost": {
+        "type": "object",
+        "properties": {
+          "titleId": { "type": "integer", "format": "int64" },
+          "yes": { "type": "integer", "format": "int32" }
+        },
+        "required": ["titleId", "yes"]
+      },
       "Answer": { "type": "string", "enum": ["none", "yes", "no", "unsure"] },
+      "Answers": {
+        "type": "object",
+        "properties": {
+          "genres": { "type": "array", "items": { "type": "integer", "format": "int32" } },
+          "length": { "$ref": "#/components/schemas/Length" },
+          "noGenres": { "type": "array", "items": { "type": "integer", "format": "int32" } },
+          "seen": { "$ref": "#/components/schemas/SeenRule" },
+          "where": { "$ref": "#/components/schemas/Where" }
+        },
+        "required": ["genres", "length", "noGenres", "seen", "where"]
+      },
       "ApiFieldError": {
         "type": "object",
         "description": "One invalid field; message is an English fallback, translate by code",
@@ -3727,13 +4235,13 @@
         "properties": {
           "at": { "type": ["string", "null"], "format": "date-time" },
           "date": { "type": "string", "format": "date" },
-          "ep": { "$ref": "#/components/schemas/EpisodeBrief" },
+          "ep": { "oneOf": [{ "$ref": "#/components/schemas/EpisodeBrief" }, { "type": "null" }] },
           "kind": { "type": "string" },
           "layer": { "$ref": "#/components/schemas/Layer" },
           "seen": { "type": "boolean" },
           "show": { "$ref": "#/components/schemas/ShowCard" }
         },
-        "required": ["date", "ep", "kind", "layer", "seen", "show"]
+        "required": ["date", "kind", "layer", "seen", "show"]
       },
       "Candidate": {
         "type": "object",
@@ -3828,6 +4336,11 @@
             "type": ["integer", "null"],
             "format": "int64",
             "description": "Discussion and episodes: the top-level comment this answers"
+          },
+          "season": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "description": "With onUser: replies on their review of this season of the show"
           },
           "spoiler": { "type": "boolean" },
           "visibility": { "type": "string", "pattern": "public|members" }
@@ -3965,6 +4478,10 @@
           "groupId": { "type": ["integer", "null"], "format": "int64" }
         }
       },
+      "CreateNight": {
+        "type": "object",
+        "properties": { "groupId": { "type": ["integer", "null"], "format": "int64" } }
+      },
       "CreateUserRequest": {
         "type": "object",
         "properties": {
@@ -3998,6 +4515,26 @@
           "tmdbId": { "type": "integer", "format": "int32" }
         },
         "required": ["job", "name", "personId", "tmdbId"]
+      },
+      "DeckPage": {
+        "type": "object",
+        "properties": {
+          "cards": { "type": "array", "items": { "$ref": "#/components/schemas/DeckSlot" } },
+          "more": { "type": "boolean" },
+          "titles": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/FilmCard" }
+          }
+        },
+        "required": ["cards", "more", "titles"]
+      },
+      "DeckSlot": {
+        "type": "object",
+        "properties": {
+          "position": { "type": "integer", "format": "int32" },
+          "titleId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["position", "titleId"]
       },
       "DiaryEntry": {
         "type": "object",
@@ -4065,6 +4602,19 @@
           "t": { "type": ["integer", "null"], "format": "int32" }
         },
         "required": ["comment", "e", "reactions", "seen"]
+      },
+      "EpisodeDiaryEntry": {
+        "type": "object",
+        "properties": {
+          "at": { "type": "string", "format": "date-time" },
+          "e": { "type": "integer", "format": "int32" },
+          "episodeId": { "type": "integer", "format": "int64" },
+          "id": { "type": "integer", "format": "int64" },
+          "precision": { "$ref": "#/components/schemas/WatchPrecision" },
+          "rewatch": { "type": "boolean" },
+          "s": { "type": "integer", "format": "int32" }
+        },
+        "required": ["at", "e", "episodeId", "id", "precision", "rewatch", "s"]
       },
       "EpisodeGroupRef": {
         "type": "object",
@@ -4191,16 +4741,39 @@
         },
         "required": ["behind", "low", "open", "pct", "showBehind", "total"]
       },
+      "FilmCard": {
+        "type": "object",
+        "properties": {
+          "genres": { "type": "array", "items": { "type": "string" } },
+          "id": { "type": "integer", "format": "int64" },
+          "imdb": { "type": ["number", "null"], "format": "double" },
+          "poster": { "type": ["string", "null"] },
+          "runtime": { "type": ["integer", "null"], "format": "int32" },
+          "title": { "type": "string" },
+          "year": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": ["genres", "id", "title"]
+      },
       "FilmOverlay": {
         "type": "object",
         "properties": {
           "filled": { "$ref": "#/components/schemas/Filled" },
-          "mine": { "type": "array", "items": { "$ref": "#/components/schemas/Op" } },
+          "mine": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/Op" }
+          },
           "open": { "$ref": "#/components/schemas/OpenCounts" },
           "pins": { "type": "array", "items": { "type": "integer", "format": "int64" } },
+          "servers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/ServerCopy" }
+            }
+          },
           "version": { "type": "string" }
         },
-        "required": ["filled", "mine", "open", "pins", "version"]
+        "required": ["filled", "mine", "open", "pins", "servers", "version"]
       },
       "FilmRow": {
         "type": "object",
@@ -4359,6 +4932,19 @@
         },
         "required": ["groupId", "stats", "titles", "users"]
       },
+      "GuestJoin": {
+        "type": "object",
+        "properties": {
+          "night": { "$ref": "#/components/schemas/Night" },
+          "token": { "type": "string" }
+        },
+        "required": ["night", "token"]
+      },
+      "GuestRequest": {
+        "type": "object",
+        "properties": { "name": { "type": "string", "maxLength": 30, "minLength": 0 } },
+        "required": ["name"]
+      },
       "HeatCell": {
         "type": "object",
         "properties": {
@@ -4443,6 +5029,7 @@
         ]
       },
       "Layer": { "type": "string", "enum": ["watching", "wish", "returning", "reviewers"] },
+      "Length": { "type": "string", "enum": ["short", "normal", "long"] },
       "ListChanges": {
         "type": "object",
         "properties": {
@@ -4527,6 +5114,13 @@
         "required": ["contributors", "count", "id", "name", "owner", "posters", "slug", "updatedAt"]
       },
       "LogMode": { "type": "string", "enum": ["edit", "new", "unchanged"] },
+      "LogNight": {
+        "type": "object",
+        "properties": {
+          "at": { "type": ["string", "null"], "format": "date-time" },
+          "where": { "type": ["string", "null"], "maxLength": 30, "minLength": 0 }
+        }
+      },
       "LogRequest": {
         "type": "object",
         "properties": {
@@ -4677,6 +5271,15 @@
         },
         "required": ["a", "earlier", "noScoreOk", "titleId", "w", "watches"]
       },
+      "NetworkRef": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int32" },
+          "logo": { "type": ["string", "null"] },
+          "name": { "type": "string" }
+        },
+        "required": ["id", "name"]
+      },
       "NewItem": {
         "type": "object",
         "properties": {
@@ -4700,12 +5303,71 @@
       "NextAir": {
         "type": "object",
         "properties": {
-          "at": { "type": "string", "format": "date" },
+          "airAt": { "type": ["string", "null"], "format": "date-time" },
+          "at": { "type": ["string", "null"], "format": "date" },
           "e": { "type": "integer", "format": "int32" },
           "s": { "type": "integer", "format": "int32" }
         },
-        "required": ["at", "e", "s"]
+        "required": ["e", "s"]
       },
+      "Night": {
+        "type": "object",
+        "properties": {
+          "almost": { "type": "array", "items": { "$ref": "#/components/schemas/Almost" } },
+          "chosenTitleId": { "type": ["integer", "null"], "format": "int64" },
+          "code": { "type": "string" },
+          "combined": { "oneOf": [{ "$ref": "#/components/schemas/Answers" }, { "type": "null" }] },
+          "group": { "oneOf": [{ "$ref": "#/components/schemas/NightGroup" }, { "type": "null" }] },
+          "hostId": { "type": "integer", "format": "int64" },
+          "id": { "type": "integer", "format": "int64" },
+          "logged": { "type": "boolean" },
+          "matches": { "type": "array", "items": { "type": "integer", "format": "int64" } },
+          "me": { "type": ["integer", "null"], "format": "int64" },
+          "members": { "type": "array", "items": { "$ref": "#/components/schemas/NightMember" } },
+          "status": { "$ref": "#/components/schemas/NightStatus" },
+          "titles": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/FilmCard" }
+          },
+          "votes": {
+            "type": ["array", "null"],
+            "items": { "$ref": "#/components/schemas/TitleVotes" }
+          }
+        },
+        "required": [
+          "almost",
+          "code",
+          "hostId",
+          "id",
+          "logged",
+          "matches",
+          "members",
+          "status",
+          "titles"
+        ]
+      },
+      "NightGroup": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "name": { "type": "string" }
+        },
+        "required": ["id", "name"]
+      },
+      "NightMember": {
+        "type": "object",
+        "properties": {
+          "answered": { "type": "boolean" },
+          "host": { "type": "boolean" },
+          "id": { "type": "integer", "format": "int64" },
+          "name": { "type": "string" },
+          "online": { "type": "boolean" },
+          "swiped": { "type": "integer", "format": "int32" },
+          "userId": { "type": ["integer", "null"], "format": "int64" }
+        },
+        "required": ["answered", "host", "id", "name", "online", "swiped"]
+      },
+      "NightStatus": { "type": "string", "enum": ["lobby", "questions", "swiping", "done"] },
       "Op": {
         "type": "object",
         "properties": {
@@ -4851,6 +5513,18 @@
         },
         "required": ["credits", "name", "tmdbId"]
       },
+      "PersonSeason": {
+        "type": "object",
+        "properties": {
+          "at": { "type": "string", "format": "date-time" },
+          "n": { "type": "integer", "format": "int32" },
+          "replies": { "type": "integer", "format": "int32" },
+          "review": { "type": ["string", "null"] },
+          "s": { "type": ["number", "null"], "format": "double" },
+          "spoiler": { "type": "boolean" }
+        },
+        "required": ["at", "n", "replies", "spoiler"]
+      },
       "PersonalRecords": {
         "type": "object",
         "properties": {
@@ -4915,6 +5589,11 @@
           }
         },
         "required": ["connections", "stats", "titles", "users"]
+      },
+      "PickRequest": {
+        "type": "object",
+        "properties": { "titleId": { "type": "integer", "format": "int64" } },
+        "required": ["titleId"]
       },
       "PingResponse": {
         "type": "object",
@@ -4985,9 +5664,10 @@
         "properties": {
           "diary": { "type": "array", "items": { "$ref": "#/components/schemas/DiaryEntry" } },
           "stats": { "$ref": "#/components/schemas/ProfileStats" },
-          "titles": { "type": "array", "items": { "$ref": "#/components/schemas/ProfileTitle" } }
+          "titles": { "type": "array", "items": { "$ref": "#/components/schemas/ProfileTitle" } },
+          "user": { "$ref": "#/components/schemas/ProfileUser" }
         },
-        "required": ["diary", "stats", "titles"]
+        "required": ["diary", "stats", "titles", "user"]
       },
       "ProfileShow": {
         "type": "object",
@@ -4995,6 +5675,8 @@
           "id": { "type": "integer", "format": "int64" },
           "op": { "$ref": "#/components/schemas/SeriesOp" },
           "poster": { "type": ["string", "null"] },
+          "review": { "type": ["string", "null"] },
+          "spoiler": { "type": ["boolean", "null"] },
           "subtitle": { "type": ["string", "null"] },
           "title": { "type": "string" },
           "year": { "type": ["integer", "null"], "format": "int32" }
@@ -5015,10 +5697,15 @@
       "ProfileShowsView": {
         "type": "object",
         "properties": {
+          "diary": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/EpisodeDiaryEntry" }
+          },
           "shows": { "type": "array", "items": { "$ref": "#/components/schemas/ProfileShow" } },
-          "stats": { "$ref": "#/components/schemas/ProfileShowStats" }
+          "stats": { "$ref": "#/components/schemas/ProfileShowStats" },
+          "user": { "$ref": "#/components/schemas/ProfileUser" }
         },
-        "required": ["shows", "stats"]
+        "required": ["diary", "shows", "stats", "user"]
       },
       "ProfileStats": {
         "type": "object",
@@ -5040,12 +5727,23 @@
           "imdb": { "type": ["number", "null"], "format": "double" },
           "poster": { "type": ["string", "null"] },
           "r": { "type": ["boolean", "null"] },
+          "review": { "type": ["string", "null"] },
           "s": { "type": ["number", "null"], "format": "double" },
+          "spoiler": { "type": ["boolean", "null"] },
           "subtitle": { "type": ["string", "null"] },
           "title": { "type": "string" },
           "year": { "type": ["integer", "null"], "format": "int32" }
         },
         "required": ["a", "id", "title"]
+      },
+      "ProfileUser": {
+        "type": "object",
+        "properties": {
+          "filled": { "type": ["integer", "null"], "format": "int32" },
+          "profilePublic": { "type": "boolean" },
+          "user": { "$ref": "#/components/schemas/UserRef" }
+        },
+        "required": ["profilePublic", "user"]
       },
       "Progress": {
         "type": "object",
@@ -5269,6 +5967,7 @@
         },
         "required": ["states"]
       },
+      "SeenRule": { "type": "string", "enum": ["new", "good", "any"] },
       "SeerrDefaults": {
         "type": "object",
         "properties": {
@@ -5318,6 +6017,17 @@
         },
         "required": ["a", "bars", "pct", "seen", "tier", "u"]
       },
+      "ServerCopy": {
+        "type": "object",
+        "properties": {
+          "connectionId": { "type": "integer", "format": "int64" },
+          "connectionName": { "type": "string" },
+          "kind": { "type": "string" },
+          "link": { "type": ["string", "null"] },
+          "ownerId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["connectionId", "connectionName", "kind", "ownerId"]
+      },
       "ServerInfo": {
         "type": "object",
         "properties": {
@@ -5334,6 +6044,7 @@
       "ShowCard": {
         "type": "object",
         "properties": {
+          "backdrop": { "type": ["string", "null"] },
           "id": { "type": "integer", "format": "int64" },
           "poster": { "type": ["string", "null"] },
           "subtitle": { "type": ["string", "null"] },
@@ -5349,6 +6060,7 @@
           "heat": { "type": "array", "items": { "$ref": "#/components/schemas/HeatRow" } },
           "lists": { "type": "array", "items": { "$ref": "#/components/schemas/ListEntry" } },
           "me": { "oneOf": [{ "$ref": "#/components/schemas/MyShow" }, { "type": "null" }] },
+          "networks": { "type": "array", "items": { "$ref": "#/components/schemas/NetworkRef" } },
           "order": { "type": "string" },
           "people": { "type": "array", "items": { "$ref": "#/components/schemas/ShowPerson" } },
           "seasons": { "type": "array", "items": { "$ref": "#/components/schemas/SeasonSummary" } },
@@ -5356,7 +6068,17 @@
           "title": { "$ref": "#/components/schemas/TitleMeta" },
           "totals": { "$ref": "#/components/schemas/Totals" }
         },
-        "required": ["anthology", "heat", "lists", "order", "people", "seasons", "title", "totals"]
+        "required": [
+          "anthology",
+          "heat",
+          "lists",
+          "networks",
+          "order",
+          "people",
+          "seasons",
+          "title",
+          "totals"
+        ]
       },
       "ShowLogRequest": {
         "type": "object",
@@ -5381,12 +6103,22 @@
         "type": "object",
         "properties": {
           "behind": { "type": "integer", "format": "int32" },
-          "mine": { "type": "array", "items": { "$ref": "#/components/schemas/SeriesOp" } },
+          "mine": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/SeriesOp" }
+          },
           "pins": { "type": "array", "items": { "type": "integer", "format": "int64" } },
+          "servers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/ServerCopy" }
+            }
+          },
           "upNext": { "type": "integer", "format": "int32" },
           "version": { "type": "string" }
         },
-        "required": ["behind", "mine", "pins", "upNext", "version"]
+        "required": ["behind", "mine", "pins", "servers", "upNext", "version"]
       },
       "ShowPerson": {
         "type": "object",
@@ -5398,17 +6130,18 @@
           "replies": { "type": "integer", "format": "int32" },
           "review": { "type": ["string", "null"] },
           "s": { "type": ["number", "null"], "format": "double" },
+          "seasons": { "type": "array", "items": { "$ref": "#/components/schemas/PersonSeason" } },
           "spoiler": { "type": "boolean" },
           "sx": { "type": "boolean" },
           "user": { "$ref": "#/components/schemas/UserRef" },
           "w": { "type": "boolean" }
         },
-        "required": ["a", "progress", "replies", "spoiler", "sx", "user", "w"]
+        "required": ["a", "progress", "replies", "seasons", "spoiler", "sx", "user", "w"]
       },
       "ShowRow": {
         "type": "object",
         "properties": {
-          "addedAt": { "type": "string", "format": "date" },
+          "addedAt": { "type": ["string", "null"], "format": "date" },
           "addedBy": { "type": ["integer", "null"], "format": "int64" },
           "comments": { "type": "integer", "format": "int32" },
           "genres": { "type": "array", "items": { "type": "integer", "format": "int32" } },
@@ -5416,6 +6149,8 @@
           "groupN": { "type": "integer", "format": "int32" },
           "id": { "type": "integer", "format": "int64" },
           "imdb": { "type": ["number", "null"], "format": "double" },
+          "listed": { "type": "boolean" },
+          "networks": { "type": "array", "items": { "type": "integer", "format": "int32" } },
           "nextAir": { "oneOf": [{ "$ref": "#/components/schemas/NextAir" }, { "type": "null" }] },
           "ops": { "type": "array", "items": { "$ref": "#/components/schemas/SeriesOp" } },
           "poster": { "type": ["string", "null"] },
@@ -5425,7 +6160,17 @@
           "title": { "type": "string" },
           "year": { "type": ["integer", "null"], "format": "int32" }
         },
-        "required": ["addedAt", "comments", "genres", "groupN", "id", "ops", "seasons", "title"]
+        "required": [
+          "comments",
+          "genres",
+          "groupN",
+          "id",
+          "listed",
+          "networks",
+          "ops",
+          "seasons",
+          "title"
+        ]
       },
       "ShowSettingsRequest": {
         "type": "object",
@@ -5448,10 +6193,14 @@
           "genres": { "type": "object", "additionalProperties": { "type": "string" } },
           "groupId": { "type": "integer", "format": "int64" },
           "members": { "type": "array", "items": { "$ref": "#/components/schemas/UserRef" } },
+          "networks": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/NetworkRef" }
+          },
           "rows": { "type": "array", "items": { "$ref": "#/components/schemas/ShowRow" } },
           "version": { "type": "string" }
         },
-        "required": ["genres", "groupId", "members", "rows", "version"]
+        "required": ["genres", "groupId", "members", "networks", "rows", "version"]
       },
       "ShowStatus": {
         "type": "string",
@@ -5470,6 +6219,10 @@
           "minutes": { "type": "integer", "format": "int32" }
         },
         "required": ["episodes", "films", "minutes"]
+      },
+      "SseEmitter": {
+        "type": "object",
+        "properties": { "timeout": { "type": "integer", "format": "int64" } }
       },
       "StateRequest": {
         "type": "object",
@@ -5568,11 +6321,15 @@
           "group": { "oneOf": [{ "$ref": "#/components/schemas/GroupRef" }, { "type": "null" }] },
           "lists": { "type": "array", "items": { "$ref": "#/components/schemas/ListEntry" } },
           "me": { "oneOf": [{ "$ref": "#/components/schemas/MyTitle" }, { "type": "null" }] },
+          "myLists": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TitleListEntry" }
+          },
           "people": { "type": "array", "items": { "$ref": "#/components/schemas/PersonOpinion" } },
           "title": { "$ref": "#/components/schemas/TitleMeta" },
           "totals": { "$ref": "#/components/schemas/Totals" }
         },
-        "required": ["lists", "people", "title", "totals"]
+        "required": ["lists", "myLists", "people", "title", "totals"]
       },
       "TitleHit": {
         "type": "object",
@@ -5590,6 +6347,16 @@
           "year": { "type": ["integer", "null"], "format": "int32" }
         },
         "required": ["kind", "onGroupLists", "title"]
+      },
+      "TitleListEntry": {
+        "type": "object",
+        "properties": {
+          "group": { "oneOf": [{ "$ref": "#/components/schemas/GroupRef" }, { "type": "null" }] },
+          "id": { "type": "integer", "format": "int64" },
+          "name": { "type": "string" },
+          "onList": { "type": "boolean" }
+        },
+        "required": ["id", "name", "onList"]
       },
       "TitleMeta": {
         "type": "object",
@@ -5658,6 +6425,14 @@
         },
         "required": ["displayTitle", "id", "kind", "originalTitle", "tmdbId"]
       },
+      "TitleVotes": {
+        "type": "object",
+        "properties": {
+          "titleId": { "type": "integer", "format": "int64" },
+          "yes": { "type": "array", "items": { "type": "integer", "format": "int64" } }
+        },
+        "required": ["titleId", "yes"]
+      },
       "TitleYear": {
         "type": "object",
         "properties": {
@@ -5665,6 +6440,31 @@
           "year": { "type": "integer", "format": "int32" }
         },
         "required": ["titleId", "year"]
+      },
+      "TogetherResponse": {
+        "type": "object",
+        "properties": {
+          "cards": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/FilmCard" }
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": { "type": "integer", "format": "int32" }
+          },
+          "titles": { "type": "array", "items": { "$ref": "#/components/schemas/TogetherTitle" } },
+          "users": { "type": "array", "items": { "$ref": "#/components/schemas/UserRef" } }
+        },
+        "required": ["cards", "counts", "titles", "users"]
+      },
+      "TogetherTitle": {
+        "type": "object",
+        "properties": {
+          "mask": { "type": "integer", "format": "int32" },
+          "n": { "type": "integer", "format": "int32" },
+          "titleId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["mask", "n", "titleId"]
       },
       "Totals": {
         "type": "object",
@@ -5797,6 +6597,16 @@
         },
         "required": ["key", "official"]
       },
+      "VoteRequest": {
+        "type": "object",
+        "properties": { "yes": { "type": "boolean" } },
+        "required": ["yes"]
+      },
+      "VoteResult": {
+        "type": "object",
+        "properties": { "match": { "type": "boolean" } },
+        "required": ["match"]
+      },
       "WatchPrecision": { "type": "string", "enum": ["exact", "day", "month", "year", "none"] },
       "WatchRequest": {
         "type": "object",
@@ -5867,6 +6677,7 @@
         "properties": { "url": { "type": "string" } },
         "required": ["url"]
       },
+      "Where": { "type": "string", "enum": ["now", "any"] },
       "WhereShare": {
         "type": "object",
         "properties": {

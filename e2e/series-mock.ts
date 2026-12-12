@@ -7,6 +7,7 @@ import type {
   EpisodeGroup,
   ProfileShowsView,
   SeriesOp,
+  SeriesOverlay,
   SeriesSnapshot,
   ShowCard,
   ShowComment,
@@ -36,6 +37,7 @@ export interface SeriesContext {
   pins: number[];
   ifNoneMatch: string | undefined;
   query: URLSearchParams;
+  servers: SeriesOverlay['servers'];
 }
 
 type Result = unknown | ((route: Route) => Promise<void>) | typeof NOT_SERIES;
@@ -74,6 +76,22 @@ export class SeriesMock {
           : null,
       },
       shows,
+      // the last two episodes of each started show, two days apart
+      diary: shows.slice(0, 6).flatMap((s, i) =>
+        [1, 2].map((e) => ({
+          id: s.id,
+          episodeId: s.id * 10_000 + 100 + e,
+          s: 1,
+          e,
+          at: `2026-12-${String(10 - i).padStart(2, '0')}T2${e}:00:00Z`,
+          precision: 'exact' as const,
+          rewatch: false,
+        })),
+      ),
+      user: {
+        user: this.people.find((p) => p.id === userId) as UserRef,
+        profilePublic: false,
+      },
     };
   }
 
@@ -142,6 +160,17 @@ export class SeriesMock {
           seen: false,
         });
       }
+      if (n % 5 === 0) {
+        // a film from your Wil zien comes out: no episode, `show` is the film
+        items.push({
+          date: key,
+          at: null,
+          kind: 'release',
+          layer: 'wish',
+          show: { id: 3, title: 'De Stille Rivier', poster: null },
+          seen: false,
+        });
+      }
       d = new Date(d.getTime() + 86_400_000);
     }
     return { items, backlog: 7 };
@@ -178,7 +207,7 @@ export class SeriesMock {
       return (route: Route) => route.fulfill({ json: this.snapshot, headers: { ETag: etag } });
     }
     if (method === 'GET' && /^\/groups\/[^/]+\/shows\/me$/.test(path)) {
-      return seriesOverlay(ctx.pins);
+      return { ...seriesOverlay(ctx.pins), servers: ctx.servers };
     }
     if ((m = path.match(/^\/shows\/(\d+)(\/.*)?$/))) {
       const show = this.show(Number(m[1]));

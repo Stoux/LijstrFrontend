@@ -26,6 +26,7 @@ import {
   tmdbHit,
   watchlistOf,
 } from './film-fixture';
+import { IntegrationsMock, NOT_INTEGRATIONS } from './integrations-mock';
 import { NOT_SERIES, SeriesMock } from './series-mock';
 import { NOT_STATS, StatsMock } from './stats-mock';
 
@@ -145,6 +146,7 @@ export class MockApi {
   films = filmSnapshot(this.users.map(ref));
   series = new SeriesMock(this.users.map(ref));
   stats = new StatsMock(this.users.map(ref));
+  integrations = new IntegrationsMock(this.users.map(ref));
   pins: number[] = [];
   /** Your state per title once a test or a write touched it; else read from the snapshot. */
   myTitles = new Map<number, MyTitle>();
@@ -333,10 +335,13 @@ export class MockApi {
       pins: this.pins,
       ifNoneMatch: this.requestHeaders['if-none-match'],
       query: this.query,
+      servers: this.integrations.servers,
     });
     if (series !== NOT_SERIES) return needMe() ?? series;
     const stats = this.stats.dispatch(method, path, this.query);
     if (stats !== NOT_STATS) return needMe() ?? stats;
+    const integrations = this.integrations.dispatch(method, path, body, this.query);
+    if (integrations !== NOT_INTEGRATIONS) return needMe() ?? integrations;
 
     if (method === 'POST' && path === '/auth/login') {
       const user = checkLogin();
@@ -488,7 +493,12 @@ export class MockApi {
       return (route: Route) => route.fulfill({ json: this.films, headers: { ETag: etag } });
     }
     if ((m = path.match(/^\/groups\/([^/]+)\/films\/me$/))) {
-      return needMe() ?? filmOverlay(this.films, this.me?.id ?? 0, this.pins);
+      return (
+        needMe() ?? {
+          ...filmOverlay(this.films, this.me?.id ?? 0, this.pins),
+          servers: this.integrations.servers,
+        }
+      );
     }
     if ((m = path.match(/^\/titles\/(\d+)$/)) && method === 'GET') {
       const id = Number(m[1]);

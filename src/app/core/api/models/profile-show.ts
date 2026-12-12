@@ -6,6 +6,8 @@ export interface ProfileShow {
   id: number;
   op: SeriesOp;
   poster?: (string | null);
+  review?: (string | null);
+  spoiler?: (boolean | null);
   subtitle?: (string | null);
   title: string;
   year?: (number | null);

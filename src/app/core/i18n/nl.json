@@ -83,7 +83,35 @@
     "invite_invalid": "Deze uitnodiging werkt niet (meer).",
     "reauth_required": "Log eerst opnieuw in.",
     "conflict": "Dit is net door iemand anders gewijzigd. Herlaad en probeer het opnieuw.",
-    "passkey_failed": "Die passkey kennen we niet. Log in met je wachtwoord."
+    "passkey_failed": "Die passkey kennen we niet. Log in met je wachtwoord.",
+    "connection_failed": "De server antwoordt niet. Check de URL en de key.",
+    "not_mapped": "Je account is nog niet gekoppeld op die server. Vraag de eigenaar."
+  },
+  "server": {
+    "badge": {
+      "available": "Op {{ server }}",
+      "state": {
+        "requested": "Aangevraagd",
+        "missing": "Niet op een server"
+      },
+      "more": "En op {{ n }} andere server(s)",
+      "via": "Via {{ name }}",
+      "canFetch": "{{ name }} kan hem ophalen",
+      "open": "Openen",
+      "request": "Aanvragen"
+    },
+    "request": {
+      "title": "{{ title }} aanvragen",
+      "via": "Aanvragen via {{ name }}",
+      "seasons": "Seizoenen",
+      "present": "{{ seasons }} staan er al.",
+      "target": "Via",
+      "notLinked": "Je account is nog niet gekoppeld op die server. Vraag de eigenaar.",
+      "send": "Aanvragen",
+      "sendSeasons": "{{ n }} seizoenen aanvragen",
+      "sent": "Aangevraagd via {{ name }}",
+      "cancel": "Annuleren"
+    }
   },
   "validation": {
     "required": "Vul dit in.",

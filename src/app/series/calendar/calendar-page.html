@@ -128,7 +128,11 @@
                           it.show.title
                         }}</span>
                         <span class="text-muted-foreground block truncate text-xs">
-                          {{ code(it) }}{{ it.kind === 'premiere' ? ' · ' + t('premiere') : '' }}
+                          @if (isFilm(it)) {
+                            {{ t('release') }}
+                          } @else {
+                            {{ code(it) }}{{ it.kind === 'premiere' ? ' · ' + t('premiere') : '' }}
+                          }
                           @if (time(it); as tm) {
                             · {{ tm }}
                           }
@@ -213,7 +217,7 @@
                           [style.background]="
                             'color-mix(in oklab, ' + layerOf(it).color + ' 14%, transparent)'
                           "
-                          >{{ it.show.title }} {{ it.ep.s }}×{{ it.ep.e }}</span
+                          >{{ it.show.title }}{{ it.ep ? ' ' + it.ep.s + '×' + it.ep.e : '' }}</span
                         >
                       }
                       @if (list.length > 3) {

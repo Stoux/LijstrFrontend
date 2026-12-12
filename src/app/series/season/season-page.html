@@ -126,6 +126,18 @@
                         <p class="mt-2 text-sm whitespace-pre-line">{{ review }}</p>
                       }
                     }
+                    @if (personSeason(r.user.id); as ps) {
+                      @if (group.slug(); as slug) {
+                        <app-season-review
+                          class="mt-2"
+                          [showId]="id()"
+                          [group]="slug"
+                          [user]="r.user"
+                          [season]="ps"
+                          [threadOnly]="true"
+                        />
+                      }
+                    }
                   </article>
                 }
               </div>

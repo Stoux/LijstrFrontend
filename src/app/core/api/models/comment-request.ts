@@ -18,6 +18,11 @@ export interface CommentRequest {
    * Discussion and episodes: the top-level comment this answers
    */
   parentId?: (number | null);
+
+  /**
+   * With onUser: replies on their review of this season of the show
+   */
+  season?: (number | null);
   spoiler?: boolean;
   visibility?: string;
 }

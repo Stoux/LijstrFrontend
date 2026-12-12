@@ -155,13 +155,14 @@ export class SeriesApi {
   }
 
   /** A person's thread (`on`) or the discussion. */
-  comments(titleId: number, group: string, on?: number): Promise<ShowComment[]> {
-    return this.api.invoke(getComments, { id: titleId, group, on });
+  /** With `season`: the thread on their review of that season. */
+  comments(titleId: number, group: string, on?: number, season?: number): Promise<ShowComment[]> {
+    return this.api.invoke(getComments, { id: titleId, group, on, season });
   }
 
   postComment(
     titleId: number,
-    body: { bodyMd: string; onUser?: number; spoiler?: boolean },
+    body: { bodyMd: string; onUser?: number; season?: number; spoiler?: boolean },
   ): Promise<ShowComment> {
     return this.api.invoke(postComment, { id: titleId, body });
   }

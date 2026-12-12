@@ -117,7 +117,7 @@
     "watching": "Nu aan het kijken",
     "recent": "Recent",
     "seriesTag": "serie",
-    "noSeriesDiary": "Afleveringen staan nog niet in het dagboek.",
+    "rewatch": "rewatch",
     "tab": { "ratings": "Cijfers", "reviews": "Reviews", "diary": "Dagboek" },
     "count": { "all": "{{ n }} titels", "movie": "{{ n }} films", "show": "{{ n }} series" },
     "filter": { "all": "Alles", "scored": "Met cijfer", "seen": "Gezien" },
@@ -309,6 +309,7 @@
       "personSearch": "Zoek een persoon",
       "withReview": "Met review van je reviewers",
       "withDiscussion": "Met discussie",
+      "onServer": "Op server",
       "clear": "Wis filters",
       "done": "Klaar"
     },
