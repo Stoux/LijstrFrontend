@@ -1,0 +1,388 @@
+import type { Page, Request, Route } from '@playwright/test';
+import type {
+  AdminUser,
+  Group,
+  Invite,
+  InviteInfo,
+  Me,
+  Passkey,
+  UserRef,
+} from '../src/app/core/api/models';
+
+// Fictional people only.
+export const PING = { app: 'lijstr', version: '3.0.0-SNAPSHOT', time: '2026-12-12T10:00:00Z' };
+export const PASSWORD = 'hunter22';
+
+const OG: Group = {
+  id: 1,
+  slug: 'de-lijstr-og',
+  name: 'De Lijstr OG',
+  public: true,
+  moviesEnabled: true,
+  showsEnabled: true,
+  members: [],
+};
+
+function adminUser(
+  id: number,
+  username: string,
+  displayName: string,
+  permissions: string[],
+): AdminUser {
+  const initials = displayName
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+  return {
+    id,
+    username,
+    displayName,
+    initials,
+    email: `${username}@voorbeeld.nl`,
+    permissions,
+    groups: [{ id: OG.id, slug: OG.slug, name: OG.name }],
+    deactivated: false,
+  };
+}
+
+const ref = (u: AdminUser): UserRef => ({
+  id: u.id,
+  username: u.username,
+  displayName: u.displayName,
+  initials: u.initials,
+});
+
+export interface LoggedRequest {
+  method: string;
+  path: string;
+  body: unknown;
+}
+
+type InviteState = InviteInfo | { reason: 'expired' | 'used' | 'revoked' | 'unknown' };
+
+/**
+ * In-memory stand-in for the Lijstr API, installed with page.route. Tests flip its state
+ * (`me`, `sessionExpired`, invites…) and read `requests` to check what the app sent.
+ */
+export class MockApi {
+  users: AdminUser[] = [
+    adminUser(1, 'robin', 'Robin Vos', ['movies', 'shows', 'integrations', 'admin']),
+    adminUser(2, 'fleur', 'Fleur de Wit', ['movies', 'shows']),
+    adminUser(3, 'joris', 'Joris Bakker', ['movies']),
+    adminUser(4, 'lotte', 'Lotte Smit', ['movies', 'shows']),
+  ];
+  groups: Group[] = [{ ...OG, members: this.users.slice(0, 3).map(ref) }];
+  invites: Invite[] = [
+    {
+      id: 1,
+      url: 'http://localhost:4300/uitnodiging/oldtoken1',
+      group: { id: 1, slug: OG.slug, name: OG.name },
+      email: 'kim@voorbeeld.nl',
+      createdAt: '2026-12-08T10:00:00Z',
+      expiresAt: '2026-12-22T10:00:00Z',
+      status: 'pending',
+    },
+  ];
+  passkeys: Passkey[] = [];
+  inviteStates: Record<string, InviteState> = {
+    welkom123: {
+      group: { id: 1, slug: OG.slug, name: OG.name },
+      forExistingUser: false,
+      expiresAt: '2026-12-26T10:00:00Z',
+    },
+    bestaand123: {
+      group: { id: 1, slug: OG.slug, name: OG.name },
+      forExistingUser: true,
+      expiresAt: '2026-12-26T10:00:00Z',
+    },
+    verlopen123: { reason: 'expired' },
+  };
+  resetTokens = new Set(['reset123']);
+  credentialIds = new Set<string>();
+
+  me: Me | null = this.toMe(this.users[0]);
+  sessionExpired = false;
+  readonly requests: LoggedRequest[] = [];
+
+  toMe(user: AdminUser): Me {
+    return {
+      id: user.id,
+      username: user.username,
+      displayName: user.displayName,
+      initials: user.initials,
+      email: user.email,
+      uiLang: 'nl',
+      profilePublic: true,
+      permissions: user.permissions,
+      groups: user.groups,
+      hasPassword: true,
+      passkeyCount: this.passkeys.length,
+    };
+  }
+
+  loginAs(username: string | null): this {
+    const user = this.users.find((u) => u.username === username);
+    this.me = user ? this.toMe(user) : null;
+    return this;
+  }
+
+  requestsTo(method: string, path: string): LoggedRequest[] {
+    return this.requests.filter((r) => r.method === method && r.path === path);
+  }
+
+  async install(page: Page): Promise<void> {
+    await page.route('**/api/**', (route) => this.handle(route));
+  }
+
+  private async handle(route: Route): Promise<void> {
+    const request = route.request();
+    const url = new URL(request.url());
+    const path = url.pathname.replace(/^\/api\/v1/, '');
+    const method = request.method();
+    const body = parseBody(request);
+    this.requests.push({ method, path, body });
+
+    const isAuthCall = path.startsWith('/auth/') || path === '/ping';
+    if (this.sessionExpired && !isAuthCall) {
+      return problem(route, 401, 'unauthorized');
+    }
+    const result = this.dispatch(method, path, body as Record<string, unknown>);
+    if (typeof result === 'function') {
+      return result(route);
+    }
+    if (result === undefined) {
+      return route.fulfill({ status: 204 });
+    }
+    return route.fulfill({ json: result });
+  }
+
+  private dispatch(
+    method: string,
+    path: string,
+    body: Record<string, unknown>,
+  ): unknown | ((route: Route) => Promise<void>) {
+    const fail =
+      (status: number, code: string, extra: object = {}) =>
+      (route: Route) =>
+        problem(route, status, code, extra);
+    const needMe = () => (this.me ? null : fail(401, 'unauthorized'));
+    let m: RegExpMatchArray | null;
+
+    if (path === '/ping') return PING;
+
+    if (method === 'POST' && path === '/auth/login') {
+      const user = this.users.find(
+        (u) => u.username === body['login'] || u.email === body['login'],
+      );
+      if (!user || body['password'] !== PASSWORD) return fail(401, 'invalid_credentials');
+      if (user.deactivated) return fail(403, 'account_deactivated');
+      this.me = this.toMe(user);
+      this.sessionExpired = false;
+      return this.me;
+    }
+    if (method === 'POST' && path === '/auth/logout') {
+      this.me = null;
+      return undefined;
+    }
+    if (method === 'POST' && path === '/auth/password-reset') {
+      return (route: Route) => route.fulfill({ status: 202 });
+    }
+    if (method === 'POST' && path === '/auth/password-reset/confirm') {
+      if (!this.resetTokens.has(String(body['token']))) return fail(400, 'token_invalid');
+      this.resetTokens.delete(String(body['token']));
+      this.me = this.toMe(this.users[1]);
+      return this.me;
+    }
+
+    // WebAuthn ceremonies (Spring Security formats)
+    if (method === 'POST' && path === '/auth/webauthn/register/options') {
+      return (
+        needMe() ?? {
+          challenge: b64url('register-challenge'),
+          rp: { id: 'localhost', name: 'Lijstr' },
+          user: {
+            id: b64url(String(this.me?.id)),
+            name: this.me?.username,
+            displayName: this.me?.displayName,
+          },
+          pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+          authenticatorSelection: { residentKey: 'required', userVerification: 'preferred' },
+          attestation: 'none',
+          timeout: 60000,
+        }
+      );
+    }
+    if (method === 'POST' && path === '/auth/webauthn/register') {
+      const credential =
+        (body['publicKey'] as { credential: { id: string }; label: string }) ?? null;
+      if (!this.me || !credential) return fail(400, 'validation_failed');
+      this.credentialIds.add(credential.credential.id);
+      this.passkeys.push({
+        id: this.passkeys.length + 1,
+        name: credential.label,
+        createdAt: '2026-12-12T10:00:00Z',
+      });
+      return { success: true };
+    }
+    if (method === 'POST' && path === '/auth/webauthn/authenticate/options') {
+      return {
+        challenge: b64url('login-challenge'),
+        rpId: 'localhost',
+        userVerification: 'preferred',
+        allowCredentials: [],
+      };
+    }
+    if (method === 'POST' && path === '/auth/webauthn/login') {
+      if (!this.credentialIds.has(String(body['id']))) return fail(401, 'unauthorized');
+      this.me = this.toMe(this.users[0]);
+      this.sessionExpired = false;
+      return { authenticated: true, redirectUrl: '/' };
+    }
+
+    if (path === '/me' && method === 'GET') return needMe() ?? this.me;
+    if (path === '/me' && method === 'PATCH') {
+      if (!this.me) return fail(401, 'unauthorized');
+      if (
+        body['email'] &&
+        this.users.some((u) => u.email === body['email'] && u.id !== this.me?.id)
+      ) {
+        return fail(409, 'email_taken');
+      }
+      this.me = { ...this.me, ...body };
+      return this.me;
+    }
+    if (path === '/me/password' && method === 'POST') {
+      if (body['currentPassword'] !== PASSWORD) return fail(400, 'invalid_credentials');
+      return undefined;
+    }
+    if (path === '/me/passkeys' && method === 'GET') return needMe() ?? this.passkeys;
+    if ((m = path.match(/^\/me\/passkeys\/(\d+)$/))) {
+      const id = Number(m[1]);
+      if (method === 'DELETE') {
+        this.passkeys = this.passkeys.filter((p) => p.id !== id);
+        return undefined;
+      }
+      const passkey = this.passkeys.find((p) => p.id === id);
+      if (passkey) passkey.name = String(body['name']);
+      return passkey;
+    }
+
+    if ((m = path.match(/^\/invites\/([^/]+)(\/accept(-existing)?)?$/))) {
+      const state = this.inviteStates[m[1]];
+      if (!state || 'reason' in state) {
+        return fail(410, 'invite_invalid', { reason: state ? state.reason : 'unknown' });
+      }
+      if (!m[2]) return state;
+      if (m[3]) {
+        return needMe() ?? this.me;
+      }
+      if (this.users.some((u) => u.username === body['username'])) {
+        return (route: Route) =>
+          problem(route, 400, 'validation_failed', {
+            fieldErrors: [{ field: 'username', code: 'username_taken', message: 'Taken' }],
+          });
+      }
+      const user = adminUser(
+        this.users.length + 1,
+        String(body['username']),
+        String(body['displayName']),
+        ['movies'],
+      );
+      user.email = String(body['email']);
+      this.users.push(user);
+      this.me = this.toMe(user);
+      return this.me;
+    }
+
+    if ((m = path.match(/^\/groups\/([^/]+)$/))) {
+      const group = this.groups.find((g) => g.slug === m?.[1] && (g.public || this.me));
+      return group ?? fail(404, 'not_found');
+    }
+
+    if (path.startsWith('/admin/')) {
+      if (!this.me?.permissions.includes('admin')) return fail(403, 'forbidden');
+      if (path === '/admin/users' && method === 'GET') return this.users;
+      if ((m = path.match(/^\/admin\/users\/(\d+)$/))) {
+        const user = this.users.find((u) => u.id === Number(m?.[1]));
+        if (!user) return fail(404, 'not_found');
+        Object.assign(user, body);
+        return user;
+      }
+      if (path === '/admin/invites' && method === 'GET') return this.invites;
+      if (path === '/admin/invites' && method === 'POST') {
+        const group = this.groups.find((g) => g.id === body['groupId']);
+        const invite: Invite = {
+          id: this.invites.length + 1,
+          url: `http://localhost:4300/uitnodiging/nieuw${this.invites.length + 1}`,
+          group: group ? { id: group.id, slug: group.slug, name: group.name } : undefined,
+          email: (body['email'] as string | undefined) ?? undefined,
+          createdAt: '2026-12-12T10:00:00Z',
+          expiresAt: '2026-12-26T10:00:00Z',
+          status: 'pending',
+        };
+        this.invites.unshift(invite);
+        return invite;
+      }
+      if ((m = path.match(/^\/admin\/invites\/(\d+)\/(revoke|resend)$/))) {
+        const invite = this.invites.find((i) => i.id === Number(m?.[1]));
+        if (invite && m[2] === 'revoke') invite.status = 'revoked';
+        return invite;
+      }
+      if (path === '/admin/groups' && method === 'GET') return this.groups;
+      if (path === '/admin/groups' && method === 'POST') {
+        const group = { ...(body as unknown as Group), id: this.groups.length + 1, members: [] };
+        this.groups.push(group);
+        return group;
+      }
+      if ((m = path.match(/^\/admin\/groups\/(\d+)(\/members\/(\d+))?$/))) {
+        const group = this.groups.find((g) => g.id === Number(m?.[1]));
+        if (!group) return fail(404, 'not_found');
+        if (m[2]) {
+          const userId = Number(m[3]);
+          group.members =
+            method === 'PUT'
+              ? [...group.members, ref(this.users.find((u) => u.id === userId) as AdminUser)]
+              : group.members.filter((u) => u.id !== userId);
+        } else {
+          Object.assign(group, body);
+        }
+        return group;
+      }
+    }
+
+    return fail(404, 'not_found');
+  }
+}
+
+function parseBody(request: Request): unknown {
+  try {
+    return request.postDataJSON();
+  } catch {
+    return request.postData();
+  }
+}
+
+function b64url(text: string): string {
+  return Buffer.from(text).toString('base64url');
+}
+
+function problem(
+  route: Route,
+  status: number,
+  errorCode: string,
+  extra: object = {},
+): Promise<void> {
+  return route.fulfill({
+    status,
+    contentType: 'application/problem+json',
+    body: JSON.stringify({
+      type: `https://lijstr.nl/errors/${errorCode}`,
+      title: errorCode,
+      status,
+      errorCode,
+      ...extra,
+    }),
+  });
+}

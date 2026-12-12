@@ -2,7 +2,7 @@ import { expect, test } from './fixtures';
 
 // 390 px pass (mobile project only, see playwright.config.ts): every page renders without
 // horizontal overflow or console errors. Add each new page here; screenshots land in the report.
-const ROUTES = [
+const APP_ROUTES = [
   '/',
   '/films',
   '/series',
@@ -16,21 +16,55 @@ const ROUTES = [
   '/jaar',
   '/zoeken',
   '/account',
+  '/instellingen',
+  '/instellingen/account',
+  '/instellingen/taal',
+  '/instellingen/privacy',
+  '/instellingen/spoilers',
   '/instellingen/integraties',
   '/filmavond',
   '/admin',
+  '/admin/gebruikers',
+  '/admin/uitnodigingen',
+  '/admin/groep',
+  '/admin/jobs',
+  '/groep/de-lijstr-og',
   '/over',
-  '/login',
-  '/groep/voorbeeld',
   '/geen-toegang',
-  '/sessie-verlopen',
   '/bestaat-niet',
 ];
 
-for (const path of ROUTES) {
-  test(`390 px: ${path}`, async ({ page, consoleErrors }, testInfo) => {
+/** Pages for visitors, rendered logged out. */
+const GUEST_ROUTES = [
+  '/',
+  '/login',
+  '/wachtwoord-vergeten',
+  '/nieuw-wachtwoord/reset123',
+  '/uitnodiging',
+  '/uitnodiging/welkom123',
+  '/uitnodiging/bestaand123',
+  '/uitnodiging/verlopen123',
+  '/groep/de-lijstr-og',
+  '/groep/bestaat-niet',
+  '/over',
+];
+
+const routes = [
+  ...APP_ROUTES.map((path) => ({ path, guest: false })),
+  ...GUEST_ROUTES.map((path) => ({ path, guest: true })),
+];
+
+for (const { path, guest } of routes) {
+  test(`390 px: ${path}${guest ? ' (visitor)' : ''}`, async ({
+    page,
+    api,
+    consoleErrors,
+  }, testInfo) => {
+    if (guest) {
+      api.loginAs(null);
+    }
     await page.goto(path);
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

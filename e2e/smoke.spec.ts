@@ -40,7 +40,7 @@ test.describe('shell @smoke', () => {
         }),
       }),
     );
-    await page.goto('/');
+    await page.goto('/over');
 
     await expect(
       page.getByText('Er ging iets mis aan onze kant. Het is gelogd en we kijken ernaar.'),
@@ -48,7 +48,11 @@ test.describe('shell @smoke', () => {
   });
 });
 
-test('switches language at runtime', async ({ page, isMobile }) => {
+test('switches language at runtime and remembers it on the account', async ({
+  page,
+  api,
+  isMobile,
+}) => {
   await page.goto('/over');
   const menu = isMobile
     ? page.getByRole('banner').getByTestId('user-menu')
@@ -59,6 +63,7 @@ test('switches language at runtime', async ({ page, isMobile }) => {
 
   await expect(page.getByRole('heading', { level: 1, name: 'About Lijstr' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  expect(api.requestsTo('PATCH', '/me').map((r) => r.body)).toEqual([{ uiLang: 'en' }]);
 });
 
 test('unknown URLs show the 404 page', async ({ page }) => {

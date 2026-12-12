@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const port = 4300;
+// "localhost", not an IP: WebAuthn needs a domain as relying party id
+const origin = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -9,7 +11,7 @@ export default defineConfig({
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: `http://127.0.0.1:${port}`,
+    baseURL: origin,
     trace: 'retain-on-failure',
   },
   projects: [
@@ -31,8 +33,8 @@ export default defineConfig({
   ],
   // /api is mocked per test with page.route, so no backend is needed
   webServer: {
-    command: `pnpm ng serve --port ${port} --host 127.0.0.1`,
-    url: `http://127.0.0.1:${port}`,
+    command: `pnpm ng serve --port ${port} --host localhost`,
+    url: origin,
     reuseExistingServer: !process.env['CI'],
     timeout: 120_000,
   },

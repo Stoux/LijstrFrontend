@@ -1,0 +1,84 @@
+import { expect, test } from './fixtures';
+
+test('admin toggles a permission and deactivates a user', async ({ page, api, isMobile }) => {
+  await page.goto('/admin/gebruikers');
+  const users = page.getByTestId('admin-users');
+
+  if (isMobile) {
+    const joris = users.locator('div.py-3', { hasText: 'Joris Bakker' });
+    await joris.getByRole('button', { name: 'Series' }).click();
+    await joris.getByRole('button', { name: 'Actief' }).click();
+  } else {
+    await users.getByRole('switch', { name: 'Series voor Joris Bakker' }).click();
+    await users
+      .getByRole('row', { name: /Joris Bakker/ })
+      .getByRole('button', { name: 'Actief' })
+      .click();
+  }
+
+  await expect(users.getByRole('button', { name: 'Gedeactiveerd' }).first()).toBeVisible();
+  expect(api.requestsTo('PATCH', '/admin/users/3').map((r) => r.body)).toEqual([
+    { permissions: ['movies', 'shows'] },
+    { deactivated: true },
+  ]);
+});
+
+test('admin creates an invite for the group and revokes the old one', async ({ page, api }) => {
+  await page.goto('/admin/uitnodigingen');
+  const invites = page.getByTestId('admin-invites');
+  await invites.getByLabel('E-mail (optioneel)').fill('nieuw@voorbeeld.nl');
+  await invites.getByRole('button', { name: 'Link maken' }).click();
+
+  await expect(invites.getByTestId('invite-link')).toHaveValue(
+    'http://localhost:4300/uitnodiging/nieuw2',
+  );
+  expect(api.requestsTo('POST', '/admin/invites').at(-1)?.body).toEqual({
+    groupId: 1,
+    email: 'nieuw@voorbeeld.nl',
+  });
+
+  await invites
+    .locator('div.border-b', { hasText: 'kim@voorbeeld.nl' })
+    .getByRole('button', { name: 'intrekken' })
+    .click();
+  await expect(invites.locator('div.border-b', { hasText: 'kim@voorbeeld.nl' })).toContainText(
+    'ingetrokken',
+  );
+});
+
+test('admin edits the group: flags, members, name', async ({ page, api }) => {
+  await page.goto('/admin/groep');
+  const groups = page.getByTestId('admin-groups');
+
+  await groups.getByRole('switch', { name: 'Publiek (noindex)' }).click();
+  await expect(groups.getByRole('switch', { name: 'Publiek (noindex)' })).toHaveAttribute(
+    'aria-checked',
+    'false',
+  );
+
+  await groups.getByRole('button', { name: 'Joris Bakker verwijderen' }).click();
+  await expect(groups.getByText('Joris Bakker')).toHaveCount(0);
+  await groups.getByRole('button', { name: 'lid' }).click();
+  await page.getByRole('menuitem', { name: 'Lotte Smit' }).click();
+  await expect(groups.getByText('Lotte Smit')).toBeVisible();
+
+  await groups.getByRole('button', { name: 'Hernoemen' }).click();
+  await groups.getByLabel('Naam').fill('De Lijstr');
+  await groups.getByLabel('Naam').press('Enter');
+  await expect(groups.getByText('De Lijstr', { exact: true })).toBeVisible();
+
+  expect(api.requestsTo('PATCH', '/admin/groups/1').map((r) => r.body)).toEqual([
+    { public: false },
+    { name: 'De Lijstr' },
+  ]);
+  expect(api.requestsTo('DELETE', '/admin/groups/1/members/3')).toHaveLength(1);
+  expect(api.requestsTo('PUT', '/admin/groups/1/members/4')).toHaveLength(1);
+});
+
+test('admin is off-limits without the permission', async ({ page, api }) => {
+  api.loginAs('fleur');
+  await page.goto('/admin');
+
+  await expect(page).toHaveURL('/admin');
+  await expect(page.getByRole('heading', { name: 'Hier heb je (nog) geen toegang' })).toBeVisible();
+});
