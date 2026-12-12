@@ -225,6 +225,22 @@
     font-weight: 600;
   }
 
+  /* underlined page tabs (title page) */
+  .tab {
+    padding: 0.75rem 0 0.6rem;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .tab-on {
+    color: var(--foreground);
+    border-bottom-color: var(--primary);
+  }
+
   input[type='checkbox'] {
     accent-color: var(--primary);
   }

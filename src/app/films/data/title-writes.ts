@@ -15,6 +15,16 @@ export interface TitleChange {
   my: MyTitle;
 }
 
+/** What a state write will make of your title (fields left out or null stay as they are). */
+export function withState(my: MyTitle, body: StateRequest): MyTitle {
+  return {
+    ...my,
+    a: body.a ?? my.a,
+    w: body.w ?? my.w,
+    noScoreOk: body.noScoreOk ?? my.noScoreOk,
+  };
+}
+
 /** A MyTitle good enough for an optimistic patch, from what a list knows (your op). */
 export function myTitleOf(titleId: number, op: Op | null): MyTitle {
   return {
@@ -22,7 +32,10 @@ export function myTitleOf(titleId: number, op: Op | null): MyTitle {
     a: op?.a ?? 'none',
     w: !!op?.w,
     noScoreOk: !!op?.noScoreOk,
-    rating: op?.s != null ? { id: 0, s: op.s, spoiler: false, visibility: 'group', at: '' } : null,
+    rating:
+      op?.s !== null && op?.s !== undefined
+        ? { id: 0, s: op.s, spoiler: false, visibility: 'public', at: '' }
+        : null,
     earlier: [],
     watches: [],
   };

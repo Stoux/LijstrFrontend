@@ -4,8 +4,6 @@ import { devRoutes } from './dev/dev.routes';
 import { PublicLayout } from './shell/public-layout';
 import { Shell } from './shell/shell';
 
-const placeholder = () =>
-  import('./shared/ui/route-placeholder-page').then((m) => m.RoutePlaceholderPage);
 const auth = () => import('./account/auth/auth.routes');
 const groups = () => import('./groups/groups.routes');
 const about = () => import('./system/about-page').then((m) => m.AboutPage);
@@ -25,6 +23,7 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', loadChildren: () => import('./home/home.routes') },
       { path: 'films', loadChildren: () => import('./films/films.routes') },
+      { path: 'film', loadChildren: () => import('./films/title.routes') },
       { path: 'series', loadChildren: () => import('./series/series.routes') },
       { path: 'lijsten', loadChildren: () => import('./lists/lists.routes') },
       {
@@ -58,11 +57,21 @@ export const routes: Routes = [
         loadChildren: () => import('./account/account.routes').then((m) => m.accountRoutes),
       },
       { path: 'groep', loadChildren: groups },
-      // nav items from the prototype that no feature owns yet
-      { path: 'openstaand', title: 'nav.outstanding', loadComponent: placeholder },
-      { path: 'ontdek', title: 'nav.discover', loadComponent: placeholder },
+      { path: 'openstaand', loadChildren: () => import('./films/outstanding.routes') },
+      { path: 'wil-zien', loadChildren: () => import('./films/watchlist.routes') },
+      {
+        path: 'ontdek',
+        loadChildren: () => import('./films/hits.routes').then((m) => m.discoverRoutes),
+      },
+      {
+        path: 'zoeken',
+        loadChildren: () => import('./films/hits.routes').then((m) => m.searchRoutes),
+      },
+      {
+        path: 'persoon',
+        loadChildren: () => import('./films/hits.routes').then((m) => m.personRoutes),
+      },
       { path: 'kalender', loadChildren: () => import('./series/calendar.routes') },
-      { path: 'zoeken', title: 'nav.search', loadComponent: placeholder },
       { path: 'over', title: 'nav.about', loadComponent: about },
       ...devRoutes,
       {

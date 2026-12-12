@@ -1,4 +1,18 @@
-import type { FilmOverlay, FilmSnapshot, Op, UserRef } from '../src/app/core/api/models';
+import type {
+  FilmOverlay,
+  FilmRow,
+  FilmSnapshot,
+  TitleHit,
+  MyTitle,
+  Op,
+  OpenEntry,
+  OutstandingView,
+  PersonOpinion,
+  TitleDetail,
+  UserRef,
+  Watchlist,
+  WatchlistRow,
+} from '../src/app/core/api/models';
 import { generateFixture } from '../src/app/dev/vlist-spike/fixture';
 
 // Fictional people only: the mock's users first (robin is id 1, the viewer), then four more.
@@ -90,5 +104,172 @@ export function filmOverlay(snapshot: FilmSnapshot, viewerId: number, pins: numb
     pins,
     open: { todo: open, forYou: 0, noScore: 0, notSeen: 0 },
     filled: { pct, open, total, low: pct < 80, behind: open >= 5, showBehind: open >= 20 },
+  };
+}
+
+/** Fictional TMDB titles we don't have yet. */
+export const TMDB_FILMS: { tmdbId: number; title: string; year: number }[] = [
+  { tmdbId: 9001, title: 'Paper Lantern', year: 2024 },
+  { tmdbId: 9002, title: 'Paper Moon Rising', year: 2019 },
+  { tmdbId: 9003, title: 'Lantern Bay', year: 2025 },
+  { tmdbId: 9004, title: 'The Quiet Orbit', year: 2026 },
+];
+
+export function tmdbHit(film: (typeof TMDB_FILMS)[number]): TitleHit {
+  return {
+    tmdbId: film.tmdbId,
+    kind: 'movie',
+    title: film.title,
+    year: film.year,
+    onGroupLists: [],
+  };
+}
+
+/** A snapshot row as a hit: ours, with your op and the group lists it's on. */
+export function localHit(row: FilmRow, viewerId: number, onList: boolean): TitleHit {
+  return {
+    id: row.id,
+    kind: 'movie',
+    title: row.title,
+    year: row.year,
+    imdb: row.imdb,
+    onGroupLists: onList ? [1] : [],
+    mine: row.ops.find((o) => o.u === viewerId) ?? null,
+    expected: row.groupAvg ?? null,
+  };
+}
+
+/** Wil zien from the snapshot plus your writes so far; Verwacht is a made-up but stable number. */
+export function watchlistOf(
+  snapshot: FilmSnapshot,
+  viewerId: number,
+  writes: ReadonlyMap<number, MyTitle>,
+): Watchlist {
+  const rows: WatchlistRow[] = snapshot.rows
+    .filter((r) => writes.get(r.id)?.w ?? !!r.ops.find((o) => o.u === viewerId)?.w)
+    .map((r, i) => ({
+      id: r.id,
+      title: r.title,
+      year: r.year,
+      poster: null,
+      runtime: r.runtime,
+      imdb: r.imdb,
+      genres: r.genres,
+      providers: r.providers,
+      since: new Date(Date.UTC(2026, 10, 30 - i)).toISOString(),
+      expected: i % 4 === 3 ? null : Math.round((5.5 + ((r.id * 7) % 35) / 10) * 10) / 10,
+    }));
+  return { rows, genres: snapshot.genres, providers: snapshot.providers };
+}
+
+/** Openstaand from the snapshot: the same buckets the backend makes, disjoint. */
+export function outstandingOf(snapshot: FilmSnapshot, viewerId: number): OutstandingView {
+  const view: OutstandingView = { todo: [], forYou: [], noScore: [], notSeen: [] };
+  for (const row of snapshot.rows) {
+    const mine = row.ops.find((o) => o.u === viewerId);
+    const seenBy = row.ops.filter((o) => o.u !== viewerId && o.a === 'yes').length;
+    const entry: OpenEntry = { id: row.id, seenBy, groupAvg: row.groupAvg ?? null };
+    const a = mine?.a ?? 'none';
+    if (a === 'none' && mine?.w) view.forYou.push(entry);
+    else if (a === 'none' && seenBy > 0) view.todo.push(entry);
+    else if (a === 'yes' && mine?.s == null) view.noScore.push(entry);
+    else if (a === 'no' || a === 'unsure') view.notSeen.push(entry);
+  }
+  return view;
+}
+
+const REVIEWS = [
+  'Mooi gefilmd, alleen het einde had korter gekund.',
+  'Tweede keer gezien en nu pas snap ik waarom iedereen erover begon. Het tempo klopt ineens.',
+  'Niet mijn ding. Te lang, te weinig gebeurd.',
+];
+
+/** The viewer's state for a title, from the snapshot row. */
+export function myTitleOf(snapshot: FilmSnapshot, titleId: number, viewerId: number): MyTitle {
+  const op = snapshot.rows.find((r) => r.id === titleId)?.ops.find((o) => o.u === viewerId);
+  return {
+    titleId,
+    a: op?.a ?? 'none',
+    w: !!op?.w,
+    noScoreOk: false,
+    rating:
+      op?.s != null
+        ? {
+            id: titleId * 100 + viewerId,
+            s: op.s,
+            spoiler: false,
+            visibility: 'group',
+            at: `${op.d ?? '2026-01-01'}T20:00:00Z`,
+            review: op.r ? REVIEWS[titleId % REVIEWS.length] : null,
+          }
+        : null,
+    earlier: [],
+    watches: [],
+  };
+}
+
+/** A title page in the API's shape, everything fictional and built from the snapshot row. */
+export function titleDetail(
+  snapshot: FilmSnapshot,
+  titleId: number,
+  viewerId: number,
+  me: MyTitle,
+  onList: boolean,
+): TitleDetail | null {
+  const row = snapshot.rows.find((r) => r.id === titleId);
+  if (!row) {
+    return null;
+  }
+  const users = new Map(snapshot.members.map((m) => [m.id, m]));
+  const people: PersonOpinion[] = row.ops
+    .filter((o) => o.u !== viewerId && users.has(o.u))
+    .map((o, i) => ({
+      user: users.get(o.u)!,
+      a: o.a,
+      w: !!o.w,
+      s: o.s ?? null,
+      review: o.r && o.s != null ? REVIEWS[(titleId + i) % REVIEWS.length] : null,
+      spoiler: false,
+      at: o.d ? `${o.d}T20:00:00Z` : null,
+      replies: i === 0 ? 1 : 0,
+      earlier: [],
+    }))
+    .sort((a, b) => (b.s ?? -1) - (a.s ?? -1));
+  return {
+    title: {
+      id: row.id,
+      kind: 'movie',
+      title: row.title,
+      originalTitle: row.title,
+      year: row.year,
+      runtime: row.runtime,
+      poster: null,
+      backdrop: null,
+      overview:
+        'Een verzonnen film voor de tests: niemand heeft hem ooit gemaakt, iedereen heeft er een mening over.',
+      genres: ['Drama'],
+      imdb: row.imdb,
+      imdbVotes: row.imdbVotes,
+      mc: row.mc,
+      rt: 81,
+      certification: '12',
+      releaseDate: `${row.year}-03-14`,
+      providers: [{ id: 8, name: 'Netflix', logo: null, offer: 'flatrate' }],
+      cast: [
+        { personId: 1, tmdbId: 1002, name: 'Ben Acteur', character: 'De hoofdrol', profile: null },
+      ],
+      crew: [{ personId: 2, tmdbId: 1001, name: 'Ada Regisseur', job: 'Director', profile: null }],
+      videos: [],
+    },
+    group: { id: 1, slug: 'de-lijstr-og', name: 'De Lijstr OG' },
+    lists: [{ group: { id: 1, slug: 'de-lijstr-og', name: 'De Lijstr OG' }, onList }],
+    totals: {
+      groupAvg: row.groupAvg,
+      groupN: row.groupN,
+      imdb: row.imdb,
+      mine: me.rating?.s ?? null,
+    },
+    me,
+    people,
   };
 }

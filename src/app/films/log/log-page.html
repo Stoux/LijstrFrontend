@@ -1,0 +1,334 @@
+<div *transloco="let t; prefix: 'films.log'" class="mx-auto max-w-xl px-4 pt-6 pb-16">
+  @if (meta(); as m) {
+    <header class="flex items-center gap-4">
+      @if (m.poster) {
+        <img
+          class="w-16 rounded-ui"
+          [src]="tmdb + 'w154' + m.poster"
+          width="64"
+          height="96"
+          alt=""
+        />
+      }
+      <div class="min-w-0">
+        <div class="label">{{ rated() ? t('editTitle') : t('title') }}</div>
+        <h1 class="h-display truncate text-3xl">{{ m.title }}</h1>
+        <div class="text-muted-foreground text-sm">
+          {{ m.year }}
+          @if (m.runtime) {
+            · {{ m.runtime }} min
+          }
+        </div>
+      </div>
+    </header>
+
+    @if (rated()) {
+      <div class="mt-6">
+        <div class="bg-secondary grid grid-cols-2 gap-1 rounded-ui p-1 text-sm" role="group">
+          <button
+            type="button"
+            class="rounded-ui py-2"
+            [class.bg-background]="mode() === 'edit'"
+            [class.font-semibold]="mode() === 'edit'"
+            [attr.aria-pressed]="mode() === 'edit'"
+            (click)="setMode('edit')"
+          >
+            {{ t('modeEdit') }}
+          </button>
+          <button
+            type="button"
+            class="rounded-ui py-2"
+            [class.bg-background]="mode() === 'new'"
+            [class.font-semibold]="mode() === 'new'"
+            [attr.aria-pressed]="mode() === 'new'"
+            (click)="setMode('new')"
+          >
+            ↻ {{ t('modeNew') }}
+          </button>
+        </div>
+        <p class="text-muted-foreground mt-2 text-xs">
+          {{ mode() === 'edit' ? t('modeEditHelp') : t('modeNewHelp') }}
+        </p>
+      </div>
+    }
+
+    <nav class="mt-6 flex gap-2" [attr.aria-label]="t('steps')">
+      @for (s of ['score', 'review']; track s; let i = $index) {
+        <button type="button" class="group flex-1 text-left" (click)="step.set($any(s))">
+          <div
+            class="h-1 rounded-full"
+            [class.bg-primary]="i === 0 || step() === 'review'"
+            [class.bg-secondary]="i === 1 && step() === 'score'"
+          ></div>
+          <div
+            class="mt-1 text-[11px]"
+            [class.font-semibold]="step() === s"
+            [class.text-muted-foreground]="step() !== s"
+          >
+            {{ i + 1 }}. {{ t('step.' + s) }}
+          </div>
+        </button>
+      }
+    </nav>
+
+    @if (step() === 'score') {
+      <section class="mt-6" data-testid="log-score">
+        @if (!(rated() && mode() === 'edit')) {
+          <button
+            type="button"
+            class="bg-secondary flex w-full items-center gap-2 rounded-ui px-3 py-2.5 text-left text-sm"
+            [attr.aria-expanded]="watchOpen()"
+            data-testid="watch-line"
+            (click)="watchOpen.set(!watchOpen())"
+          >
+            <ng-icon name="lucideEye" size="14" />
+            <span class="min-w-0 flex-1 truncate">{{
+              noWatch() ? t('noWatch') : watchLine(t)
+            }}</span>
+            <span class="text-muted-foreground text-xs">{{
+              watchOpen() ? t('done') : t('change')
+            }}</span>
+          </button>
+          @if (rated() && mode() === 'new') {
+            <button
+              type="button"
+              class="link mt-1.5 text-xs"
+              (click)="noWatch.set(!noWatch()); watchOpen.set(false)"
+            >
+              {{ noWatch() ? t('watchAfterAll') : t('onlyChangedMind') }}
+            </button>
+          }
+          @if (watchOpen() && !noWatch()) {
+            <div class="mt-4 space-y-5 border-b pb-6">
+              <div>
+                <div class="label mb-2">{{ t('whenLabel') }}</div>
+                <div class="flex flex-wrap gap-2">
+                  @for (w of ['now', 'date', 'undated']; track w) {
+                    <button
+                      type="button"
+                      class="chip"
+                      [class.chip-on]="when() === w"
+                      [attr.aria-pressed]="when() === w"
+                      (click)="when.set($any(w))"
+                    >
+                      {{ t('when.' + w) }}
+                    </button>
+                  }
+                </div>
+                @if (when() === 'date') {
+                  <input
+                    #dateInput
+                    type="date"
+                    class="input mt-2 w-auto"
+                    [attr.aria-label]="t('when.date')"
+                    [value]="date()"
+                    (change)="date.set(dateInput.value)"
+                  />
+                }
+                @if (when() === 'undated') {
+                  <p class="text-muted-foreground mt-2 text-xs">{{ t('undatedHelp') }}</p>
+                }
+              </div>
+              <div>
+                <div class="label mb-2">{{ t('whereLabel') }}</div>
+                <div class="flex flex-wrap gap-2">
+                  @for (w of whereOptions; track w) {
+                    <button
+                      type="button"
+                      class="chip"
+                      [class.chip-on]="where() === w"
+                      [attr.aria-pressed]="where() === w"
+                      (click)="where.set(where() === w ? null : w)"
+                    >
+                      {{ t('where.' + w) }}
+                    </button>
+                  }
+                </div>
+              </div>
+              @if (!withOpen()) {
+                <button type="button" class="chip" (click)="withOpen.set(true)">
+                  <ng-icon name="lucideUsers" size="12" /> {{ t('withSomeone') }}
+                </button>
+              } @else {
+                <div>
+                  <div class="label mb-2">{{ t('withLabel') }}</div>
+                  <div class="flex flex-wrap gap-2">
+                    @for (u of members(); track u.id) {
+                      <button
+                        type="button"
+                        class="chip"
+                        [class.chip-on]="withWho().includes(u.id)"
+                        [attr.aria-pressed]="withWho().includes(u.id)"
+                        (click)="toggleWith(u.id)"
+                      >
+                        <app-avatar [initials]="u.initials" [seed]="u.id" [size]="16" />
+                        {{ u.displayName }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+              <label class="flex items-center justify-between gap-3 text-sm">
+                <span>
+                  {{ t('partial') }}
+                  <span class="text-muted-foreground block text-xs">{{ t('partialHelp') }}</span>
+                </span>
+                <input
+                  type="checkbox"
+                  class="size-4"
+                  [checked]="partial()"
+                  (change)="partial.set(!partial())"
+                />
+              </label>
+              @if (watchCount()) {
+                <p class="text-muted-foreground text-xs">
+                  {{ t('rewatchNote', { n: watchCount() + 1 }) }}
+                </p>
+              }
+            </div>
+          }
+        }
+
+        <div class="mt-6 text-center">
+          @if (rated()) {
+            <p class="text-muted-foreground text-sm" data-testid="still">
+              {{ t('previous') }} <b class="text-foreground">{{ previous()!.toFixed(1) }}</b>.
+              {{ t('still') }}
+            </p>
+          }
+          <div class="mt-3 flex items-center justify-center gap-6">
+            <div class="flex flex-col gap-2">
+              <button hlmBtn variant="secondary" size="sm" type="button" (click)="nudge(-1)">
+                −1
+              </button>
+              <button hlmBtn variant="secondary" size="sm" type="button" (click)="nudge(-0.1)">
+                −.1
+              </button>
+            </div>
+            <output
+              class="h-display w-40 text-8xl tabular-nums"
+              [style.color]="score() !== null ? color() : 'var(--faint)'"
+              aria-live="polite"
+              data-testid="score-value"
+              >{{ scoreText() }}</output
+            >
+            <div class="flex flex-col gap-2">
+              <button hlmBtn variant="secondary" size="sm" type="button" (click)="nudge(1)">
+                +1
+              </button>
+              <button hlmBtn variant="secondary" size="sm" type="button" (click)="nudge(0.1)">
+                +.1
+              </button>
+            </div>
+          </div>
+          <input
+            #range
+            type="range"
+            min="1"
+            max="10"
+            step="0.1"
+            class="mt-5 w-full accent-[var(--primary)]"
+            [attr.aria-label]="t('scoreLabel')"
+            [value]="score() ?? 7"
+            (input)="slide(range.value)"
+          />
+          @if (others().length) {
+            <div class="mt-4 flex flex-wrap justify-center gap-1.5">
+              @for (p of others(); track p.user.id) {
+                <span class="chip">
+                  <app-avatar [initials]="p.user.initials" [seed]="p.user.id" [size]="14" />
+                  {{ p.user.displayName.split(' ')[0] }}
+                  <app-score-badge class="min-w-0! p-0!" [score]="p.s!" [solid]="false" />
+                </span>
+              }
+            </div>
+          }
+          <div class="mt-6 flex gap-2">
+            @if (rated() && mode() === 'new' && !noWatch()) {
+              <button hlmBtn variant="secondary" type="button" class="flex-1" (click)="keep()">
+                {{ t('unchanged') }}
+              </button>
+            }
+            <button
+              hlmBtn
+              type="button"
+              class="flex-1"
+              [disabled]="score() === null && !partial()"
+              (click)="unchanged.set(false); step.set('review')"
+            >
+              {{ t('save') }}
+            </button>
+          </div>
+        </div>
+      </section>
+    } @else {
+      <section class="mt-6 space-y-3" data-testid="log-review">
+        <label class="block">
+          <span class="label">{{ t('reviewLabel') }}</span>
+          <textarea
+            #reviewBox
+            rows="6"
+            class="input mt-1 resize-none"
+            [placeholder]="t('reviewPlaceholder')"
+            [value]="review()"
+            (input)="review.set(reviewBox.value)"
+          ></textarea>
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            class="size-4"
+            [checked]="spoiler()"
+            (change)="spoiler.set(!spoiler())"
+          />
+          {{ t('spoiler') }}
+        </label>
+        <div class="flex gap-2 pt-2">
+          <button
+            hlmBtn
+            variant="secondary"
+            type="button"
+            class="flex-1"
+            (click)="step.set('score')"
+          >
+            {{ t('back') }}
+          </button>
+          <button hlmBtn type="button" class="flex-1" [disabled]="saving()" (click)="finish()">
+            {{ t('finish') }}
+          </button>
+        </div>
+
+        @if (earlier().length) {
+          <div class="pt-6">
+            <div class="label mb-2">↺ {{ t('earlier', { n: earlier().length }) }}</div>
+            <div class="space-y-2">
+              @for (v of earlier(); track v.id) {
+                <div class="bg-card rounded-card border px-4 py-2.5">
+                  <div class="text-muted-foreground flex items-center gap-2 text-xs">
+                    {{ v.at | shortDate: lang() }}
+                    @if (v.s; as s) {
+                      <app-score-badge class="ml-auto" [score]="s" [solid]="false" />
+                    }
+                  </div>
+                  @if (v.review) {
+                    <p class="mt-1 text-sm whitespace-pre-line">{{ v.review }}</p>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </section>
+    }
+    <div class="mt-8 text-center">
+      <button type="button" class="text-muted-foreground text-sm" (click)="leave()">
+        {{ t('cancel') }}
+      </button>
+    </div>
+  } @else {
+    <div class="space-y-3" aria-busy="true">
+      <div class="skeleton h-24"></div>
+      <div class="skeleton h-64"></div>
+    </div>
+  }
+</div>

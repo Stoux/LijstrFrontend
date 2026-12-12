@@ -1,15 +1,30 @@
 import type { Page, Request, Route } from '@playwright/test';
 import type {
   AdminUser,
+  Comment,
   Group,
   Invite,
   InvitePreview,
+  ListDetail,
+  ListSummary,
+  LogRequest,
   Me,
+  MyTitle,
   Passkey,
   UserRef,
 } from '../src/app/core/api/models';
 import { initialsOf } from '../src/app/shared/ui/avatar';
-import { filmOverlay, filmSnapshot } from './film-fixture';
+import {
+  TMDB_FILMS,
+  filmOverlay,
+  filmSnapshot,
+  localHit,
+  myTitleOf,
+  outstandingOf,
+  titleDetail,
+  tmdbHit,
+  watchlistOf,
+} from './film-fixture';
 import { NOT_SERIES, SeriesMock } from './series-mock';
 
 // Fictional people only.
@@ -60,6 +75,16 @@ export interface LoggedRequest {
   headers: Record<string, string>;
 }
 
+interface MockList {
+  id: number;
+  name: string;
+  description: string | null;
+  /** Group slug for a group list, null for your own. */
+  group: string | null;
+  ownerId: number;
+  items: { titleId: number; note: string | null; by: number }[];
+}
+
 type InviteState = InvitePreview | { reason: 'expired' | 'used' | 'revoked' | 'unknown' };
 
 /**
@@ -106,6 +131,92 @@ export class MockApi {
   films = filmSnapshot(this.users.map(ref));
   series = new SeriesMock(this.users.map(ref));
   pins: number[] = [];
+  /** Your state per title once a test or a write touched it; else read from the snapshot. */
+  myTitles = new Map<number, MyTitle>();
+  offList = new Set<number>();
+  failWrites = false;
+  tmdbOff = false;
+  /** TMDB id → our id for titles pulled in with ensure. */
+  ensured = new Map<number, number>();
+  comments: { titleId: number; onUser: number | null; comment: Comment }[] = [];
+  private undos = new Map<string, MyTitle>();
+  private nextId = 1000;
+  private query = new URLSearchParams();
+
+  lists: MockList[] = [
+    {
+      id: 1,
+      name: 'Kerstfilms',
+      description: 'Elk jaar in december.',
+      group: OG.slug,
+      ownerId: 1,
+      items: [3, 5, 8, 13].map((titleId, i) => ({
+        titleId,
+        note: i === 0 ? 'Traditie sinds 2015' : null,
+        by: i % 2 ? 2 : 1,
+      })),
+    },
+    {
+      id: 2,
+      name: 'Mijn top 3',
+      description: null,
+      group: null,
+      ownerId: 1,
+      items: [21, 34, 55].map((titleId) => ({ titleId, note: null, by: 1 })),
+    },
+    {
+      id: 3,
+      name: 'Fleurs favorieten',
+      description: null,
+      group: null,
+      ownerId: 2,
+      items: [8].map((titleId) => ({ titleId, note: null, by: 2 })),
+    },
+  ];
+
+  private listSummary(list: MockList): ListSummary {
+    const owner = this.users.find((u) => u.id === list.ownerId) ?? this.users[0];
+    const contributors = [...new Set(list.items.map((i) => i.by))]
+      .map((id) => this.users.find((u) => u.id === id))
+      .filter((u): u is AdminUser => !!u)
+      .map(ref);
+    return {
+      id: list.id,
+      name: list.name,
+      slug: list.name.toLowerCase().replace(/\W+/g, '-'),
+      description: list.description,
+      owner: list.group ? { group: { id: 1, slug: OG.slug, name: OG.name } } : { user: ref(owner) },
+      count: list.items.length,
+      posters: [],
+      contributors,
+      updatedAt: '2026-12-10T10:00:00Z',
+    };
+  }
+
+  private listDetail(list: MockList): ListDetail {
+    const canEdit = !!list.group || list.ownerId === this.me?.id;
+    return {
+      list: this.listSummary(list),
+      canEdit,
+      items: list.items.map((i) => {
+        const row = this.films.rows.find((r) => r.id === i.titleId);
+        const by = this.users.find((u) => u.id === i.by);
+        return {
+          id: i.titleId,
+          title: row?.title ?? `#${i.titleId}`,
+          year: row?.year ?? null,
+          poster: null,
+          note: i.note,
+          addedBy: by ? ref(by) : null,
+          addedAt: '2026-12-01T10:00:00Z',
+        };
+      }),
+    };
+  }
+
+  myTitle(titleId: number): MyTitle {
+    return this.myTitles.get(titleId) ?? myTitleOf(this.films, titleId, this.me?.id ?? 0);
+  }
   resetTokens = new Set(['reset123']);
   credentialIds = new Set<string>();
 
@@ -113,7 +224,6 @@ export class MockApi {
   sessionExpired = false;
   readonly requests: LoggedRequest[] = [];
   private requestHeaders: Record<string, string> = {};
-  private requestQuery = new URLSearchParams();
 
   toMe(user: AdminUser): Me {
     return {
@@ -151,9 +261,11 @@ export class MockApi {
     const path = url.pathname.replace(/^\/api\/v1/, '');
     const method = request.method();
     const body = parseBody(request);
-    this.requestHeaders = await request.allHeaders();
-    this.requestQuery = url.searchParams;
-    this.requests.push({ method, path, body, headers: this.requestHeaders });
+    const headers = await request.allHeaders();
+    // set after the await, right before the synchronous dispatch: requests run in parallel
+    this.query = url.searchParams;
+    this.requestHeaders = headers;
+    this.requests.push({ method, path, body, headers });
 
     const isAuthCall = path.startsWith('/auth/') || path === '/ping';
     if (this.sessionExpired && !isAuthCall) {
@@ -195,7 +307,7 @@ export class MockApi {
       meId: this.me?.id ?? null,
       pins: this.pins,
       ifNoneMatch: this.requestHeaders['if-none-match'],
-      query: this.requestQuery,
+      query: this.query,
     });
     if (series !== NOT_SERIES) return needMe() ?? series;
 
@@ -340,6 +452,271 @@ export class MockApi {
     }
     if ((m = path.match(/^\/groups\/([^/]+)\/films\/me$/))) {
       return needMe() ?? filmOverlay(this.films, this.me?.id ?? 0, this.pins);
+    }
+    if ((m = path.match(/^\/titles\/(\d+)$/)) && method === 'GET') {
+      const id = Number(m[1]);
+      const detail = titleDetail(
+        this.films,
+        id,
+        this.me?.id ?? 0,
+        this.myTitle(id),
+        !this.offList.has(id),
+      );
+      return needMe() ?? detail ?? fail(404, 'not_found');
+    }
+    if ((m = path.match(/^\/titles\/(\d+)\/comments$/))) {
+      const id = Number(m[1]);
+      if (method === 'POST') {
+        const comment: Comment = {
+          id: this.nextId++,
+          author: ref(this.users.find((u) => u.id === this.me?.id) ?? this.users[0]),
+          bodyMd: body['bodyMd'] as string,
+          spoiler: !!body['spoiler'],
+          visibility: 'group',
+          parentId: (body['parentId'] as number | null) ?? null,
+          createdAt: new Date().toISOString(),
+          deleted: false,
+        };
+        this.comments.push({
+          titleId: id,
+          onUser: (body['onUser'] as number | null) ?? null,
+          comment,
+        });
+        return comment;
+      }
+      const on = this.query.get('on');
+      const onUser = on ? Number(on) : null;
+      return this.comments
+        .filter((c) => c.titleId === id && c.onUser === onUser)
+        .map((c) => c.comment);
+    }
+    if ((m = path.match(/^\/titles\/(\d+)\/timeline$/))) {
+      return [
+        { at: '2026-12-01T20:00:00Z', kind: 'rating', user: 2, s: 7.5 },
+        { at: '2026-11-02T20:00:00Z', kind: 'added', user: 1 },
+      ];
+    }
+    if ((m = path.match(/^\/titles\/(\d+)\/state$/)) && method === 'PUT') {
+      if (this.failWrites) return fail(500, 'internal_error');
+      const id = Number(m[1]);
+      const before = this.myTitle(id);
+      const token = `undo-${this.nextId++}`;
+      this.undos.set(token, before);
+      const after: MyTitle = { ...before, ...body } as MyTitle;
+      this.myTitles.set(id, after);
+      return { ...after, undo: token };
+    }
+    if ((m = path.match(/^\/titles\/(\d+)\/log$/)) && method === 'POST') {
+      if (this.failWrites) return fail(500, 'internal_error');
+      const id = Number(m[1]);
+      const before = this.myTitle(id);
+      const req = body as unknown as LogRequest;
+      const now = new Date().toISOString();
+      const watch = req.watch
+        ? [
+            ...before.watches,
+            {
+              id: this.nextId++,
+              at: req.watch.at ?? null,
+              precision: req.watch.precision,
+              partial: !!req.watch.partial,
+              whereKind: req.watch.whereKind ?? null,
+              with: [],
+            },
+          ]
+        : before.watches;
+      const rating =
+        req.mode === 'unchanged' || !req.rating
+          ? before.rating
+          : {
+              id: req.mode === 'edit' && before.rating ? before.rating.id : this.nextId++,
+              s: req.rating.s ?? null,
+              review: req.rating.review ?? null,
+              spoiler: !!req.rating.spoiler,
+              visibility: req.rating.visibility ?? 'public',
+              at: now,
+            };
+      const earlier =
+        req.mode === 'new' && before.rating
+          ? [
+              {
+                id: before.rating.id,
+                s: before.rating.s,
+                review: before.rating.review,
+                at: before.rating.at,
+                supersededAt: now,
+              },
+              ...before.earlier,
+            ]
+          : before.earlier;
+      const seen = watch.some((w) => !w.partial) || rating?.s != null;
+      const after: MyTitle = {
+        ...before,
+        a: seen ? 'yes' : before.a,
+        w: req.watch && !req.watch.partial ? false : before.w,
+        rating,
+        earlier,
+        watches: watch,
+      };
+      const token = `undo-${this.nextId++}`;
+      this.undos.set(token, before);
+      this.myTitles.set(id, after);
+      return { ...after, undo: token };
+    }
+    if ((m = path.match(/^\/undo\/([^/]+)$/)) && method === 'POST') {
+      const before = this.undos.get(m[1]);
+      if (!before) return fail(400, 'token_invalid');
+      this.undos.delete(m[1]);
+      this.myTitles.set(before.titleId, before);
+      return before;
+    }
+    if ((m = path.match(/^\/groups\/([^/]+)\/titles\/(\d+)$/))) {
+      const id = Number(m[2]);
+      if (method === 'POST') this.offList.delete(id);
+      else this.offList.add(id);
+      return undefined;
+    }
+    if (path === '/lists' && method === 'GET') {
+      return (
+        needMe() ?? {
+          mine: this.lists
+            .filter((l) => !l.group && l.ownerId === this.me?.id)
+            .map((l) => this.listSummary(l)),
+          groups: this.lists.filter((l) => l.group).map((l) => this.listSummary(l)),
+        }
+      );
+    }
+    if (path === '/lists' && method === 'POST') {
+      const list: MockList = {
+        id: this.nextId++,
+        name: body['name'] as string,
+        description: (body['description'] as string | null) ?? null,
+        group: (body['group'] as string | null) ?? null,
+        ownerId: this.me?.id ?? 1,
+        items: [],
+      };
+      this.lists.push(list);
+      return this.listDetail(list);
+    }
+    if ((m = path.match(/^\/lists\/(\d+)(\/.*)?$/))) {
+      const list = this.lists.find((l) => l.id === Number(m![1]));
+      if (!list) return fail(404, 'not_found');
+      const rest = m[2] ?? '';
+      if (rest === '' && method === 'GET') return this.listDetail(list);
+      if (rest === '' && method === 'PATCH') {
+        if (typeof body['name'] === 'string') list.name = body['name'];
+        if ('description' in body)
+          list.description = (body['description'] as string | null) ?? null;
+        return this.listDetail(list);
+      }
+      if (rest === '' && method === 'DELETE') {
+        this.lists = this.lists.filter((l) => l !== list);
+        return undefined;
+      }
+      if (rest === '/items' && method === 'POST') {
+        list.items.push({
+          titleId: body['titleId'] as number,
+          note: (body['note'] as string) ?? null,
+          by: this.me?.id ?? 1,
+        });
+        return this.listDetail(list);
+      }
+      const item = rest.match(/^\/items\/(\d+)$/);
+      if (item && method === 'PATCH') {
+        const it = list.items.find((i) => i.titleId === Number(item[1]));
+        if (it) it.note = (body['note'] as string | null) ?? null;
+        return this.listDetail(list);
+      }
+      if (item && method === 'DELETE') {
+        list.items = list.items.filter((i) => i.titleId !== Number(item[1]));
+        return this.listDetail(list);
+      }
+      if (rest === '/order' && method === 'PUT') {
+        const order = body['titleIds'] as number[];
+        list.items.sort((a, b) => order.indexOf(a.titleId) - order.indexOf(b.titleId));
+        return this.listDetail(list);
+      }
+    }
+    if (path === '/search') {
+      const q = (this.query.get('q') ?? '').toLowerCase();
+      const viewer = this.me?.id ?? 0;
+      return {
+        local: this.films.rows
+          .filter((r) => r.title.toLowerCase().includes(q))
+          .slice(0, 20)
+          .map((r) => localHit(r, viewer, !this.offList.has(r.id))),
+        tmdb: TMDB_FILMS.filter(
+          (f) => f.title.toLowerCase().includes(q) && !this.ensured.has(f.tmdbId),
+        ).map(tmdbHit),
+      };
+    }
+    if (path === '/titles/ensure' && method === 'POST') {
+      const tmdbId = body['tmdbId'] as number;
+      const film = TMDB_FILMS.find((f) => f.tmdbId === tmdbId);
+      if (!film) return fail(404, 'not_found');
+      let id = this.ensured.get(tmdbId);
+      if (!id) {
+        id = 50_000 + tmdbId;
+        this.ensured.set(tmdbId, id);
+        this.offList.add(id);
+        this.films.rows.push({
+          id,
+          title: film.title,
+          year: film.year,
+          genres: [],
+          providers: [],
+          people: [],
+          addedAt: '2026-12-12T10:00:00Z',
+          groupN: 0,
+          comments: 0,
+          ops: [],
+        });
+      }
+      return { id };
+    }
+    if ((m = path.match(/^\/people\/(\d+)$/))) {
+      if (this.tmdbOff) return fail(503, 'service_unavailable', { reason: 'tmdb_off' });
+      if (m[1] !== '1001') return fail(404, 'not_found');
+      const viewer = this.me?.id ?? 0;
+      const directed = this.films.rows.filter((r) => r.people.includes(1001)).slice(0, 5);
+      return {
+        tmdbId: 1001,
+        name: 'Ada Regisseur',
+        profile: null,
+        bio: 'Een verzonnen regisseur voor de tests, met een lange carrière vol verzonnen films.',
+        credits: [
+          ...directed.map((r) => ({
+            title: localHit(r, viewer, !this.offList.has(r.id)),
+            role: 'crew',
+            job: 'Director',
+          })),
+          // the same title as writer too: merges into one line
+          { title: localHit(directed[0], viewer, true), role: 'crew', job: 'Writer' },
+          ...TMDB_FILMS.slice(0, 2).map((f) => ({
+            title: tmdbHit(f),
+            role: 'crew',
+            job: 'Director',
+          })),
+        ],
+      };
+    }
+    if (path === '/discover/films' && this.tmdbOff) {
+      return fail(503, 'service_unavailable', { reason: 'tmdb_off' });
+    }
+    if (path === '/discover/films') {
+      const viewer = this.me?.id ?? 0;
+      const shelf = this.query.get('shelf') ?? 'trending';
+      const local = this.films.rows
+        .slice(shelf === 'trending' ? 0 : 20, shelf === 'trending' ? 12 : 26)
+        .map((r) => localHit(r, viewer, !this.offList.has(r.id)));
+      const tmdb = TMDB_FILMS.filter((f) => !this.ensured.has(f.tmdbId)).map(tmdbHit);
+      return shelf === 'top' ? local : [...tmdb, ...local];
+    }
+    if (path === '/me/watchlist') {
+      return needMe() ?? watchlistOf(this.films, this.me?.id ?? 0, this.myTitles);
+    }
+    if (path.match(/^\/groups\/([^/]+)\/outstanding$/)) {
+      return needMe() ?? outstandingOf(this.films, this.me?.id ?? 0);
     }
     if (path === '/me/reviewer-pins' && method === 'PUT') {
       this.pins = (body['userIds'] as number[]) ?? [];

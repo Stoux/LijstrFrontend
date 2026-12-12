@@ -1,0 +1,150 @@
+<div *transloco="let t; prefix: 'films.watchlist'" class="px-4 pt-4 pb-12 lg:px-8 lg:pt-8">
+  <h1 class="h-display text-4xl lg:text-5xl">{{ t('title') }}</h1>
+  <p class="text-muted-foreground mt-1 text-sm">{{ t('intro') }}</p>
+
+  <div class="mt-5 flex flex-wrap items-center gap-2">
+    <span class="chip chip-on">{{ t('all') }} {{ shown().length }}</span>
+    <button
+      type="button"
+      class="chip"
+      [class.chip-on]="availableOnly()"
+      [attr.aria-pressed]="availableOnly()"
+      (click)="availableOnly.set(!availableOnly())"
+    >
+      <ng-icon name="lucidePlay" size="11" /> {{ t('available') }}
+    </button>
+    <button
+      type="button"
+      class="chip"
+      [class.chip-on]="alsoOthers()"
+      [attr.aria-pressed]="alsoOthers()"
+      (click)="alsoOthers.set(!alsoOthers())"
+    >
+      <ng-icon name="lucideUsers" size="11" /> {{ t('alsoOthers') }}
+    </button>
+    <span class="flex-1"></span>
+    <select
+      #providerSelect
+      class="input h-8 w-auto py-0 text-xs"
+      [attr.aria-label]="t('provider')"
+      (change)="provider.set(providerSelect.value ? +providerSelect.value : null)"
+    >
+      <option value="">{{ t('allProviders') }}</option>
+      @for (p of providerOptions(); track p.id) {
+        <option [value]="p.id">{{ p.name }}</option>
+      }
+    </select>
+    <select
+      #sortSelect
+      class="input h-8 w-auto py-0 text-xs"
+      [attr.aria-label]="t('sortLabel')"
+      [value]="sort()"
+      (change)="sort.set($any(sortSelect.value))"
+    >
+      @for (s of sorts; track s) {
+        <option [value]="s">{{ t('sort.' + s) }}</option>
+      }
+    </select>
+  </div>
+
+  @if (watchlist.isLoading()) {
+    <div class="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6" aria-busy="true">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="skeleton aspect-[2/3]"></div>
+      }
+    </div>
+  } @else {
+    <ul
+      class="mt-5 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-6"
+      data-testid="watchlist"
+    >
+      @for (c of shown(); track c.row.id) {
+        <li class="min-w-0" data-testid="watch-card">
+          <a
+            [routerLink]="['/film', c.row.id]"
+            class="bg-secondary relative block aspect-[2/3] overflow-hidden rounded-ui"
+          >
+            @if (c.row.poster) {
+              <img
+                class="h-full w-full object-cover"
+                [src]="tmdb + 'w342' + c.row.poster"
+                alt=""
+                loading="lazy"
+              />
+            } @else {
+              <span
+                class="text-muted-foreground absolute inset-0 grid place-items-center p-2 text-center text-xs"
+                >{{ c.row.title }}</span
+              >
+            }
+            @if (c.row.expected; as e) {
+              <span
+                class="bg-background/85 absolute top-1.5 right-1.5 rounded px-1 text-xs font-bold"
+                [attr.title]="t('expectedHelp')"
+                data-testid="expected"
+                >{{ expected(e) }}</span
+              >
+            }
+            @if (c.alsoWant.length) {
+              <span class="absolute top-1.5 left-1.5 flex -space-x-1.5">
+                @for (u of c.alsoWant.slice(0, 3); track u.id) {
+                  <app-avatar
+                    [initials]="u.initials"
+                    [seed]="u.id"
+                    [size]="20"
+                    [name]="u.displayName"
+                  />
+                }
+              </span>
+            }
+            @if (c.row.providers.length) {
+              <span class="absolute bottom-1.5 left-1.5 flex gap-1">
+                @for (id of c.row.providers.slice(0, 3); track id) {
+                  @let p = providers()[id];
+                  @if (p?.logo) {
+                    <img
+                      class="size-5 rounded"
+                      [src]="tmdb + 'w92' + p.logo"
+                      [alt]="p.name"
+                      [title]="p.name"
+                    />
+                  }
+                }
+              </span>
+            }
+          </a>
+          <div class="mt-1.5 flex items-start gap-1">
+            <div class="min-w-0 flex-1">
+              <div class="truncate text-sm leading-5">{{ c.row.title }}</div>
+              <div class="text-muted-foreground truncate text-[11px]">
+                {{ c.row.year }}
+                @if (c.seenBy) {
+                  · {{ c.seenBy === 1 ? t('seenBy1') : t('seenBy', { n: c.seenBy }) }}
+                  @if (c.groupAvg; as avg) {
+                    · {{ score(avg) }}
+                  }
+                }
+              </div>
+            </div>
+            <button
+              type="button"
+              class="text-primary shrink-0 p-0.5"
+              [attr.aria-label]="t('remove', { title: c.row.title })"
+              [attr.title]="t('removeShort')"
+              (click)="remove(c.row)"
+            >
+              <ng-icon name="lucideBookmark" size="14" class="[&_svg]:fill-current" />
+            </button>
+          </div>
+        </li>
+      } @empty {
+        <li
+          class="text-muted-foreground col-span-full py-10 text-center text-sm"
+          data-testid="watchlist-empty"
+        >
+          {{ t('empty') }}
+        </li>
+      }
+    </ul>
+  }
+</div>
