@@ -18,8 +18,7 @@ import type { ListOverview, ListSummary } from '../core/api/models';
 import { CurrentGroup } from '../core/auth/current-group';
 import { valueOr } from '../core/resource';
 import { Avatar } from '../shared/ui/avatar';
-
-export const TMDB = 'https://image.tmdb.org/t/p/';
+import { TMDB } from '../shared/ui/tmdb';
 
 /** Lijsten: yours and your group's (old collections imported), plus a new one. */
 @Component({

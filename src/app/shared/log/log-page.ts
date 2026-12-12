@@ -21,12 +21,16 @@ import type { LogMode, LogRequest, WatchRequest } from '../../core/api/models';
 import { CurrentGroup } from '../../core/auth/current-group';
 import { Language } from '../../core/i18n/i18n';
 import { valueOr } from '../../core/resource';
-import { Avatar } from '../../shared/ui/avatar';
-import { ScoreBadge } from '../../shared/ui/score-badge';
-import { ScoreInput } from '../../shared/ui/score-input';
-import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
-import { TitleWrites } from '../../shared/titles/title-writes';
-import { TMDB } from '../list/cells';
+import { TitleWrites } from '../titles/title-writes';
+import { Avatar } from '../ui/avatar';
+import { ScoreBadge } from '../ui/score-badge';
+import { ScoreInput } from '../ui/score-input';
+import { ShortDatePipe } from '../ui/short-date.pipe';
+import { TMDB } from '../ui/tmdb';
+
+export type TitleKind = 'movie' | 'show';
+/** Where a kind's own page lives (back to it after logging). */
+export const TITLE_PATH: Record<TitleKind, string> = { movie: '/film', show: '/serie' };
 
 export type When = 'now' | 'date' | 'undated';
 /** Stored as `whereKind`; labels live in i18n. */
@@ -38,9 +42,10 @@ function todayIso(): string {
 }
 
 /**
- * Log a film: score (with the watch line on top), then an optional review. On a film you rated
- * before: "Aanpassen" (same viewing, overwrite) or "Opnieuw gezien" (new version, the old one goes
- * to Eerder beoordeeld), and "Ongewijzigd" keeps your score for a rewatch.
+ * The shared log / rate flow (`kind` from the route data, films now, series next): score with the
+ * watch line on top, then an optional review. Rated before: "Aanpassen" (same viewing, overwrite)
+ * or "Opnieuw gezien" (new version, the old one goes to Eerder beoordeeld), and "Ongewijzigd"
+ * keeps your score for a rewatch. Needs `logScope` in the route's providers.
  */
 @Component({
   selector: 'app-log-page',
@@ -60,6 +65,8 @@ function todayIso(): string {
 })
 export class LogPage {
   readonly id = input.required({ transform: numberAttribute });
+  /** From the route's `data: { kind }`. */
+  readonly kind = input<TitleKind>('movie');
   /** `?modus=nieuw` from "Opnieuw gezien" links. */
   readonly modus = input<string>();
 
@@ -169,7 +176,7 @@ export class LogPage {
     if (this.router.lastSuccessfulNavigation()?.previousNavigation) {
       this.location.back();
     } else {
-      void this.router.navigate(['/film', this.id()]);
+      void this.router.navigate([TITLE_PATH[this.kind()], this.id()]);
     }
   }
 

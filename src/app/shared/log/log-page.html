@@ -1,4 +1,4 @@
-<div *transloco="let t; prefix: 'films.log'" class="mx-auto max-w-xl px-4 pt-6 pb-16">
+<div *transloco="let t; prefix: 'log'" class="mx-auto max-w-xl px-4 pt-6 pb-16">
   @if (meta(); as m) {
     <header class="flex items-center gap-4">
       @if (m.poster) {
@@ -11,7 +11,7 @@
         />
       }
       <div class="min-w-0">
-        <div class="label">{{ rated() ? t('editTitle') : t('title') }}</div>
+        <div class="label">{{ rated() ? t('editTitle') : t('title.' + kind()) }}</div>
         <h1 class="h-display truncate text-3xl">{{ m.title }}</h1>
         <div class="text-muted-foreground text-sm">
           {{ m.year }}
