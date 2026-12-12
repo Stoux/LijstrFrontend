@@ -29,7 +29,7 @@ import { TitlePage } from './title-page';
   template: `
     <div
       *transloco="let t; prefix: 'films.detail'"
-      class="fixed inset-0 z-[45] flex justify-end"
+      class="fixed inset-0 z-50 flex justify-end"
       data-testid="title-overlay"
     >
       <!-- the dimmed list beside the panel closes it; keyboard users have Escape and the X -->

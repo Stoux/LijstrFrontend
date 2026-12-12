@@ -44,7 +44,7 @@ import type { OpenRow } from './outstanding-page';
   template: `
     <div
       *transloco="let t; prefix: 'films.focus'"
-      class="bg-background fixed inset-0 z-[45] overflow-y-auto"
+      class="bg-background fixed inset-0 z-50 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       [attr.aria-label]="t('title')"
