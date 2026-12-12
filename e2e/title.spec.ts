@@ -26,15 +26,17 @@ test.describe('title page', () => {
   test('answers optimistically and undoes from the toast', async ({ page, api }) => {
     const film = openTitle(api);
     await page.goto(`/film/${film.id}`);
-    await myCard(page).getByRole('button', { name: 'Gezien', exact: true }).click();
+    await myCard(page).getByRole('button', { name: 'Niet gezien', exact: true }).click();
 
-    await expect(myCard(page)).toContainText('gezien, nog geen cijfer');
-    await expect(myCard(page).getByRole('link', { name: 'Cijfer geven' })).toBeVisible();
-    expect(api.requestsTo('PUT', `/titles/${film.id}/state`).at(-1)?.body).toEqual({ a: 'yes' });
+    await expect(myCard(page)).toContainText('niet gezien');
+    await expect(myCard(page).getByRole('link', { name: 'Toch gezien' })).toBeVisible();
+    expect(api.requestsTo('PUT', `/titles/${film.id}/state`).at(-1)?.body).toEqual({ a: 'no' });
 
     await page.getByRole('button', { name: 'Ongedaan maken' }).click();
     await expect(page.getByText('Teruggezet')).toBeVisible();
-    await expect(myCard(page).getByRole('button', { name: 'Gezien', exact: true })).toBeVisible();
+    await expect(
+      myCard(page).getByRole('button', { name: 'Niet gezien', exact: true }),
+    ).toBeVisible();
     expect(api.requestsTo('POST', '/undo/undo-1000')).toHaveLength(1);
   });
 

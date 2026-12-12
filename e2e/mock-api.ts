@@ -5,6 +5,7 @@ import type {
   Group,
   Invite,
   InvitePreview,
+  LogRequest,
   Me,
   MyTitle,
   Passkey,
@@ -394,6 +395,63 @@ export class MockApi {
       const token = `undo-${this.nextId++}`;
       this.undos.set(token, before);
       const after: MyTitle = { ...before, ...body } as MyTitle;
+      this.myTitles.set(id, after);
+      return { ...after, undo: token };
+    }
+    if ((m = path.match(/^\/titles\/(\d+)\/log$/)) && method === 'POST') {
+      if (this.failWrites) return fail(500, 'internal_error');
+      const id = Number(m[1]);
+      const before = this.myTitle(id);
+      const req = body as unknown as LogRequest;
+      const now = new Date().toISOString();
+      const watch = req.watch
+        ? [
+            ...before.watches,
+            {
+              id: this.nextId++,
+              at: req.watch.at ?? null,
+              precision: req.watch.precision,
+              partial: !!req.watch.partial,
+              whereKind: req.watch.whereKind ?? null,
+              with: [],
+            },
+          ]
+        : before.watches;
+      const rating =
+        req.mode === 'unchanged' || !req.rating
+          ? before.rating
+          : {
+              id: req.mode === 'edit' && before.rating ? before.rating.id : this.nextId++,
+              s: req.rating.s ?? null,
+              review: req.rating.review ?? null,
+              spoiler: !!req.rating.spoiler,
+              visibility: req.rating.visibility ?? 'public',
+              at: now,
+            };
+      const earlier =
+        req.mode === 'new' && before.rating
+          ? [
+              {
+                id: before.rating.id,
+                s: before.rating.s,
+                review: before.rating.review,
+                at: before.rating.at,
+                supersededAt: now,
+              },
+              ...before.earlier,
+            ]
+          : before.earlier;
+      const seen = watch.some((w) => !w.partial) || rating?.s != null;
+      const after: MyTitle = {
+        ...before,
+        a: seen ? 'yes' : before.a,
+        w: req.watch && !req.watch.partial ? false : before.w,
+        rating,
+        earlier,
+        watches: watch,
+      };
+      const token = `undo-${this.nextId++}`;
+      this.undos.set(token, before);
       this.myTitles.set(id, after);
       return { ...after, undo: token };
     }

@@ -199,38 +199,36 @@
                               }}</a>
                             }
                             @case ('notSeen') {
-                              <button
+                              <a
                                 hlmBtn
                                 size="sm"
                                 variant="secondary"
-                                type="button"
-                                (click)="answer('yes')"
+                                [routerLink]="['/film', id(), 'loggen']"
                               >
                                 {{ t('detail.seenAfterAll') }}
-                              </button>
+                              </a>
                             }
                             @case ('unsure') {
-                              <button
+                              <a
                                 hlmBtn
                                 size="sm"
                                 variant="secondary"
-                                type="button"
-                                (click)="answer('yes')"
+                                [routerLink]="['/film', id(), 'loggen']"
                               >
                                 {{ t('detail.seenAfterAll') }}
-                              </button>
+                              </a>
                             }
                             @default {
-                              <button
+                              <!-- seen = straight into the log flow (score), the other two answer at once -->
+                              <a
                                 hlmBtn
                                 size="sm"
-                                type="button"
-                                [attr.aria-label]="t('answer.yes')"
-                                [attr.title]="t('answer.yes')"
-                                (click)="answer('yes')"
+                                [routerLink]="['/film', id(), 'loggen']"
+                                [attr.aria-label]="t('answer.yesScore')"
+                                [attr.title]="t('answer.yesScore')"
                               >
                                 <ng-icon name="lucideCheck" size="13" />
-                              </button>
+                              </a>
                               <button
                                 hlmBtn
                                 size="sm"
