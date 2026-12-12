@@ -13,6 +13,7 @@ Angular 22 (standalone, signals, zoneless, strict) + Tailwind 4 + spartan/ng, pn
 | Unit tests (Vitest + coverage)                                      | `pnpm test`                              |
 | Build (bakes `LIJSTR_SENTRY_DSN_WEB` in, unset = Sentry off)        | `pnpm build`                             |
 | E2E (Playwright, `/api` mocked)                                     | `pnpm e2e`, smoke only: `pnpm e2e:smoke` |
+| E2E against the real backend (local profile, Mailpit on 8025)       | `pnpm e2e:real`                          |
 | Regenerate API client from `api/openapi.json`                       | `pnpm api`                               |
 | Copy spec from the backend build, then regenerate                   | `pnpm api:sync`                          |
 | List-engine measurements (390 px, 4x CPU, WebKit iPhone)            | `pnpm perf`                              |
