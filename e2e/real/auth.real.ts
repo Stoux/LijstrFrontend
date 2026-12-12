@@ -19,7 +19,7 @@ test.beforeEach(({ page }) => {
   });
 });
 
-const home = (page: Page) => expect(page.getByRole('heading', { level: 1, name: 'Home' }));
+const home = (page: Page) => expect(page.getByRole('heading', { level: 1, name: /^Hoi / }));
 
 async function logIn(page: Page, login: string, password: string): Promise<void> {
   await page.goto('/login');

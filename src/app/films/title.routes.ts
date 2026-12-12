@@ -1,4 +1,5 @@
 import type { Routes } from '@angular/router';
+import { logScope } from '../shared/log/log.scope';
 import { filmsScope } from './films.routes';
 
 /** `/film/:id`: a film as its own page (deep links, everything past the list's first hop). */
@@ -15,7 +16,9 @@ export default [
       {
         path: ':id/loggen',
         title: 'nav.films',
-        loadComponent: () => import('./log/log-page').then((m) => m.LogPage),
+        providers: [logScope],
+        data: { kind: 'movie' },
+        loadComponent: () => import('../shared/log/log-page').then((m) => m.LogPage),
       },
     ],
   },

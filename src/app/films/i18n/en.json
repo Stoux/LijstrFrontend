@@ -92,6 +92,29 @@
     "leave": "Skip it",
     "leaveHelp": "Stays without a score, don't ask again"
   },
+  "profile": {
+    "settings": "Settings",
+    "notFound": "This profile doesn't exist, or you can't see it.",
+    "filled": "{{ pct }}% filled in",
+    "open": "{{ n }} still open",
+    "tile": {
+      "seen": "Films",
+      "scored": "{{ n }} scored",
+      "reviews": "Reviews",
+      "avg": "Avg. score",
+      "diary": "Viewings"
+    },
+    "tab": { "ratings": "Scores", "reviews": "Reviews", "diary": "Diary" },
+    "count": "{{ n }} films",
+    "filter": { "all": "All", "scored": "Scored", "seen": "Seen" },
+    "sortLabel": "Sort",
+    "sort": { "recent": "Recent", "score": "Score", "title": "Title", "year": "Year" },
+    "none": "Nothing found.",
+    "more": "Show more ({{ n }})",
+    "noReviews": "No reviews yet.",
+    "noDiary": "No dated viewings yet.",
+    "partial": "partly"
+  },
   "person": {
     "known": { "acting": "Actor", "directing": "Director" },
     "job": {
@@ -190,59 +213,13 @@
     "want": "Want to see",
     "noScore": "No score",
     "save": "Save",
+    "scoreLabel": "Score",
     "previous": "Previous",
     "skip": "Skip",
     "keys": "G seen · N not seen · ? not sure · W want to see · → skip · ← previous · after G: 1-9 (0 = 10), ← → ±.1, Enter save, Z no score",
     "finished": "Done!",
     "doneCount": "{{ n }} filled in",
     "backToList": "Back to the list"
-  },
-  "log": {
-    "title": "Log a film",
-    "editTitle": "Edit rating",
-    "modeEdit": "Adjust",
-    "modeNew": "Watched again",
-    "modeEditHelp": "Same viewing: a typo, or adding to your review. Your current score is overwritten.",
-    "modeNewHelp": "A new viewing with a new score. Your previous one stays under Rated before.",
-    "steps": "Steps",
-    "step": { "score": "Score", "review": "Review" },
-    "change": "Change",
-    "done": "Done",
-    "noWatch": "Only changed my mind, no viewing",
-    "onlyChangedMind": "Didn't rewatch, just changed my mind",
-    "watchAfterAll": "← A new viewing after all",
-    "whenLabel": "When",
-    "when": { "now": "Today", "date": "Other date", "undated": "Don't remember" },
-    "undatedHelp": "Counts as seen, not in your watch stats.",
-    "whereLabel": "Where",
-    "where": {
-      "cinema": "Cinema",
-      "netflix": "Netflix",
-      "prime": "Prime Video",
-      "tv": "TV",
-      "download": "Downloaded",
-      "other": "Other"
-    },
-    "withSomeone": "Watched with someone",
-    "withLabel": "With whom",
-    "withNames": "with {{ names }}",
-    "alone": "alone",
-    "partial": "Stopped early",
-    "partialShort": "partly",
-    "partialHelp": "Didn't finish, doesn't count as seen",
-    "rewatchNote": "This will be viewing number {{ n }}: a new line in your diary.",
-    "previous": "Your previous rating:",
-    "still": "Still?",
-    "scoreLabel": "Score",
-    "unchanged": "Unchanged",
-    "save": "Save",
-    "reviewLabel": "Review (optional)",
-    "reviewPlaceholder": "What did you think?",
-    "spoiler": "Contains spoilers",
-    "back": "Back",
-    "finish": "Done",
-    "earlier": "Rated before ({{ n }})",
-    "cancel": "Cancel"
   },
   "state": {
     "scored": "",
@@ -322,13 +299,7 @@
       "done": "Done"
     },
     "reviewers": {
-      "button": "Reviewers ({{ n }})",
-      "title": "Reviewers",
-      "text": "Who you see next to yourself in the list.",
-      "behind": "{{ n }} behind",
-      "all": "Everyone",
-      "none": "No one",
-      "done": "Done"
+      "button": "Reviewers ({{ n }})"
     },
     "head": {
       "title": "Title",

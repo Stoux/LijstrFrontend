@@ -1,8 +1,4 @@
 {
-  "account": {
-    "title": "Account",
-    "intro": "Je profiel komt hier."
-  },
   "login": {
     "title": "Inloggen",
     "login": "Gebruikersnaam of e-mail",

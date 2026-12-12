@@ -37,7 +37,7 @@ import { Notifier } from '../core/notify/notifier';
 import { valueOr } from '../core/resource';
 import { TitleHits, hitKey } from '../films/data/title-hits';
 import { Avatar } from '../shared/ui/avatar';
-import { TMDB } from './lists-page';
+import { TMDB } from '../shared/ui/tmdb';
 
 const SEARCH_MIN = 2;
 const DEBOUNCE_MS = 250;

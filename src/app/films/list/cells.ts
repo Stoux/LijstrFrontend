@@ -62,4 +62,4 @@ export function memberColor(id: number): string {
   return `oklch(0.6 0.15 ${(id * 47) % 360})`;
 }
 
-export const TMDB = 'https://image.tmdb.org/t/p/';
+export { TMDB } from '../../shared/ui/tmdb';

@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   resource,
   signal,
   untracked,
@@ -30,7 +31,7 @@ import {
   type FilmRec,
 } from '../data/film-records';
 import { FilmStore } from '../data/film-store';
-import { TitleWrites, myTitleOf, withState } from '../data/title-writes';
+import { TitleWrites, myTitleOf, withState } from '../../shared/titles/title-writes';
 import { TMDB } from '../list/cells';
 import { FocusMode } from './focus-mode';
 
@@ -38,6 +39,13 @@ export type Bucket = 'todo' | 'forYou' | 'noScore' | 'notSeen';
 export type OpenSort = 'seen' | 'avg' | 'year' | 'title';
 
 export const BUCKETS: Bucket[] = ['todo', 'forYou', 'noScore', 'notSeen'];
+
+/** Dutch URL names of the buckets. */
+const TABS: Record<string, Bucket> = {
+  'voor-jou': 'forYou',
+  cijfer: 'noScore',
+  'niet-gezien': 'notSeen',
+};
 
 export interface OpenRow {
   entry: OpenEntry;
@@ -73,6 +81,8 @@ export function stillOpen(bucket: Bucket, rec: FilmRec, slot: number): boolean {
 export class OutstandingPage {
   /** `?focus=1` opens Eén voor één straight away (dashboard, sidebar). */
   readonly focus = input<string>();
+  /** `?tab=cijfer|voor-jou|niet-gezien` opens that bucket (links from Home). */
+  readonly tab = input<string>();
 
   private readonly api = inject(Api);
   private readonly router = inject(Router);
@@ -82,7 +92,7 @@ export class OutstandingPage {
   protected readonly tmdb = TMDB;
   protected readonly buckets = BUCKETS;
 
-  protected readonly view = signal<Bucket>('todo');
+  protected readonly view = linkedSignal<Bucket>(() => TABS[this.tab() ?? ''] ?? 'todo');
   protected readonly sort = signal<OpenSort>('seen');
   protected readonly genre = signal<number | null>(null);
   protected readonly focusOpen = signal(false);

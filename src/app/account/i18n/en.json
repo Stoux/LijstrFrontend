@@ -1,8 +1,4 @@
 {
-  "account": {
-    "title": "Account",
-    "intro": "Your profile goes here."
-  },
   "login": {
     "title": "Log in",
     "login": "Username or e-mail",

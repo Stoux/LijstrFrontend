@@ -6,6 +6,7 @@
     "outstanding": "Openstaand",
     "watchlist": "Wil ik zien",
     "person": "Persoon",
+    "profile": "Profiel",
     "discover": "Ontdek",
     "feed": "Feed",
     "calendar": "Kalender",
@@ -108,6 +109,14 @@
     "intro": "Een kleine site voor een groep vrienden die sinds 2014 bijhouden wat ze kijken en wat ze ervan vinden.",
     "api": "API",
     "web": "Web"
+  },
+  "picker": {
+    "title": "Reviewers",
+    "text": "Wie je naast jezelf in de lijst ziet.",
+    "behind": "{{ n }} achter",
+    "all": "Iedereen",
+    "none": "Niemand",
+    "done": "Klaar"
   },
   "writes": {
     "saved": "Opgeslagen",

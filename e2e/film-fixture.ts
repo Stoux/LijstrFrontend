@@ -1,5 +1,8 @@
 import type {
+  DiaryEntry,
   FilmOverlay,
+  ProfileFilmsView,
+  ProfileTitle,
   FilmRow,
   FilmSnapshot,
   TitleHit,
@@ -104,6 +107,57 @@ export function filmOverlay(snapshot: FilmSnapshot, viewerId: number, pins: numb
     pins,
     open: { todo: open, forYou: 0, noScore: 0, notSeen: 0 },
     filled: { pct, open, total, low: pct < 80, behind: open >= 5, showBehind: open >= 20 },
+  };
+}
+
+/** Someone's films view from the snapshot; "% ingevuld" only for yourself. */
+export function profileFilmsOf(
+  snapshot: FilmSnapshot,
+  userId: number,
+  self: boolean,
+): ProfileFilmsView {
+  const titles: ProfileTitle[] = [];
+  const diary: DiaryEntry[] = [];
+  for (const row of snapshot.rows) {
+    const op = row.ops.find((o) => o.u === userId);
+    if (!op || op.a === 'none') continue;
+    titles.push({
+      id: row.id,
+      title: row.title,
+      year: row.year,
+      a: op.a,
+      s: op.s ?? null,
+      r: !!op.r,
+      d: op.d ?? null,
+    });
+    if (op.a === 'yes' && op.d) {
+      diary.push({ id: row.id, at: `${op.d}T20:00:00Z`, precision: 'day', partial: false });
+    }
+  }
+  const scored = titles.filter((x) => x.s != null);
+  const open = snapshot.rows.length - titles.length;
+  const pct = Math.floor((100 * titles.length) / snapshot.rows.length);
+  return {
+    stats: {
+      seen: titles.filter((x) => x.a === 'yes').length,
+      scored: scored.length,
+      reviews: titles.filter((x) => x.r).length,
+      avg: scored.length
+        ? Math.round((scored.reduce((n, x) => n + (x.s as number), 0) / scored.length) * 10) / 10
+        : null,
+      filled: self
+        ? {
+            pct,
+            open,
+            total: snapshot.rows.length,
+            low: pct < 80,
+            behind: open >= 5,
+            showBehind: open >= 20,
+          }
+        : null,
+    },
+    titles,
+    diary,
   };
 }
 

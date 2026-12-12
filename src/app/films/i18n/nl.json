@@ -97,6 +97,29 @@
     "leave": "Laat maar",
     "leaveHelp": "Blijft zonder cijfer, niet meer vragen"
   },
+  "profile": {
+    "settings": "Instellingen",
+    "notFound": "Dit profiel bestaat niet, of je mag het niet zien.",
+    "filled": "{{ pct }}% ingevuld",
+    "open": "{{ n }} nog open",
+    "tile": {
+      "seen": "Films",
+      "scored": "{{ n }} met cijfer",
+      "reviews": "Reviews",
+      "avg": "Gem. cijfer",
+      "diary": "Kijkbeurten"
+    },
+    "tab": { "ratings": "Cijfers", "reviews": "Reviews", "diary": "Dagboek" },
+    "count": "{{ n }} films",
+    "filter": { "all": "Alles", "scored": "Met cijfer", "seen": "Gezien" },
+    "sortLabel": "Sorteren",
+    "sort": { "recent": "Recent", "score": "Cijfer", "title": "Titel", "year": "Jaar" },
+    "none": "Niks gevonden.",
+    "more": "Toon meer ({{ n }})",
+    "noReviews": "Nog geen reviews.",
+    "noDiary": "Nog geen gedateerde kijkbeurten.",
+    "partial": "deels"
+  },
   "person": {
     "known": { "acting": "Acteur", "directing": "Regisseur" },
     "job": {
@@ -195,59 +218,13 @@
     "want": "Wil zien",
     "noScore": "Zonder cijfer",
     "save": "Opslaan",
+    "scoreLabel": "Cijfer",
     "previous": "Vorige",
     "skip": "Overslaan",
     "keys": "G gezien · N niet gezien · ? weet niet · W wil zien · → overslaan · ← vorige · na G: 1-9 (0 = 10), ← → ±.1, Enter opslaan, Z zonder cijfer",
     "finished": "Klaar!",
     "doneCount": "{{ n }} ingevuld",
     "backToList": "Terug naar de lijst"
-  },
-  "log": {
-    "title": "Film loggen",
-    "editTitle": "Rating bewerken",
-    "modeEdit": "Aanpassen",
-    "modeNew": "Opnieuw gezien",
-    "modeEditHelp": "Zelfde kijkbeurt: typo, of je review aanvullen. Je huidige cijfer wordt overschreven.",
-    "modeNewHelp": "Nieuwe kijkbeurt met een nieuw cijfer. Je vorige blijft bij Eerder beoordeeld.",
-    "steps": "Stappen",
-    "step": { "score": "Score", "review": "Review" },
-    "change": "Wijzig",
-    "done": "Klaar",
-    "noWatch": "Alleen van mening veranderd, geen kijkbeurt",
-    "onlyChangedMind": "Niet herkeken, alleen van mening veranderd",
-    "watchAfterAll": "← Toch een nieuwe kijkbeurt",
-    "whenLabel": "Wanneer",
-    "when": { "now": "Vandaag", "date": "Andere datum", "undated": "Weet ik niet meer" },
-    "undatedHelp": "Telt als gezien, niet mee in je kijkstatistieken.",
-    "whereLabel": "Waar",
-    "where": {
-      "cinema": "Bioscoop",
-      "netflix": "Netflix",
-      "prime": "Prime Video",
-      "tv": "Tv",
-      "download": "Gedownload",
-      "other": "Anders"
-    },
-    "withSomeone": "Gezien met iemand",
-    "withLabel": "Met wie",
-    "withNames": "met {{ names }}",
-    "alone": "alleen",
-    "partial": "Eerder afgezet",
-    "partialShort": "deels",
-    "partialHelp": "Niet uitgekeken, telt niet als gezien",
-    "rewatchNote": "Dit wordt je kijkbeurt nummer {{ n }}: een nieuwe regel in je dagboek.",
-    "previous": "Je vorige rating:",
-    "still": "Nog steeds?",
-    "scoreLabel": "Cijfer",
-    "unchanged": "Ongewijzigd",
-    "save": "Opslaan",
-    "reviewLabel": "Review (optioneel)",
-    "reviewPlaceholder": "Wat vond je ervan?",
-    "spoiler": "Bevat spoilers",
-    "back": "Terug",
-    "finish": "Klaar",
-    "earlier": "Eerder beoordeeld ({{ n }})",
-    "cancel": "Annuleren"
   },
   "state": {
     "scored": "",
@@ -327,13 +304,7 @@
       "done": "Klaar"
     },
     "reviewers": {
-      "button": "Reviewers ({{ n }})",
-      "title": "Reviewers",
-      "text": "Wie je naast jezelf in de lijst ziet.",
-      "behind": "{{ n }} achter",
-      "all": "Iedereen",
-      "none": "Niemand",
-      "done": "Klaar"
+      "button": "Reviewers ({{ n }})"
     },
     "head": {
       "title": "Titel",

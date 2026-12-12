@@ -39,7 +39,7 @@ test('add a passkey in settings, then log in with it', async ({ page, api, isMob
   await page.goto('/login');
   await page.getByRole('button', { name: 'Inloggen met passkey' }).click();
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^Hoi / })).toBeVisible();
   expect(api.requestsTo('POST', '/auth/webauthn/login').at(-1)?.body).toMatchObject({
     id: registration.publicKey.credential.id,
   });
@@ -56,7 +56,7 @@ test('after accepting an invite, the passkey prompt registers one', async ({ pag
   await page.getByRole('button', { name: 'Account maken' }).click();
   await page.getByRole('button', { name: 'Passkey toevoegen' }).click();
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^Hoi / })).toBeVisible();
   expect(api.passkeys).toHaveLength(1);
 });
 

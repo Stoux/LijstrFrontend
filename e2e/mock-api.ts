@@ -21,6 +21,7 @@ import {
   localHit,
   myTitleOf,
   outstandingOf,
+  profileFilmsOf,
   titleDetail,
   tmdbHit,
   watchlistOf,
@@ -674,6 +675,11 @@ export class MockApi {
       }
       return { id };
     }
+    if ((m = path.match(/^\/users\/([^/]+)\/films$/))) {
+      const user = this.films.members.find((u) => u.username === m![1]);
+      if (!user) return fail(404, 'not_found');
+      return needMe() ?? profileFilmsOf(this.films, user.id, user.id === this.me?.id);
+    }
     if ((m = path.match(/^\/people\/(\d+)$/))) {
       if (this.tmdbOff) return fail(503, 'service_unavailable', { reason: 'tmdb_off' });
       if (m[1] !== '1001') return fail(404, 'not_found');
@@ -711,6 +717,24 @@ export class MockApi {
         .map((r) => localHit(r, viewer, !this.offList.has(r.id)));
       const tmdb = TMDB_FILMS.filter((f) => !this.ensured.has(f.tmdbId)).map(tmdbHit);
       return shelf === 'top' ? local : [...tmdb, ...local];
+    }
+    if (path === '/me/dashboard/films') {
+      const open = outstandingOf(this.films, this.me?.id ?? 0);
+      const overlay = filmOverlay(this.films, this.me?.id ?? 0, this.pins);
+      return (
+        needMe() ?? [
+          {
+            group: { id: 1, slug: OG.slug, name: OG.name },
+            open: {
+              todo: open.todo.length,
+              forYou: open.forYou.length,
+              noScore: open.noScore.length,
+              notSeen: open.notSeen.length,
+            },
+            filled: overlay.filled,
+          },
+        ]
+      );
     }
     if (path === '/me/watchlist') {
       return needMe() ?? watchlistOf(this.films, this.me?.id ?? 0, this.myTitles);

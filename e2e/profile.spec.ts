@@ -1,0 +1,42 @@
+import { profileFilmsOf } from './film-fixture';
+import { expect, test } from './fixtures';
+
+test.describe('profile, films', () => {
+  test('your own: numbers, % ingevuld, grid with filters, diary', async ({ page, api }) => {
+    const view = profileFilmsOf(api.films, 1, true);
+    await page.goto('/account');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Robin Vos');
+    await expect(page.getByTestId('profile-filled')).toContainText(
+      `${view.stats.filled!.pct}% ingevuld`,
+    );
+    await expect(page.getByTestId('profile-tiles')).toContainText(
+      `${view.stats.scored} met cijfer`,
+    );
+
+    const grid = page.getByTestId('profile-title');
+    await expect(grid).toHaveCount(Math.min(60, view.titles.length));
+    await page.getByRole('button', { name: 'Met cijfer' }).click();
+    await expect(page.getByText(`${view.stats.scored} films`)).toBeVisible();
+
+    await page.getByRole('combobox', { name: 'Sorteren' }).selectOption('score');
+    const best = Math.max(...view.titles.map((x) => x.s ?? 0));
+    await expect(grid.first()).toContainText(best.toFixed(1));
+
+    await page.getByRole('tab', { name: 'Dagboek' }).click();
+    await expect(page.getByTestId('profile-diary').locator('section').first()).toBeVisible();
+    await page.getByRole('tab', { name: 'Reviews' }).click();
+    await expect(page.getByTestId('profile-reviews').locator('li')).toHaveCount(view.stats.reviews);
+  });
+
+  test("someone else's, from the group", async ({ page }) => {
+    await page.goto('/profiel/fleur');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fleur de Wit');
+    await expect(page.getByTestId('profile-filled')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Instellingen' })).toHaveCount(0);
+  });
+
+  test('an unknown user', async ({ page }) => {
+    await page.goto('/profiel/niemand');
+    await expect(page.getByTestId('profile-not-found')).toBeVisible();
+  });
+});

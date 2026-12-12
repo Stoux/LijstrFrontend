@@ -1,4 +1,21 @@
 {
   "title": "Home",
-  "intro": "Up next, what's left to rate and what the group is watching."
+  "hello": "Hi {{ name }}",
+  "behind": "You're {{ n }} films behind",
+  "behindText": "The group saw them, you haven't filled them in. {{ pct }}% filled in.",
+  "behindLow": "The group saw them, you haven't filled them in. {{ pct }}% filled in: your taste match and Expected only hold above 80%.",
+  "focus": "One by one",
+  "outstanding": "To rate",
+  "todo": "To do",
+  "row": {
+    "todo": "Not filled in",
+    "noScore": "Seen, no score yet",
+    "forYou": "For you"
+  },
+  "rowSub": {
+    "todo": "The group saw it, you haven't filled it in",
+    "noScore": "You said ✓ but never gave a score",
+    "forYou": "On your watchlist, or someone thinks you saw it"
+  },
+  "allDone": "Nothing to do. All filled in."
 }
