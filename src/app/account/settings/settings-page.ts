@@ -14,6 +14,8 @@ import {
 } from '@ng-icons/lucide';
 import { TranslocoDirective, translateObjectSignal } from '@jsverse/transloco';
 import { ServersSettings } from '../../integrations/servers-settings';
+import { NotificationSettingsSection } from '../../social/settings/notification-settings';
+import { SpoilerSettingsSection } from '../../social/settings/spoiler-settings';
 import { type PageSection, SectionedPage } from '../../shared/ui/sectioned-page';
 import { AccountSettings } from './account-settings';
 import { LanguageSettings } from './language-settings';
@@ -43,6 +45,8 @@ type SectionTexts = Record<string, { label: string; description: string } | unde
     LanguageSettings,
     PrivacySettings,
     ServersSettings,
+    NotificationSettingsSection,
+    SpoilerSettingsSection,
   ],
   providers: [
     provideIcons({
@@ -80,6 +84,12 @@ type SectionTexts = Record<string, { label: string; description: string } | unde
         }
         @case ('servers') {
           <app-servers-settings />
+        }
+        @case ('meldingen') {
+          <app-notification-settings />
+        }
+        @case ('spoilers') {
+          <app-spoiler-settings />
         }
         @default {
           <div class="card max-w-xl p-5">

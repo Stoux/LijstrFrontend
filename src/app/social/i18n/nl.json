@@ -1,10 +1,237 @@
 {
   "feed": {
     "title": "Feed",
-    "intro": "Wat de groep kijkt en ervan vindt."
+    "intro": "Alle groepen samen, zonder dubbelingen. Reeksen worden gebundeld; tik om open te klappen.",
+    "show": "Laat zien",
+    "all": "Alles",
+    "textOnly": "Alleen tekst",
+    "types": {
+      "ratings": "Cijfers",
+      "reviews": "Reviews",
+      "watching": "Kijken",
+      "episodes": "Afleveringen",
+      "comments": "Reacties",
+      "wish": "Wil zien",
+      "added": "Toegevoegd",
+      "lists": "Lijsten",
+      "members": "Leden"
+    },
+    "verb": {
+      "rating": "gaf een cijfer aan",
+      "review": "schreef een review bij",
+      "season_rating": "gaf seizoen {{ n }} een cijfer:",
+      "episodes": "keek",
+      "show_started": "begon aan",
+      "show_finished": "keek helemaal uit:",
+      "show_stopped": "is gestopt met",
+      "comment": "reageerde op",
+      "episode_comment": "zei iets over",
+      "reply": "antwoordde bij",
+      "wish": "wil zien:",
+      "group_title_added": "zette op de groepslijst:",
+      "list_item_added": "zette op {{ list }}:",
+      "member_joined": "is erbij gekomen"
+    },
+    "bundle": {
+      "episodes": "keek {{ n }} afl. van",
+      "people": "{{ n }} mensen",
+      "rated": "gaven een cijfer aan",
+      "season": "gaven seizoen {{ n }} een cijfer:",
+      "tap": "{{ n }} items, tik om open te klappen"
+    },
+    "fold": "Inklappen",
+    "gated": "Je zag {{ code }} nog niet. Toch lezen?",
+    "reply": "Reageer",
+    "replies": "{{ n }} reacties",
+    "oneReply": "1 reactie",
+    "replyTo": "Reageer op {{ name }}…",
+    "actions": "Acties voor {{ title }}",
+    "seen": "Gezien",
+    "want": "Wil zien",
+    "open": "Openen",
+    "close": "Sluiten",
+    "more": "Meer laden",
+    "fresh": "Nieuw in je feed",
+    "about": "over",
+    "week": {
+      "title": "Deze week",
+      "ratings": "cijfers",
+      "episodes": "afleveringen",
+      "comments": "reacties",
+      "busiest": "{{ name }} was het drukst."
+    },
+    "watching": "Nu aan het kijken",
+    "hot": "Meeste reacties",
+    "empty": {
+      "title": "Stil hier",
+      "text": "Niemand in de groep heeft de laatste tijd iets gedaan. Wees de eerste: log wat je gisteren keek."
+    }
   },
   "inbox": {
     "title": "Inbox",
-    "intro": "Reacties, herinneringen en playback-suggesties."
+    "readAll": "Alles gelezen",
+    "sections": {
+      "all": "Alles",
+      "playback": "Playback",
+      "with": "Met jou gezien",
+      "yours": "Op jouw dingen",
+      "reminders": "Herinneringen",
+      "episodes": "Afleveringen",
+      "group": "Groep"
+    },
+    "namesOne": "{{ a }}",
+    "namesTwo": "{{ a }} en {{ b }}",
+    "namesMore": "{{ a }} en {{ n }} anderen",
+    "kind": {
+      "reply": "reageerde op je review van",
+      "reaction": "reageerde met {{ emoji }} op",
+      "mention": "noemde je bij",
+      "watched_with": "zag met jou:",
+      "playback": "op de server:",
+      "new_episode": "{{ title }} {{ code }} is uit.",
+      "new_season": "{{ title }} krijgt een nieuw seizoen. Je staat op gestopt.",
+      "reminder_quiet": "Al een tijd niks van {{ title }} gekeken. Gestopt?",
+      "reminder_season": "{{ title }} seizoen {{ n }} uitgekeken. Seizoenscijfer?",
+      "behind": "Je loopt {{ n }} films achter.",
+      "group_member": "is toegevoegd aan {{ group }}",
+      "group_title_added": "zette op de groepslijst:",
+      "yir_ready": "Je Year in Review staat klaar."
+    },
+    "mine": "jij: “{{ text }}”",
+    "reply": "Reageer",
+    "replyTo": "Reageer op {{ name }}…",
+    "replied": "Reactie geplaatst",
+    "logged": "Gelogd zonder cijfer",
+    "loggedNoScore": "Gelogd zonder cijfer.",
+    "addScore": "+ Cijfer",
+    "act": {
+      "no": "Nee",
+      "yes": "Klopt",
+      "stillWatching": "Kijk nog",
+      "stopped": "Gestopt",
+      "later": "Later",
+      "rate": "Beoordelen",
+      "fillIn": "Invullen",
+      "open": "Bekijken"
+    },
+    "empty": {
+      "title": "Inbox zero",
+      "text": "Niks te doen. Playback-suggesties, reacties op jouw dingen, herinneringen en nieuwe afleveringen komen hier binnen."
+    }
+  },
+  "compare": {
+    "title": "Vergelijken",
+    "intro": "Hoe goed jouw smaak past bij die van de rest. Films, op de titels die jullie allebei een cijfer gaven.",
+    "you": "Jij",
+    "pick": "Vergelijk met",
+    "profile": "Profiel van {{ name }}",
+    "overlap": "Overlap",
+    "match": "smaakmatch",
+    "together": "Samen",
+    "togetherText": "films met allebei een cijfer",
+    "diff": "Gem. verschil",
+    "stricter": "{{ name }} is strenger",
+    "milder": "{{ name }} is milder",
+    "behind": "Klopt pas als jullie je openstaande invullen: onder 80% ingevuld zegt de match nog weinig.",
+    "fillIn": "Invullen",
+    "rowText": "{{ n }} films samen",
+    "nobody": "Nog niemand om mee te vergelijken.",
+    "story": {
+      "match": "{{ pct }}% match",
+      "matchText": "Over {{ n }} films die jullie allebei een cijfer gaven.",
+      "fight": "Ruzie: {{ title }}",
+      "fan": "Samen fan van {{ title }}",
+      "scores": "Jij {{ you }}, {{ name }} {{ them }}.",
+      "stricter": "{{ name }} is strenger",
+      "milder": "{{ name }} is milder",
+      "milderText": "Gemiddeld {{ d }} punt verschil met jou.",
+      "tip": "Tip van {{ name }}: {{ title }}",
+      "tipText": "{{ name }} gaf hem een {{ s }}, jij zag hem nog niet."
+    }
+  },
+  "settings": {
+    "notifications": {
+      "intro": "Per melding: in je inbox, in de digest-mail, of als push.",
+      "groups": {
+        "yours": "Op jouw dingen",
+        "watching": "Kijken",
+        "group": "Groep"
+      },
+      "triggers": {
+        "reply": "Antwoord op je review of reactie",
+        "reaction": "Emoji-reactie op je dingen",
+        "reactionSub": "Gebundeld per titel",
+        "mention": "Mentions",
+        "watched_with": "Met jou gezien",
+        "watched_withSub": "Iemand tagt je bij een kijkbeurt",
+        "new_episode": "Nieuwe aflevering van een serie die je kijkt",
+        "new_season": "Nieuw seizoen van een gestopte serie",
+        "reminder": "Herinneringen",
+        "reminderSub": "Gestopt? Seizoen af maar nog geen cijfer?",
+        "behind": "Je loopt achter",
+        "behindSub": "Wekelijks, zolang er 5 of meer openstaan",
+        "playback": "Playback-suggestie (Jellyfin / Plex)",
+        "group_activity": "Groepsactiviteit",
+        "group_activitySub": "Nieuw lid, titel toegevoegd aan de lijst",
+        "yir": "Year in Review staat klaar",
+        "yirSub": "1 december"
+      },
+      "channels": {
+        "inbox": "Inbox",
+        "digest": "Digest",
+        "push": "Push"
+      },
+      "digest": "Digest",
+      "interval": {
+        "weekly": "Wekelijks",
+        "fortnightly": "Elke 2 weken",
+        "monthly": "Maandelijks",
+        "off": "Uit"
+      },
+      "day": "Op",
+      "monthDay": "Dag van de maand",
+      "weekdays": ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"],
+      "digestAt": "Rond 11:45.",
+      "preview": "Voorbeeld bekijken",
+      "push": "Push op dit apparaat",
+      "pushOn": "Aan op dit apparaat",
+      "pushAllow": "Toestaan",
+      "pushOff": "Uitzetten",
+      "pushDenied": "Je browser blokkeert meldingen voor Lijstr. Zet ze aan in de instellingen van je browser.",
+      "pushIos": "Op een iPhone werkt push als je Lijstr op je beginscherm zet (Deel › Zet op beginscherm).",
+      "pushNeedsDevice": "Push gaat alleen naar apparaten waar je het aanzette.",
+      "saved": "Opgeslagen"
+    },
+    "spoilers": {
+      "intro": "Wat verbergen we bij afleveringen die je nog niet zag? Verborgen dingen laten altijd zien dát ze er zijn (\"3 reviews\").",
+      "presets": {
+        "strict": "Streng",
+        "strictText": "Alles verbergen wat je nog niet zag, ook cijfers en reacties per aflevering.",
+        "normal": "Normaal (aanbevolen)",
+        "normalText": "Beelden, titels, plots en reacties verborgen. Cijfers en emoji zichtbaar.",
+        "none": "Niks verbergen",
+        "noneText": "Je ziet alles, ook van afleveringen die je nog niet zag.",
+        "custom": "Zelf ingesteld"
+      },
+      "customize": "Zelf instellen",
+      "hideDetails": "Verberg details",
+      "hide": "Verbergen",
+      "things": {
+        "stills": "Stills en screenshots",
+        "titles": "Afleveringstitels",
+        "plots": "Plots en beschrijvingen",
+        "comments": "Reacties van anderen",
+        "reactions": "Emoji-reacties van anderen",
+        "ratings": "Ratings van anderen"
+      },
+      "levels": {
+        "show": "Serie",
+        "season": "Seizoen",
+        "episode": "Aflevering"
+      },
+      "marked": "Gemarkeerd = verborgen op dat niveau.",
+      "toggle": "{{ thing }} verbergen bij {{ level }}",
+      "saved": "Opgeslagen"
+    }
   }
 }

@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  input,
   linkedSignal,
   resource,
   signal,
@@ -27,8 +28,9 @@ import { TMDB } from '../shared/ui/tmdb';
 import { integrationsScope } from './integrations-scope';
 
 /**
- * "Gezien op de server?" on the dashboard until the inbox (M5) takes it over: finished playback
- * from a linked server account, all ticked, one tap logs them. ✕ = not me / don't log.
+ * "Gezien op de server?": finished playback from a linked server account, all ticked, one tap
+ * logs them. ✕ = not me / don't log. Lives in the inbox; `teaser` is the one-line pointer to it
+ * on the dashboard.
  */
 @Component({
   selector: 'app-suggestions-card',
@@ -37,7 +39,23 @@ import { integrationsScope } from './integrations-scope';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
-    @if (items().length) {
+    @if (teaser() && items().length) {
+      <a
+        *transloco="let t; prefix: 'integrations.suggestions'"
+        routerLink="/inbox"
+        [queryParams]="{ sectie: 'playback' }"
+        class="bg-card flex items-center gap-3 rounded-card border p-4"
+        data-testid="suggestions-teaser"
+      >
+        <span class="min-w-0 flex-1">
+          <span class="block font-semibold">{{ t('title') }}</span>
+          <span class="text-muted-foreground block truncate text-xs">{{
+            t('teaser', { n: items().length })
+          }}</span>
+        </span>
+        <span class="chip chip-on tabular-nums">{{ items().length }}</span>
+      </a>
+    } @else if (items().length) {
       <section
         *transloco="let t; prefix: 'integrations.suggestions'"
         class="bg-card rounded-card border p-4"
@@ -101,6 +119,8 @@ import { integrationsScope } from './integrations-scope';
   `,
 })
 export class SuggestionsCard {
+  readonly teaser = input(false);
+
   private readonly api = inject(Api);
   private readonly notifier = inject(Notifier);
   private readonly transloco = inject(TranslocoService);

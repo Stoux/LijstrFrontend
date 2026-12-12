@@ -35,6 +35,10 @@ export const routes: Routes = [
         loadChildren: () => import('./social/social.routes').then((m) => m.inboxRoutes),
       },
       {
+        path: 'vergelijken',
+        loadChildren: () => import('./social/social.routes').then((m) => m.compareRoutes),
+      },
+      {
         path: 'stats',
         loadChildren: () => import('./stats/stats.routes').then((m) => m.statsRoutes),
       },

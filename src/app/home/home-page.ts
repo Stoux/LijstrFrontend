@@ -20,7 +20,7 @@ interface TodoRow {
 }
 
 /**
- * Home: the "Je loopt N films achter" banner, Up next, "Gezien op de server?" (until the inbox),
+ * Home: the "Je loopt N films achter" banner, Up next, a pointer to the inbox's playback,
  * then the films rows of Te doen, each straight into the right Openstaand bucket. Feed and the
  * rest come with M5.
  */
@@ -65,7 +65,7 @@ interface TodoRow {
       }
 
       <app-up-next class="mt-6" />
-      <app-suggestions-card class="mt-5" />
+      <app-suggestions-card class="mt-5" [teaser]="true" />
 
       @if (dashboard.isLoading()) {
         <div class="skeleton mt-5 h-40" aria-busy="true"></div>

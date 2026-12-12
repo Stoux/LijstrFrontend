@@ -16,7 +16,8 @@
     "pick": "Log {{ title }}",
     "dismiss": "{{ title }}: don't log",
     "confirm": "Confirm {{ n }}",
-    "logged": "{{ n }} viewings logged"
+    "logged": "{{ n }} viewings logged",
+    "teaser": "{{ n }} waiting in your inbox. One tap logs them."
   },
   "add": "Connection",
   "edit": {

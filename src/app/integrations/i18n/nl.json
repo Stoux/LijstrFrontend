@@ -16,7 +16,8 @@
     "pick": "{{ title }} loggen",
     "dismiss": "{{ title }}: niet loggen",
     "confirm": "{{ n }} bevestigen",
-    "logged": "{{ n }} kijkbeurten gelogd"
+    "logged": "{{ n }} kijkbeurten gelogd",
+    "teaser": "{{ n }} wachten in je inbox. Eén tik logt ze."
   },
   "add": "Koppeling",
   "edit": {

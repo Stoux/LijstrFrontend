@@ -122,8 +122,10 @@ test.describe('integrations', () => {
 });
 
 test.describe('playback suggestions and requests', () => {
-  test('the dashboard confirms a batch of suggestions', async ({ page, api }) => {
+  test('the inbox confirms a batch of suggestions (Home points there)', async ({ page, api }) => {
     await page.goto('/');
+    await page.getByTestId('suggestions-teaser').click();
+    await expect(page).toHaveURL('/inbox?sectie=playback');
     const card = page.getByTestId('suggestions');
     await expect(card.getByTestId('suggestion')).toHaveCount(3);
     await expect(card).toContainText('S1E1, S1E2');

@@ -104,6 +104,10 @@ export class ProfileFilms {
     valueOr(this.loadedShows, null as ProfileShowsView | null),
   );
   protected readonly stats = computed(() => this.data()?.stats ?? null);
+  /** "82% eens met jou" (M5 adds `match` to the profile's user block). */
+  protected readonly match = computed(
+    () => (this.data()?.user as { match?: number | null } | undefined)?.match ?? null,
+  );
   protected readonly notFound = computed(() => !!this.loaded.error());
   /** The Alles / Films / Series chips: only when they watch series too. */
   protected readonly hasShows = computed(() => (this.shows()?.shows.length ?? 0) > 0);

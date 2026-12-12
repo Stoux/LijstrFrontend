@@ -17,6 +17,17 @@
         }
       </p>
     }
+    @if (!self() && match(); as m) {
+      <a
+        class="bg-card mt-3 flex items-center gap-3 rounded-card border p-3"
+        [routerLink]="['/vergelijken', username()]"
+        data-testid="profile-match"
+      >
+        <span class="h-display text-primary text-3xl tabular-nums">{{ m }}%</span>
+        <span class="min-w-0 flex-1 text-sm">{{ t('match') }}</span>
+        <span class="link text-sm">{{ t('compare') }}</span>
+      </a>
+    }
     @if (hasShows()) {
       <div class="mt-4 flex gap-2" role="group" [attr.aria-label]="t('typeLabel')">
         @for (k of ['all', 'movie', 'show']; track k) {
