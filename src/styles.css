@@ -1,3 +1,155 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+@import '@fontsource/bebas-neue/400.css';
+@import '@fontsource-variable/inter';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+/* Lijstr tokens, ported from the prototype (.audit/mockups/assets/theme.css): mood "cinema",
+   accent "crimson", type 1 (Bebas Neue + Inter). Spartan reads the shadcn names below, so the
+   prototype maps onto them: prototype text-muted = text-muted-foreground, accent = primary,
+   surface-2 = secondary. */
+:root {
+  color-scheme: dark;
+
+  --background: #0b0a0c;
+  --foreground: #f3efe9;
+  --surface: #151317;
+  --surface-2: #1f1c22;
+  --line: #2c282f;
+  --faint: #6b645e;
+
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface);
+  --popover-foreground: var(--foreground);
+  --primary: #e11d48;
+  --primary-foreground: #fff;
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface-2);
+  --muted-foreground: #a59d95;
+  --accent: var(--surface-2);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.66 0.2 25);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--primary);
+
+  --good: oklch(0.72 0.17 150);
+  --bad: oklch(0.66 0.2 25);
+
+  --radius: 4px;
+  --radius-card: 6px;
+
+  --font-display: 'Bebas Neue', 'Oswald', sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --display-case: uppercase;
+  --display-track: 0.03em;
+  --display-weight: 400;
+
+  /* bottom edge of the sticky app header, so sticky bits below it can sit under it:
+     top: calc(var(--stk) + 1rem). Mobile has a 3.5rem header, desktop (sidebar) none. */
+  --stk: 3.5rem;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --stk: 0px;
+  }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --background: #f3efe8;
+  --foreground: #19151a;
+  --surface: #fffdf9;
+  --surface-2: #ebe5db;
+  --line: #d9d0c4;
+  --faint: #a39a90;
+  --muted-foreground: #6b625a;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-faint: var(--faint);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --font-display: var(--font-display);
+  --radius-ui: var(--radius);
+  --radius-card: var(--radius-card);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+}
+
+@layer components {
+  .h-display {
+    font-family: var(--font-display);
+    text-transform: var(--display-case);
+    letter-spacing: var(--display-track);
+    font-weight: var(--display-weight);
+    line-height: 1.02;
+  }
+
+  .label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted-foreground);
+    font-weight: 600;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 3px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    background: var(--surface-2);
+    color: var(--muted-foreground);
+    border: 1px solid transparent;
+  }
+
+  .chip-on {
+    background: color-mix(in oklab, var(--primary) 22%, transparent);
+    color: var(--foreground);
+    border-color: color-mix(in oklab, var(--primary) 60%, transparent);
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "nav": {
+    "home": "Home",
+    "films": "Films",
+    "series": "Series",
+    "outstanding": "Openstaand",
+    "discover": "Ontdek",
+    "feed": "Feed",
+    "calendar": "Kalender",
+    "lists": "Lijsten",
+    "stats": "Stats",
+    "year": "Jaaroverzicht",
+    "inbox": "Inbox",
+    "me": "Ik",
+    "search": "Zoeken",
+    "account": "Account",
+    "integrations": "Integraties",
+    "admin": "Admin",
+    "movienight": "Filmavond",
+    "group": "Groep",
+    "about": "Over Lijstr",
+    "login": "Inloggen",
+    "notFound": "Niet gevonden",
+    "forbidden": "Geen toegang",
+    "sessionExpired": "Sessie verlopen"
+  },
+  "shell": {
+    "mainNav": "Hoofdmenu",
+    "collapse": "Menu in- of uitklappen",
+    "userMenu": "Gebruikersmenu",
+    "language": "Taal",
+    "lightMode": "Light mode",
+    "darkMode": "Dark mode",
+    "version": "v{{ version }}",
+    "apiOffline": "API onbereikbaar",
+    "soon": "Komt in een volgende versie."
+  },
+  "errors": {
+    "internal_error": "Er ging iets mis aan onze kant. Het is gelogd en we kijken ernaar.",
+    "validation_failed": "Niet alles is goed ingevuld.",
+    "not_found": "Dat bestaat niet (meer).",
+    "forbidden": "Daar heb je geen toegang toe.",
+    "unauthorized": "Je bent niet (meer) ingelogd.",
+    "network": "Geen verbinding met Lijstr. Check je internet."
+  },
+  "system": {
+    "notFound": {
+      "title": "Deze scène is eruit geknipt",
+      "text": "De pagina bestaat niet (meer). Misschien is de titel samengevoegd of verwijderd."
+    },
+    "forbidden": {
+      "title": "Hier heb je (nog) geen toegang",
+      "text": "Je account mag dit niet zien. De admin kan dat aanzetten."
+    },
+    "session": {
+      "title": "Je bent uitgelogd",
+      "text": "Je sessie is verlopen. Log opnieuw in, dan ga je verder waar je was.",
+      "login": "Inloggen"
+    },
+    "toHome": "Naar home"
+  },
+  "about": {
+    "intro": "Een kleine site voor een groep vrienden die sinds 2014 bijhouden wat ze kijken en wat ze ervan vinden.",
+    "api": "API",
+    "web": "Web"
+  }
+}

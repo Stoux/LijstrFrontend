@@ -1,0 +1,10 @@
+{
+  "stats": {
+    "title": "Stats",
+    "intro": "Numbers about you and the group."
+  },
+  "year": {
+    "title": "Year in review",
+    "intro": "Your year in films and series."
+  }
+}

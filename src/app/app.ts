@@ -1,12 +1,17 @@
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { HlmToaster } from '@spartan-ng/helm/sonner';
+import { Theme } from './core/theme/theme';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
-  templateUrl: './app.html',
+  imports: [RouterOutlet, HlmToaster],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <router-outlet />
+    <hlm-toaster position="top-center" [theme]="theme.mode()" />
+  `,
 })
 export class App {
-  protected readonly title = signal('lijstr-web');
+  protected readonly theme = inject(Theme);
 }

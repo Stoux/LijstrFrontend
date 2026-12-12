@@ -1,0 +1,10 @@
+{
+  "account": {
+    "title": "Account",
+    "intro": "Your profile and settings."
+  },
+  "login": {
+    "title": "Log in",
+    "intro": "Logging in comes in a later version."
+  }
+}

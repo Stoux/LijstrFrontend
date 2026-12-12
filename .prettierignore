@@ -1,0 +1,12 @@
+# generated
+src/app/core/api/
+pnpm-lock.yaml
+
+# build and test output
+dist/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.angular/
+.nx/

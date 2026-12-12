@@ -1,0 +1,10 @@
+{
+  "account": {
+    "title": "Account",
+    "intro": "Je profiel en instellingen."
+  },
+  "login": {
+    "title": "Inloggen",
+    "intro": "Inloggen komt in een volgende versie."
+  }
+}

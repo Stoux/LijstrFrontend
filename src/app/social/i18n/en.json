@@ -1,0 +1,10 @@
+{
+  "feed": {
+    "title": "Feed",
+    "intro": "What the group watches and thinks of it."
+  },
+  "inbox": {
+    "title": "Inbox",
+    "intro": "Replies, reminders and playback suggestions."
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "nav": {
+    "home": "Home",
+    "films": "Films",
+    "series": "Series",
+    "outstanding": "To rate",
+    "discover": "Discover",
+    "feed": "Feed",
+    "calendar": "Calendar",
+    "lists": "Lists",
+    "stats": "Stats",
+    "year": "Year in review",
+    "inbox": "Inbox",
+    "me": "Me",
+    "search": "Search",
+    "account": "Account",
+    "integrations": "Integrations",
+    "admin": "Admin",
+    "movienight": "Movie night",
+    "group": "Group",
+    "about": "About Lijstr",
+    "login": "Log in",
+    "notFound": "Not found",
+    "forbidden": "No access",
+    "sessionExpired": "Session expired"
+  },
+  "shell": {
+    "mainNav": "Main menu",
+    "collapse": "Collapse or expand menu",
+    "userMenu": "User menu",
+    "language": "Language",
+    "lightMode": "Light mode",
+    "darkMode": "Dark mode",
+    "version": "v{{ version }}",
+    "apiOffline": "API unreachable",
+    "soon": "Coming in a later version."
+  },
+  "errors": {
+    "internal_error": "Something went wrong on our side. It's logged and we'll look into it.",
+    "validation_failed": "Not everything is filled in correctly.",
+    "not_found": "That doesn't exist (anymore).",
+    "forbidden": "You don't have access to that.",
+    "unauthorized": "You're not logged in (anymore).",
+    "network": "Can't reach Lijstr. Check your connection."
+  },
+  "system": {
+    "notFound": {
+      "title": "This scene was cut",
+      "text": "The page doesn't exist (anymore). Maybe the title was merged or removed."
+    },
+    "forbidden": {
+      "title": "No access here (yet)",
+      "text": "Your account can't see this. The admin can turn it on."
+    },
+    "session": {
+      "title": "You're logged out",
+      "text": "Your session expired. Log in again and you'll pick up where you left off.",
+      "login": "Log in"
+    },
+    "toHome": "Go home"
+  },
+  "about": {
+    "intro": "A small site for a group of friends who have tracked what they watch, and what they think of it, since 2014.",
+    "api": "API",
+    "web": "Web"
+  }
+}

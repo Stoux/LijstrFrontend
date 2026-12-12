@@ -9,6 +9,7 @@ test-results/
 blob-report/
 out-tsc/
 __screenshots__/
+.nx/
 
 # IDE
 .idea/
