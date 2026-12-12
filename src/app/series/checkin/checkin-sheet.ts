@@ -224,11 +224,8 @@ type Step = 'ep' | 'season' | 'show';
             />
             <a
               class="link mt-3 inline-block text-sm"
-              [routerLink]="
-                step() === 'season'
-                  ? ['/series', c.show.id, 'seizoen', c.result.finale?.n]
-                  : ['/series', c.show.id]
-              "
+              [routerLink]="['/series', c.show.id, 'loggen']"
+              [queryParams]="step() === 'season' ? { s: c.result.finale?.n } : {}"
               (click)="close()"
               >{{ t('rateOnPage') }}</a
             >

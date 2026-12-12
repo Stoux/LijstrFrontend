@@ -43,5 +43,20 @@
   "back": "Back",
   "finish": "Done",
   "earlier": "Rated before ({{ n }})",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "show": {
+    "seriesTitle": "Rate the series",
+    "seasonTitle": "Rate season {{ n }}",
+    "stopTitle": "Stopped",
+    "seriesAsk": "What did you think of the whole series?",
+    "seasonAsk": "What did you think of season {{ n }}?",
+    "stopAsk": "Score so far?",
+    "stopHelp": "Optional. The group sees it next to \"stopped at\".",
+    "calculatedSeasons": "Calculated from your seasons: {{ s }}. Giving your own score overrides it.",
+    "calculatedEpisodes": "Calculated from your episodes: {{ s }}. Giving your own score overrides it.",
+    "onlyCalculated": "Only calculated",
+    "noScore": "No score",
+    "whyLabel": "Why did you stop? (optional)",
+    "whyPlaceholder": "Too slow, will watch it later, …"
+  }
 }

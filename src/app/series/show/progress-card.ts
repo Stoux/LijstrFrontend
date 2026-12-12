@@ -7,6 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBookmark,
@@ -36,6 +37,7 @@ export type EntryAnswer = Answer | 'want' | '';
 @Component({
   selector: 'app-show-progress-card',
   imports: [
+    RouterLink,
     NgIcon,
     TranslocoDirective,
     HlmButtonImports,
@@ -191,6 +193,13 @@ export type EntryAnswer = Answer | 'want' | '';
                     <span class="text-muted-foreground"> · {{ t('notInUpNext') }}</span>
                   </div>
                   <app-season-bar class="mt-1.5" [bars]="bars()" [widths]="widths()" [height]="6" />
+                  <a
+                    class="link mt-2 inline-block text-xs"
+                    [routerLink]="['/series', me.titleId, 'loggen']"
+                    [queryParams]="{ stop: 1 }"
+                    data-testid="stop-log"
+                    >{{ t('whyStopped') }}</a
+                  >
                 </div>
                 <button
                   hlmBtn
@@ -223,6 +232,14 @@ export type EntryAnswer = Answer | 'want' | '';
                           : t('nothingToCalculate')
                       }}
                     </div>
+                    <a
+                      hlmBtn
+                      size="sm"
+                      class="mt-2"
+                      [routerLink]="['/series', me.titleId, 'loggen']"
+                      data-testid="rate-show"
+                      >{{ t('rate') }}</a
+                    >
                   </div>
                 }
               </div>

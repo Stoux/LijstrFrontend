@@ -11,11 +11,21 @@
         />
       }
       <div class="min-w-0">
-        <div class="label">{{ rated() ? t('editTitle') : t('title.' + kind()) }}</div>
+        <div class="label" data-testid="log-kind">
+          @if (!isShow()) {
+            {{ rated() ? t('editTitle') : t('title.' + kind()) }}
+          } @else if (stop()) {
+            {{ t('show.stopTitle') }}
+          } @else if (s(); as n) {
+            {{ t('show.seasonTitle', { n }) }}
+          } @else {
+            {{ t('show.seriesTitle') }}
+          }
+        </div>
         <h1 class="h-display truncate text-3xl">{{ m.title }}</h1>
         <div class="text-muted-foreground text-sm">
           {{ m.year }}
-          @if (m.runtime) {
+          @if (m.runtime && !isShow()) {
             · {{ m.runtime }} min
           }
         </div>
@@ -73,7 +83,7 @@
 
     @if (step() === 'score') {
       <section class="mt-6" data-testid="log-score">
-        @if (!(rated() && mode() === 'edit')) {
+        @if (!isShow() && !(rated() && mode() === 'edit')) {
           <button
             type="button"
             class="bg-secondary flex w-full items-center gap-2 rounded-ui px-3 py-2.5 text-left text-sm"
@@ -190,6 +200,27 @@
         }
 
         <div class="mt-6 text-center">
+          @if (isShow()) {
+            <p class="text-muted-foreground text-sm" data-testid="show-ask">
+              <b class="text-foreground">{{
+                stop()
+                  ? t('show.stopAsk')
+                  : s()
+                    ? t('show.seasonAsk', { n: s() })
+                    : t('show.seriesAsk')
+              }}</b>
+              @if (stop()) {
+                {{ t('show.stopHelp') }}
+              }
+            </p>
+            @if (calculated(); as c) {
+              <p class="text-muted-foreground mt-1 text-xs" data-testid="calculated">
+                {{
+                  t(s() ? 'show.calculatedEpisodes' : 'show.calculatedSeasons', { s: c.toFixed(1) })
+                }}
+              </p>
+            }
+          }
           @if (rated()) {
             <p class="text-muted-foreground text-sm" data-testid="still">
               {{ t('previous') }} <b class="text-foreground">{{ previous()!.toFixed(1) }}</b>.
@@ -214,9 +245,20 @@
             </div>
           }
           <div class="mt-6 flex gap-2">
-            @if (rated() && mode() === 'new' && !noWatch()) {
+            @if (rated() && mode() === 'new' && !noWatch() && !isShow()) {
               <button hlmBtn variant="secondary" type="button" class="flex-1" (click)="keep()">
                 {{ t('unchanged') }}
+              </button>
+            }
+            @if (isShow() && !rated()) {
+              <button
+                hlmBtn
+                variant="secondary"
+                type="button"
+                class="flex-1"
+                (click)="setScore(null); step.set('review')"
+              >
+                {{ stop() ? t('show.noScore') : t('show.onlyCalculated') }}
               </button>
             }
             <button
@@ -234,12 +276,12 @@
     } @else {
       <section class="mt-6 space-y-3" data-testid="log-review">
         <label class="block">
-          <span class="label">{{ t('reviewLabel') }}</span>
+          <span class="label">{{ stop() ? t('show.whyLabel') : t('reviewLabel') }}</span>
           <textarea
             #reviewBox
             rows="6"
             class="input mt-1 resize-none"
-            [placeholder]="t('reviewPlaceholder')"
+            [placeholder]="stop() ? t('show.whyPlaceholder') : t('reviewPlaceholder')"
             [value]="review()"
             (input)="review.set(reviewBox.value)"
           ></textarea>

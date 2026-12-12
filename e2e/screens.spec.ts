@@ -12,6 +12,7 @@ const APP_ROUTES = [
   '/series/5001',
   '/series/5001/seizoen/3',
   '/series/5001/aflevering/50010305',
+  '/series/5001/loggen?s=2',
   '/openstaand',
   '/openstaand?focus=1',
   '/wil-zien',

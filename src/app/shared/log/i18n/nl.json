@@ -43,5 +43,20 @@
   "back": "Terug",
   "finish": "Klaar",
   "earlier": "Eerder beoordeeld ({{ n }})",
-  "cancel": "Annuleren"
+  "cancel": "Annuleren",
+  "show": {
+    "seriesTitle": "Serie beoordelen",
+    "seasonTitle": "Seizoen {{ n }} beoordelen",
+    "stopTitle": "Gestopt",
+    "seriesAsk": "Wat vond je van de hele serie?",
+    "seasonAsk": "Wat vond je van seizoen {{ n }}?",
+    "stopAsk": "Cijfer tot nu toe?",
+    "stopHelp": "Optioneel. De groep ziet het bij \"gestopt bij\".",
+    "calculatedSeasons": "Berekend uit je seizoenen: {{ s }}. Zelf een cijfer geven overschrijft dat.",
+    "calculatedEpisodes": "Berekend uit je afleveringen: {{ s }}. Zelf een cijfer geven overschrijft dat.",
+    "onlyCalculated": "Alleen berekend",
+    "noScore": "Geen cijfer",
+    "whyLabel": "Waarom gestopt? (optioneel)",
+    "whyPlaceholder": "Te traag, kijk het later nog eens, …"
+  }
 }
