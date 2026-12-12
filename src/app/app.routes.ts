@@ -69,6 +69,10 @@ export const routes: Routes = [
         path: 'zoeken',
         loadChildren: () => import('./films/hits.routes').then((m) => m.searchRoutes),
       },
+      {
+        path: 'persoon',
+        loadChildren: () => import('./films/hits.routes').then((m) => m.personRoutes),
+      },
       // nav items from the prototype that no feature owns yet
       { path: 'kalender', title: 'nav.calendar', loadComponent: placeholder },
       { path: 'over', title: 'nav.about', loadComponent: about },

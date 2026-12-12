@@ -14,6 +14,8 @@ const APP_ROUTES = [
   '/wil-zien',
   '/ontdek',
   '/ontdek?shelf=trending',
+  '/zoeken?q=paper',
+  '/persoon/1001',
   '/feed',
   '/inbox',
   '/kalender',

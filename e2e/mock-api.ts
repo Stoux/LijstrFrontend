@@ -664,6 +664,32 @@ export class MockApi {
       }
       return { id };
     }
+    if ((m = path.match(/^\/people\/(\d+)$/))) {
+      if (this.tmdbOff) return fail(503, 'service_unavailable', { reason: 'tmdb_off' });
+      if (m[1] !== '1001') return fail(404, 'not_found');
+      const viewer = this.me?.id ?? 0;
+      const directed = this.films.rows.filter((r) => r.people.includes(1001)).slice(0, 5);
+      return {
+        tmdbId: 1001,
+        name: 'Ada Regisseur',
+        profile: null,
+        bio: 'Een verzonnen regisseur voor de tests, met een lange carrière vol verzonnen films.',
+        credits: [
+          ...directed.map((r) => ({
+            title: localHit(r, viewer, !this.offList.has(r.id)),
+            role: 'crew',
+            job: 'Director',
+          })),
+          // the same title as writer too: merges into one line
+          { title: localHit(directed[0], viewer, true), role: 'crew', job: 'Writer' },
+          ...TMDB_FILMS.slice(0, 2).map((f) => ({
+            title: tmdbHit(f),
+            role: 'crew',
+            job: 'Director',
+          })),
+        ],
+      };
+    }
     if (path === '/discover/films' && this.tmdbOff) {
       return fail(503, 'service_unavailable', { reason: 'tmdb_off' });
     }

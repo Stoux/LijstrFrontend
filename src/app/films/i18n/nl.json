@@ -97,6 +97,25 @@
     "leave": "Laat maar",
     "leaveHelp": "Blijft zonder cijfer, niet meer vragen"
   },
+  "person": {
+    "known": { "acting": "Acteur", "directing": "Regisseur" },
+    "job": {
+      "director": "Regie",
+      "writer": "Scenario",
+      "producer": "Producent",
+      "music": "Muziek",
+      "camera": "Camera"
+    },
+    "ours": "{{ n }} op onze lijst",
+    "seenByYou": "{{ n }} gezien door jou",
+    "groupAvg": "Groep ⌀",
+    "onList": "Op onze lijst",
+    "rest": "De rest van de filmografie",
+    "group": "groep",
+    "you": "jij",
+    "off": "Personen staan uit: TMDB is niet gekoppeld.",
+    "notFound": "Deze persoon kennen we niet."
+  },
   "hits": {
     "onList": "Op {{ group }}",
     "onListShort": "Op de lijst",

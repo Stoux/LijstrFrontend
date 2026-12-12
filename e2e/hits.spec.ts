@@ -67,8 +67,11 @@ test.describe('discover', () => {
     await expect(grid.getByTestId('hit-card')).toHaveCount(16);
     const card = grid.getByTestId('hit-card').filter({ hasText: 'Lantern Bay' });
     await card.getByRole('button', { name: 'Op de lijst van De Lijstr OG zetten' }).click();
+    // shown at once (optimistic); the ensure + POST land a moment later
     await expect(card).toContainText('Op de lijst');
-    expect(api.requestsTo('POST', '/groups/de-lijstr-og/titles/59003')).toHaveLength(1);
+    await expect
+      .poll(() => api.requestsTo('POST', '/groups/de-lijstr-og/titles/59003').length)
+      .toBe(1);
   });
 
   test('explains when TMDB is off', async ({ page, api }) => {

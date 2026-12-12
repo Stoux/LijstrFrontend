@@ -10,6 +10,15 @@ export const searchRoutes: Routes = [
   },
 ];
 
+export const personRoutes: Routes = [
+  {
+    path: ':tmdbId',
+    providers: [filmsScope],
+    title: 'nav.person',
+    loadComponent: () => import('./person/person-page').then((m) => m.PersonPage),
+  },
+];
+
 export const discoverRoutes: Routes = [
   {
     path: '',

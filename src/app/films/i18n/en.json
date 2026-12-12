@@ -92,6 +92,25 @@
     "leave": "Skip it",
     "leaveHelp": "Stays without a score, don't ask again"
   },
+  "person": {
+    "known": { "acting": "Actor", "directing": "Director" },
+    "job": {
+      "director": "Director",
+      "writer": "Writer",
+      "producer": "Producer",
+      "music": "Music",
+      "camera": "Cinematography"
+    },
+    "ours": "{{ n }} on our list",
+    "seenByYou": "{{ n }} seen by you",
+    "groupAvg": "Group ⌀",
+    "onList": "On our list",
+    "rest": "The rest of the filmography",
+    "group": "group",
+    "you": "you",
+    "off": "People are off: TMDB isn't connected.",
+    "notFound": "We don't know this person."
+  },
   "hits": {
     "onList": "On {{ group }}",
     "onListShort": "On the list",
