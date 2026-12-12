@@ -1,5 +1,133 @@
 {
-  "year": { "title": "Year in Review", "intro": "Your year in films and series." },
+  "yir": {
+    "failed": "Your Year in Review won't load. Try again in a bit.",
+    "none": {
+      "title": "No Year in Review yet",
+      "text": "Once you have a year of scores or viewings, it shows up here."
+    },
+    "locked": {
+      "title": "Your {{ year }} is coming",
+      "text": "Your Year in Review opens on 1 December. Everything still counts until then, so keep watching.",
+      "soFar": "This year so far",
+      "films": "Films",
+      "episodes": "Episodes",
+      "hours": "Hours"
+    },
+    "archive": {
+      "title": "All years",
+      "locked": "opens on 1 December",
+      "live": "new",
+      "frozen": "look back",
+      "note": "Years from the old Lijstr are made from the imported scores: films only, no watch dates."
+    },
+    "me": "Me",
+    "yours": "Your {{ year }}",
+    "oldLijstr": "From the old Lijstr: films only, scores as given back then.",
+    "earlier": "Earlier years",
+    "otherYears": "Other years",
+    "again": "Again",
+    "toStats": "To Stats",
+    "close": "Close",
+    "prev": "Previous",
+    "next": "Next",
+    "keys": "← → to browse",
+    "behind": "You've filled in {{ pct }}%, so this isn't quite right yet. Fill in ›",
+    "share": "Share",
+    "save": "Save",
+    "shareTitle": "Share as an image",
+    "formatStory": "9:16 story",
+    "formatSquare": "1:1 post",
+    "names": "Show group members' names",
+    "namesOff": "Off: other members stay out of the picture.",
+    "shareFailed": "The image didn't work. Try again.",
+    "card": {
+      "totals": {
+        "kicker": "Your {{ year }}",
+        "hours": "{{ n }} hours",
+        "films": "{{ n }} films",
+        "small": "{{ films }} films and {{ episodes }} episodes. {{ scores }} scores, {{ reviews }} reviews.",
+        "smallOld": "{{ scores }} scores, {{ reviews }} reviews."
+      },
+      "number1": {
+        "kicker": "Your number 1",
+        "small": "You gave it a {{ score }}.",
+        "also": "{{ name }} gave it a {{ score }}.",
+        "alone": "Nobody else has seen it yet.",
+        "anon": "You gave it a {{ score }}. You weren't the only one."
+      },
+      "letdown": {
+        "kicker": "The letdown",
+        "small": "A {{ score }}.",
+        "imdb": "IMDb says {{ imdb }}."
+      },
+      "showOfYear": {
+        "kicker": "Series of the year",
+        "small": "{{ n }} episodes this year.",
+        "smallAt": "{{ n }} episodes this year, now at {{ at }}.",
+        "score": "You gave it a {{ score }}.",
+        "seasons": "{{ n }} seasons",
+        "total": "{{ n }} ep. total"
+      },
+      "seriesNumbers": {
+        "kicker": "Series in numbers",
+        "big": "{{ n }} finished",
+        "small": "{{ started }} started, {{ stopped }} stopped, {{ episodes }} episodes."
+      },
+      "twin": {
+        "kicker": "Your taste twin",
+        "big": "{{ name }}, {{ pct }}%",
+        "small": "Over {{ n }} films you both scored.",
+        "worst": "{{ name }} the least ({{ pct }}%).",
+        "anonBig": "{{ pct }}% agreement",
+        "anonSmall": "With your taste twin in the group."
+      },
+      "clash": {
+        "kicker": "You against the group",
+        "small": "You gave it a {{ me }}, the group a {{ others }}. Nowhere were you further from the rest."
+      },
+      "records": {
+        "kicker": "Records",
+        "days": "{{ n }} days",
+        "none": "A bit every month",
+        "streak": "Longest streak: something every day, in {{ month }}.",
+        "busiest": "Busiest month: {{ month }}, {{ n }} films."
+      },
+      "taste": {
+        "kicker": "Taste",
+        "small": "{{ pct }}% of your films.",
+        "oldest": "Oldest: {{ title }} ({{ year }})."
+      },
+      "groupTotals": {
+        "kicker": "{{ group }} in {{ year }}",
+        "titles": "{{ n }} titles",
+        "small": "{{ titles }} different titles, watched {{ watches }} times."
+      },
+      "favourite": {
+        "kicker": "Group favourite",
+        "small": "Average {{ avg }}, over {{ n }} scores."
+      },
+      "divisive": {
+        "kicker": "Most divisive",
+        "small": "{{ high }} gave it a {{ hs }}, {{ low }} a {{ ls }}. The debate isn't over.",
+        "anon": "From a {{ ls }} to a {{ hs }}. The debate isn't over."
+      },
+      "awards": {
+        "kicker": "Awards",
+        "big": "The prizes",
+        "strictest": "Strictest",
+        "kindest": "Kindest",
+        "mostFilms": "Most films",
+        "binger": "Most episodes",
+        "mostReviews": "Most reviews"
+      },
+      "end": {
+        "kicker": "That was {{ year }}",
+        "big": "See you next year",
+        "live": "Your stats keep going. {{ next }} opens on 1 December.",
+        "past": "Look at other years, or back to your stats."
+      }
+    }
+  },
   "title": "Your stats",
   "groupTitle": "Group stats",
   "failed": "Stats won't load. Try again in a bit.",

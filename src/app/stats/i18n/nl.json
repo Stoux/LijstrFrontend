@@ -1,5 +1,133 @@
 {
-  "year": { "title": "Year in Review", "intro": "Je jaar in films en series." },
+  "yir": {
+    "failed": "Je Year in Review laadt niet. Probeer het zo nog eens.",
+    "none": {
+      "title": "Nog geen Year in Review",
+      "text": "Zodra je een jaar cijfers of kijkbeurten hebt, staat het hier."
+    },
+    "locked": {
+      "title": "Jouw {{ year }} komt eraan",
+      "text": "Je Year in Review gaat open op 1 december. Tot die tijd telt alles nog mee, dus kijk lekker door.",
+      "soFar": "Tot nu toe dit jaar",
+      "films": "Films",
+      "episodes": "Afleveringen",
+      "hours": "Uur"
+    },
+    "archive": {
+      "title": "Alle jaren",
+      "locked": "gaat open op 1 december",
+      "live": "nieuw",
+      "frozen": "terugkijken",
+      "note": "Jaren uit de oude Lijstr worden gemaakt uit de geïmporteerde cijfers: alleen films, geen kijkdata."
+    },
+    "me": "Ik",
+    "yours": "Jouw {{ year }}",
+    "oldLijstr": "Uit de oude Lijstr: alleen films, cijfers zoals toen gegeven.",
+    "earlier": "Eerdere jaren",
+    "otherYears": "Andere jaren",
+    "again": "Opnieuw",
+    "toStats": "Naar Stats",
+    "close": "Sluiten",
+    "prev": "Vorige",
+    "next": "Volgende",
+    "keys": "← → om te bladeren",
+    "behind": "Je hebt {{ pct }}% ingevuld, dus dit klopt nog niet helemaal. Invullen ›",
+    "share": "Delen",
+    "save": "Opslaan",
+    "shareTitle": "Delen als afbeelding",
+    "formatStory": "9:16 story",
+    "formatSquare": "1:1 post",
+    "names": "Namen van groepsgenoten tonen",
+    "namesOff": "Uit: andere leden blijven buiten beeld.",
+    "shareFailed": "De afbeelding lukte niet. Probeer het nog eens.",
+    "card": {
+      "totals": {
+        "kicker": "Jouw {{ year }}",
+        "hours": "{{ n }} uur",
+        "films": "{{ n }} films",
+        "small": "{{ films }} films en {{ episodes }} afleveringen. {{ scores }} cijfers, {{ reviews }} reviews.",
+        "smallOld": "{{ scores }} cijfers, {{ reviews }} reviews."
+      },
+      "number1": {
+        "kicker": "Jouw nummer 1",
+        "small": "Je gaf een {{ score }}.",
+        "also": "{{ name }} gaf een {{ score }}.",
+        "alone": "Nog niemand anders zag hem.",
+        "anon": "Je gaf een {{ score }}. Je was niet de enige."
+      },
+      "letdown": {
+        "kicker": "De afknapper",
+        "small": "Een {{ score }}.",
+        "imdb": "IMDb zegt {{ imdb }}."
+      },
+      "showOfYear": {
+        "kicker": "Serie van het jaar",
+        "small": "{{ n }} afleveringen dit jaar.",
+        "smallAt": "{{ n }} afleveringen dit jaar, nu bij {{ at }}.",
+        "score": "Je gaf een {{ score }}.",
+        "seasons": "{{ n }} seizoenen",
+        "total": "{{ n }} afl. totaal"
+      },
+      "seriesNumbers": {
+        "kicker": "Series in cijfers",
+        "big": "{{ n }} uitgekeken",
+        "small": "{{ started }} begonnen, {{ stopped }} gestopt, {{ episodes }} afleveringen."
+      },
+      "twin": {
+        "kicker": "Je smaaktwin",
+        "big": "{{ name }}, {{ pct }}%",
+        "small": "Over {{ n }} films die jullie allebei een cijfer gaven.",
+        "worst": "{{ name }} het minst ({{ pct }}%).",
+        "anonBig": "{{ pct }}% eens",
+        "anonSmall": "Met je smaaktwin in de groep."
+      },
+      "clash": {
+        "kicker": "Jij tegen de groep",
+        "small": "Jij gaf een {{ me }}, de groep een {{ others }}. Nergens zat je verder van de rest."
+      },
+      "records": {
+        "kicker": "Records",
+        "days": "{{ n }} dagen",
+        "none": "Elke maand wat",
+        "streak": "Langste streak: elke dag iets gezien, in {{ month }}.",
+        "busiest": "Drukste maand: {{ month }}, {{ n }} films."
+      },
+      "taste": {
+        "kicker": "Smaak",
+        "small": "{{ pct }}% van je films.",
+        "oldest": "Oudste: {{ title }} ({{ year }})."
+      },
+      "groupTotals": {
+        "kicker": "{{ group }} in {{ year }}",
+        "titles": "{{ n }} titels",
+        "small": "{{ titles }} verschillende titels, {{ watches }} keer gezien."
+      },
+      "favourite": {
+        "kicker": "Groepsfavoriet",
+        "small": "Gemiddeld {{ avg }}, over {{ n }} cijfers."
+      },
+      "divisive": {
+        "kicker": "Meest verdeeld",
+        "small": "{{ high }} gaf een {{ hs }}, {{ low }} een {{ ls }}. Het gesprek is nog niet voorbij.",
+        "anon": "Van een {{ ls }} tot een {{ hs }}. Het gesprek is nog niet voorbij."
+      },
+      "awards": {
+        "kicker": "Awards",
+        "big": "De prijzen",
+        "strictest": "Strengst",
+        "kindest": "Gulst",
+        "mostFilms": "Meeste films",
+        "binger": "Meeste afleveringen",
+        "mostReviews": "Meeste reviews"
+      },
+      "end": {
+        "kicker": "Dat was {{ year }}",
+        "big": "Tot volgend jaar",
+        "live": "Je stats lopen gewoon door. {{ next }} opent op 1 december.",
+        "past": "Bekijk andere jaren, of terug naar je stats."
+      }
+    }
+  },
   "title": "Jouw stats",
   "groupTitle": "Groepsstats",
   "failed": "De stats laden niet. Probeer het zo nog eens.",

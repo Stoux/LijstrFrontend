@@ -28,6 +28,8 @@ const APP_ROUTES = [
   '/stats/groep',
   '/stats?periode=alles&type=series',
   '/jaar',
+  '/jaar/2019',
+  '/jaar/alle',
   '/zoeken',
   '/account',
   '/profiel/fleur',
