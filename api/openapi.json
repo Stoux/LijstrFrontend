@@ -556,6 +556,98 @@
         "tags": ["auth"]
       }
     },
+    "/api/v1/comments/{id}": {
+      "delete": {
+        "operationId": "deleteComment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": { "content": {}, "description": "OK" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["titles"]
+      },
+      "patch": {
+        "operationId": "editComment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CommentEdit" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Comment" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["titles"]
+      }
+    },
+    "/api/v1/discover/films": {
+      "get": {
+        "operationId": "discoverFilms",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "shelf",
+            "required": false,
+            "schema": { "type": "string", "default": "trending" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/TitleHit" } }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "An Ontdek shelf (TMDB, NL), with Verwacht where we have the title",
+        "tags": ["films"]
+      }
+    },
     "/api/v1/groups/{slug}": {
       "get": {
         "operationId": "getGroup",
@@ -580,6 +672,144 @@
         },
         "summary": "A group with its members; private groups you're not in are a 404, same as unknown ones",
         "tags": ["groups"]
+      }
+    },
+    "/api/v1/groups/{slug}/films": {
+      "get": {
+        "description": "Send If-None-Match with the last ETag: 304 = keep what you have.",
+        "operationId": "getFilmSnapshot",
+        "parameters": [
+          { "in": "path", "name": "slug", "required": true, "schema": { "type": "string" } },
+          {
+            "description": "Text language when logged out (nl/en)",
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/FilmSnapshot" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "The whole Films list of a group, shared by all members",
+        "tags": ["films"]
+      }
+    },
+    "/api/v1/groups/{slug}/films/me": {
+      "get": {
+        "operationId": "getFilmOverlay",
+        "parameters": [
+          { "in": "path", "name": "slug", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/FilmOverlay" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Your own answers on the list, pins and open counts",
+        "tags": ["films"]
+      }
+    },
+    "/api/v1/groups/{slug}/outstanding": {
+      "get": {
+        "operationId": "getOutstanding",
+        "parameters": [
+          { "in": "path", "name": "slug", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/OutstandingView" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Openstaand: the four tabs, ids join the snapshot",
+        "tags": ["films"]
+      }
+    },
+    "/api/v1/groups/{slug}/titles/{titleId}": {
+      "delete": {
+        "operationId": "removeFromGroupList",
+        "parameters": [
+          { "in": "path", "name": "slug", "required": true, "schema": { "type": "string" } },
+          {
+            "in": "path",
+            "name": "titleId",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": { "content": {}, "description": "OK" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Take a title off the list: whoever added it, or an admin",
+        "tags": ["films"]
+      },
+      "post": {
+        "operationId": "addToGroupList",
+        "parameters": [
+          { "in": "path", "name": "slug", "required": true, "schema": { "type": "string" } },
+          {
+            "in": "path",
+            "name": "titleId",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": { "content": {}, "description": "OK" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Put a title on the group list (members)",
+        "tags": ["films"]
       }
     },
     "/api/v1/invites/{token}": {
@@ -669,6 +899,292 @@
         "tags": ["invites"]
       }
     },
+    "/api/v1/lists": {
+      "get": {
+        "operationId": "getLists",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ListOverview" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Your lists and your groups' lists",
+        "tags": ["lists"]
+      },
+      "post": {
+        "operationId": "createList",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/NewList" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ListDetail" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["lists"]
+      }
+    },
+    "/api/v1/lists/{id}": {
+      "delete": {
+        "operationId": "deleteList",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": { "content": {}, "description": "OK" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Your own list, or a group list as admin",
+        "tags": ["lists"]
+      },
+      "get": {
+        "operationId": "getList",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ListDetail" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["lists"]
+      },
+      "patch": {
+        "operationId": "updateList",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ListChanges" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ListDetail" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["lists"]
+      }
+    },
+    "/api/v1/lists/{id}/items": {
+      "post": {
+        "operationId": "addListItem",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/NewItem" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ListDetail" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Appends; already on the list = no change",
+        "tags": ["lists"]
+      }
+    },
+    "/api/v1/lists/{id}/items/{titleId}": {
+      "delete": {
+        "operationId": "removeListItem",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          {
+            "in": "path",
+            "name": "titleId",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ListDetail" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["lists"]
+      },
+      "patch": {
+        "operationId": "updateListItem",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          {
+            "in": "path",
+            "name": "titleId",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ItemNote" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ListDetail" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["lists"]
+      }
+    },
+    "/api/v1/lists/{id}/order": {
+      "put": {
+        "operationId": "reorderList",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ListOrder" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ListDetail" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["lists"]
+      }
+    },
     "/api/v1/me": {
       "get": {
         "operationId": "getMe",
@@ -713,6 +1229,34 @@
         },
         "summary": "Change your own profile",
         "tags": ["me"]
+      }
+    },
+    "/api/v1/me/dashboard/films": {
+      "get": {
+        "operationId": "getDashboardFilms",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/GroupProgress" }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Per group with films: open counts and how much you filled in",
+        "tags": ["films"]
       }
     },
     "/api/v1/me/passkeys": {
@@ -827,6 +1371,91 @@
         "tags": ["me"]
       }
     },
+    "/api/v1/me/reviewer-pins": {
+      "put": {
+        "operationId": "setReviewerPins",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/PinsRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "type": "integer", "format": "int64" } }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Your reviewer columns, in order",
+        "tags": ["films"]
+      }
+    },
+    "/api/v1/me/watchlist": {
+      "get": {
+        "operationId": "getWatchlist",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Watchlist" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Wil zien, newest first, with Verwacht",
+        "tags": ["films"]
+      }
+    },
+    "/api/v1/people/{tmdbId}": {
+      "get": {
+        "operationId": "getPerson",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tmdbId",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/PersonPage" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Full filmography, live from TMDB, marked with lists and your answers",
+        "tags": ["films"]
+      }
+    },
     "/api/v1/ping": {
       "get": {
         "operationId": "ping",
@@ -848,6 +1477,430 @@
         },
         "summary": "Public liveness check with the running version",
         "tags": ["ping"]
+      }
+    },
+    "/api/v1/search": {
+      "get": {
+        "operationId": "search",
+        "parameters": [
+          { "in": "query", "name": "q", "required": true, "schema": { "type": "string" } },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": { "type": "string", "default": "movie" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SearchResult" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Our catalog first (typo tolerant), then TMDB for what we don't have",
+        "tags": ["films"]
+      }
+    },
+    "/api/v1/titles/ensure": {
+      "post": {
+        "operationId": "ensureTitle",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/EnsureRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Ensured" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Our id for a TMDB title, pulling it in when new",
+        "tags": ["films"]
+      }
+    },
+    "/api/v1/titles/{id}": {
+      "get": {
+        "operationId": "getTitle",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          { "in": "query", "name": "group", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TitleDetail" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "The title page; people come from ?group or your first group listing it",
+        "tags": ["titles"]
+      }
+    },
+    "/api/v1/titles/{id}/comments": {
+      "get": {
+        "operationId": "getComments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          { "in": "query", "name": "group", "required": true, "schema": { "type": "string" } },
+          {
+            "description": "User id whose entry the thread hangs on",
+            "in": "query",
+            "name": "on",
+            "required": false,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Comment" } }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "A person's thread (on=userId) or the discussion (no on)",
+        "tags": ["titles"]
+      },
+      "post": {
+        "operationId": "postComment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CommentRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Comment" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["titles"]
+      }
+    },
+    "/api/v1/titles/{id}/log": {
+      "post": {
+        "description": "edit = fix the current rating, new = new version, unchanged = watch only",
+        "operationId": "logTitle",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/LogRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MyTitle" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Score / review and/or a watch",
+        "tags": ["my-titles"]
+      }
+    },
+    "/api/v1/titles/{id}/me": {
+      "get": {
+        "operationId": "getMyTitle",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MyTitle" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["my-titles"]
+      }
+    },
+    "/api/v1/titles/{id}/state": {
+      "put": {
+        "operationId": "setTitleState",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/StateRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MyTitle" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Answer (seen / not / unsure / none), Wil zien, Laat maar",
+        "tags": ["my-titles"]
+      }
+    },
+    "/api/v1/titles/{id}/timeline": {
+      "get": {
+        "operationId": "getTitleTimeline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          { "in": "query", "name": "group", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/TimelineEvent" }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["titles"]
+      }
+    },
+    "/api/v1/undo/{token}": {
+      "post": {
+        "operationId": "undo",
+        "parameters": [
+          { "in": "path", "name": "token", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MyTitle" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Take back a write; restores answer, ratings and watches as they were",
+        "tags": ["my-titles"]
+      }
+    },
+    "/api/v1/users/{username}/films": {
+      "get": {
+        "operationId": "getProfileFilms",
+        "parameters": [
+          { "in": "path", "name": "username", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ProfileFilmsView" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["films"]
+      }
+    },
+    "/api/v1/watches/{id}": {
+      "delete": {
+        "operationId": "deleteWatch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MyTitle" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["my-titles"]
+      },
+      "patch": {
+        "operationId": "updateWatch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/WatchRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MyTitle" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["my-titles"]
       }
     }
   },
@@ -903,6 +1956,7 @@
           "username"
         ]
       },
+      "Answer": { "type": "string", "enum": ["none", "yes", "no", "unsure"] },
       "ApiFieldError": {
         "type": "object",
         "description": "One invalid field; message is an English fallback, translate by code",
@@ -934,6 +1988,17 @@
         },
         "required": ["title", "tmdbId"]
       },
+      "CastMember": {
+        "type": "object",
+        "properties": {
+          "character": { "type": ["string", "null"] },
+          "name": { "type": "string" },
+          "personId": { "type": "integer", "format": "int64" },
+          "profile": { "type": ["string", "null"] },
+          "tmdbId": { "type": "integer", "format": "int32" }
+        },
+        "required": ["name", "personId", "tmdbId"]
+      },
       "ChangePasswordRequest": {
         "type": "object",
         "properties": {
@@ -941,6 +2006,49 @@
           "newPassword": { "type": "string", "minLength": 1 }
         },
         "required": ["newPassword"]
+      },
+      "Comment": {
+        "type": "object",
+        "properties": {
+          "author": { "$ref": "#/components/schemas/UserRef" },
+          "bodyMd": { "type": ["string", "null"] },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "deleted": { "type": "boolean" },
+          "editedAt": { "type": ["string", "null"], "format": "date-time" },
+          "id": { "type": "integer", "format": "int64" },
+          "parentId": { "type": ["integer", "null"], "format": "int64" },
+          "ratingId": { "type": ["integer", "null"], "format": "int64" },
+          "spoiler": { "type": "boolean" },
+          "visibility": { "type": "string" }
+        },
+        "required": ["author", "createdAt", "deleted", "id", "spoiler", "visibility"]
+      },
+      "CommentEdit": {
+        "type": "object",
+        "properties": {
+          "bodyMd": { "type": "string", "maxLength": 20000, "minLength": 0 },
+          "spoiler": { "type": "boolean" }
+        },
+        "required": ["bodyMd"]
+      },
+      "CommentRequest": {
+        "type": "object",
+        "properties": {
+          "bodyMd": { "type": "string", "maxLength": 20000, "minLength": 0 },
+          "onUser": {
+            "type": ["integer", "null"],
+            "format": "int64",
+            "description": "Whose entry this replies to; absent = the discussion"
+          },
+          "parentId": {
+            "type": ["integer", "null"],
+            "format": "int64",
+            "description": "Discussion only: the top-level comment this answers"
+          },
+          "spoiler": { "type": "boolean" },
+          "visibility": { "type": "string", "pattern": "public|members" }
+        },
+        "required": ["bodyMd"]
       },
       "CreateGroupRequest": {
         "type": "object",
@@ -986,6 +2094,40 @@
         },
         "required": ["displayName", "email", "username"]
       },
+      "CrewMember": {
+        "type": "object",
+        "properties": {
+          "job": { "type": "string" },
+          "name": { "type": "string" },
+          "personId": { "type": "integer", "format": "int64" },
+          "profile": { "type": ["string", "null"] },
+          "tmdbId": { "type": "integer", "format": "int32" }
+        },
+        "required": ["job", "name", "personId", "tmdbId"]
+      },
+      "DiaryEntry": {
+        "type": "object",
+        "properties": {
+          "at": { "type": "string", "format": "date-time" },
+          "id": { "type": "integer", "format": "int64" },
+          "partial": { "type": "boolean" },
+          "precision": { "$ref": "#/components/schemas/WatchPrecision" }
+        },
+        "required": ["at", "id", "partial", "precision"]
+      },
+      "EnsureRequest": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string", "enum": ["movie", "show"], "pattern": "movie|show" },
+          "tmdbId": { "type": "integer", "format": "int64", "exclusiveMinimum": 0 }
+        },
+        "required": ["kind", "tmdbId"]
+      },
+      "Ensured": {
+        "type": "object",
+        "properties": { "id": { "type": "integer", "format": "int64" } },
+        "required": ["id"]
+      },
       "ErrorCode": {
         "type": "string",
         "description": "Stable error code, the frontend translates by it",
@@ -1012,6 +2154,79 @@
           "invite_invalid"
         ]
       },
+      "Filled": {
+        "type": "object",
+        "properties": {
+          "behind": { "type": "boolean" },
+          "low": { "type": "boolean" },
+          "open": { "type": "integer", "format": "int32" },
+          "pct": { "type": "integer", "format": "int32" },
+          "showBehind": { "type": "boolean" },
+          "total": { "type": "integer", "format": "int32" }
+        },
+        "required": ["behind", "low", "open", "pct", "showBehind", "total"]
+      },
+      "FilmOverlay": {
+        "type": "object",
+        "properties": {
+          "filled": { "$ref": "#/components/schemas/Filled" },
+          "mine": { "type": "array", "items": { "$ref": "#/components/schemas/Op" } },
+          "open": { "$ref": "#/components/schemas/OpenCounts" },
+          "pins": { "type": "array", "items": { "type": "integer", "format": "int64" } },
+          "version": { "type": "string" }
+        },
+        "required": ["filled", "mine", "open", "pins", "version"]
+      },
+      "FilmRow": {
+        "type": "object",
+        "properties": {
+          "addedAt": { "type": "string", "format": "date" },
+          "addedBy": { "type": ["integer", "null"], "format": "int64" },
+          "comments": { "type": "integer", "format": "int32" },
+          "genres": { "type": "array", "items": { "type": "integer", "format": "int32" } },
+          "groupAvg": { "type": ["number", "null"], "format": "double" },
+          "groupN": { "type": "integer", "format": "int32" },
+          "id": { "type": "integer", "format": "int64" },
+          "imdb": { "type": ["number", "null"], "format": "double" },
+          "imdbVotes": { "type": ["integer", "null"], "format": "int32" },
+          "mc": { "type": ["integer", "null"], "format": "int32" },
+          "ops": { "type": "array", "items": { "$ref": "#/components/schemas/Op" } },
+          "people": { "type": "array", "items": { "type": "integer", "format": "int64" } },
+          "poster": { "type": ["string", "null"] },
+          "providers": { "type": "array", "items": { "type": "integer", "format": "int32" } },
+          "runtime": { "type": ["integer", "null"], "format": "int32" },
+          "subtitle": { "type": ["string", "null"] },
+          "title": { "type": "string" },
+          "year": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": [
+          "addedAt",
+          "comments",
+          "genres",
+          "groupN",
+          "id",
+          "ops",
+          "people",
+          "providers",
+          "title"
+        ]
+      },
+      "FilmSnapshot": {
+        "type": "object",
+        "properties": {
+          "genres": { "type": "object", "additionalProperties": { "type": "string" } },
+          "groupId": { "type": "integer", "format": "int64" },
+          "members": { "type": "array", "items": { "$ref": "#/components/schemas/UserRef" } },
+          "people": { "type": "object", "additionalProperties": { "type": "string" } },
+          "providers": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/ProviderRef" }
+          },
+          "rows": { "type": "array", "items": { "$ref": "#/components/schemas/FilmRow" } },
+          "version": { "type": "string" }
+        },
+        "required": ["genres", "groupId", "members", "people", "providers", "rows", "version"]
+      },
       "Group": {
         "type": "object",
         "properties": {
@@ -1024,6 +2239,15 @@
           "slug": { "type": "string" }
         },
         "required": ["id", "members", "moviesEnabled", "name", "public", "showsEnabled", "slug"]
+      },
+      "GroupProgress": {
+        "type": "object",
+        "properties": {
+          "filled": { "$ref": "#/components/schemas/Filled" },
+          "group": { "$ref": "#/components/schemas/GroupRef" },
+          "open": { "$ref": "#/components/schemas/OpenCounts" }
+        },
+        "required": ["filled", "group", "open"]
       },
       "GroupRef": {
         "type": "object",
@@ -1060,6 +2284,107 @@
         "required": ["expiresAt", "forExistingUser", "invitedBy"]
       },
       "InviteStatus": { "type": "string", "enum": ["pending", "used", "revoked", "expired"] },
+      "ItemNote": {
+        "type": "object",
+        "properties": { "note": { "type": ["string", "null"], "maxLength": 500, "minLength": 0 } }
+      },
+      "ListChanges": {
+        "type": "object",
+        "properties": {
+          "description": { "type": ["string", "null"], "maxLength": 2000, "minLength": 0 },
+          "name": { "type": ["string", "null"], "maxLength": 100, "minLength": 1 }
+        }
+      },
+      "ListDetail": {
+        "type": "object",
+        "properties": {
+          "canEdit": { "type": "boolean" },
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/ListItem" } },
+          "list": { "$ref": "#/components/schemas/ListSummary" }
+        },
+        "required": ["canEdit", "items", "list"]
+      },
+      "ListEntry": {
+        "type": "object",
+        "properties": {
+          "addedAt": { "type": ["string", "null"], "format": "date-time" },
+          "addedBy": { "type": ["integer", "null"], "format": "int64" },
+          "group": { "$ref": "#/components/schemas/GroupRef" },
+          "onList": { "type": "boolean" }
+        },
+        "required": ["group", "onList"]
+      },
+      "ListItem": {
+        "type": "object",
+        "properties": {
+          "addedAt": { "type": "string", "format": "date-time" },
+          "addedBy": { "oneOf": [{ "$ref": "#/components/schemas/UserRef" }, { "type": "null" }] },
+          "id": { "type": "integer", "format": "int64" },
+          "imdb": { "type": ["number", "null"], "format": "double" },
+          "note": { "type": ["string", "null"] },
+          "poster": { "type": ["string", "null"] },
+          "subtitle": { "type": ["string", "null"] },
+          "title": { "type": "string" },
+          "year": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": ["addedAt", "id", "title"]
+      },
+      "ListOrder": {
+        "type": "object",
+        "properties": {
+          "titleIds": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int64" },
+            "maxItems": 5000,
+            "minItems": 0
+          }
+        },
+        "required": ["titleIds"]
+      },
+      "ListOverview": {
+        "type": "object",
+        "properties": {
+          "groups": { "type": "array", "items": { "$ref": "#/components/schemas/ListSummary" } },
+          "mine": { "type": "array", "items": { "$ref": "#/components/schemas/ListSummary" } }
+        },
+        "required": ["groups", "mine"]
+      },
+      "ListOwner": {
+        "type": "object",
+        "properties": {
+          "group": { "oneOf": [{ "$ref": "#/components/schemas/GroupRef" }, { "type": "null" }] },
+          "user": { "oneOf": [{ "$ref": "#/components/schemas/UserRef" }, { "type": "null" }] }
+        }
+      },
+      "ListSummary": {
+        "type": "object",
+        "properties": {
+          "contributors": { "type": "array", "items": { "$ref": "#/components/schemas/UserRef" } },
+          "count": { "type": "integer", "format": "int32" },
+          "description": { "type": ["string", "null"] },
+          "id": { "type": "integer", "format": "int64" },
+          "name": { "type": "string" },
+          "owner": { "$ref": "#/components/schemas/ListOwner" },
+          "posters": { "type": "array", "items": { "type": "string" } },
+          "slug": { "type": "string" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["contributors", "count", "id", "name", "owner", "posters", "slug", "updatedAt"]
+      },
+      "LogMode": { "type": "string", "enum": ["edit", "new", "unchanged"] },
+      "LogRequest": {
+        "type": "object",
+        "properties": {
+          "mode": { "$ref": "#/components/schemas/LogMode" },
+          "rating": {
+            "oneOf": [{ "$ref": "#/components/schemas/RatingRequest" }, { "type": "null" }]
+          },
+          "watch": {
+            "oneOf": [{ "$ref": "#/components/schemas/WatchRequest" }, { "type": "null" }]
+          }
+        },
+        "required": ["mode"]
+      },
       "LoginRequest": {
         "type": "object",
         "properties": {
@@ -1101,6 +2426,98 @@
           "username"
         ]
       },
+      "MyRating": {
+        "type": "object",
+        "properties": {
+          "at": { "type": "string", "format": "date-time" },
+          "id": { "type": "integer", "format": "int64" },
+          "review": { "type": ["string", "null"] },
+          "s": { "type": ["number", "null"], "format": "double" },
+          "spoiler": { "type": "boolean" },
+          "visibility": { "type": "string" }
+        },
+        "required": ["at", "id", "spoiler", "visibility"]
+      },
+      "MyTitle": {
+        "type": "object",
+        "properties": {
+          "a": { "$ref": "#/components/schemas/Answer" },
+          "earlier": { "type": "array", "items": { "$ref": "#/components/schemas/RatingVersion" } },
+          "noScoreOk": { "type": "boolean" },
+          "rating": { "oneOf": [{ "$ref": "#/components/schemas/MyRating" }, { "type": "null" }] },
+          "titleId": { "type": "integer", "format": "int64" },
+          "undo": {
+            "type": ["string", "null"],
+            "description": "Only on write responses; valid 10 minutes, single use"
+          },
+          "w": { "type": "boolean" },
+          "watches": { "type": "array", "items": { "$ref": "#/components/schemas/WatchView" } }
+        },
+        "required": ["a", "earlier", "noScoreOk", "titleId", "w", "watches"]
+      },
+      "NewItem": {
+        "type": "object",
+        "properties": {
+          "note": { "type": ["string", "null"], "maxLength": 500, "minLength": 0 },
+          "titleId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["titleId"]
+      },
+      "NewList": {
+        "type": "object",
+        "properties": {
+          "description": { "type": ["string", "null"], "maxLength": 2000, "minLength": 0 },
+          "group": {
+            "type": ["string", "null"],
+            "description": "Slug of your group for a group list; absent = your own list"
+          },
+          "name": { "type": "string", "maxLength": 100, "minLength": 0 }
+        },
+        "required": ["name"]
+      },
+      "Op": {
+        "type": "object",
+        "properties": {
+          "a": { "$ref": "#/components/schemas/Answer" },
+          "d": { "type": ["string", "null"], "format": "date" },
+          "noScoreOk": { "type": ["boolean", "null"] },
+          "r": { "type": ["boolean", "null"] },
+          "s": { "type": ["number", "null"], "format": "double" },
+          "u": { "type": "integer", "format": "int64" },
+          "w": { "type": ["boolean", "null"] }
+        },
+        "required": ["a", "u"]
+      },
+      "OpenCounts": {
+        "type": "object",
+        "properties": {
+          "forYou": { "type": "integer", "format": "int32" },
+          "noScore": { "type": "integer", "format": "int32" },
+          "notSeen": { "type": "integer", "format": "int32" },
+          "todo": { "type": "integer", "format": "int32" }
+        },
+        "required": ["forYou", "noScore", "notSeen", "todo"]
+      },
+      "OpenEntry": {
+        "type": "object",
+        "properties": {
+          "groupAvg": { "type": ["number", "null"], "format": "double" },
+          "id": { "type": "integer", "format": "int64" },
+          "seenBy": { "type": "integer", "format": "int32" },
+          "suggestedBy": { "type": ["integer", "null"], "format": "int64" }
+        },
+        "required": ["id", "seenBy"]
+      },
+      "OutstandingView": {
+        "type": "object",
+        "properties": {
+          "forYou": { "type": "array", "items": { "$ref": "#/components/schemas/OpenEntry" } },
+          "noScore": { "type": "array", "items": { "$ref": "#/components/schemas/OpenEntry" } },
+          "notSeen": { "type": "array", "items": { "$ref": "#/components/schemas/OpenEntry" } },
+          "todo": { "type": "array", "items": { "$ref": "#/components/schemas/OpenEntry" } }
+        },
+        "required": ["forYou", "noScore", "notSeen", "todo"]
+      },
       "Passkey": {
         "type": "object",
         "properties": {
@@ -1125,6 +2542,46 @@
         "required": ["email"]
       },
       "Permission": { "type": "string", "enum": ["movies", "shows", "integrations", "admin"] },
+      "PersonCreditHit": {
+        "type": "object",
+        "properties": {
+          "character": { "type": ["string", "null"] },
+          "job": { "type": ["string", "null"] },
+          "role": { "type": "string" },
+          "title": { "$ref": "#/components/schemas/TitleHit" }
+        },
+        "required": ["role", "title"]
+      },
+      "PersonOpinion": {
+        "type": "object",
+        "properties": {
+          "a": { "$ref": "#/components/schemas/Answer" },
+          "at": { "type": ["string", "null"], "format": "date-time" },
+          "earlier": { "type": "array", "items": { "$ref": "#/components/schemas/RatingVersion" } },
+          "lastReplyAt": { "type": ["string", "null"], "format": "date-time" },
+          "replies": { "type": "integer", "format": "int32" },
+          "review": { "type": ["string", "null"] },
+          "s": { "type": ["number", "null"], "format": "double" },
+          "spoiler": { "type": "boolean" },
+          "user": { "$ref": "#/components/schemas/UserRef" },
+          "w": { "type": "boolean" }
+        },
+        "required": ["a", "earlier", "replies", "spoiler", "user", "w"]
+      },
+      "PersonPage": {
+        "type": "object",
+        "properties": {
+          "bio": { "type": ["string", "null"] },
+          "credits": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PersonCreditHit" }
+          },
+          "name": { "type": "string" },
+          "profile": { "type": ["string", "null"] },
+          "tmdbId": { "type": "integer", "format": "int64" }
+        },
+        "required": ["credits", "name", "tmdbId"]
+      },
       "PingResponse": {
         "type": "object",
         "properties": {
@@ -1133,6 +2590,18 @@
           "version": { "type": "string" }
         },
         "required": ["app", "time", "version"]
+      },
+      "PinsRequest": {
+        "type": "object",
+        "properties": {
+          "userIds": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int64" },
+            "maxItems": 50,
+            "minItems": 0
+          }
+        },
+        "required": ["userIds"]
       },
       "ProblemDetail": {
         "type": "object",
@@ -1156,6 +2625,85 @@
         },
         "required": ["errorCode"]
       },
+      "ProfileFilmsView": {
+        "type": "object",
+        "properties": {
+          "diary": { "type": "array", "items": { "$ref": "#/components/schemas/DiaryEntry" } },
+          "stats": { "$ref": "#/components/schemas/ProfileStats" },
+          "titles": { "type": "array", "items": { "$ref": "#/components/schemas/ProfileTitle" } }
+        },
+        "required": ["diary", "stats", "titles"]
+      },
+      "ProfileStats": {
+        "type": "object",
+        "properties": {
+          "avg": { "type": ["number", "null"], "format": "double" },
+          "filled": { "oneOf": [{ "$ref": "#/components/schemas/Filled" }, { "type": "null" }] },
+          "reviews": { "type": "integer", "format": "int32" },
+          "scored": { "type": "integer", "format": "int32" },
+          "seen": { "type": "integer", "format": "int32" }
+        },
+        "required": ["reviews", "scored", "seen"]
+      },
+      "ProfileTitle": {
+        "type": "object",
+        "properties": {
+          "a": { "$ref": "#/components/schemas/Answer" },
+          "d": { "type": ["string", "null"], "format": "date" },
+          "id": { "type": "integer", "format": "int64" },
+          "imdb": { "type": ["number", "null"], "format": "double" },
+          "poster": { "type": ["string", "null"] },
+          "r": { "type": ["boolean", "null"] },
+          "s": { "type": ["number", "null"], "format": "double" },
+          "subtitle": { "type": ["string", "null"] },
+          "title": { "type": "string" },
+          "year": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": ["a", "id", "title"]
+      },
+      "ProviderOffer": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int32" },
+          "logo": { "type": ["string", "null"] },
+          "name": { "type": "string" },
+          "offer": { "type": "string" }
+        },
+        "required": ["id", "name", "offer"]
+      },
+      "ProviderRef": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int32" },
+          "logo": { "type": ["string", "null"] },
+          "name": { "type": "string" }
+        },
+        "required": ["id", "name"]
+      },
+      "RatingRequest": {
+        "type": "object",
+        "properties": {
+          "review": { "type": ["string", "null"], "maxLength": 20000, "minLength": 0 },
+          "s": {
+            "type": ["number", "null"],
+            "format": "double",
+            "description": "1.0-10.0, one decimal"
+          },
+          "spoiler": { "type": "boolean" },
+          "visibility": { "type": "string", "pattern": "public|members" }
+        }
+      },
+      "RatingVersion": {
+        "type": "object",
+        "properties": {
+          "at": { "type": "string", "format": "date-time" },
+          "id": { "type": "integer", "format": "int64" },
+          "review": { "type": ["string", "null"] },
+          "s": { "type": ["number", "null"], "format": "double" },
+          "supersededAt": { "type": ["string", "null"], "format": "date-time" }
+        },
+        "required": ["at", "id"]
+      },
       "RenamePasskeyRequest": {
         "type": "object",
         "properties": { "name": { "type": "string", "maxLength": 60, "minLength": 0 } },
@@ -1176,10 +2724,120 @@
         },
         "required": ["unmatched"]
       },
+      "SearchResult": {
+        "type": "object",
+        "properties": {
+          "local": { "type": "array", "items": { "$ref": "#/components/schemas/TitleHit" } },
+          "tmdb": { "type": "array", "items": { "$ref": "#/components/schemas/TitleHit" } }
+        },
+        "required": ["local", "tmdb"]
+      },
       "SkipRequest": {
         "type": "object",
         "properties": { "skipped": { "type": "boolean" } },
         "required": ["skipped"]
+      },
+      "StateRequest": {
+        "type": "object",
+        "properties": {
+          "a": { "oneOf": [{ "$ref": "#/components/schemas/Answer" }, { "type": "null" }] },
+          "noScoreOk": { "type": ["boolean", "null"] },
+          "w": { "type": ["boolean", "null"] }
+        }
+      },
+      "TimelineEvent": {
+        "type": "object",
+        "properties": {
+          "at": { "type": "string", "format": "date-time" },
+          "commentId": { "type": ["integer", "null"], "format": "int64" },
+          "field": { "type": ["string", "null"] },
+          "from": { "type": ["string", "null"] },
+          "kind": { "$ref": "#/components/schemas/TimelineKind" },
+          "onUser": { "type": ["integer", "null"], "format": "int64" },
+          "partial": { "type": ["boolean", "null"] },
+          "previous": { "type": ["number", "null"], "format": "double" },
+          "s": { "type": ["number", "null"], "format": "double" },
+          "source": { "type": ["string", "null"] },
+          "to": { "type": ["string", "null"] },
+          "user": { "type": ["integer", "null"], "format": "int64" }
+        },
+        "required": ["at", "kind"]
+      },
+      "TimelineKind": {
+        "type": "string",
+        "enum": ["rating", "rerating", "watch", "comment", "added", "field", "score"]
+      },
+      "TitleDetail": {
+        "type": "object",
+        "properties": {
+          "group": { "oneOf": [{ "$ref": "#/components/schemas/GroupRef" }, { "type": "null" }] },
+          "lists": { "type": "array", "items": { "$ref": "#/components/schemas/ListEntry" } },
+          "me": { "oneOf": [{ "$ref": "#/components/schemas/MyTitle" }, { "type": "null" }] },
+          "people": { "type": "array", "items": { "$ref": "#/components/schemas/PersonOpinion" } },
+          "title": { "$ref": "#/components/schemas/TitleMeta" },
+          "totals": { "$ref": "#/components/schemas/Totals" }
+        },
+        "required": ["lists", "people", "title", "totals"]
+      },
+      "TitleHit": {
+        "type": "object",
+        "properties": {
+          "expected": { "type": ["number", "null"], "format": "double" },
+          "id": { "type": ["integer", "null"], "format": "int64" },
+          "imdb": { "type": ["number", "null"], "format": "double" },
+          "kind": { "type": "string" },
+          "mine": { "oneOf": [{ "$ref": "#/components/schemas/Op" }, { "type": "null" }] },
+          "onGroupLists": { "type": "array", "items": { "type": "integer", "format": "int64" } },
+          "poster": { "type": ["string", "null"] },
+          "subtitle": { "type": ["string", "null"] },
+          "title": { "type": "string" },
+          "tmdbId": { "type": ["integer", "null"], "format": "int64" },
+          "year": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": ["kind", "onGroupLists", "title"]
+      },
+      "TitleMeta": {
+        "type": "object",
+        "properties": {
+          "backdrop": { "type": ["string", "null"] },
+          "cast": { "type": "array", "items": { "$ref": "#/components/schemas/CastMember" } },
+          "certification": { "type": ["string", "null"] },
+          "crew": { "type": "array", "items": { "$ref": "#/components/schemas/CrewMember" } },
+          "genres": { "type": "array", "items": { "type": "string" } },
+          "id": { "type": "integer", "format": "int64" },
+          "imdb": { "type": ["number", "null"], "format": "double" },
+          "imdbVotes": { "type": ["integer", "null"], "format": "int32" },
+          "kind": { "type": "string" },
+          "letterboxd": { "type": ["number", "null"], "format": "double" },
+          "logo": { "type": ["string", "null"] },
+          "mc": { "type": ["integer", "null"], "format": "int32" },
+          "originalTitle": { "type": "string" },
+          "overview": { "type": ["string", "null"] },
+          "poster": { "type": ["string", "null"] },
+          "providers": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ProviderOffer" }
+          },
+          "releaseDate": { "type": ["string", "null"], "format": "date" },
+          "rt": { "type": ["integer", "null"], "format": "int32" },
+          "runtime": { "type": ["integer", "null"], "format": "int32" },
+          "subtitle": { "type": ["string", "null"] },
+          "tagline": { "type": ["string", "null"] },
+          "title": { "type": "string" },
+          "videos": { "type": "array", "items": { "$ref": "#/components/schemas/VideoRef" } },
+          "year": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": [
+          "cast",
+          "crew",
+          "genres",
+          "id",
+          "kind",
+          "originalTitle",
+          "providers",
+          "title",
+          "videos"
+        ]
       },
       "TitleSummary": {
         "type": "object",
@@ -1204,6 +2862,16 @@
           "year": { "type": ["integer", "null"], "format": "int32" }
         },
         "required": ["displayTitle", "id", "kind", "originalTitle", "tmdbId"]
+      },
+      "Totals": {
+        "type": "object",
+        "properties": {
+          "groupAvg": { "type": ["number", "null"], "format": "double" },
+          "groupN": { "type": "integer", "format": "int32" },
+          "imdb": { "type": ["number", "null"], "format": "double" },
+          "mine": { "type": ["number", "null"], "format": "double" }
+        },
+        "required": ["groupN"]
       },
       "UnmatchedTitle": {
         "type": "object",
@@ -1272,6 +2940,73 @@
           "username": { "type": "string" }
         },
         "required": ["displayName", "id", "initials", "username"]
+      },
+      "VideoRef": {
+        "type": "object",
+        "properties": {
+          "key": { "type": "string" },
+          "kind": { "type": ["string", "null"] },
+          "lang": { "type": ["string", "null"] },
+          "official": { "type": "boolean" }
+        },
+        "required": ["key", "official"]
+      },
+      "WatchPrecision": { "type": "string", "enum": ["exact", "day", "month", "year", "none"] },
+      "WatchRequest": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "When; null with precision none = undated"
+          },
+          "partial": { "type": "boolean" },
+          "precision": { "$ref": "#/components/schemas/WatchPrecision" },
+          "whereKind": { "type": ["string", "null"], "maxLength": 40, "minLength": 0 },
+          "with": { "type": "array", "items": { "type": "integer", "format": "int64" } }
+        },
+        "required": ["precision"]
+      },
+      "WatchView": {
+        "type": "object",
+        "properties": {
+          "at": { "type": ["string", "null"], "format": "date-time" },
+          "id": { "type": "integer", "format": "int64" },
+          "partial": { "type": "boolean" },
+          "precision": { "$ref": "#/components/schemas/WatchPrecision" },
+          "whereKind": { "type": ["string", "null"] },
+          "with": { "type": "array", "items": { "$ref": "#/components/schemas/UserRef" } }
+        },
+        "required": ["id", "partial", "precision", "with"]
+      },
+      "Watchlist": {
+        "type": "object",
+        "properties": {
+          "genres": { "type": "object", "additionalProperties": { "type": "string" } },
+          "providers": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/ProviderRef" }
+          },
+          "rows": { "type": "array", "items": { "$ref": "#/components/schemas/WatchlistRow" } }
+        },
+        "required": ["genres", "providers", "rows"]
+      },
+      "WatchlistRow": {
+        "type": "object",
+        "properties": {
+          "expected": { "type": ["number", "null"], "format": "double" },
+          "genres": { "type": "array", "items": { "type": "integer", "format": "int32" } },
+          "id": { "type": "integer", "format": "int64" },
+          "imdb": { "type": ["number", "null"], "format": "double" },
+          "poster": { "type": ["string", "null"] },
+          "providers": { "type": "array", "items": { "type": "integer", "format": "int32" } },
+          "runtime": { "type": ["integer", "null"], "format": "int32" },
+          "since": { "type": "string", "format": "date-time" },
+          "subtitle": { "type": ["string", "null"] },
+          "title": { "type": "string" },
+          "year": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": ["genres", "id", "providers", "since", "title"]
       }
     }
   }
