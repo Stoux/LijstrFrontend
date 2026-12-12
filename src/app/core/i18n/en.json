@@ -30,7 +30,8 @@
     "reset": "New password",
     "invite": "Invite",
     "notFound": "Not found",
-    "forbidden": "No access"
+    "forbidden": "No access",
+    "error": "Something went wrong"
   },
   "shell": {
     "mainNav": "Main menu",
@@ -132,14 +133,61 @@
     },
     "forbidden": {
       "title": "No access here (yet)",
-      "text": "Your account can't see this. The admin can turn it on."
+      "text": "Your account can't see this. The admin can turn it on.",
+      "movies": {
+        "title": "Films are off for you",
+        "text": "Your account has no access to films (yet). The admin can turn it on; your earlier non-private things show up right away."
+      },
+      "shows": {
+        "title": "Series are off for you",
+        "text": "Your account has no access to series (yet). The admin can turn it on; your earlier non-private things show up right away."
+      },
+      "integrations": {
+        "title": "Integrations are off for you",
+        "text": "Your account has no access to integrations (Plex, Jellyfin, Trakt) yet. The admin can turn it on."
+      },
+      "admin": {
+        "title": "Admins only",
+        "text": "This part is only for whoever runs Lijstr."
+      }
     },
+    "error": {
+      "title": "The film broke",
+      "text": "Something went wrong on our side. It's logged and we'll look into it.",
+      "chunk": "A new version of Lijstr is ready. Reload the page.",
+      "reference": "Reference: {{ ref }}",
+      "retry": "Try again",
+      "feedback": "Tell us what you did"
+    },
+    "offline": "You're offline. What you just looked at is still here; saving works again once you're back online.",
     "toHome": "Go home"
   },
   "about": {
     "intro": "A small site for a group of friends who have tracked what they watch, and what they think of it, since 2014.",
     "api": "API",
-    "web": "Web"
+    "web": "Web",
+    "tmdb": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "sources": "Sources",
+    "titles": "Titles, images and logos: TMDB",
+    "providers": "Where to watch: JustWatch via TMDB",
+    "tvmaze": "Air dates of running series: TVmaze (CC BY-SA)",
+    "ratings": "Ratings: IMDb (title.ratings dataset, personal use), MDBList (Metacritic, Rotten Tomatoes, Letterboxd)",
+    "quotes": "Quotes: kanye.rest, Ron Swanson API, Breaking Bad quotes",
+    "feedback": "Something broken, or an idea?",
+    "feedbackButton": "Give feedback"
+  },
+  "feedback": {
+    "menu": "Feedback",
+    "title": "Feedback",
+    "text": "What went wrong, or what's missing? The admin reads everything.",
+    "label": "Your message",
+    "placeholder": "E.g. the Save button does nothing on the series page",
+    "screenshot": "Send a screenshot of this page",
+    "page": "Page: {{ url }}",
+    "send": "Send",
+    "cancel": "Cancel",
+    "sent": "Thanks! Your feedback was sent.",
+    "tooLong": "4000 characters at most."
   },
   "picker": {
     "title": "Reviewers",

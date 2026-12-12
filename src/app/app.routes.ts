@@ -1,9 +1,14 @@
 import type { Routes } from '@angular/router';
-import { FORBIDDEN_PATH, loggedIn, requireLogin } from './core/auth/guards';
+import { FORBIDDEN_PATH, loggedIn, requireLogin, requirePermission } from './core/auth/guards';
+import { ERROR_PATH } from './core/errors/error-reporting';
 import { devRoutes } from './dev/dev.routes';
 import { PublicLayout } from './shell/public-layout';
 import { Shell } from './shell/shell';
+// eager: it must open when a lazy chunk can't be loaded
+import { ErrorPage } from './system/error-page';
 
+const movies = [requirePermission('movies')];
+const shows = [requirePermission('shows')];
 const auth = () => import('./account/auth/auth.routes');
 const groups = () => import('./groups/groups.routes');
 const about = () => import('./system/about-page').then((m) => m.AboutPage);
@@ -22,9 +27,9 @@ export const routes: Routes = [
     canMatch: [loggedIn],
     children: [
       { path: '', pathMatch: 'full', loadChildren: () => import('./home/home.routes') },
-      { path: 'films', loadChildren: () => import('./films/films.routes') },
-      { path: 'film', loadChildren: () => import('./films/title.routes') },
-      { path: 'series', loadChildren: () => import('./series/series.routes') },
+      { path: 'films', canActivate: movies, loadChildren: () => import('./films/films.routes') },
+      { path: 'film', canActivate: movies, loadChildren: () => import('./films/title.routes') },
+      { path: 'series', canActivate: shows, loadChildren: () => import('./series/series.routes') },
       { path: 'lijsten', loadChildren: () => import('./lists/lists.routes') },
       {
         path: 'feed',
@@ -82,6 +87,7 @@ export const routes: Routes = [
       { path: 'kalender', loadChildren: () => import('./series/calendar.routes') },
       { path: 'over', title: 'nav.about', loadComponent: about },
       ...devRoutes,
+      { path: ERROR_PATH.slice(1), title: 'nav.error', component: ErrorPage },
       {
         path: FORBIDDEN_PATH.slice(1),
         title: 'nav.forbidden',
@@ -106,6 +112,7 @@ export const routes: Routes = [
     children: [
       { path: 'groep', loadChildren: groups },
       { path: 'over', title: 'nav.about', loadComponent: about },
+      { path: ERROR_PATH.slice(1), title: 'nav.error', component: ErrorPage },
       // a movie night link opened without an account: join as a guest
       {
         path: 'filmavond',

@@ -58,7 +58,7 @@ describe('guards', () => {
 
     expect(result).toBeInstanceOf(RedirectCommand);
     const command = result as RedirectCommand;
-    expect(serialize(command.redirectTo)).toBe('/geen-toegang');
+    expect(serialize(command.redirectTo)).toBe('/geen-toegang?wat=admin');
     expect(command.navigationBehaviorOptions?.skipLocationChange).toBe(true);
 
     permissions.set(['admin']);

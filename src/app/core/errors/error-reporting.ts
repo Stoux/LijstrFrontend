@@ -6,6 +6,7 @@ import {
   inject,
   makeEnvironmentProviders,
 } from '@angular/core';
+import { type NavigationError, RedirectCommand, Router } from '@angular/router';
 import { SessionAbandoned } from '../auth/session-recovery';
 
 type SentryModule = typeof import('@sentry/angular');
@@ -29,8 +30,11 @@ export function initSentry(): void {
 
 @Injectable({ providedIn: 'root' })
 export class ErrorReporter {
-  report(error: unknown, extra?: Record<string, unknown>): void {
-    void sentry?.then((module) => module.captureException(error, { extra }));
+  /** Returns a short reference to show the user; it's on the Sentry event as tag `ref`. */
+  report(error: unknown, extra?: Record<string, unknown>): string {
+    const ref = `err_${Math.random().toString(36).slice(2, 8)}`;
+    void sentry?.then((module) => module.captureException(error, { extra, tags: { ref } }));
+    return ref;
   }
 }
 
@@ -53,6 +57,34 @@ export class ReportingErrorHandler extends ErrorHandler {
     super.handleError(error);
     this.reporter.report(error);
   }
+}
+
+export const ERROR_PATH = '/fout';
+
+/** A lazy chunk that's gone: a deploy replaced the build under an open tab. */
+function isChunkError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /dynamically imported module|Importing a module script failed|Loading chunk/i.test(
+    message,
+  );
+}
+
+/**
+ * Router navigation errors (run in an injection context): API failures were handled by the
+ * interceptor already; anything else shows the error page in place, with a reference.
+ */
+export function navigationFailed(event: NavigationError): RedirectCommand | void {
+  const error: unknown = event.error;
+  if (alreadyHandled(error)) {
+    return;
+  }
+  const ref = inject(ErrorReporter).report(error);
+  const soort = isChunkError(error) ? 'chunk' : 'fout';
+  // the address bar shows where you were going, so "try again" (a reload) opens that page
+  return new RedirectCommand(
+    inject(Router).createUrlTree([ERROR_PATH], { queryParams: { soort, ref } }),
+    { browserUrl: event.url },
+  );
 }
 
 export function provideErrorReporting(): EnvironmentProviders {

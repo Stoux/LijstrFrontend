@@ -30,7 +30,8 @@
     "reset": "Nieuw wachtwoord",
     "invite": "Uitnodiging",
     "notFound": "Niet gevonden",
-    "forbidden": "Geen toegang"
+    "forbidden": "Geen toegang",
+    "error": "Er ging iets mis"
   },
   "shell": {
     "mainNav": "Hoofdmenu",
@@ -132,14 +133,61 @@
     },
     "forbidden": {
       "title": "Hier heb je (nog) geen toegang",
-      "text": "Je account mag dit niet zien. De admin kan dat aanzetten."
+      "text": "Je account mag dit niet zien. De admin kan dat aanzetten.",
+      "movies": {
+        "title": "Films staan voor jou nog uit",
+        "text": "Je account heeft (nog) geen toegang tot films. De admin kan dat aanzetten; je eerdere niet-privé dingen worden dan meteen zichtbaar."
+      },
+      "shows": {
+        "title": "Series staan voor jou nog uit",
+        "text": "Je account heeft (nog) geen toegang tot series. De admin kan dat aanzetten; je eerdere niet-privé dingen worden dan meteen zichtbaar."
+      },
+      "integrations": {
+        "title": "Integraties staan voor jou nog uit",
+        "text": "Je account heeft (nog) geen toegang tot integraties (Plex, Jellyfin, Trakt). De admin kan dat aanzetten."
+      },
+      "admin": {
+        "title": "Alleen voor de admin",
+        "text": "Dit deel is alleen voor wie Lijstr beheert."
+      }
     },
+    "error": {
+      "title": "De film is gebroken",
+      "text": "Er ging iets mis aan onze kant. Het is gelogd en we kijken ernaar.",
+      "chunk": "Er staat een nieuwe versie van Lijstr klaar. Herlaad de pagina.",
+      "reference": "Referentie: {{ ref }}",
+      "retry": "Opnieuw proberen",
+      "feedback": "Vertel wat je deed"
+    },
+    "offline": "Je bent offline. Wat je net bekeek staat nog klaar; opslaan lukt pas weer met verbinding.",
     "toHome": "Naar home"
   },
   "about": {
     "intro": "Een kleine site voor een groep vrienden die sinds 2014 bijhouden wat ze kijken en wat ze ervan vinden.",
     "api": "API",
-    "web": "Web"
+    "web": "Web",
+    "tmdb": "Deze site gebruikt de TMDB API maar wordt niet onderschreven of gecertificeerd door TMDB.",
+    "sources": "Bronnen",
+    "titles": "Titels, afbeeldingen en logo's: TMDB",
+    "providers": "Kijkdata: JustWatch via TMDB",
+    "tvmaze": "Uitzenddata lopende series: TVmaze (CC BY-SA)",
+    "ratings": "Ratings: IMDb (dataset title.ratings, persoonlijk gebruik), MDBList (Metacritic, Rotten Tomatoes, Letterboxd)",
+    "quotes": "Quotes: kanye.rest, Ron Swanson API, Breaking Bad quotes",
+    "feedback": "Iets kapot, of een idee?",
+    "feedbackButton": "Feedback geven"
+  },
+  "feedback": {
+    "menu": "Feedback",
+    "title": "Feedback",
+    "text": "Wat ging er mis, of wat mist er? De admin leest alles.",
+    "label": "Je bericht",
+    "placeholder": "Bijv. de knop Opslaan doet niks op de serie-pagina",
+    "screenshot": "Screenshot van deze pagina meesturen",
+    "page": "Pagina: {{ url }}",
+    "send": "Versturen",
+    "cancel": "Annuleren",
+    "sent": "Bedankt! Je feedback is verstuurd.",
+    "tooLong": "Maximaal 4000 tekens."
   },
   "picker": {
     "title": "Reviewers",

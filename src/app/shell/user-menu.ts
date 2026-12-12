@@ -5,6 +5,7 @@ import {
   lucideArrowLeft,
   lucideGlobe,
   lucideInfo,
+  lucideMessageSquare,
   lucideMoon,
   lucideServer,
   lucideSettings,
@@ -17,6 +18,7 @@ import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { Auth } from '../core/auth/auth';
 import { LANGS, Language } from '../core/i18n/i18n';
 import { Theme } from '../core/theme/theme';
+import { Feedback } from '../shared/feedback/feedback';
 import { Avatar } from '../shared/ui/avatar';
 
 @Component({
@@ -27,6 +29,7 @@ import { Avatar } from '../shared/ui/avatar';
       lucideArrowLeft,
       lucideGlobe,
       lucideInfo,
+      lucideMessageSquare,
       lucideMoon,
       lucideServer,
       lucideSettings,
@@ -78,6 +81,9 @@ import { Avatar } from '../shared/ui/avatar';
           <a hlmDropdownMenuItem routerLink="/over">
             <ng-icon name="lucideInfo" />{{ 'nav.about' | transloco }}
           </a>
+          <button hlmDropdownMenuItem type="button" (triggered)="feedback.open()">
+            <ng-icon name="lucideMessageSquare" />{{ 'feedback.menu' | transloco }}
+          </button>
           <hlm-dropdown-menu-separator />
           <div class="flex items-center gap-2 px-2 py-1.5 text-sm">
             <ng-icon name="lucideGlobe" class="text-muted-foreground" />
@@ -119,6 +125,7 @@ export class UserMenu {
   readonly side = input<'top' | 'bottom'>('bottom');
 
   protected readonly auth = inject(Auth);
+  protected readonly feedback = inject(Feedback);
   protected readonly langs = LANGS;
   protected readonly language = inject(Language);
   protected readonly theme = inject(Theme);

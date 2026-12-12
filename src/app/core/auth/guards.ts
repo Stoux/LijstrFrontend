@@ -18,9 +18,11 @@ export const requireLogin: CanActivateFn = (_route, state) =>
 export const guestOnly: CanActivateFn = () =>
   !inject(Auth).loggedIn() || inject(Router).createUrlTree(['/']);
 
-/** Shows the no-access page in place, the URL stays. */
+/** Shows the no-access page in place (naming what's off), the URL stays. */
 export function requirePermission(permission: Permission): CanActivateFn {
   return () =>
     inject(Auth).can(permission) ||
-    new RedirectCommand(inject(Router).parseUrl(FORBIDDEN_PATH), { skipLocationChange: true });
+    new RedirectCommand(inject(Router).parseUrl(`${FORBIDDEN_PATH}?wat=${permission}`), {
+      skipLocationChange: true,
+    });
 }

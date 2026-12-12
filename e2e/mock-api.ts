@@ -149,6 +149,8 @@ export class MockApi {
   stats = new StatsMock(this.users.map(ref));
   /** Movie nights; give several contexts' mocks the same instance for one night together. */
   nights = new NightsMock(this.users.map(ref));
+  /** `POST /feedback` as received (multipart, parsed roughly). */
+  feedback: { text: string; pageUrl: string; screenshot: boolean }[] = [];
   integrations = new IntegrationsMock(this.users.map(ref));
   pins: number[] = [];
   /** Your state per title once a test or a write touched it; else read from the snapshot. */
@@ -421,6 +423,23 @@ export class MockApi {
       return this.me;
     }
 
+    if (path === '/feedback' && method === 'POST') {
+      const missing = needMe();
+      if (missing) return missing;
+      const form = String(body ?? '');
+      const field = (name: string) =>
+        form.match(
+          new RegExp(
+            `name="${name}"(?:; filename="[^"]*")?\\r\\n(?:[^\\r]+\\r\\n)*\\r\\n([\\s\\S]*?)\\r\\n--`,
+          ),
+        )?.[1];
+      this.feedback.push({
+        text: field('text') ?? '',
+        pageUrl: field('pageUrl') ?? '',
+        screenshot: /name="screenshot"; filename=/.test(form),
+      });
+      return { id: this.feedback.length };
+    }
     if (path === '/me' && method === 'GET') return needMe() ?? this.me;
     if (path === '/me' && method === 'PATCH') {
       if (!this.me) return fail(401, 'unauthenticated');

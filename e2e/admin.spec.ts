@@ -81,5 +81,5 @@ test('admin is off-limits without the permission', async ({ page, api }) => {
   await page.goto('/admin');
 
   await expect(page).toHaveURL('/admin');
-  await expect(page.getByRole('heading', { name: 'Hier heb je (nog) geen toegang' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Alleen voor de admin' })).toBeVisible();
 });

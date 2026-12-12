@@ -12,6 +12,9 @@ import { lucideBell, lucideMenu, lucideSearch } from '@ng-icons/lucide';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Auth } from '../core/auth/auth';
 import { CurrentGroup } from '../core/auth/current-group';
+import { Online } from '../core/system/online';
+import { Feedback } from '../shared/feedback/feedback';
+import { FeedbackDialog } from '../shared/feedback/feedback-dialog';
 import { Wordmark } from '../shared/ui/wordmark';
 import { bottomTabs, navIcons, sidebarNav } from './nav';
 import { UserMenu } from './user-menu';
@@ -19,7 +22,16 @@ import { UserMenu } from './user-menu';
 /** App shell from the prototype: sidebar on desktop, sticky header + bottom tabs on mobile. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgIcon, TranslocoPipe, Wordmark, UserMenu],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    NgIcon,
+    TranslocoPipe,
+    Wordmark,
+    UserMenu,
+    FeedbackDialog,
+  ],
   providers: [provideIcons({ ...navIcons, lucideBell, lucideMenu, lucideSearch })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -111,10 +123,24 @@ import { UserMenu } from './user-menu';
           <app-user-menu />
         </header>
 
+        @if (!online.online()) {
+          <div
+            class="bg-secondary text-muted-foreground border-b px-4 py-2 text-center text-xs"
+            role="status"
+            data-testid="offline-banner"
+          >
+            {{ 'system.offline' | transloco }}
+          </div>
+        }
+
         <main class="min-w-0 flex-1 pb-24 lg:pb-10">
           <router-outlet />
         </main>
       </div>
+
+      @if (feedback.openFor() !== null) {
+        <app-feedback-dialog />
+      }
 
       <nav
         class="bg-background/90 fixed inset-x-0 bottom-0 z-40 flex border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden"
@@ -141,6 +167,8 @@ import { UserMenu } from './user-menu';
 })
 export class Shell {
   protected readonly auth = inject(Auth);
+  protected readonly online = inject(Online);
+  protected readonly feedback = inject(Feedback);
   protected readonly collapsed = signal(false);
   protected readonly sidebarNav = sidebarNav;
   protected readonly bottomTabs = bottomTabs;
