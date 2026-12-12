@@ -46,6 +46,32 @@ test.describe('season and episode pages', () => {
     expect(
       api.requestsTo('PUT', `/episodes/${ep(2, 1)}/reactions/${encodeURIComponent('🔥')}`),
     ).toHaveLength(1);
+
+    await first.getByRole('button', { name: 'Cijfer voor E1' }).click();
+    const editor = page.getByTestId('episode-score');
+    await editor.getByRole('button', { name: '+1' }).click();
+    await expect(editor.getByTestId('score-value')).toHaveText('8.0');
+    await editor.getByRole('button', { name: 'Opslaan' }).click();
+    await expect(first.getByRole('button', { name: 'Cijfer voor E1' })).toHaveText('8.0');
+    expect(api.requestsTo('PUT', `/episodes/${ep(2, 1)}/opinion`).at(-1)?.body).toEqual({ s: 8 });
+  });
+
+  test('your season: Beoordelen saves an own season score', async ({ page, api }) => {
+    await page.goto(`${show}/seizoen/2`);
+    const card = page.getByTestId('my-season');
+    await card.getByRole('button', { name: /Beoordelen|Cijfer wijzigen/ }).click();
+    const rate = page.getByTestId('season-rate');
+    const shown = rate.getByTestId('score-value');
+    const start = (await shown.textContent()) ?? '';
+    await rate.getByRole('button', { name: '+.1' }).click();
+    await expect(shown).not.toHaveText(start);
+    const value = Number(await shown.textContent());
+    await rate.getByRole('button', { name: 'Opslaan' }).click();
+    await expect(rate).toHaveCount(0);
+    expect(api.requestsTo('POST', `/shows/${LONG_SHOW}/log`).at(-1)?.body).toMatchObject({
+      rating: { s: value },
+      season: 2,
+    });
   });
 
   test('an episode page: who saw it, comments and your own take', async ({ page, api }) => {
@@ -59,8 +85,18 @@ test.describe('season and episode pages', () => {
       'aria-pressed',
       'true',
     );
+    const shown = mine.getByTestId('score-value');
+    const start = (await shown.textContent()) ?? '';
+    await mine.getByRole('button', { name: '−.1' }).click();
+    await expect(shown).not.toHaveText(start);
+    const picked = Number(await shown.textContent());
+    await mine.getByRole('button', { name: 'Cijfer opslaan' }).click();
+    await expect
+      .poll(() => api.requestsTo('PUT', `/episodes/${ep(3, 5)}/opinion`).at(-1)?.body)
+      .toEqual({ s: picked });
+
     await mine.getByRole('textbox', { name: 'Opmerking' }).fill('Mooi gefilmd.');
-    await mine.getByRole('button', { name: 'Opslaan' }).click();
+    await mine.getByRole('button', { name: 'Opslaan', exact: true }).click();
     await expect(
       page.getByTestId('episode-comment').filter({ hasText: 'Mooi gefilmd.' }),
     ).toBeVisible();

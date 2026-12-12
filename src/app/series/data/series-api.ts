@@ -9,6 +9,7 @@ import { getEpisode } from '../../core/api/fn/series/get-episode';
 import { getSeason } from '../../core/api/fn/series/get-season';
 import { getShow } from '../../core/api/fn/series/get-show';
 import { getUpNext } from '../../core/api/fn/series/get-up-next';
+import { logShow } from '../../core/api/fn/series/log-show';
 import { removeEpisodeReaction } from '../../core/api/fn/series/remove-episode-reaction';
 import { revokeCalendarFeed } from '../../core/api/fn/series/revoke-calendar-feed';
 import { rotateCalendarFeed } from '../../core/api/fn/series/rotate-calendar-feed';
@@ -27,6 +28,7 @@ import type {
   EpisodeOpinionRequest,
   FeedUrl,
   SeasonsRequest,
+  ShowLogRequest,
   ShowSettingsRequest,
 } from '../../core/api/models';
 import type {
@@ -100,6 +102,11 @@ export class SeriesApi {
 
   seasons(showId: number, body: SeasonsRequest): Promise<MyShow> {
     return this.api.invoke(setSeasonStates, { id: showId, body });
+  }
+
+  /** A season (`season`) or series rating, with an undo token in the answer. */
+  log(showId: number, body: ShowLogRequest): Promise<MyShow> {
+    return this.api.invoke(logShow, { id: showId, body });
   }
 
   settings(showId: number, body: ShowSettingsRequest): Promise<MyShow> {

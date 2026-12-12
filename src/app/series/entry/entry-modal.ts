@@ -17,6 +17,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { Api } from '../../core/api/api';
 import { setTitleState } from '../../core/api/fn/my-titles/set-title-state';
 import { TMDB } from '../../films/list/cells';
+import { formatScore, scoreColor } from '../../shared/calc/scores';
+import { ScoreInput } from '../../shared/ui/score-input';
 import { SeriesApi } from '../data/series-api';
 import type { SeasonInfo, ShowMeta } from '../data/series-models';
 import type { EntryAnswer } from '../show/progress-card';
@@ -52,7 +54,7 @@ const HOWS: How[] = ['all', 'upto', 'ep', 'tv'];
  */
 @Component({
   selector: 'app-entry-modal',
-  imports: [RouterLink, NgIcon, TranslocoDirective, HlmButtonImports],
+  imports: [RouterLink, NgIcon, TranslocoDirective, HlmButtonImports, ScoreInput],
   providers: [provideIcons({ lucideBookmark, lucideX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'closed.emit()' },
@@ -86,8 +88,8 @@ export class EntryModal implements OnInit {
     () => new Map(this.seasonInfo().map((s) => [s.n, s.poster ?? null])),
   );
 
-  /** 1 = Gezien?, 2 = Hoe ver; saved = the done screen. */
-  protected readonly step = linkedSignal(() => (this.answer() === 'yes' ? 2 : 1));
+  /** 1 = Gezien?, 2 = Hoe ver, 3 = Cijfer, 4 = Review; `done` = the saved screen. */
+  protected readonly step = linkedSignal<number>(() => (this.answer() === 'yes' ? 2 : 1));
   protected readonly ans = linkedSignal<EntryAnswer>(() => this.answer());
   protected readonly how = signal<How | null>(null);
   // reset only when the show's seasons change, not on every reload of the page behind
@@ -103,6 +105,9 @@ export class EntryModal implements OnInit {
   protected readonly unfollow = signal(false);
   protected readonly done = signal(false);
   protected readonly saving = signal(false);
+  protected readonly score = signal<number | null>(null);
+  protected readonly review = signal('');
+  protected readonly spoiler = signal(false);
 
   protected readonly years = computed(() => airYears(this.seasons()));
   protected readonly upto = computed(() => uptoMatch(this.seasons(), this.map()));
@@ -211,6 +216,20 @@ export class EntryModal implements OnInit {
     return m === mark || (mark === 'all' && typeof m === 'number');
   }
 
+  /** "Ja, zonder cijfer": counts as seen, straight to the review. */
+  protected noScore(): void {
+    this.score.set(null);
+    this.step.set(4);
+  }
+
+  protected format(s: number | null): string {
+    return formatScore(s);
+  }
+
+  protected scoreColor(s: number | null): string | null {
+    return scoreColor(s);
+  }
+
   protected async save(): Promise<void> {
     const id = this.show().id;
     const ans = this.ans();
@@ -220,6 +239,13 @@ export class EntryModal implements OnInit {
         await this.series.seasons(id, { a: 'yes', states: statesOf(this.seasons(), this.map()) });
         if (this.status() === 'stopped') {
           await this.series.settings(id, { status: 'stopped' });
+        }
+        const review = this.review().trim();
+        if (this.score() !== null || review) {
+          await this.series.log(id, {
+            mode: 'new',
+            rating: { s: this.score(), review: review || null, spoiler: this.spoiler() },
+          });
         }
       } else if (ans === 'want') {
         await this.api.invoke(setTitleState, { id, body: { w: true } });

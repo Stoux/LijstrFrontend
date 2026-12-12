@@ -234,6 +234,17 @@
                         }
                         <button
                           type="button"
+                          class="chip num w-[4.6rem] justify-center"
+                          [class.chip-on]="scoring() === ep.e"
+                          [attr.aria-expanded]="scoring() === ep.e"
+                          [attr.aria-label]="t('scoreFor', { code: 'E' + ep.e })"
+                          [style.color]="color(my?.s)"
+                          (click)="openScore(ep.e, my?.s ?? null)"
+                        >
+                          {{ (my?.s ?? null) !== null ? score(my?.s) : t('scoreChip') }}
+                        </button>
+                        <button
+                          type="button"
                           class="chip"
                           [class.chip-on]="my?.t === 1"
                           [attr.aria-pressed]="my?.t === 1"
@@ -264,6 +275,36 @@
                           </button>
                         }
                       </div>
+                      @if (scoring() === ep.e) {
+                        <div class="bg-secondary mt-2 rounded-ui p-3" data-testid="episode-score">
+                          <app-score-input
+                            [label]="t('scoreFor', { code: 'E' + ep.e })"
+                            [(value)]="draft"
+                          />
+                          <div class="mt-3 flex justify-end gap-2">
+                            @if ((my?.s ?? null) !== null) {
+                              <button
+                                hlmBtn
+                                variant="ghost"
+                                size="sm"
+                                type="button"
+                                (click)="rate(ep, null)"
+                              >
+                                {{ t('clear') }}
+                              </button>
+                            }
+                            <button
+                              hlmBtn
+                              size="sm"
+                              type="button"
+                              [disabled]="draft() === null"
+                              (click)="rate(ep, draft())"
+                            >
+                              {{ t('save') }}
+                            </button>
+                          </div>
+                        </div>
+                      }
                     }
                   </div>
                 </li>
@@ -304,16 +345,52 @@
                   · 👍 ×{{ ups() }}
                 }
               </div>
-              <button
-                hlmBtn
-                variant="secondary"
-                size="sm"
-                type="button"
-                class="mt-3 w-full"
-                (click)="editing.set(true)"
-              >
-                {{ t('moreDetails') }}
-              </button>
+              @if (seasonRating()) {
+                <div class="mt-3 border-t pt-3" data-testid="season-rate">
+                  <app-score-input [label]="t('seasonScore', { n: n() })" [(value)]="draft" />
+                  <div class="mt-3 flex justify-end gap-2">
+                    <button
+                      hlmBtn
+                      variant="ghost"
+                      size="sm"
+                      type="button"
+                      (click)="seasonRating.set(false)"
+                    >
+                      {{ t('cancel') }}
+                    </button>
+                    <button
+                      hlmBtn
+                      size="sm"
+                      type="button"
+                      [disabled]="draft() === null || saving()"
+                      (click)="rateSeason(draft())"
+                    >
+                      {{ t('save') }}
+                    </button>
+                  </div>
+                </div>
+              } @else {
+                <div class="mt-3 grid grid-cols-2 gap-2">
+                  <button
+                    hlmBtn
+                    size="sm"
+                    type="button"
+                    [disabled]="!seenCount()"
+                    (click)="openSeasonRating()"
+                  >
+                    {{ (myRating()?.s ?? null) !== null ? t('changeScore') : t('rate') }}
+                  </button>
+                  <button
+                    hlmBtn
+                    variant="secondary"
+                    size="sm"
+                    type="button"
+                    (click)="editing.set(true)"
+                  >
+                    {{ t('moreDetails') }}
+                  </button>
+                </div>
+              }
             </section>
           }
           @if (s.season.imdb; as imdb) {

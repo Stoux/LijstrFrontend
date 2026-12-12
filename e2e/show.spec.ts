@@ -69,7 +69,13 @@ test.describe('show page', () => {
     await sheet.getByRole('button', { name: '😂' }).click();
     await sheet.getByRole('button', { name: /Opmerking/ }).click();
     await sheet.getByRole('textbox', { name: 'Opmerking' }).fill('Wat een plot twist.');
-    await expect(page.getByTestId('checkin-done')).toContainText('👍 · 😂 · 💬');
+    await sheet.getByRole('button', { name: /Cijfer/ }).click();
+    await sheet
+      .getByRole('group', { name: `Cijfer voor ${code}` })
+      .getByRole('button', { name: '8', exact: true })
+      .click();
+    await expect(sheet.getByTestId('score-value')).toHaveText('8.0');
+    await expect(page.getByTestId('checkin-done')).toContainText('8.0 · 👍 · 😂 · 💬');
     await page.getByTestId('checkin-done').click();
     await expect(sheet).toHaveCount(0);
     const epId = Number(
@@ -77,7 +83,10 @@ test.describe('show page', () => {
         .find((r) => r.method === 'POST' && r.path.endsWith('/checkin'))
         ?.path.split('/')[2],
     );
-    expect(api.requestsTo('PUT', `/episodes/${epId}/opinion`).at(-1)?.body).toEqual({ t: 1 });
+    expect(api.requestsTo('PUT', `/episodes/${epId}/opinion`).at(-1)?.body).toEqual({
+      t: 1,
+      s: 8,
+    });
     expect(api.requestsTo('POST', `/titles/${show.id}/comments`).at(-1)?.body).toMatchObject({
       bodyMd: 'Wat een plot twist.',
       episodeId: epId,
@@ -106,7 +115,17 @@ test.describe('show page', () => {
     await expect(page.getByTestId('checkin-done')).toContainText('Verder');
     await page.getByTestId('checkin-done').click();
     await expect(page.getByTestId('checkin-finale')).toHaveText('Seizoen 1 uitgekeken');
-    await expect(page.getByTestId('checkin-sheet')).toContainText('Berekend: 7.6');
+    const sheet = page.getByTestId('checkin-sheet');
+    await expect(sheet).toContainText('Berekend: 7.6');
+
+    await sheet.getByRole('button', { name: '9', exact: true }).click();
+    await sheet.getByTestId('checkin-finale-done').click();
+    await expect(sheet).toHaveCount(0);
+    expect(api.requestsTo('POST', `/shows/${show.id}/log`).at(-1)?.body).toEqual({
+      mode: 'new',
+      rating: { s: 9 },
+      season: 1,
+    });
   });
 
   test('stopping asks first, then shows the stop in red', async ({ page, api }) => {

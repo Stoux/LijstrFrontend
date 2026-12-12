@@ -25,6 +25,7 @@ import { Language } from '../../core/i18n/i18n';
 import { valueOr } from '../../core/resource';
 import { TMDB, memberColor } from '../../films/list/cells';
 import { formatScore, scoreColor } from '../../shared/calc/scores';
+import { ScoreInput } from '../../shared/ui/score-input';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 import { epCode, episodeHeat } from '../calc/series-display';
 import { FIXED_REACTIONS } from '../calc/series-scores';
@@ -42,7 +43,15 @@ import { HeatCellView } from '../ui/heat-cell';
  */
 @Component({
   selector: 'app-episode-page',
-  imports: [RouterLink, NgIcon, TranslocoDirective, HlmButtonImports, ShortDatePipe, HeatCellView],
+  imports: [
+    RouterLink,
+    NgIcon,
+    TranslocoDirective,
+    HlmButtonImports,
+    ShortDatePipe,
+    HeatCellView,
+    ScoreInput,
+  ],
   providers: [
     provideIcons({ lucideArrowLeft, lucideCheck, lucideChevronLeft, lucideChevronRight }),
   ],
@@ -92,6 +101,8 @@ export class EpisodePage {
   );
 
   protected readonly mine = linkedSignal<MyEpisodeView | null>(() => this.d()?.mine ?? null);
+  /** The score being picked, starting from your current one. */
+  protected readonly draft = linkedSignal(() => this.mine()?.s ?? null);
   protected readonly revealed = signal(false);
   protected readonly spoiler = signal(false);
   private readonly posted = signal<ShowComment[]>([]);

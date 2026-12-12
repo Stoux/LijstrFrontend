@@ -303,6 +303,20 @@ export class SeriesMock {
       show.run = method === 'POST' ? 0 : null;
       return myShowOf(show, me.id);
     }
+    if (method === 'POST' && rest === '/log') {
+      const s = (body['rating'] as { s?: number } | null)?.s ?? null;
+      const n = body['season'] as number | null;
+      if (mine && s !== null) {
+        if (n) {
+          mine.seasonScores[n - 1] = s;
+          mine.explicitSeasons[n - 1] = true;
+        } else {
+          mine.seriesScore = s;
+          mine.seriesExplicit = true;
+        }
+      }
+      return { ...myShowOf(show, me.id), undo: 'undo-log' };
+    }
     return NOT_SERIES;
   }
 
