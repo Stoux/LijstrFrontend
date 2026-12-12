@@ -28,11 +28,19 @@ Angular 22 (standalone, signals, zoneless, strict) + Tailwind 4 + spartan/ng, pn
   `integrations`, `movienight`, `admin`, `account`, `groups`), lazy routes in
   `<feature>.routes.ts`, translations in `<feature>/i18n/{nl,en}.json` via `featureScope()`.
   App-wide bits in `core/` (api, http, i18n, errors, theme), shared components in `shared/ui/`.
-- Server data: `resource()` / `httpResource()` + the generated client (`core/api/`, generated,
-  never edit by hand). Plain signals and services for state, no state library.
+- Server data: `resource()` + the generated client via `Api.invoke(fn, params, context)`
+  (`core/api/`, generated, never edit by hand). Read lists with `valueOr(res, [])`:
+  `res.value()` throws in the error state. Plain signals and services for state, no state lib.
+- The user: `Auth` (`me()`, `can(permission)`), loaded before routing. Routes: `loggedIn`
+  (canMatch), `requireLogin`, `guestOnly`, `requirePermission(p)` in `core/auth/guards.ts`.
+- Forms: Signal Forms (`form()`, `[formField]`, `form[formRoot]` with `submission.action`).
+  Return `submitErrors(error, field, { code: field.x })` from the action; show them with
+  `<app-field-errors>` / `<app-form-error>`.
 - API errors are ProblemDetail with `errorCode`; `core/http/error.interceptor.ts` handles them
-  centrally (401, 403, toast + Sentry). Forms read `fieldErrorsOf()` for `validation_failed`.
-  Translate by `errors.<code>` / `validation.<code>`, never show the English `title`.
+  centrally: mid-session 401 → re-login dialog and retry, 403 → no-access page, the rest →
+  toast + Sentry. Codes a screen shows itself go in `apiContext({ inline: [...] })`.
+  Translate by `errors.<code>` / `validation.<kind>`, never show the English `title`.
+- WebAuthn endpoints live only in `core/auth/webauthn.ts`.
 - Check permissions, never roles.
 - Terse "why" comments, no meta-comments, leave existing comments alone. No em dashes anywhere.
 - Styling: tokens in `src/styles.css` (cinema mood, ported from the prototype). Spartan uses the
