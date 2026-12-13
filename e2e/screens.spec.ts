@@ -100,6 +100,8 @@ for (const { path, guest } of routes) {
     }
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+    // measure the settled page: under load the display font can still be swapping in
+    await page.evaluate(() => document.fonts.ready);
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

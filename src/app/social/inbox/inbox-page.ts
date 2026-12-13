@@ -60,8 +60,15 @@ const ORDER: Section[] = ['playback', 'with', 'yours', 'reminders', 'episodes', 
   template: `
     <div *transloco="let t; prefix: 'social.inbox'" class="max-w-6xl px-4 py-6 lg:px-8">
       <div class="flex items-end gap-3">
-        <h1 class="h-display flex-1 text-4xl lg:text-5xl">{{ t('title') }}</h1>
-        <button hlmBtn variant="secondary" size="sm" type="button" (click)="readAll()">
+        <h1 class="h-display min-w-0 flex-1 text-4xl break-words lg:text-5xl">{{ t('title') }}</h1>
+        <button
+          hlmBtn
+          variant="secondary"
+          size="sm"
+          type="button"
+          class="shrink-0"
+          (click)="readAll()"
+        >
           {{ t('readAll') }}
         </button>
       </div>
