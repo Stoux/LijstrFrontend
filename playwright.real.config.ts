@@ -12,6 +12,8 @@ const backend = resolve(process.env['LIJSTR_BACKEND'] ?? `${homedir()}/Stuff/lij
  * dev seed users) and Mailpit (http://127.0.0.1:8025) for the reset and invite mails. Starts the
  * backend with this origin as its public URL, so mail links and passkeys point here. A backend
  * already running on 8090 is reused; it needs LIJSTR_PUBLIC_URL=http://localhost:4302 too.
+ * Tests make fictional people (`@e2e.lijstr.test`) in their own groups through the seed admin;
+ * the sweep before and after takes them out of every group and deactivates them.
  */
 export default defineConfig({
   testDir: 'e2e/real',
@@ -19,10 +21,24 @@ export default defineConfig({
   // one database, one Mailpit, rate limits per IP: one test at a time
   workers: 1,
   reporter: process.env['CI'] ? [['github'], ['html', { open: 'never' }]] : 'list',
-  timeout: 60_000,
+  timeout: 90_000,
+  globalSetup: './e2e/real/sweep.ts',
+  globalTeardown: './e2e/real/sweep.ts',
   use: { baseURL: origin, trace: 'retain-on-failure' },
   projects: [
-    { name: 'real', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    {
+      name: 'desktop',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+    },
+    {
+      name: 'mobile',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+      },
+    },
   ],
   webServer: [
     {

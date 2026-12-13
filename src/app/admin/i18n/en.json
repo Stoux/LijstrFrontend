@@ -65,6 +65,8 @@
     "now": "Now",
     "becomes": "Becomes",
     "tmdbId": "Correct TMDB id",
+    "tmdbSearch": "Search the right film on TMDB, or paste its id",
+    "searchTitle": "Search the title in Lijstr",
     "rematch": "Change match",
     "refresh": "Refresh from TMDB",
     "refreshed": "{{ title }} refreshed",
@@ -82,7 +84,14 @@
     "approve": "Apply",
     "reject": "Reject",
     "approved": "Order of {{ title }} changed",
-    "airing": "air order"
+    "airing": "air order",
+    "perShow": "Set a show's order",
+    "searchShow": "Search a show in Lijstr",
+    "current": "Now: {{ order }}",
+    "order": "Order",
+    "group": "{{ name }} ({{ seasons }} seasons, {{ episodes }} eps)",
+    "save": "Save",
+    "noGroups": "TMDB has no other orders for this show."
   },
   "connections": {
     "intro": "Everyone's server connections, read-only. No secrets or addresses.",

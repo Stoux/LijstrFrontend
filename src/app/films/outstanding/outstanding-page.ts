@@ -104,14 +104,23 @@ export class OutstandingPage {
 
   private readonly byId = computed(() => new Map(this.store.records().map((r) => [r.id, r])));
 
-  /** Every bucket's rows that are still open, unsorted. */
+  /**
+   * Every bucket's rows that are still open, unsorted. Niet ingevuld / cijfer / niet gezien are
+   * all "the group saw it" and differ only by your answer, so they share one pool and an answer
+   * moves a title between them live; Voor jou is the server's own list.
+   */
   protected readonly open = computed(() => {
     const data = valueOr(this.outstanding, null as OutstandingView | null);
     const byId = this.byId();
     const slot = this.store.viewerSlot();
+    const pool = new Map<number, OpenEntry>();
+    for (const bucket of ['todo', 'noScore', 'notSeen'] as const) {
+      for (const entry of data?.[bucket] ?? []) if (!pool.has(entry.id)) pool.set(entry.id, entry);
+    }
     const result = {} as Record<Bucket, OpenRow[]>;
     for (const bucket of BUCKETS) {
-      result[bucket] = (data?.[bucket] ?? [])
+      const entries = bucket === 'forYou' ? (data?.forYou ?? []) : [...pool.values()];
+      result[bucket] = entries
         .map((entry) => ({ entry, rec: byId.get(entry.id) }))
         .filter((r): r is OpenRow => !!r.rec && slot >= 0 && stillOpen(bucket, r.rec, slot));
     }

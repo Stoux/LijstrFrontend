@@ -294,6 +294,10 @@ export class AdminMock {
       this.suggestions = this.suggestions.filter((s) => s.id !== Number(m?.[1]));
       return m[2] === 'approve' ? { order: 'group', groupId: 'g-dvd' } : undefined;
     }
+    if ((m = path.match(/^\/admin\/shows\/(\d+)\/episode-order$/)) && method === 'PUT') {
+      const groupId = (body['groupId'] as string | null | undefined) ?? null;
+      return { order: groupId ? 'group' : 'aired', groupId };
+    }
     // connections
     if (path === '/admin/connections' && method === 'GET') {
       return {

@@ -8,6 +8,7 @@ const rows = (page: Page) => page.getByTestId('open-row');
 test.describe('Openstaand', () => {
   test('answers a title in place and undoes it', async ({ page, api }) => {
     const total = outstandingOf(api.films, 1).todo.length;
+    const notSeen = outstandingOf(api.films, 1).notSeen.length;
     await page.goto('/openstaand');
     await expect(page.getByTestId('bucket-todo')).toContainText(String(total));
     const first = rows(page).first();
@@ -18,9 +19,9 @@ test.describe('Openstaand', () => {
     await expect(page.getByTestId('bucket-todo')).toContainText(String(total - 1));
     const id = api.films.rows.find((r) => r.title === title)!.id;
     expect(api.requestsTo('PUT', `/titles/${id}/state`).at(-1)?.body).toEqual({ a: 'no' });
-    // answered "niet gezien": it moves to that bucket
-    await expect(page.getByTestId('bucket-notSeen')).toContainText(
-      String(outstandingOf(api.films, 1).notSeen.length),
+    // answered "niet gezien": it moves to that bucket, live
+    await expect(page.getByTestId('bucket-notSeen')).toHaveText(
+      new RegExp(`Niet gezien\\s*${notSeen + 1}$`),
     );
 
     await page.getByRole('button', { name: 'Ongedaan maken' }).click();
