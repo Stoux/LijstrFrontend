@@ -10,12 +10,14 @@
   "row": {
     "todo": "Not filled in",
     "noScore": "Seen, no score yet",
-    "forYou": "For you"
+    "forYou": "For you",
+    "inbox": "Inbox"
   },
   "rowSub": {
     "todo": "The group saw it, you haven't filled it in",
     "noScore": "You said ✓ but never gave a score",
-    "forYou": "On your watchlist, or someone thinks you saw it"
+    "forYou": "On your watchlist, or someone thinks you saw it",
+    "inbox": "Playback, replies to your things and reminders"
   },
   "allDone": "Nothing to do. All filled in.",
   "welcome": {

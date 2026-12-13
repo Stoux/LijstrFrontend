@@ -8,6 +8,7 @@ import { Api } from '../core/api/api';
 import { getDashboardFilms } from '../core/api/fn/films/get-dashboard-films';
 import type { GroupProgress } from '../core/api/models';
 import { Auth } from '../core/auth/auth';
+import { LiveStream } from '../core/live/live-stream';
 import { valueOr } from '../core/resource';
 import { SuggestionsCard } from '../integrations/suggestions-card';
 import { OnboardingState } from '../onboarding/onboarding-state';
@@ -17,7 +18,7 @@ import { HomeFeed } from '../social/home/home-feed';
 import { HomeReviews } from '../social/home/home-reviews';
 
 interface TodoRow {
-  key: 'todo' | 'noScore' | 'forYou';
+  key: 'todo' | 'noScore' | 'forYou' | 'inbox';
   n: number;
   hot: boolean;
   tab: string | null;
@@ -117,7 +118,7 @@ interface TodoRow {
                 <div class="mt-2 divide-y">
                   @for (r of rows(); track r.key) {
                     <a
-                      routerLink="/openstaand"
+                      [routerLink]="r.key === 'inbox' ? '/inbox' : '/openstaand'"
                       [queryParams]="r.tab ? { tab: r.tab } : {}"
                       class="hover:bg-secondary -mx-2 flex items-center gap-3 rounded-ui px-2 py-2.5"
                       [attr.data-testid]="'todo-' + r.key"
@@ -154,6 +155,7 @@ interface TodoRow {
 export class HomePage {
   private readonly api = inject(Api);
   private readonly auth = inject(Auth);
+  private readonly live = inject(LiveStream);
   protected readonly onboarding = inject(OnboardingState);
 
   protected readonly dashboard = resource({
@@ -170,6 +172,8 @@ export class HomePage {
       { key: 'todo', n: sum('todo'), hot: true, tab: null },
       { key: 'noScore', n: sum('noScore'), hot: true, tab: 'cijfer' },
       { key: 'forYou', n: sum('forYou'), hot: false, tab: 'voor-jou' },
+      // the live badge, so it moves along while you're on home
+      { key: 'inbox', n: this.live.inboxCount(), hot: false, tab: null },
     ];
     return rows.filter((r) => r.n > 0);
   });

@@ -10,6 +10,8 @@ test.describe('home blocks', () => {
     await expect(reviews.getByTestId('home-rating')).toHaveCount(2);
     await expect(page.getByTestId('home-feed-row').first()).toContainText('De Stille Rivier');
     await expect(page.getByTestId('agenda-row').first()).toBeVisible();
+    // the inbox's unread count joins Te doen
+    await expect(page.getByTestId('todo-inbox')).toHaveAttribute('href', '/inbox');
 
     await reviews.getByRole('link', { name: /Alle reviews en ratings/ }).click();
     await expect(page).toHaveURL('/feed?types=ratings,reviews');
