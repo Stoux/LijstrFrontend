@@ -40,6 +40,21 @@ test.describe('profile, films', () => {
     await expect(spoilers).toHaveCount(hidden - 1);
   });
 
+  test('your own: Favorieten on top, your lists in their own tab', async ({ page, api }) => {
+    await page.goto('/account');
+    await page.getByRole('button', { name: 'Films', exact: true }).click();
+    const favourites = page.getByTestId('profile-favourites').getByRole('link');
+    await expect(favourites).toHaveCount(4);
+    const best = [...profileFilmsOf(api.films, 1, true).titles].sort(
+      (a, b) => (b.s ?? 0) - (a.s ?? 0),
+    )[0];
+    await expect(favourites.first()).toHaveAttribute('title', best.title);
+
+    await page.getByRole('tab', { name: 'Lijsten' }).click();
+    const own = api.lists.filter((l) => !l.group && l.ownerId === 1);
+    await expect(page.getByTestId('profile-lists').getByRole('link')).toHaveCount(own.length);
+  });
+
   test('a profile only for the groups says so', async ({ page }) => {
     await page.goto('/profiel/joris');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Joris Bakker');

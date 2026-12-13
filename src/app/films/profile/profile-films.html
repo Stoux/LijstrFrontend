@@ -113,14 +113,14 @@
 
       <div class="min-w-0">
         <div class="mt-4 flex gap-5 overflow-x-auto border-b lg:mt-0" role="tablist">
-          @for (k of ['ratings', 'reviews', 'diary']; track k) {
+          @for (k of tabs(); track k) {
             <button
               type="button"
               role="tab"
               class="tab"
               [class.tab-on]="tab() === k"
               [attr.aria-selected]="tab() === k"
-              (click)="tab.set($any(k))"
+              (click)="tab.set(k)"
             >
               {{ t('tab.' + k) }}
             </button>
@@ -129,6 +129,32 @@
 
         @switch (tab()) {
           @case ('ratings') {
+            @if (favourites().length) {
+              <section class="mt-4" data-testid="profile-favourites">
+                <div class="label mb-2">{{ t('favourites') }}</div>
+                <div class="grid max-w-md grid-cols-4 gap-3">
+                  @for (x of favourites(); track x.key) {
+                    <a [routerLink]="link(x)" class="block min-w-0" [attr.title]="x.title">
+                      <span class="bg-secondary block aspect-[2/3] overflow-hidden rounded-ui">
+                        @if (x.poster) {
+                          <img
+                            class="h-full w-full object-cover"
+                            [src]="tmdb + 'w185' + x.poster"
+                            [alt]="x.title"
+                            loading="lazy"
+                          />
+                        } @else {
+                          <span
+                            class="text-muted-foreground grid h-full place-items-center p-1 text-center text-[10px]"
+                            >{{ x.title }}</span
+                          >
+                        }
+                      </span>
+                    </a>
+                  }
+                </div>
+              </section>
+            }
             <div class="mt-4 flex flex-wrap items-center gap-2">
               <span class="label mr-auto">{{
                 t('count.' + (hasShows() ? type() : 'movie'), { n: grid().length })
@@ -305,6 +331,27 @@
                 <p class="text-muted-foreground py-6 text-sm">
                   {{ t('noDiary') }}
                 </p>
+              }
+            </div>
+          }
+          @case ('lists') {
+            <div class="mt-4 grid gap-3 sm:grid-cols-2" data-testid="profile-lists">
+              @for (l of ownLists(); track l.id) {
+                <a [routerLink]="['/lijsten', l.id]" class="bg-card block rounded-card border p-4">
+                  <div class="h-display text-xl">{{ l.name }}</div>
+                  <div class="text-muted-foreground text-xs">
+                    {{ l.count === 1 ? t('lists1') : t('listsN', { n: l.count }) }}
+                  </div>
+                </a>
+              } @empty {
+                @if (!lists.isLoading()) {
+                  <p class="text-muted-foreground py-6 text-sm sm:col-span-2">
+                    {{ t('noLists') }}
+                    <a routerLink="/lijsten" class="underline underline-offset-2">{{
+                      t('toLists')
+                    }}</a>
+                  </p>
+                }
               }
             </div>
           }

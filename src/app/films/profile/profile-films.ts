@@ -11,6 +11,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Api } from '../../core/api/api';
 import { getProfileFilms } from '../../core/api/fn/films/get-profile-films';
+import { getLists } from '../../core/api/fn/lists/get-lists';
 import { getProfileShows } from '../../core/api/fn/series/get-profile-shows';
 import type { ProfileFilmsView, ProfileShowsView } from '../../core/api/models';
 import { Auth } from '../../core/auth/auth';
@@ -29,7 +30,9 @@ import {
   showItems,
 } from './profile-items';
 
-export type ProfileTab = 'ratings' | 'reviews' | 'diary';
+export type ProfileTab = 'ratings' | 'reviews' | 'diary' | 'lists';
+/** Favorieten: their best scored, four posters. */
+const FAVOURITES = 4;
 export type ProfileFilter = 'all' | 'scored' | 'seen';
 export type ProfileSort = 'recent' | 'score' | 'title' | 'year';
 
@@ -173,6 +176,25 @@ export class ProfileFilms {
     return list.sort((a, b) => by[this.sort()](a, b) || a.id - b.id);
   });
   protected readonly page = computed(() => this.grid().slice(0, this.shown()));
+
+  /** Lijsten only on your own profile: the API lists only yours (`GET /lists`). */
+  protected readonly tabs = computed<ProfileTab[]>(() =>
+    this.self() ? ['ratings', 'reviews', 'diary', 'lists'] : ['ratings', 'reviews', 'diary'],
+  );
+  /** Highest scores first, the most recent on a tie. */
+  protected readonly favourites = computed(() =>
+    this.items()
+      .filter((x) => x.s !== null)
+      .sort((a, b) => (b.s ?? 0) - (a.s ?? 0) || byRecent(a, b))
+      .slice(0, FAVOURITES),
+  );
+  protected readonly lists = resource({
+    params: () => (this.self() && this.tab() === 'lists' ? true : undefined),
+    loader: () => this.api.invoke(getLists, {}),
+  });
+  protected readonly ownLists = computed(
+    () => valueOr(this.lists, null)?.mine.filter((l) => !l.owner.group) ?? [],
+  );
   protected readonly reviews = computed(() =>
     this.items()
       .filter((x) => x.review)
