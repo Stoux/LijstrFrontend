@@ -107,7 +107,11 @@ const LAYOUTS: { id: FilmLayout; icon: string }[] = [
     }),
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block', '[attr.data-sticky-top]': 'stickyTop()' },
+  host: {
+    class: 'block',
+    '[attr.data-sticky-top]': 'stickyTop()',
+    '(document:keydown.escape)': 'filtersOpen.set(false)',
+  },
   templateUrl: './films-page.html',
 })
 export class FilmsPage {

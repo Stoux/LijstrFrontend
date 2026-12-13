@@ -118,7 +118,11 @@
     }
   </div>
 
-  @if (!store.loaded()) {
+  @if (!group.slug()) {
+    <p class="text-muted-foreground p-8 text-center text-sm" data-testid="films-no-group">
+      {{ t('noGroup') }}
+    </p>
+  } @else if (!store.loaded()) {
     @if (store.failed()) {
       <div class="space-y-3 p-8 text-center" role="alert">
         <p class="text-muted-foreground text-sm">{{ t('failed') }}</p>

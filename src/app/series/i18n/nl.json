@@ -415,6 +415,7 @@
     "heading": "Series",
     "count": "{{ n }} series",
     "loading": "Lijst laden…",
+    "noGroup": "Je zit nog in geen groep. Vraag een beheerder om je toe te voegen.",
     "failed": "De lijst laadt niet. Probeer het zo nog eens.",
     "retry": "Opnieuw",
     "empty": "Geen series met deze filters.",

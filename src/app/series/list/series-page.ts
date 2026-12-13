@@ -60,7 +60,7 @@ const STATUSES: ShowStatusFilter[] = ['all', 'watching', 'notStarted', 'done'];
   ],
   providers: [provideIcons({ lucideArrowUpDown, lucideSlidersHorizontal, lucideX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block' },
+  host: { class: 'block', '(document:keydown.escape)': 'filtersOpen.set(false)' },
   templateUrl: './series-page.html',
 })
 export class SeriesPage {

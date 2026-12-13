@@ -294,6 +294,7 @@
     "heading": "Films",
     "count": "{{ n }} films",
     "loading": "Lijst laden…",
+    "noGroup": "Je zit nog in geen groep. Vraag een beheerder om je toe te voegen.",
     "failed": "De lijst laadt niet. Probeer het zo nog eens.",
     "retry": "Opnieuw",
     "empty": "Geen films met deze filters.",

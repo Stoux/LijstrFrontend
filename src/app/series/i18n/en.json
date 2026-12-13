@@ -415,6 +415,7 @@
     "heading": "Series",
     "count": "{{ n }} series",
     "loading": "Loading the list…",
+    "noGroup": "You're not in a group yet. Ask an admin to add you.",
     "failed": "The list won't load. Try again in a bit.",
     "retry": "Retry",
     "empty": "No series with these filters.",

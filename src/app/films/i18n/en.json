@@ -289,6 +289,7 @@
     "heading": "Films",
     "count": "{{ n }} films",
     "loading": "Loading the list…",
+    "noGroup": "You're not in a group yet. Ask an admin to add you.",
     "failed": "The list won't load. Try again in a moment.",
     "retry": "Retry",
     "empty": "No films with these filters.",
