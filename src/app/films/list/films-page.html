@@ -76,19 +76,26 @@
     >
       <ng-icon name="lucideArrowUpDown" size="14" />
     </button>
-    <div class="hidden rounded-ui border md:flex" role="group" [attr.aria-label]="t('seen.label')">
-      @for (s of seenOptions; track s) {
-        <button
-          type="button"
-          class="px-3 py-1.5 text-xs font-semibold uppercase"
-          [class.text-primary]="s === state.seen()"
-          [attr.aria-pressed]="s === state.seen()"
-          (click)="setSeen(s)"
-        >
-          {{ t('seen.' + s) }}
-        </button>
-      }
-    </div>
+    <!-- seen / not seen is about you: a visitor has no answers -->
+    @if (viewer()) {
+      <div
+        class="hidden rounded-ui border md:flex"
+        role="group"
+        [attr.aria-label]="t('seen.label')"
+      >
+        @for (s of seenOptions; track s) {
+          <button
+            type="button"
+            class="px-3 py-1.5 text-xs font-semibold uppercase"
+            [class.text-primary]="s === state.seen()"
+            [attr.aria-pressed]="s === state.seen()"
+            (click)="setSeen(s)"
+          >
+            {{ t('seen.' + s) }}
+          </button>
+        }
+      </div>
+    }
     <input
       #search
       type="search"
@@ -352,23 +359,25 @@
         data-testid="filters-panel"
       >
         <h2 class="h-display text-2xl">{{ t('filters.title') }}</h2>
-        <div
-          class="flex rounded-ui border md:hidden"
-          role="group"
-          [attr.aria-label]="t('seen.label')"
-        >
-          @for (s of seenOptions; track s) {
-            <button
-              type="button"
-              class="flex-1 px-3 py-1.5 text-xs font-semibold uppercase"
-              [class.text-primary]="s === state.seen()"
-              [attr.aria-pressed]="s === state.seen()"
-              (click)="setSeen(s)"
-            >
-              {{ t('seen.' + s) }}
-            </button>
-          }
-        </div>
+        @if (viewer()) {
+          <div
+            class="flex rounded-ui border md:hidden"
+            role="group"
+            [attr.aria-label]="t('seen.label')"
+          >
+            @for (s of seenOptions; track s) {
+              <button
+                type="button"
+                class="flex-1 px-3 py-1.5 text-xs font-semibold uppercase"
+                [class.text-primary]="s === state.seen()"
+                [attr.aria-pressed]="s === state.seen()"
+                (click)="setSeen(s)"
+              >
+                {{ t('seen.' + s) }}
+              </button>
+            }
+          </div>
+        }
         <label class="block">
           <span class="label">{{ t('filters.genre') }}</span>
           <select #genre class="input mt-1" (change)="setNumberFilter('genre', genre.value)">

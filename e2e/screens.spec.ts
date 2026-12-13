@@ -71,6 +71,9 @@ const APP_ROUTES = [
 /** Pages for visitors, rendered logged out. */
 const GUEST_ROUTES = [
   '/',
+  '/films',
+  '/films/3',
+  '/series',
   '/login',
   '/wachtwoord-vergeten',
   '/nieuw-wachtwoord/reset123',

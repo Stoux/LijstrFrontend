@@ -25,6 +25,7 @@ import {
 } from '@ng-icons/lucide';
 import { TranslocoDirective, translateObjectSignal } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { Auth } from '../../core/auth/auth';
 import { CurrentGroup } from '../../core/auth/current-group';
 import { cardWidth, gridColumns } from '../../shared/vlist/grid';
 import { bucketAt } from '../../shared/vlist/jump-map';
@@ -124,6 +125,9 @@ export class FilmsPage {
   protected readonly sorts = SORTS;
   protected readonly layouts = LAYOUTS;
   protected readonly seenOptions: SeenFilter[] = ['all', 'unseen', 'seen'];
+  private readonly auth = inject(Auth);
+  /** Logged in: the seen / not seen filter is about you. */
+  protected readonly viewer = computed(() => this.auth.me() !== null);
   protected readonly memoryId = MEMORY_ID;
   protected readonly colGap = GRID_COL_GAP;
   protected readonly tableSize = tableSize;
