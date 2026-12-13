@@ -76,6 +76,10 @@ test.describe('whole series at once (stappen)', () => {
     await expect(page.getByTestId('entry-done')).toBeVisible();
     // no score, no review: no rating written
     expect(api.requestsTo('POST', `/shows/${show.id}/log`)).toHaveLength(0);
+    // "still watching" is stored, or the server derives "asked" and leaves it out of Up next
+    expect(api.requestsTo('PUT', `/shows/${show.id}/settings`).at(-1)?.body).toEqual({
+      status: 'watching',
+    });
   });
 
   test('Nee saves the answer right away', async ({ page, api }) => {

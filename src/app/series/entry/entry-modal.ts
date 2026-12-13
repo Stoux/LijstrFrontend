@@ -237,8 +237,12 @@ export class EntryModal implements OnInit {
     try {
       if (ans === 'yes') {
         await this.series.seasons(id, { a: 'yes', states: statesOf(this.seasons(), this.map()) });
+        const asked = this.case() === 'ask' || this.case() === 'epask';
         if (this.status() === 'stopped') {
           await this.series.settings(id, { status: 'stopped' });
+        } else if (asked && this.status() === 'watching') {
+          // without dated watches the server would derive "asked", which keeps it out of Up next
+          await this.series.settings(id, { status: 'watching' });
         }
         const review = this.review().trim();
         if (this.score() !== null || review) {
