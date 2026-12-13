@@ -64,14 +64,14 @@ export class TitleHits {
   async open(hit: TitleHit): Promise<void> {
     const id = await this.run(hit, () => this.idOf(hit));
     if (id) {
-      void this.router.navigate(['/film', id]);
+      void this.router.navigate([hit.kind === 'show' ? '/series' : '/film', id]);
     }
   }
 
   async log(hit: TitleHit): Promise<void> {
     const id = await this.run(hit, () => this.idOf(hit));
     if (id) {
-      void this.router.navigate(['/film', id, 'loggen']);
+      void this.router.navigate([hit.kind === 'show' ? '/series' : '/film', id, 'loggen']);
     }
   }
 

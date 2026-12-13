@@ -74,11 +74,32 @@ test.describe('discover', () => {
       .toBe(1);
   });
 
-  test('explains when TMDB is off', async ({ page, api }) => {
+  test('explains when TMDB is off, the group shelves stay', async ({ page, api }) => {
     api.tmdbOff = true;
     await page.goto('/ontdek');
     await expect(page.getByRole('alert')).toHaveText(
-      'Ontdekken staat uit: TMDB is niet gekoppeld.',
+      'TMDB is niet gekoppeld: trending en de rest staan uit.',
     );
+    await expect(page.getByTestId('shelf-reviewers')).toBeVisible();
+  });
+
+  test('group shelves: reviewers’ favourites, what the group watches, Films / Series', async ({
+    page,
+  }) => {
+    await page.goto('/ontdek');
+    const top = page.getByTestId('shelf-reviewers');
+    await expect(top.getByTestId('hit-score').first()).toBeVisible();
+    const watching = page.getByTestId('shelf-group');
+    await expect(watching.getByTestId('hit-card').first()).toContainText('kijken nu');
+
+    // Series: no film shelves from TMDB, series only
+    await page.getByTestId('kind-series').click();
+    await expect(page).toHaveURL('/ontdek?soort=series');
+    await expect(page.getByTestId('shelf-trending')).toHaveCount(0);
+    await expect(page.getByTestId('shelf-group')).toBeVisible();
+    // Films: no "Je groep kijkt nu" (series only)
+    await page.getByTestId('kind-films').click();
+    await expect(page.getByTestId('shelf-group')).toHaveCount(0);
+    await expect(page.getByTestId('shelf-trending')).toBeVisible();
   });
 });

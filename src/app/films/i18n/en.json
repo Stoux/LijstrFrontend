@@ -176,19 +176,30 @@
     "title": "Discover",
     "back": "Discover",
     "all": "All ({{ n }})",
+    "kindLabel": "Kind",
+    "kind": { "all": "All", "films": "Films", "series": "Series" },
     "shelf": {
+      "reviewers": "Your reviewers loved it",
+      "group": "Your group is watching",
       "trending": "Trending",
       "popular": "Popular",
       "upcoming": "Coming soon",
-      "top": "Top rated"
+      "top": "Top rated",
+      "server": "On our servers"
     },
     "sub": {
+      "reviewers": "Not seen by you, 8+ with your reviewers",
+      "group": "Series others are into right now, you aren't yet",
       "trending": "This week on TMDB",
       "popular": "What's being watched a lot now",
       "upcoming": "Soon in cinemas",
-      "top": "The classics according to TMDB"
+      "top": "The classics according to TMDB",
+      "server": "Watchable on a server you have access to"
     },
-    "off": "Discover is off: TMDB isn't connected.",
+    "watchingNow": "{{ n }} watching now",
+    "emptyShelf": "Nothing here right now.",
+    "empty": "Nothing to discover yet. Rate a few films and this fills up.",
+    "off": "TMDB isn't connected: trending and the rest are off.",
     "failed": "Discover isn't working right now."
   },
   "watchlist": {

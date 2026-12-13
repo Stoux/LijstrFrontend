@@ -181,19 +181,30 @@
     "title": "Ontdek",
     "back": "Ontdek",
     "all": "Alles ({{ n }})",
+    "kindLabel": "Soort",
+    "kind": { "all": "Alles", "films": "Films", "series": "Series" },
     "shelf": {
+      "reviewers": "Je reviewers vonden het top",
+      "group": "Je groep kijkt nu",
       "trending": "Trending",
       "popular": "Populair",
       "upcoming": "Binnenkort",
-      "top": "Best beoordeeld"
+      "top": "Best beoordeeld",
+      "server": "Op onze servers"
     },
     "sub": {
+      "reviewers": "Niet gezien door jou, 8+ bij je reviewers",
+      "group": "Series waar anderen nu mee bezig zijn, jij nog niet",
       "trending": "Deze week op TMDB",
       "popular": "Wat nu veel gekeken wordt",
       "upcoming": "Binnenkort in de bioscoop",
-      "top": "De klassiekers volgens TMDB"
+      "top": "De klassiekers volgens TMDB",
+      "server": "Te kijken op een server waar je bij mag"
     },
-    "off": "Ontdekken staat uit: TMDB is niet gekoppeld.",
+    "watchingNow": "{{ n }} kijken nu",
+    "emptyShelf": "Hier staat nu niks.",
+    "empty": "Nog niks te ontdekken. Geef wat films een cijfer, dan vult dit zich.",
+    "off": "TMDB is niet gekoppeld: trending en de rest staan uit.",
     "failed": "Ontdekken lukt nu even niet."
   },
   "watchlist": {

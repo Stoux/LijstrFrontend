@@ -166,6 +166,13 @@ export class HitRow extends HitBase {}
             [style.color]="color(s)"
             >{{ format(s) }}</b
           >
+        } @else if (score(); as s) {
+          <b
+            class="bg-background/85 absolute top-1.5 right-1.5 rounded px-1 text-xs"
+            [style.color]="color(s)"
+            data-testid="hit-score"
+            >{{ format(s) }}</b
+          >
         } @else if (hit().expected; as e) {
           <span
             class="bg-background/85 absolute top-1.5 right-1.5 rounded px-1 text-xs font-bold italic"
@@ -184,7 +191,9 @@ export class HitRow extends HitBase {}
       <div class="mt-1.5 flex items-start gap-1">
         <div class="min-w-0 flex-1">
           <div class="truncate text-sm leading-5">{{ hit().title }}</div>
-          <div class="text-muted-foreground text-[11px]">{{ hit().year }}</div>
+          <div class="text-muted-foreground truncate text-[11px]">
+            {{ note() || hit().year }}
+          </div>
         </div>
         @if (!onList()) {
           <button
@@ -214,4 +223,9 @@ export class HitRow extends HitBase {}
     </ng-container>
   `,
 })
-export class HitCard extends HitBase {}
+export class HitCard extends HitBase {
+  /** A real score on the poster when it isn't yours (your reviewers' average). */
+  readonly score = input<number | null>(null);
+  /** Replaces the year under the title ("2 kijken nu"). */
+  readonly note = input<string | null>(null);
+}
