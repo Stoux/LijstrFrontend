@@ -1,7 +1,6 @@
 {
   "title": "Admin",
   "kicker": "Alleen met de admin-permissie",
-  "soon": "Komt in een volgende versie.",
   "sections": {
     "gebruikers": { "label": "Gebruikers", "description": "Permissies, deactiveren" },
     "uitnodigingen": { "label": "Uitnodigingen", "description": "Links maken en intrekken" },
@@ -110,7 +109,7 @@
     "runFor": "{{ name }} nu draaien",
     "started": "{{ name }} gestart",
     "running": "loopt",
-    "state": { "running": "● loopt", "succeeded": "✓ ok", "failed": "✕ fout" },
+    "state": { "running": "● loopt", "succeeded": "✓ ok", "failed": "✕ fout", "never": "–" },
     "alreadyRunning": "{{ name }} loopt al."
   },
   "feedback": {

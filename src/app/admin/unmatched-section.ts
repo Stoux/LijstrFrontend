@@ -108,7 +108,7 @@ import { valueOr } from '../core/resource';
         @for (x of open(); track x.id) {
           <div class="card mb-3 p-4" data-testid="unmatched-item">
             <div class="flex flex-wrap items-center gap-3">
-              <div class="min-w-0 flex-1">
+              <div class="min-w-0 flex-1 basis-full sm:basis-0">
                 <div class="font-semibold">{{ x.oldTitle }}</div>
                 <div class="text-muted-foreground text-xs">
                   {{ meta(x, t) }}

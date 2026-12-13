@@ -8,14 +8,19 @@ import {
   lucideList,
   lucideMail,
   lucideMessageCircle,
+  lucideMessageSquare,
   lucideRefreshCw,
+  lucideServer,
   lucideUsers,
 } from '@ng-icons/lucide';
 import { TranslocoDirective, translateObjectSignal } from '@jsverse/transloco';
 import { type PageSection, SectionedPage } from '../shared/ui/sectioned-page';
+import { AuditSection } from './audit-section';
 import { ConnectionsSection } from './connections-section';
+import { FeedbackSection } from './feedback-section';
 import { GroupsSection } from './groups-section';
 import { InvitesSection } from './invites-section';
+import { JobsSection } from './jobs-section';
 import { OrderSection } from './order-section';
 import { QuotesSection } from './quotes-section';
 import { TitlesSection } from './titles-section';
@@ -30,15 +35,15 @@ const SECTIONS = [
   ['niet-gematcht', 'lucideLink'],
   ['titels', 'lucideArrowLeftRight'],
   ['volgorde', 'lucideList'],
-  ['koppelingen', 'lucideLink'],
+  ['koppelingen', 'lucideServer'],
   ['jobs', 'lucideRefreshCw'],
-  ['feedback', 'lucideMessageCircle'],
+  ['feedback', 'lucideMessageSquare'],
   ['audit', 'lucideClock'],
 ] as const;
 
 type SectionTexts = Record<string, { label: string; description: string } | undefined>;
 
-/** Admin (M1 minimal): users, invites, the group. The other sections fill up in M2 / M9. */
+/** Admin: every section from the prototype plus connections and feedback (M9). */
 @Component({
   selector: 'app-admin-page',
   imports: [
@@ -52,6 +57,9 @@ type SectionTexts = Record<string, { label: string; description: string } | unde
     TitlesSection,
     OrderSection,
     ConnectionsSection,
+    JobsSection,
+    FeedbackSection,
+    AuditSection,
   ],
   providers: [
     provideIcons({
@@ -62,7 +70,9 @@ type SectionTexts = Record<string, { label: string; description: string } | unde
       lucideList,
       lucideMail,
       lucideMessageCircle,
+      lucideMessageSquare,
       lucideRefreshCw,
+      lucideServer,
       lucideUsers,
     }),
   ],
@@ -102,10 +112,14 @@ type SectionTexts = Record<string, { label: string; description: string } | unde
         @case ('koppelingen') {
           <app-connections-section />
         }
-        @default {
-          <div class="card max-w-xl p-5">
-            <p class="text-muted-foreground text-sm">{{ t('soon') }}</p>
-          </div>
+        @case ('jobs') {
+          <app-jobs-section />
+        }
+        @case ('feedback') {
+          <app-feedback-section />
+        }
+        @case ('audit') {
+          <app-audit-section />
         }
       }
     </app-sectioned-page>

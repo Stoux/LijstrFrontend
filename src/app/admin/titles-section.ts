@@ -68,7 +68,7 @@ const key = (d: Duplicate) => `${d.a.title.id}-${d.b.title.id}`;
               <span class="text-muted-foreground order-2 text-lg" aria-hidden="true">⇄</span>
             </div>
             <div class="mt-3 flex flex-wrap items-center gap-2">
-              <span class="text-muted-foreground flex-1 text-xs">
+              <span class="text-muted-foreground flex-1 basis-full text-xs sm:basis-0">
                 {{ t('why.' + d.why) }} · {{ t('keeps', { title: keep.displayTitle }) }}
               </span>
               <button hlmBtn size="sm" variant="ghost" type="button" (click)="swap(d)">
