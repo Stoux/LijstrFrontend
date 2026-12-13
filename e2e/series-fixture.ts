@@ -338,6 +338,7 @@ export function showDetail(show: WorldShow, viewerId: number | null): ShowDetail
     aired,
     poster: null,
     imdb: show.imdbSeasons[i],
+    tmdb: r1(show.imdbSeasons[i] - 0.3),
   }));
   const watching = show.viewers.filter((v) => v.seen > 0 || v.seriesScore != null);
   const heat: HeatRow[] = [
@@ -568,6 +569,7 @@ export function seasonDetail(show: WorldShow, n: number, viewerId: number | null
     still: null,
     imdb: r1(6.8 + hash(`imdb${show.id}:${n}:${i}`) * 2.6),
     votes: 1000,
+    tmdb: r1(6.6 + hash(`tmdb${show.id}:${n}:${i}`) * 2.6),
   }));
   const seenBy = (v: Viewer, i: number) => v.seen > start + i;
   const cells = show.viewers

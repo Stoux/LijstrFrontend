@@ -46,6 +46,13 @@ test.describe('season and episode pages', () => {
     await expect(page.getByRole('heading', { name: 'Seizoen 4' })).toBeVisible();
   });
 
+  test('TMDB scores sit next to IMDb on a season and an episode', async ({ page }) => {
+    await page.goto(`${show}/seizoen/1`);
+    await expect(page.getByTestId('season-extern')).toContainText('TMDB');
+    await page.goto(`${show}/aflevering/${ep(1, 1)}`);
+    await expect(page.getByTestId('episode-tmdb')).toHaveText(/^TMDB \d\.\d$/);
+  });
+
   test('Invullen rates episodes with thumbs and reactions in place', async ({ page, api }) => {
     const long = api.series.show(LONG_SHOW);
     if (long) long.mineEps = new Map([[ep(2, 1), { s: null, t: null, reactions: [] }]]);

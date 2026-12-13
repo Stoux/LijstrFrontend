@@ -12,5 +12,6 @@ export interface EpisodeInfo {
   runtime?: (number | null);
   s: number;
   still?: (string | null);
+  tmdb?: (number | null);
   votes?: (number | null);
 }

@@ -62,6 +62,15 @@
             @if (d.episode.runtime) {
               · {{ t('minutes', { n: d.episode.runtime }) }}
             }
+            @if (d.episode.imdb; as imdb) {
+              · IMDb <b class="num text-foreground">{{ score(imdb) }}</b>
+            }
+            @if (d.episode.tmdb; as tmdb) {
+              ·
+              <span data-testid="episode-tmdb"
+                >TMDB <b class="num text-foreground">{{ score(tmdb) }}</b></span
+              >
+            }
           </div>
           <h1 class="h-display mt-1 text-4xl lg:text-5xl" data-testid="episode-title">
             {{ titleOpen() ? (d.episode.name ?? code()) : code() }}

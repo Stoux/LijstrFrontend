@@ -502,13 +502,21 @@
               }
             </section>
           }
-          @if (s.season.imdb; as imdb) {
-            <section class="card p-4 text-sm">
+          @if (s.season.imdb || s.season.tmdb) {
+            <section class="card space-y-1 p-4 text-sm" data-testid="season-extern">
               <div class="label mb-2">{{ t('extern') }}</div>
-              <div class="flex justify-between">
-                <span class="text-muted-foreground">{{ t('imdbAvg') }}</span>
-                <b class="num">{{ score(imdb) }}</b>
-              </div>
+              @if (s.season.imdb; as imdb) {
+                <div class="flex justify-between">
+                  <span class="text-muted-foreground">{{ t('imdbAvg') }}</span>
+                  <b class="num">{{ score(imdb) }}</b>
+                </div>
+              }
+              @if (s.season.tmdb; as tmdb) {
+                <div class="flex justify-between">
+                  <span class="text-muted-foreground">TMDB</span>
+                  <b class="num">{{ score(tmdb) }}</b>
+                </div>
+              }
             </section>
           }
         </aside>

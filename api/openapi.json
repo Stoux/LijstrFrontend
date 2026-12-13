@@ -6573,6 +6573,7 @@
           "runtime": { "type": ["integer", "null"], "format": "int32" },
           "s": { "type": "integer", "format": "int32" },
           "still": { "type": ["string", "null"] },
+          "tmdb": { "type": ["number", "null"], "format": "double" },
           "votes": { "type": ["integer", "null"], "format": "int32" }
         },
         "required": ["e", "id", "s"]
@@ -8339,7 +8340,8 @@
           "imdb": { "type": ["number", "null"], "format": "double" },
           "n": { "type": "integer", "format": "int32" },
           "name": { "type": ["string", "null"] },
-          "poster": { "type": ["string", "null"] }
+          "poster": { "type": ["string", "null"] },
+          "tmdb": { "type": ["number", "null"], "format": "double" }
         },
         "required": ["aired", "episodes", "n"]
       },

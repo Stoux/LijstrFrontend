@@ -9,4 +9,5 @@ export interface SeasonSummary {
   n: number;
   name?: (string | null);
   poster?: (string | null);
+  tmdb?: (number | null);
 }
