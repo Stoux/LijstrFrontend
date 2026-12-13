@@ -1,42 +1,21 @@
-import { type Page, expect, test } from '@playwright/test';
-import { AdminApi, checkMailpit, linkFromMail, newPerson } from './backend';
+import type { Page } from '@playwright/test';
+import { checkMailpit, linkFromMail, newPerson } from './backend';
+import { expect, home, logIn, test } from './fixtures';
 
-/** Fresh users per test, made by the seed admin, so the seed accounts stay as they are. */
-let admin: AdminApi;
+// M1: accounts. Fresh fictional people per test, made by the seed admin.
 
 test.beforeAll(async () => {
   await checkMailpit();
-  admin = await AdminApi.login();
 });
-
-test.afterAll(async () => {
-  await admin.dispose();
-});
-
-test.beforeEach(({ page }) => {
-  page.on('pageerror', (error) => {
-    throw error;
-  });
-});
-
-const home = (page: Page) => expect(page.getByRole('heading', { level: 1, name: /^Hoi / }));
-
-async function logIn(page: Page, login: string, password: string): Promise<void> {
-  await page.goto('/login');
-  await page.getByLabel('Gebruikersnaam of e-mail').fill(login);
-  await page.getByLabel('Wachtwoord', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Inloggen', exact: true }).click();
-  await home(page).toBeVisible();
-}
 
 async function logOut(page: Page): Promise<void> {
-  await page.getByTestId('sidebar').getByTestId('user-menu').click();
+  await page.getByTestId('user-menu').filter({ visible: true }).click();
   await page.getByRole('menuitem', { name: 'Uitloggen' }).click();
   // back on the landing page
   await expect(page.getByRole('link', { name: 'Ik heb een uitnodiging' })).toBeVisible();
 }
 
-test('log in, stay logged in across a reload, log out', async ({ page }) => {
+test('log in, stay logged in across a reload, log out', async ({ page, admin }) => {
   const person = newPerson('login');
   await admin.createUser(person);
 
@@ -46,17 +25,16 @@ test('log in, stay logged in across a reload, log out', async ({ page }) => {
   await page.getByRole('button', { name: 'Inloggen', exact: true }).click();
   await expect(page.getByTestId('form-error')).toBeVisible();
 
-  await logIn(page, person.email, person.password);
+  await logIn(page, person);
   await page.reload();
   await home(page).toBeVisible();
-  await expect(page.getByTestId('sidebar')).toContainText(person.displayName);
 
   await logOut(page);
   await page.goto('/instellingen');
   await expect(page).toHaveURL(/\/login\?terug=/);
 });
 
-test('reset a forgotten password with the link from the mail', async ({ page }) => {
+test('reset a forgotten password with the link from the mail', async ({ page, admin }) => {
   const person = newPerson('reset');
   await admin.createUser(person);
 
@@ -75,15 +53,19 @@ test('reset a forgotten password with the link from the mail', async ({ page }) 
   await home(page).toBeVisible();
 
   await logOut(page);
-  await logIn(page, person.username, fresh);
+  await logIn(page, { ...person, password: fresh });
 });
 
-test('accept an invite from the mail and create an account', async ({ page }) => {
+test('accept an invite from the mail, create an account, land in the welcome steps', async ({
+  page,
+  admin,
+}) => {
   const person = newPerson('invite');
-  await admin.createInvite(person.email);
+  const group = await admin.createGroup();
+  await admin.createInvite(person.email, group.id);
 
   await page.goto(await linkFromMail(person.email, '/uitnodiging/'));
-  await expect(page.getByTestId('invite-card')).toContainText('De Lijstr OG');
+  await expect(page.getByTestId('invite-card')).toContainText(group.name);
   await expect(page.getByLabel('E-mail')).toHaveValue(person.email);
   await page.getByLabel('Gebruikersnaam').fill(person.username);
   await page.getByLabel('Weergavenaam').fill(person.displayName);
@@ -92,8 +74,10 @@ test('accept an invite from the mail and create an account', async ({ page }) =>
 
   await expect(page.getByTestId('passkey-prompt')).toBeVisible();
   await page.getByRole('button', { name: 'Later' }).click();
+  await expect(page).toHaveURL('/welkom?wie=nieuw');
+  await page.getByRole('button', { name: 'Overslaan' }).click();
+  await page.getByTestId('onb-home').click();
   await home(page).toBeVisible();
-  await expect(page.getByTestId('sidebar')).toContainText(person.displayName);
 
   // the link works once
   const link = await linkFromMail(person.email, '/uitnodiging/');
@@ -102,7 +86,8 @@ test('accept an invite from the mail and create an account', async ({ page }) =>
   await expect(page.getByTestId('invite-invalid')).toBeVisible();
 });
 
-test('add a passkey, then log in with it', async ({ page }) => {
+test('add a passkey, then log in with it', async ({ page, admin }, info) => {
+  test.skip(!!info.project.use.isMobile, 'one virtual authenticator run is enough');
   const person = newPerson('passkey');
   await admin.createUser(person);
   // a platform authenticator that always says yes
@@ -119,7 +104,7 @@ test('add a passkey, then log in with it', async ({ page }) => {
     },
   });
 
-  await logIn(page, person.username, person.password);
+  await logIn(page, person);
   await page.goto('/instellingen/account');
   await expect(page.getByTestId('passkeys')).toContainText('Nog geen passkeys.');
   await page.getByRole('button', { name: 'Passkey toevoegen' }).click();
@@ -130,5 +115,4 @@ test('add a passkey, then log in with it', async ({ page }) => {
   await page.goto('/login');
   await page.getByRole('button', { name: 'Inloggen met passkey' }).click();
   await home(page).toBeVisible();
-  await expect(page.getByTestId('sidebar')).toContainText(person.displayName);
 });

@@ -1,9 +1,11 @@
-import { type APIRequestContext, request } from '@playwright/test';
-import type { Group, Invite } from '../../src/app/core/api/models';
+import { type APIRequest, type APIRequestContext, request } from '@playwright/test';
+import type { AdminUser, Group, Invite } from '../../src/app/core/api/models';
 
 /** Straight to the backend, not through the dev server. */
-const API = 'http://127.0.0.1:8090/api/v1';
+export const API = 'http://127.0.0.1:8090/api/v1';
 const MAILPIT = 'http://127.0.0.1:8025/api/v1';
+/** Every account the suite makes ends in this domain; cleanup only ever touches those. */
+export const E2E_DOMAIN = '@e2e.lijstr.test';
 
 /**
  * The local profile's seed admin (`LocalUserSeed`, local profile only). Override with
@@ -14,47 +16,36 @@ export const ADMIN = {
   password: process.env['LIJSTR_E2E_ADMIN_PASSWORD'] ?? 'lijstr-admin',
 };
 
+const unique = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
+
+export type Person = ReturnType<typeof newPerson>;
+
 /** Fictional, unique per run: the database outlives the tests. */
 export function newPerson(prefix: string) {
-  const id = `${prefix}-${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
+  const id = `${prefix}-${unique()}`;
   return {
     username: id,
     displayName: `E2E ${prefix} ${id.slice(-4)}`,
-    email: `${id}@e2e.lijstr.test`,
+    email: `${id}${E2E_DOMAIN}`,
     password: `geheim-${id}`,
   };
 }
 
-/** An API client logged in as the seed admin, with the XSRF cookie pair handled. */
-export class AdminApi {
-  private constructor(private readonly context: APIRequestContext) {}
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
-  static async login(): Promise<AdminApi> {
-    const api = new AdminApi(await request.newContext({ baseURL: API }));
-    await api.call('POST', '/auth/login', { ...ADMIN, rememberMe: false });
-    return api;
+/** A logged-in API client (XSRF cookie pair handled): the seed admin or a test person. */
+export class ApiSession {
+  protected constructor(private readonly context: APIRequestContext) {}
+
+  static async as(login: string, password: string): Promise<ApiSession> {
+    const session = new ApiSession(await request.newContext({ baseURL: API }));
+    await session.call('POST', '/auth/login', { login, password, rememberMe: false });
+    return session;
   }
 
-  async createUser(person: ReturnType<typeof newPerson>): Promise<void> {
-    await this.call('POST', '/admin/users', { ...person, permissions: ['movies'] });
-  }
-
-  async createInvite(email: string): Promise<Invite> {
-    const groups = (await this.call('GET', '/admin/groups')) as Group[];
-    const group = groups.find((g) => g.slug === 'de-lijstr-og') ?? groups[0];
-    return (await this.call('POST', '/admin/invites', {
-      email,
-      groupId: group?.id ?? null,
-    })) as Invite;
-  }
-
-  dispose(): Promise<void> {
-    return this.context.dispose();
-  }
-
-  private async call(method: 'GET' | 'POST', path: string, data?: unknown): Promise<unknown> {
+  async call(method: Method, path: string, data?: unknown): Promise<unknown> {
     if (method !== 'GET') {
-      // any response carries the XSRF-TOKEN cookie (spa CSRF); POSTs echo it in the header
+      // any response carries the XSRF-TOKEN cookie (spa CSRF); writes echo it in the header
       await this.context.get(`${API}/ping`);
     }
     const state = await this.context.storageState();
@@ -70,6 +61,89 @@ export class AdminApi {
     const text = await response.text();
     return text ? JSON.parse(text) : undefined;
   }
+
+  dispose(): Promise<void> {
+    return this.context.dispose();
+  }
+}
+
+/** What one test made: its own group and people, so nothing touches the real group. */
+export interface World {
+  group: Group;
+  people: (Person & { id: number })[];
+}
+
+/** The seed admin: makes test groups and people, and cleans them up again. */
+export class AdminApi extends ApiSession {
+  private readonly made: number[] = [];
+
+  static async login(factory: APIRequest = request): Promise<AdminApi> {
+    const api = new AdminApi(await factory.newContext({ baseURL: API }));
+    await api.call('POST', '/auth/login', { ...ADMIN, rememberMe: false });
+    return api;
+  }
+
+  async createUser(person: Person, permissions = ['movies', 'shows']): Promise<AdminUser> {
+    const user = (await this.call('POST', '/admin/users', { ...person, permissions })) as AdminUser;
+    this.made.push(user.id);
+    return user;
+  }
+
+  async createGroup(): Promise<Group> {
+    const slug = `e2e-${unique()}`;
+    return (await this.call('POST', '/admin/groups', {
+      name: `E2E ${slug.slice(-4)}`,
+      slug,
+      moviesEnabled: true,
+      showsEnabled: true,
+      public: false,
+    })) as Group;
+  }
+
+  async addMember(groupId: number, userId: number): Promise<void> {
+    await this.call('PUT', `/admin/groups/${groupId}/members/${userId}`);
+  }
+
+  /** A fresh group with `n` fictional members (films + series, nothing else). */
+  async world(prefix: string, n: number): Promise<World> {
+    const group = await this.createGroup();
+    const people: World['people'] = [];
+    for (let i = 0; i < n; i++) {
+      const person = newPerson(`${prefix}${i + 1}`);
+      const user = await this.createUser(person);
+      await this.addMember(group.id, user.id);
+      people.push({ ...person, id: user.id });
+    }
+    return { group, people };
+  }
+
+  async createInvite(email: string, groupId: number): Promise<Invite> {
+    return (await this.call('POST', '/admin/invites', { email, groupId })) as Invite;
+  }
+
+  /**
+   * Undo what this session made, as far as the API allows: people out of their groups and
+   * deactivated (no hard deletes, on purpose); the groups stay, empty.
+   */
+  async cleanUp(extra: (u: AdminUser) => boolean = () => false): Promise<void> {
+    await sweep(this, (u) => this.made.includes(u.id) || extra(u));
+    this.made.length = 0;
+  }
+}
+
+/** Takes matching test accounts (only `@e2e.lijstr.test`) out of every group, deactivates them. */
+export async function sweep(admin: ApiSession, match: (u: AdminUser) => boolean): Promise<number> {
+  const users = ((await admin.call('GET', '/admin/users')) as AdminUser[]).filter(
+    (u) => u.email.endsWith(E2E_DOMAIN) && match(u),
+  );
+  const groups = (await admin.call('GET', '/admin/groups')) as Group[];
+  for (const u of users) {
+    for (const g of groups.filter((x) => x.members.some((m) => m.id === u.id))) {
+      await admin.call('DELETE', `/admin/groups/${g.id}/members/${u.id}`);
+    }
+    if (!u.deactivated) await admin.call('PATCH', `/admin/users/${u.id}`, { deactivated: true });
+  }
+  return users.length;
 }
 
 /** Fails fast when Mailpit is down: mails sent meanwhile are lost, waiting won't bring them. */
