@@ -26,6 +26,11 @@ export interface Feed$Params {
  */
   types?: Array<string>;
   limit?: number;
+
+/**
+ * `pins`: only your pinned reviewers
+ */
+  reviewers?: string;
 }
 
 export function feed(http: HttpClient, rootUrl: string, params?: Feed$Params, context?: HttpContext): Observable<StrictHttpResponse<FeedPage>> {
@@ -35,6 +40,7 @@ export function feed(http: HttpClient, rootUrl: string, params?: Feed$Params, co
     rb.query('before', params.before, {});
     rb.query('types', params.types, {});
     rb.query('limit', params.limit, {});
+    rb.query('reviewers', params.reviewers, {});
   }
 
   return http.request(

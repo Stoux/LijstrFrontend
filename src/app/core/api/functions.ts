@@ -17,6 +17,8 @@ export type { AdminListGroups$Params as AdminListGroups$Params } from './fn/admi
 export { adminListGroups as adminListGroups } from './fn/admin/admin-list-groups';
 export type { AdminCreateGroup$Params as AdminCreateGroup$Params } from './fn/admin/admin-create-group';
 export { adminCreateGroup as adminCreateGroup } from './fn/admin/admin-create-group';
+export type { AdminDeleteGroup$Params as AdminDeleteGroup$Params } from './fn/admin/admin-delete-group';
+export { adminDeleteGroup as adminDeleteGroup } from './fn/admin/admin-delete-group';
 export type { AdminUpdateGroup$Params as AdminUpdateGroup$Params } from './fn/admin/admin-update-group';
 export { adminUpdateGroup as adminUpdateGroup } from './fn/admin/admin-update-group';
 export type { AdminAddGroupMember$Params as AdminAddGroupMember$Params } from './fn/admin/admin-add-group-member';
@@ -245,6 +247,8 @@ export type { GetProfileShows$Params as GetProfileShows$Params } from './fn/seri
 export { getProfileShows as getProfileShows } from './fn/series/get-profile-shows';
 export type { GetGroup$Params as GetGroup$Params } from './fn/groups/get-group';
 export { getGroup as getGroup } from './fn/groups/get-group';
+export type { GroupCounts$Params as GroupCounts$Params } from './fn/groups/group-counts';
+export { groupCounts as groupCounts } from './fn/groups/group-counts';
 export type { GroupStats$Params as GroupStats$Params } from './fn/stats/group-stats';
 export { groupStats as groupStats } from './fn/stats/group-stats';
 export type { MyStats$Params as MyStats$Params } from './fn/stats/my-stats';
@@ -311,6 +315,10 @@ export type { ConfirmSeenSuggestion$Params as ConfirmSeenSuggestion$Params } fro
 export { confirmSeenSuggestion as confirmSeenSuggestion } from './fn/me/confirm-seen-suggestion';
 export type { DismissSeenSuggestion$Params as DismissSeenSuggestion$Params } from './fn/me/dismiss-seen-suggestion';
 export { dismissSeenSuggestion as dismissSeenSuggestion } from './fn/me/dismiss-seen-suggestion';
+export type { MySessions$Params as MySessions$Params } from './fn/me/my-sessions';
+export { mySessions as mySessions } from './fn/me/my-sessions';
+export type { EndSession$Params as EndSession$Params } from './fn/me/end-session';
+export { endSession as endSession } from './fn/me/end-session';
 export type { MySpoilers$Params as MySpoilers$Params } from './fn/me/my-spoilers';
 export { mySpoilers as mySpoilers } from './fn/me/my-spoilers';
 export type { UpdateMySpoilers$Params as UpdateMySpoilers$Params } from './fn/me/update-my-spoilers';

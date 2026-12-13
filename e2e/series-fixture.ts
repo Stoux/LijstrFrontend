@@ -413,6 +413,7 @@ export function showDetail(show: WorldShow, viewerId: number | null): ShowDetail
     order: 'aired',
     group: { id: 1, slug: 'de-lijstr-og', name: 'De Lijstr OG' },
     lists: [],
+    myLists: [],
     seasons,
     heat,
     people,

@@ -6,6 +6,7 @@ export interface OpenEntry {
   groupAvg?: (number | null);
   hint?: (ScoreHint | null);
   id: number;
+  playback: boolean;
   seenBy: number;
   suggestedBy?: (number | null);
 }

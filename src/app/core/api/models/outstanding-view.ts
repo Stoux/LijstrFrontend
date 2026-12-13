@@ -6,5 +6,6 @@ export interface OutstandingView {
   forYou: Array<OpenEntry>;
   noScore: Array<OpenEntry>;
   notSeen: Array<OpenEntry>;
+  shows: Array<OpenEntry>;
   todo: Array<OpenEntry>;
 }
