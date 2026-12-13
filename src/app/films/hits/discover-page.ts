@@ -98,7 +98,12 @@ const TOP_SHOW = 7.5;
               data-testid="shelf-grid"
             >
               @for (i of items; track trackOf(i)) {
-                <app-hit-card [hit]="i.hit" [score]="i.score ?? null" [note]="noteOf(i, t)" />
+                <app-hit-card
+                  [hit]="i.hit"
+                  [score]="i.score ?? null"
+                  [note]="noteOf(i, t)"
+                  [markOnList]="!fromList(key)"
+                />
               }
             </div>
           } @else {
@@ -132,6 +137,7 @@ const TOP_SHOW = 7.5;
                   [hit]="i.hit"
                   [score]="i.score ?? null"
                   [note]="noteOf(i, t)"
+                  [markOnList]="!fromList(s.key)"
                 />
               }
             </div>
@@ -332,6 +338,11 @@ export class DiscoverPage {
 
   protected itemsOf(key: Shelf): Item[] {
     return this.lists()[key];
+  }
+
+  /** Shelves made from the group's lists: everything on them is on the list already. */
+  protected fromList(key: Shelf): boolean {
+    return key === 'reviewers' || key === 'group' || key === 'server';
   }
 
   protected trackOf(i: Item): string {

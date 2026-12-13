@@ -181,7 +181,7 @@ export class HitRow extends HitBase {}
             >~{{ format(e) }}</span
           >
         }
-        @if (onList()) {
+        @if (onList() && markOnList()) {
           <span
             class="bg-primary absolute inset-x-0 bottom-0 py-0.5 text-center text-[10px] font-semibold text-white"
             >{{ t('onListShort') }}</span
@@ -228,4 +228,6 @@ export class HitCard extends HitBase {
   readonly score = input<number | null>(null);
   /** Replaces the year under the title ("2 kijken nu"). */
   readonly note = input<string | null>(null);
+  /** "Op de lijst" on the poster; off where everything shown is on the list anyway. */
+  readonly markOnList = input(true);
 }
