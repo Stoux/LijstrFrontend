@@ -72,14 +72,20 @@ test('someone from the old Lijstr gets the welcome back flow', async ({ page, ap
   await expect(welcome).toBeVisible();
 });
 
-test('skipping ends the steps; the dashboard stops nudging', async ({ page }) => {
+test('skipping ends the steps; the dashboard stops nudging', async ({ page, api }) => {
   await page.goto('/');
   await expect(page.getByTestId('welcome-nudge')).toBeVisible();
   await page.getByTestId('welcome-nudge').getByRole('link', { name: 'Beginnen' }).click();
   await expect(page).toHaveURL('/welkom');
+  // the existing flow: Welkom first (not a half-loaded guess)
+  await expect(page.getByTestId('onb-welcome')).toBeVisible();
   await page.getByRole('button', { name: 'Overslaan' }).click();
   await expect(page.getByTestId('onb-done')).toBeVisible();
+  await expect.poll(() => api.requestsTo('POST', '/me/onboarding/done').length).toBe(1);
   await page.getByTestId('onb-home').click();
+  // on the dashboard for real, not "no nudge" because we never left
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('heading', { level: 1, name: /^Hoi / })).toBeVisible();
   await expect(page.getByTestId('welcome-nudge')).toHaveCount(0);
 });
 

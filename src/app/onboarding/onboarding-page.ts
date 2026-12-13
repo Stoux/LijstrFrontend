@@ -219,6 +219,11 @@ export class OnboardingPage {
 
   private readonly auth = inject(Auth);
   private readonly state = inject(OnboardingState);
+  /**
+   * The status as the page opened: finishing or skipping flips it to `done`, and the flow must
+   * not change under you then (its steps, so the step you're on).
+   */
+  private readonly opened = this.state.status();
   private readonly api = inject(Api);
   protected readonly store = inject(FilmStore);
   private readonly group = inject(CurrentGroup);
@@ -247,7 +252,7 @@ export class OnboardingPage {
 
   /** The account says which flow (backend `Me.onboarding`); else the invite link, else a guess. */
   protected readonly flow = computed<'new' | 'existing'>(() => {
-    const status = this.state.status();
+    const status = this.opened;
     if (status === 'new' || status === 'existing') return status;
     if (this.wie() === 'nieuw') return 'new';
     return this.mine().scored > 0 ? 'existing' : 'new';
