@@ -84,6 +84,7 @@
     "network": "Can't reach Lijstr. Check your connection.",
     "invalid_credentials": "Username or password is wrong.",
     "rate_limited": "Too many attempts. Try again in fifteen minutes.",
+    "movie_night_full": "This movie night is full: no more guests can join.",
     "account_deactivated": "This account is deactivated. Ask the admin.",
     "email_taken": "This e-mail address already belongs to another account.",
     "username_taken": "That username is taken.",

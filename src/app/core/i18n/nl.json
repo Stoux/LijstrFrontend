@@ -84,6 +84,7 @@
     "network": "Geen verbinding met Lijstr. Check je internet.",
     "invalid_credentials": "Gebruikersnaam of wachtwoord klopt niet.",
     "rate_limited": "Te veel pogingen. Probeer het over een kwartier opnieuw.",
+    "movie_night_full": "Deze filmavond zit vol: er kunnen geen gasten meer bij.",
     "account_deactivated": "Dit account is gedeactiveerd. Vraag de admin.",
     "email_taken": "Dit e-mailadres hoort al bij een ander account.",
     "username_taken": "Deze gebruikersnaam is al bezet.",

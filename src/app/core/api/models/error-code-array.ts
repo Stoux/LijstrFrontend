@@ -31,5 +31,6 @@ export const ERROR_CODE: ErrorCode[] = [
   'invite_invalid',
   'reauth_required',
   'connection_failed',
-  'not_mapped'
+  'not_mapped',
+  'movie_night_full'
 ];

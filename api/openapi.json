@@ -3884,7 +3884,7 @@
             "description": "Any error"
           }
         },
-        "summary": "One per tab: `badge {inbox, sections}` now and on change, `feed {group, id}` on new activity",
+        "summary": "One per tab: `badge {inbox, sections}` now and on change, `feed {group, id}` on new activity; ends with the login",
         "tags": ["me"]
       }
     },
@@ -6429,7 +6429,8 @@
           "invite_invalid",
           "reauth_required",
           "connection_failed",
-          "not_mapped"
+          "not_mapped",
+          "movie_night_full"
         ]
       },
       "FeedBundle": {
