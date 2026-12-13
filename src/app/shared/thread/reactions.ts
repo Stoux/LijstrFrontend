@@ -77,40 +77,31 @@ export function toggleReaction(list: readonly Reaction[], emoji: string): Reacti
           [attr.aria-pressed]="r.mine"
           [attr.aria-label]="t('reaction', { emoji: r.emoji, n: r.count })"
           data-testid="reaction"
+          [disabled]="readOnly()"
           (click)="toggle(r.emoji)"
         >
           {{ r.emoji }} {{ r.count }}
         </button>
       }
-      <span class="relative inline-flex">
-        <button
-          type="button"
-          class="chip text-muted-foreground px-1.5! py-0! text-[11px]!"
-          [attr.aria-label]="t('react')"
-          [attr.aria-expanded]="picking()"
-          data-testid="react-open"
-          (click)="picking.set(!picking()); more.set(false)"
-        >
-          <ng-icon name="lucideSmilePlus" size="12" />
-        </button>
-        @if (picking()) {
-          <div
-            class="bg-popover absolute bottom-full left-0 z-30 mb-1 w-max max-w-[16rem] rounded-card border p-1.5 shadow-lg"
-            role="menu"
+      @if (!readOnly()) {
+        <span class="relative inline-flex">
+          <button
+            type="button"
+            class="chip text-muted-foreground px-1.5! py-0! text-[11px]!"
+            [attr.aria-label]="t('react')"
+            [attr.aria-expanded]="picking()"
+            data-testid="react-open"
+            (click)="picking.set(!picking()); more.set(false)"
           >
-            <div class="flex flex-wrap gap-1">
-              @for (e of fixed; track e) {
-                <button
-                  type="button"
-                  role="menuitem"
-                  class="bg-secondary grid size-8 place-items-center rounded-full text-lg"
-                  (click)="pick(e)"
-                >
-                  {{ e }}
-                </button>
-              }
-              @if (more()) {
-                @for (e of extra; track e) {
+            <ng-icon name="lucideSmilePlus" size="12" />
+          </button>
+          @if (picking()) {
+            <div
+              class="bg-popover absolute bottom-full left-0 z-30 mb-1 w-max max-w-[16rem] rounded-card border p-1.5 shadow-lg"
+              role="menu"
+            >
+              <div class="flex flex-wrap gap-1">
+                @for (e of fixed; track e) {
                   <button
                     type="button"
                     role="menuitem"
@@ -120,15 +111,27 @@ export function toggleReaction(list: readonly Reaction[], emoji: string): Reacti
                     {{ e }}
                   </button>
                 }
-              } @else {
-                <button type="button" class="link px-1 text-xs" (click)="more.set(true)">
-                  {{ t('more') }}
-                </button>
-              }
+                @if (more()) {
+                  @for (e of extra; track e) {
+                    <button
+                      type="button"
+                      role="menuitem"
+                      class="bg-secondary grid size-8 place-items-center rounded-full text-lg"
+                      (click)="pick(e)"
+                    >
+                      {{ e }}
+                    </button>
+                  }
+                } @else {
+                  <button type="button" class="link px-1 text-xs" (click)="more.set(true)">
+                    {{ t('more') }}
+                  </button>
+                }
+              </div>
             </div>
-          </div>
-        }
-      </span>
+          }
+        </span>
+      }
     </ng-container>
   `,
 })
@@ -136,6 +139,8 @@ export class Reactions {
   readonly target = input.required<'ratings' | 'comments'>();
   readonly targetId = input.required<number>();
   readonly reactions = input<readonly Reaction[] | null | undefined>([]);
+  /** Public pages: show what's there, no picking. */
+  readonly readOnly = input(false);
 
   private readonly api = inject(SocialApi);
   protected readonly fixed = REACTIONS;

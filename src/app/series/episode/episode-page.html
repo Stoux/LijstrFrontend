@@ -3,7 +3,7 @@
     <div class="px-4 py-6 lg:px-8" data-testid="episode-page">
       <div class="flex items-center justify-between gap-2">
         <a
-          [routerLink]="['/series', id(), 'seizoen', d.episode.s]"
+          [routerLink]="[seriesPath(), id(), 'seizoen', d.episode.s]"
           class="label hover:text-foreground inline-flex min-w-0 items-center gap-1 truncate"
         >
           <ng-icon name="lucideArrowLeft" size="12" /> {{ showTitle() }} ·
@@ -13,7 +13,7 @@
           @if (neighbours().prev; as prev) {
             <a
               class="grid size-8 place-items-center rounded-ui border"
-              [routerLink]="['/series', id(), 'aflevering', prev]"
+              [routerLink]="[seriesPath(), id(), 'aflevering', prev]"
               [attr.aria-label]="t('prev')"
               ><ng-icon name="lucideChevronLeft" size="14"
             /></a>
@@ -21,7 +21,7 @@
           @if (neighbours().next; as next) {
             <a
               class="grid size-8 place-items-center rounded-ui border"
-              [routerLink]="['/series', id(), 'aflevering', next]"
+              [routerLink]="[seriesPath(), id(), 'aflevering', next]"
               [attr.aria-label]="t('next')"
               ><ng-icon name="lucideChevronRight" size="14"
             /></a>
@@ -163,7 +163,7 @@
                 [group]="slug"
                 [episodeId]="ep()"
                 [gated]="!open() && spoilers.hides('comments', 'episode')"
-                [canWrite]="meId() !== null"
+                [canWrite]="meId() !== null && !group.isPublic"
                 [placeholder]="t('commentPlaceholder')"
               />
             }
@@ -172,7 +172,7 @@
 
         <!-- your episode -->
         <aside class="lg:sticky lg:top-6 lg:self-start">
-          @if (meId() !== null) {
+          @if (meId() !== null && !group.isPublic) {
             <section class="card space-y-4 p-4" data-testid="my-episode">
               <div class="flex items-center justify-between">
                 <span class="label">{{ t('mine') }}</span>

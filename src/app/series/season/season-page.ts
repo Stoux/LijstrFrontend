@@ -71,6 +71,8 @@ export class SeasonPage {
   private readonly api = inject(SeriesApi);
   private readonly auth = inject(Auth);
   protected readonly group = inject(CurrentGroup);
+  /** `/series`, or under `/groep/<slug>` on a public group's read-only pages. */
+  protected readonly seriesPath = computed(() => `${this.group.base()}/series`);
   protected readonly language = inject(Language);
   protected readonly tmdb = TMDB;
   protected readonly reactions = FIXED_REACTIONS;

@@ -51,6 +51,7 @@ import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
             target="ratings"
             [targetId]="season().ratingId"
             [reactions]="season().reactions"
+            [readOnly]="readOnly()"
           />
         </div>
       }
@@ -61,6 +62,7 @@ import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
           [group]="group()"
           [onUser]="user().id"
           [season]="season().n"
+          [canWrite]="!readOnly()"
           [collapsed]="true"
           [count]="season().replies"
           [placeholder]="t('replySeason', { n: season().n })"
@@ -78,6 +80,8 @@ export class SeasonReview {
   readonly gated = input(false);
   /** Only the replies (the season page shows the review itself). */
   readonly threadOnly = input(false);
+  /** A public group's page: read, no reacting or replying. */
+  readonly readOnly = input(false);
 
   protected readonly language = inject(Language);
   protected readonly revealed = signal(false);

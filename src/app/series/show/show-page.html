@@ -45,15 +45,17 @@
                 </div>
               }
             </div>
-            <button
-              type="button"
-              class="bg-background/70 grid size-9 shrink-0 place-items-center self-start rounded-full border backdrop-blur"
-              [hlmDropdownMenuTrigger]="more"
-              [attr.aria-label]="t('moreActions')"
-              data-testid="show-more"
-            >
-              <ng-icon name="lucideEllipsis" size="16" />
-            </button>
+            @if (!group.isPublic) {
+              <button
+                type="button"
+                class="bg-background/70 grid size-9 shrink-0 place-items-center self-start rounded-full border backdrop-blur"
+                [hlmDropdownMenuTrigger]="more"
+                [attr.aria-label]="t('moreActions')"
+                data-testid="show-more"
+              >
+                <ng-icon name="lucideEllipsis" size="16" />
+              </button>
+            }
             <ng-template #more>
               <hlm-dropdown-menu class="w-64">
                 <button hlmDropdownMenuItem type="button" (triggered)="orderOpen.set(true)">
@@ -72,20 +74,23 @@
               {{ overview }}
             </button>
           }
-          <app-show-progress-card
-            class="mt-4"
-            [me]="me()"
-            [bars]="mePerson()?.bars ?? []"
-            [widths]="widths()"
-            [runtime]="d.title.runtime ?? null"
-            [calculated]="myCalculated()"
-            [groupLine]="groupLine()"
-            (checkin)="checkin($event)"
-            (status)="setStatus($event)"
-            (rewatch)="rewatch($event)"
-            (entry)="openEntry($event)"
-            (begin)="begin()"
-          />
+          <!-- your progress, check-in and log: not on a public group's read-only page -->
+          @if (!group.isPublic) {
+            <app-show-progress-card
+              class="mt-4"
+              [me]="me()"
+              [bars]="mePerson()?.bars ?? []"
+              [widths]="widths()"
+              [runtime]="d.title.runtime ?? null"
+              [calculated]="myCalculated()"
+              [groupLine]="groupLine()"
+              (checkin)="checkin($event)"
+              (status)="setStatus($event)"
+              (rewatch)="rewatch($event)"
+              (entry)="openEntry($event)"
+              (begin)="begin()"
+            />
+          }
         </div>
 
         <!-- desktop right column -->
@@ -144,7 +149,8 @@
                         [person]="p"
                         [showId]="id()"
                         [group]="group.slug() ?? ''"
-                        [next]="p.isMe ? (me()?.progress?.next ?? null) : null"
+                        [next]="p.isMe && !group.isPublic ? (me()?.progress?.next ?? null) : null"
+                        [readOnly]="group.isPublic"
                         [mineStarted]="(me()?.progress?.seen ?? 0) > 0"
                         [flash]="flash() === p.user.id"
                         (checkin)="checkin({ ep: $event, run: false })"
@@ -159,7 +165,7 @@
                 <section data-testid="seasons-tab">
                   <div class="mb-3 flex items-center justify-between">
                     <h2 class="h-display text-2xl">{{ t('tab.sea') }}</h2>
-                    @if (hasSpecials() && me()) {
+                    @if (hasSpecials() && me() && !group.isPublic) {
                       <span class="text-muted-foreground flex items-center gap-2 text-xs">
                         {{ t('specials') }}
                         <button
@@ -177,7 +183,7 @@
                   </div>
                   <div class="grid grid-cols-3 gap-3 sm:grid-cols-5">
                     @for (s of seasons(); track s.n) {
-                      <a class="block min-w-0" [routerLink]="['/series', id(), 'seizoen', s.n]">
+                      <a class="block min-w-0" [routerLink]="[seriesPath(), id(), 'seizoen', s.n]">
                         <div class="bg-secondary relative aspect-[2/3] overflow-hidden rounded-ui">
                           @if (s.poster ?? d.title.poster; as p) {
                             <img
@@ -223,7 +229,11 @@
                 </section>
               }
               @case ('dis') {
-                <app-show-discussion [showId]="id()" [group]="group.slug() ?? ''" />
+                <app-show-discussion
+                  [showId]="id()"
+                  [group]="group.slug() ?? ''"
+                  [readOnly]="group.isPublic"
+                />
               }
               @case ('tl') {
                 <app-show-timeline
@@ -326,14 +336,16 @@
           </button>
         }
       </section>
-      <app-server-badge
-        class="mt-3"
-        kind="show"
-        [titleId]="d.title.id"
-        [title]="d.title.title"
-        [poster]="d.title.poster ?? null"
-        [seasons]="requestSeasons()"
-      />
+      @if (!group.isPublic) {
+        <app-server-badge
+          class="mt-3"
+          kind="show"
+          [titleId]="d.title.id"
+          [title]="d.title.title"
+          [poster]="d.title.poster ?? null"
+          [seasons]="requestSeasons()"
+        />
+      }
     </ng-template>
 
     <!-- next episode, where to watch, about -->

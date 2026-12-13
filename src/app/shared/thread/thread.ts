@@ -166,7 +166,12 @@ interface ThreadItem {
               <div
                 class="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"
               >
-                <app-reactions target="comments" [targetId]="c.id" [reactions]="c.reactions" />
+                <app-reactions
+                  target="comments"
+                  [targetId]="c.id"
+                  [reactions]="c.reactions"
+                  [readOnly]="!canWrite()"
+                />
                 @if (canWrite()) {
                   <button type="button" class="hover:text-foreground" (click)="answer(c, top)">
                     {{ t('reply') }}

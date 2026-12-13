@@ -122,6 +122,8 @@ export class ShowPage {
   ]);
   protected readonly mePerson = computed(() => this.people().find((p) => p.isMe) ?? null);
   protected readonly seasons = computed(() => (this.d()?.seasons ?? []).filter((s) => s.n > 0));
+  /** `/series`, or under `/groep/<slug>` on a public group's read-only pages. */
+  protected readonly seriesPath = computed(() => `${this.group.base()}/series`);
   protected readonly networkNames = computed(() =>
     (this.d()?.networks ?? []).map((n) => n.name).join(', '),
   );
@@ -299,7 +301,7 @@ export class ShowPage {
   }
 
   protected openSeason(n: number): void {
-    void this.router.navigate(['/series', this.id(), 'seizoen', n]);
+    void this.router.navigate([this.seriesPath(), this.id(), 'seizoen', n]);
   }
 
   protected openEntry(answer: EntryAnswer): void {

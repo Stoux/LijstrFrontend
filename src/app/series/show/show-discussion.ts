@@ -15,12 +15,18 @@ import { Thread } from '../../shared/thread/thread';
           <span class="text-muted-foreground num text-base">{{ count() }}</span>
         }
       </h2>
-      <app-thread [titleId]="showId()" [group]="group()" (countChange)="count.set($event)" />
+      <app-thread
+        [titleId]="showId()"
+        [group]="group()"
+        [canWrite]="!readOnly()"
+        (countChange)="count.set($event)"
+      />
     </section>
   `,
 })
 export class ShowDiscussion {
   readonly showId = input.required<number>();
   readonly group = input.required<string>();
+  readonly readOnly = input(false);
   protected readonly count = signal<number | null>(null);
 }

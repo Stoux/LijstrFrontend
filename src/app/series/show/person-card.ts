@@ -113,7 +113,12 @@ const LONG = 420;
 
       @if (person().ratingId; as ratingId) {
         <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-          <app-reactions target="ratings" [targetId]="ratingId" [reactions]="person().reactions" />
+          <app-reactions
+            target="ratings"
+            [targetId]="ratingId"
+            [reactions]="person().reactions"
+            [readOnly]="readOnly()"
+          />
         </div>
       }
       <app-thread
@@ -121,6 +126,7 @@ const LONG = 420;
         [titleId]="showId()"
         [group]="group()"
         [onUser]="person().user.id"
+        [canWrite]="!readOnly()"
         [collapsed]="true"
         [count]="person().replies"
         [placeholder]="t('replyTo', { name: person().isMe ? t('yourself') : firstName() })"
@@ -135,6 +141,7 @@ const LONG = 420;
               [user]="person().user"
               [season]="x.season"
               [gated]="x.gated"
+              [readOnly]="readOnly()"
             />
           }
         </div>
@@ -150,6 +157,8 @@ export class ShowPersonCard {
   readonly next = input<Ep | null>(null);
   readonly mineStarted = input(false);
   readonly flash = input(false);
+  /** A public group's page: read, no reacting or replying. */
+  readonly readOnly = input(false);
   readonly checkin = output<Ep>();
 
   protected readonly language = inject(Language);

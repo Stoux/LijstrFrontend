@@ -2,7 +2,7 @@
   @if (season(); as s) {
     <div class="px-4 py-6 lg:px-8" data-testid="season-page">
       <a
-        [routerLink]="['/series', id()]"
+        [routerLink]="[seriesPath(), id()]"
         class="label hover:text-foreground inline-flex items-center gap-1"
       >
         <ng-icon name="lucideArrowLeft" size="12" /> {{ show()?.title?.title }}
@@ -26,7 +26,7 @@
           <a
             class="chip"
             [class.chip-on]="x.n === n()"
-            [routerLink]="['/series', id(), 'seizoen', x.n]"
+            [routerLink]="[seriesPath(), id(), 'seizoen', x.n]"
             [attr.aria-current]="x.n === n() ? 'page' : null"
             >S{{ x.n }}</a
           >
@@ -73,7 +73,7 @@
                   @for (ep of s.episodes; track ep.id) {
                     <a
                       class="num text-faint hover:text-foreground h-5 text-center text-[10px]"
-                      [routerLink]="['/series', id(), 'aflevering', ep.id]"
+                      [routerLink]="[seriesPath(), id(), 'aflevering', ep.id]"
                       >E{{ ep.e }}</a
                     >
                   }
@@ -135,6 +135,7 @@
                           [user]="r.user"
                           [season]="ps"
                           [threadOnly]="true"
+                          [readOnly]="group.isPublic"
                         />
                       }
                     }
@@ -148,7 +149,7 @@
           <section>
             <div class="mb-3 flex items-center justify-between">
               <h2 class="h-display text-2xl">{{ t('episodesTitle') }}</h2>
-              @if (show()?.me) {
+              @if (show()?.me && !group.isPublic) {
                 <button
                   hlmBtn
                   variant="secondary"
@@ -169,7 +170,7 @@
                 <li class="flex gap-3 py-3" data-testid="episode-row">
                   <a
                     class="bg-secondary relative aspect-video w-28 shrink-0 overflow-hidden rounded-ui lg:w-32"
-                    [routerLink]="['/series', id(), 'aflevering', ep.id]"
+                    [routerLink]="[seriesPath(), id(), 'aflevering', ep.id]"
                   >
                     @if (ep.still; as still) {
                       <img
@@ -197,7 +198,7 @@
                     } @else {
                       <a
                         class="block truncate text-sm font-semibold hover:underline"
-                        [routerLink]="['/series', id(), 'aflevering', ep.id]"
+                        [routerLink]="[seriesPath(), id(), 'aflevering', ep.id]"
                         >{{ ep.name ?? t('episode', { n: ep.e }) }}</a
                       >
                     }
@@ -327,7 +328,7 @@
 
         <!-- your season + extern -->
         <aside class="space-y-4 lg:sticky lg:top-6 lg:self-start">
-          @if (show()?.me) {
+          @if (show()?.me && !group.isPublic) {
             <section class="card p-4" data-testid="my-season">
               <div class="label mb-2">{{ t('mine') }}</div>
               @if (myScoreShown(); as v) {
