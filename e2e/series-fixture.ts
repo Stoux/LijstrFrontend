@@ -32,6 +32,15 @@ const EXTRA: [number, string, string][] = [
   [8, 'tim', 'Tim Mulder'],
 ];
 
+/** Episode notes, fictional. */
+const NOTES = [
+  'Dit is waarom ik deze serie kijk.',
+  'Wie schreef dit?',
+  'Ik ben er klaar mee. Of toch niet.',
+  'Beste aflevering van het seizoen tot nu toe.',
+  'Hullen.',
+];
+
 const FIRST = ['De', 'Het', 'The', 'Night', 'Cold', 'Last', 'Silver', 'Hidden', 'Paper', 'Iron'];
 const SECOND = [
   'Haven',
@@ -567,13 +576,22 @@ export function seasonDetail(show: WorldShow, n: number, viewerId: number | null
       rows: episodes.map((ep, i) => {
         const o = opinionOf(show, v, ep.id);
         const seen = seenBy(v, i);
+        // now and then a note (their episode comment); every third one marked spoiler
+        const noted = seen && (v.user.id + i) % 5 === 0;
         return {
           e: ep.e,
           seen,
           s: seen ? o.s : null,
           t: seen ? o.t : null,
           reactions: seen ? o.reactions : [],
-          comment: false,
+          comment: noted,
+          note: noted
+            ? {
+                commentId: 9000 + v.user.id * 100 + i,
+                text: NOTES[(v.user.id * 3 + i) % NOTES.length],
+                spoiler: i % 3 === 2,
+              }
+            : null,
         };
       }),
     }));

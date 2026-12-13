@@ -185,6 +185,8 @@
     "reviews": "Meningen",
     "reveal": "Toon de review",
     "reviewGated": "Je hebt dit seizoen nog niet uit",
+    "tabSeason": "Seizoen",
+    "tabEpisodes": "Afleveringen {{ n }}",
     "episodesTitle": "Afleveringen",
     "episode": "Aflevering {{ n }}",
     "hiddenTitle": "Aflevering {{ n }}, titel verborgen tot je hem zag",

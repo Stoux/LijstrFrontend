@@ -90,53 +90,123 @@
             </div>
           </section>
 
-          <!-- season reviews -->
-          @if (s.reviews.length) {
+          <!-- opinions: per person their season review and their episode notes, as tabs -->
+          @if (cards().length) {
             <section>
               <div class="mb-3 flex items-end justify-between">
                 <h2 class="h-display text-2xl">{{ t('reviews') }}</h2>
-                <span class="text-muted-foreground text-xs">{{ s.reviews.length }}</span>
+                <span class="text-muted-foreground text-xs">{{ cards().length }}</span>
               </div>
               <div class="space-y-2">
-                @for (r of s.reviews; track r.user.id) {
-                  <article class="card border-l-4 border-l-primary p-4" data-testid="season-review">
+                @for (c of cards(); track c.w.user.id) {
+                  @let r = c.review;
+                  @let tab = tabOf(c);
+                  <article
+                    class="card border-l-4 p-4"
+                    [class.border-l-primary]="!!r"
+                    data-testid="season-review"
+                  >
                     <div class="flex items-center gap-2">
-                      <span class="fl-avatar" [style.background]="nameOf(r.user.id)?.color">{{
-                        r.user.initials
+                      <span class="fl-avatar" [style.background]="c.w.color">{{
+                        c.w.user.initials
                       }}</span>
-                      <b class="text-sm">{{ r.user.displayName.split(' ')[0] }}</b>
-                      <b class="num ml-auto" [style.color]="color(r.rating.s)">{{
-                        score(r.rating.s)
-                      }}</b>
-                    </div>
-                    @if (r.rating.review; as review) {
-                      @if (
-                        !seasonDone() && r.user.id !== meId() && !revealed().has('r' + r.user.id)
-                      ) {
-                        <button
-                          type="button"
-                          class="mt-2 block text-left text-sm blur-[5px] select-none"
-                          [attr.aria-label]="t('reveal')"
-                          (click)="reveal('r' + r.user.id)"
-                        >
-                          {{ review }}
-                        </button>
-                        <div class="text-muted-foreground mt-1 text-xs">{{ t('reviewGated') }}</div>
-                      } @else {
-                        <p class="mt-2 text-sm whitespace-pre-line">{{ review }}</p>
+                      <b class="text-sm">{{ c.w.user.displayName.split(' ')[0] }}</b>
+                      @if (r) {
+                        <b class="num ml-auto" [style.color]="color(r.rating.s)">{{
+                          score(r.rating.s)
+                        }}</b>
                       }
-                    }
-                    @if (personSeason(r.user.id); as ps) {
-                      @if (group.slug(); as slug) {
-                        <app-season-review
-                          class="mt-2"
-                          [showId]="id()"
-                          [group]="slug"
-                          [user]="r.user"
-                          [season]="ps"
-                          [threadOnly]="true"
-                          [readOnly]="group.isPublic"
-                        />
+                    </div>
+                    <div class="mt-2 flex gap-3 border-b text-xs" role="tablist">
+                      <button
+                        type="button"
+                        role="tab"
+                        class="-mb-px border-b-2 pb-1.5"
+                        [class.border-foreground]="tab === 'season'"
+                        [class.font-semibold]="tab === 'season'"
+                        [class.border-transparent]="tab !== 'season'"
+                        [class.text-muted-foreground]="tab !== 'season'"
+                        [attr.aria-selected]="tab === 'season'"
+                        [disabled]="!r"
+                        (click)="setTab(c, 'season')"
+                      >
+                        {{ t('tabSeason') }}
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        class="-mb-px border-b-2 pb-1.5"
+                        [class.border-foreground]="tab === 'eps'"
+                        [class.font-semibold]="tab === 'eps'"
+                        [class.border-transparent]="tab !== 'eps'"
+                        [class.text-muted-foreground]="tab !== 'eps'"
+                        [attr.aria-selected]="tab === 'eps'"
+                        [disabled]="!c.notes.length"
+                        data-testid="opinion-eps-tab"
+                        (click)="setTab(c, 'eps')"
+                      >
+                        {{ t('tabEpisodes', { n: c.notes.length }) }}
+                      </button>
+                    </div>
+                    @if (tab === 'eps') {
+                      <ul class="mt-2 space-y-2" data-testid="opinion-notes">
+                        @for (n of c.notes; track n.ep.e) {
+                          <li class="text-sm">
+                            <a
+                              class="text-muted-foreground text-xs hover:underline"
+                              [routerLink]="[seriesPath(), id(), 'aflevering', n.ep.id]"
+                              ><span class="chip mr-1 text-[9px]!">E{{ n.ep.e }}</span>
+                              @if (!hidden(n.ep)) {
+                                {{ n.ep.name ?? t('episode', { n: n.ep.e }) }}
+                              }
+                            </a>
+                            @if (noteHidden(n.ep, n)) {
+                              <button
+                                type="button"
+                                class="mt-0.5 block text-left blur-[5px] select-none"
+                                [attr.aria-label]="t('reveal')"
+                                (click)="reveal('n' + n.ep.e)"
+                              >
+                                {{ n.text }}
+                              </button>
+                            } @else {
+                              <p class="mt-0.5">{{ n.text }}</p>
+                            }
+                          </li>
+                        }
+                      </ul>
+                    } @else if (r) {
+                      @if (r.rating.review; as review) {
+                        @if (
+                          !seasonDone() && r.user.id !== meId() && !revealed().has('r' + r.user.id)
+                        ) {
+                          <button
+                            type="button"
+                            class="mt-2 block text-left text-sm blur-[5px] select-none"
+                            [attr.aria-label]="t('reveal')"
+                            (click)="reveal('r' + r.user.id)"
+                          >
+                            {{ review }}
+                          </button>
+                          <div class="text-muted-foreground mt-1 text-xs">
+                            {{ t('reviewGated') }}
+                          </div>
+                        } @else {
+                          <p class="mt-2 text-sm whitespace-pre-line">{{ review }}</p>
+                        }
+                      }
+                      @if (personSeason(r.user.id); as ps) {
+                        @if (group.slug(); as slug) {
+                          <app-season-review
+                            class="mt-2"
+                            [showId]="id()"
+                            [group]="slug"
+                            [user]="r.user"
+                            [season]="ps"
+                            [threadOnly]="true"
+                            [readOnly]="group.isPublic"
+                          />
+                        }
                       }
                     }
                   </article>
@@ -235,6 +305,23 @@
                         </span>
                       }
                     </div>
+                    @if (noteFor(ep); as n) {
+                      <div class="mt-1 truncate text-xs" data-testid="episode-note">
+                        <b>{{ n.w.user.displayName.split(' ')[0] }}:</b>
+                        @if (noteHidden(ep, n)) {
+                          <button
+                            type="button"
+                            class="text-muted-foreground ml-1 blur-[4px] select-none"
+                            [attr.aria-label]="t('reveal')"
+                            (click)="reveal('n' + ep.e)"
+                          >
+                            {{ n.text }}
+                          </button>
+                        } @else {
+                          <span class="text-muted-foreground">{{ n.text }}</span>
+                        }
+                      </div>
+                    }
                     @if (editing()) {
                       <div
                         class="mt-2 flex flex-wrap items-center gap-1.5"

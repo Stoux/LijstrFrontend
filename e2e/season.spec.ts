@@ -21,6 +21,23 @@ test.describe('season and episode pages', () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test('episode notes: a line per episode and an Afleveringen tab per person', async ({ page }) => {
+    await page.goto(`${show}/seizoen/3`);
+    const note = page.getByTestId('episode-note').first();
+    await expect(note).toBeVisible();
+    await expect(note).toContainText(':');
+
+    // someone with notes: their card switches to the episodes
+    const card = page
+      .getByTestId('season-review')
+      .filter({ has: page.getByTestId('opinion-eps-tab').and(page.locator(':enabled')) })
+      .first();
+    const tab = card.getByTestId('opinion-eps-tab');
+    if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click();
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+    await expect(card.getByTestId('opinion-notes').locator('li').first()).toContainText('E');
+  });
+
   test('the heatmap on the show page leads to the season', async ({ page }) => {
     await page.goto(show);
     await page.getByTestId('heatmap').getByRole('button', { name: 'S2', exact: true }).click();
