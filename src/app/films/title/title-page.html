@@ -191,7 +191,12 @@
                     data-testid="my-card"
                   >
                     <div class="flex flex-wrap items-center gap-2">
-                      <app-avatar [initials]="u.initials" [seed]="u.id" [size]="22" />
+                      <app-avatar
+                        [initials]="u.initials"
+                        [seed]="u.id"
+                        [color]="u.color"
+                        [size]="22"
+                      />
                       <b class="text-sm">{{ t('detail.you') }}</b>
                       <span class="text-muted-foreground text-xs">
                         @if (meState() !== 'scored' && meState() !== 'none') {
@@ -366,7 +371,12 @@
             class="hover:bg-secondary flex w-full items-center gap-2.5 px-3 py-1.5 text-left"
             (click)="goTo(p.user.id)"
           >
-            <app-avatar [initials]="p.user.initials" [seed]="p.user.id" [size]="24" />
+            <app-avatar
+              [initials]="p.user.initials"
+              [seed]="p.user.id"
+              [color]="p.user.color"
+              [size]="24"
+            />
             <span class="min-w-0 flex-1 truncate text-sm">
               {{ p.user.displayName }}
               @if (stateOf(p) !== 'scored') {

@@ -43,7 +43,7 @@ interface Story {
         @if (view(); as v) {
           <div class="mt-4 flex flex-wrap items-center gap-3">
             @if (auth.me(); as me) {
-              <app-avatar [initials]="me.initials" [seed]="me.id" [size]="40" />
+              <app-avatar [initials]="me.initials" [seed]="me.id" [color]="me.color" [size]="40" />
             }
             <b>{{ t('you') }}</b>
             <span class="text-muted-foreground">vs</span>
@@ -59,7 +59,12 @@ interface Story {
                 </option>
               }
             </select>
-            <app-avatar [initials]="v.user.initials" [seed]="v.user.id" [size]="40" />
+            <app-avatar
+              [initials]="v.user.initials"
+              [seed]="v.user.id"
+              [color]="v.user.color"
+              [size]="40"
+            />
             <a class="link ml-auto text-sm" [routerLink]="['/profiel', v.user.username]">{{
               t('profile', { name: first(v.user.displayName) })
             }}</a>
@@ -147,7 +152,12 @@ interface Story {
               class="flex items-center gap-3 py-3"
               [routerLink]="['/vergelijken', r.user.username]"
             >
-              <app-avatar [initials]="r.user.initials" [seed]="r.user.id" [size]="32" />
+              <app-avatar
+                [initials]="r.user.initials"
+                [seed]="r.user.id"
+                [color]="r.user.color"
+                [size]="32"
+              />
               <span class="min-w-0 flex-1">
                 <span class="block font-semibold">{{ r.user.displayName }}</span>
                 <span class="text-muted-foreground block text-xs">{{

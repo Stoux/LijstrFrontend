@@ -49,7 +49,7 @@ export function peopleOf(
     const cells = heat.get(person.user.id) ?? null;
     return {
       user: person.user,
-      color: memberColor(person.user.id),
+      color: memberColor(person.user.id, person.user.color),
       isMe,
       p,
       started: p.seen > 0 || !!p.text,

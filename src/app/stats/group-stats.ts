@@ -46,6 +46,7 @@ const IMDB_RANGE = 2;
               <app-avatar
                 [initials]="m.user.initials"
                 [seed]="m.user.id"
+                [color]="m.user.color"
                 [size]="26"
                 [name]="m.user.displayName"
               />
@@ -117,7 +118,12 @@ const IMDB_RANGE = 2;
                 "
                 (mouseleave)="tip.set('')"
               >
-                <app-avatar [initials]="w.user.initials" [seed]="w.user.id" [size]="18" />
+                <app-avatar
+                  [initials]="w.user.initials"
+                  [seed]="w.user.id"
+                  [color]="w.user.color"
+                  [size]="18"
+                />
                 <span class="w-20 truncate">{{
                   w.user.id === meId() ? t('you') : first(w.user)
                 }}</span>

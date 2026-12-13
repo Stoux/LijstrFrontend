@@ -76,6 +76,47 @@ test('admin edits the group: flags, members, name', async ({ page, api }) => {
   expect(api.requestsTo('PUT', '/admin/groups/1/members/4')).toHaveLength(1);
 });
 
+test('admin deletes an empty group; one with titles left is refused', async ({ page, api }) => {
+  api.groups.push(
+    {
+      id: 7,
+      slug: 'leeg',
+      name: 'Leeg',
+      public: false,
+      moviesEnabled: true,
+      showsEnabled: false,
+      members: [],
+    },
+    {
+      id: 8,
+      slug: 'oud',
+      name: 'Oud',
+      public: false,
+      moviesEnabled: true,
+      showsEnabled: false,
+      members: [],
+    },
+  );
+  api.groupsInUse.add(8);
+  await page.goto('/admin/groep');
+  const groups = page.getByTestId('admin-groups');
+  // a group with members has no delete
+  await expect(groups.getByTestId('group-delete')).toHaveCount(2);
+
+  const empty = groups.locator('.card').filter({ hasText: 'Leeg' });
+  await empty.getByRole('button', { name: 'Groep verwijderen' }).click();
+  await empty.getByRole('button', { name: 'Verwijderen', exact: true }).click();
+  await expect(groups.locator('.card').filter({ hasText: 'Leeg' })).toHaveCount(0);
+  expect(api.requestsTo('DELETE', '/admin/groups/7')).toHaveLength(1);
+
+  const old = groups.locator('.card').filter({ hasText: 'Oud' });
+  await old.getByRole('button', { name: 'Groep verwijderen' }).click();
+  await old.getByRole('button', { name: 'Verwijderen', exact: true }).click();
+  await expect(old.getByRole('alert')).toHaveText(
+    'Kan niet: er staan nog titels of lijsten op deze groep.',
+  );
+});
+
 test('admin is off-limits without the permission', async ({ page, api }) => {
   api.loginAs('fleur');
   await page.goto('/admin');

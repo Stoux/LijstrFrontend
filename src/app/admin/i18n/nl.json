@@ -230,6 +230,13 @@
     "everyoneIn": "Iedereen is al lid.",
     "new": "Nieuwe groep",
     "create": "Groep maken",
-    "cancel": "Annuleren"
+    "cancel": "Annuleren",
+    "deleteGroup": "Groep verwijderen",
+    "deleteConfirm": "\"{{ name }}\" echt verwijderen? Dat kan niet ongedaan.",
+    "delete": "Verwijderen",
+    "deleteRefused": {
+      "group_not_empty": "Kan niet: er staan nog titels of lijsten op deze groep.",
+      "group_in_use": "Kan niet: er hangen nog filmavonden of statistieken aan."
+    }
   }
 }

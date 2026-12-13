@@ -54,6 +54,9 @@
     "title": "Outstanding",
     "intro": "What your group saw and you didn't fill in yet. While it's open, the group misses your opinion.",
     "films": "Films",
+    "series": "Series",
+    "showSeen": "Seen, fill in",
+    "playback": "Played on the server, not confirmed",
     "bucketsLabel": "Kind",
     "bucket": {
       "todo": "To fill in",
@@ -71,13 +74,15 @@
       "todo": "{{ n }} to fill in",
       "forYou": "{{ n }} for you",
       "noScore": "{{ n }} seen without a score",
-      "notSeen": "{{ n }} not seen or not sure"
+      "notSeen": "{{ n }} not seen or not sure",
+      "series": "{{ n }} series your group saw that you didn't fill in"
     },
     "empty": {
       "todo": "All filled in. Nice.",
       "forYou": "Nothing for you right now.",
       "noScore": "A score on everything.",
-      "notSeen": "Nothing left as not seen or not sure."
+      "notSeen": "Nothing left as not seen or not sure.",
+      "series": "Every series filled in."
     },
     "genre": "Genre",
     "allGenres": "All genres",

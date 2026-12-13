@@ -102,8 +102,31 @@
       "ical": { "label": "iCal", "description": "Agenda-feed" },
       "servers": { "label": "Servers", "description": "Jellyfin, Plex" }
     },
+    "avatar": {
+      "initials": "Initialen",
+      "automatic": "Automatisch",
+      "help": "Max 3 tekens, uniek in je groepen.",
+      "auto": "Automatisch, uit je naam.",
+      "invalid": "1 tot 3 letters of cijfers.",
+      "taken": "Al in gebruik door {{ name }}.",
+      "color": "Kleur",
+      "custom": "Eigen kleur",
+      "save": "Avatar opslaan",
+      "saved": "Avatar opgeslagen",
+      "failed": "Dat lukte niet. Probeer het nog eens."
+    },
+    "sessions": {
+      "title": "Sessies",
+      "this": "deze",
+      "unknown": "Onbekend apparaat",
+      "since": "sinds {{ date }}",
+      "lastSeen": "laatst {{ date }}",
+      "remembered": "onthouden",
+      "end": "uitloggen",
+      "ended": "Uitgelogd op dat apparaat",
+      "none": "Geen sessies."
+    },
     "account": {
-      "initials": "Initialen: {{ initials }}",
       "username": "Gebruikersnaam",
       "displayName": "Weergavenaam",
       "email": "E-mail",

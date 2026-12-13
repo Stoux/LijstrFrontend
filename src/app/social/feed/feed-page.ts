@@ -175,7 +175,12 @@ const TEXT_ONLY: FeedType[] = ['reviews', 'comments', 'episodes'];
                       <span class="min-w-0 flex-1 truncate font-semibold">{{ w.show.title }}</span>
                       <span class="flex -space-x-1.5">
                         @for (p of w.people.slice(0, 4); track p.id) {
-                          <app-avatar [initials]="p.initials" [seed]="p.id" [size]="20" />
+                          <app-avatar
+                            [initials]="p.initials"
+                            [seed]="p.id"
+                            [color]="p.color"
+                            [size]="20"
+                          />
                         }
                       </span>
                     </a>

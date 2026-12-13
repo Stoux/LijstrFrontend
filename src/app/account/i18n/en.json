@@ -99,8 +99,31 @@
       "ical": { "label": "iCal", "description": "Calendar feed" },
       "servers": { "label": "Servers", "description": "Jellyfin, Plex" }
     },
+    "avatar": {
+      "initials": "Initials",
+      "automatic": "Automatic",
+      "help": "Up to 3 characters, unique in your groups.",
+      "auto": "Automatic, from your name.",
+      "invalid": "1 to 3 letters or digits.",
+      "taken": "Already used by {{ name }}.",
+      "color": "Colour",
+      "custom": "Own colour",
+      "save": "Save avatar",
+      "saved": "Avatar saved",
+      "failed": "That didn't work. Try again."
+    },
+    "sessions": {
+      "title": "Sessions",
+      "this": "this one",
+      "unknown": "Unknown device",
+      "since": "since {{ date }}",
+      "lastSeen": "last {{ date }}",
+      "remembered": "remembered",
+      "end": "log out",
+      "ended": "Logged out on that device",
+      "none": "No sessions."
+    },
     "account": {
-      "initials": "Initials: {{ initials }}",
       "username": "Username",
       "displayName": "Display name",
       "email": "E-mail",

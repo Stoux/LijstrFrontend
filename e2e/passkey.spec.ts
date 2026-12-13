@@ -72,7 +72,7 @@ test('a passkey-only account logs in again before a new e-mail', async ({ page, 
   await page.getByLabel('E-mail', { exact: true }).fill('robin@nieuw.nl');
   // no password to ask for
   await expect(page.getByTestId('email-current-password')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Opslaan' }).click();
+  await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
   const reauth = page.getByTestId('email-reauth');
   await expect(reauth).toContainText('Log opnieuw in');
 

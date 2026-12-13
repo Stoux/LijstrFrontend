@@ -33,6 +33,7 @@ import { TMDB } from '../list/cells';
 interface MemberScore {
   id: number;
   initials: string;
+  color?: string | null;
   name: string;
   s: number;
 }
@@ -182,6 +183,7 @@ const JOBS: Record<string, string> = {
                               <app-avatar
                                 [initials]="m.initials"
                                 [seed]="m.id"
+                                [color]="m.color"
                                 [size]="14"
                                 [name]="m.name"
                               />
@@ -350,7 +352,15 @@ export class PersonPage {
       members: slots.flatMap((slot) => {
         const m = members[slot];
         return m && rec.s[slot]
-          ? [{ id: m.id, initials: m.initials, name: m.displayName, s: rec.s[slot] / 10 }]
+          ? [
+              {
+                id: m.id,
+                initials: m.initials,
+                color: m.color,
+                name: m.displayName,
+                s: rec.s[slot] / 10,
+              },
+            ]
           : [];
       }),
     };

@@ -36,7 +36,12 @@ import { Avatar } from '../../shared/ui/avatar';
             <ng-icon name="lucideArrowRight" size="12" class="text-muted-foreground" />
             @if (a.user && a.state !== 'rejected') {
               <span class="flex min-w-0 flex-1 items-center gap-2 text-sm">
-                <app-avatar [initials]="a.user.initials" [seed]="a.user.id" [size]="22" />
+                <app-avatar
+                  [initials]="a.user.initials"
+                  [seed]="a.user.id"
+                  [color]="a.user.color"
+                  [size]="22"
+                />
                 <span class="min-w-0 leading-tight">
                   <b class="block truncate">{{ a.user.displayName }}</b>
                   @if (a.state === 'suggested') {

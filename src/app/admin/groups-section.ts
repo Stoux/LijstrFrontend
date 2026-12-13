@@ -15,12 +15,14 @@ import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { Api } from '../core/api/api';
 import { adminAddGroupMember } from '../core/api/fn/admin/admin-add-group-member';
 import { adminCreateGroup } from '../core/api/fn/admin/admin-create-group';
+import { adminDeleteGroup } from '../core/api/fn/admin/admin-delete-group';
 import { adminListGroups } from '../core/api/fn/admin/admin-list-groups';
 import { adminListUsers } from '../core/api/fn/admin/admin-list-users';
 import { adminRemoveGroupMember } from '../core/api/fn/admin/admin-remove-group-member';
 import { adminUpdateGroup } from '../core/api/fn/admin/admin-update-group';
 import type { AdminUser, Group, UpdateGroupRequest } from '../core/api/models';
-import { submitErrors } from '../core/http/problem';
+import { apiContext } from '../core/http/api-context';
+import { problemOf, submitErrors } from '../core/http/problem';
 import { valueOr } from '../core/resource';
 import { Avatar, initialsOf } from '../shared/ui/avatar';
 import { FieldErrors, FormError } from '../shared/ui/form-errors';
@@ -102,7 +104,7 @@ type Flag = 'moviesEnabled' | 'showsEnabled' | 'public';
           <div class="mt-2 flex flex-wrap gap-1.5">
             @for (m of g.members; track m.id) {
               <span class="chip py-1!">
-                <app-avatar [initials]="m.initials" [seed]="m.id" [size]="16" />
+                <app-avatar [initials]="m.initials" [seed]="m.id" [color]="m.color" [size]="16" />
                 {{ m.displayName }}
                 <button
                   type="button"
@@ -135,6 +137,33 @@ type Flag = 'moviesEnabled' | 'showsEnabled' | 'public';
               </hlm-dropdown-menu>
             </ng-template>
           </div>
+          @if (!g.members.length) {
+            <div class="mt-4 border-t pt-3 text-sm" data-testid="group-delete">
+              @if (refused().get(g.id); as reason) {
+                <p class="text-bad text-xs" role="alert">{{ t('deleteRefused.' + reason) }}</p>
+              } @else if (confirming() === g.id) {
+                <p>{{ t('deleteConfirm', { name: g.name }) }}</p>
+                <div class="mt-2 flex gap-2">
+                  <button hlmBtn size="sm" variant="destructive" type="button" (click)="remove(g)">
+                    {{ t('delete') }}
+                  </button>
+                  <button
+                    hlmBtn
+                    size="sm"
+                    variant="secondary"
+                    type="button"
+                    (click)="confirming.set(null)"
+                  >
+                    {{ t('cancel') }}
+                  </button>
+                </div>
+              } @else {
+                <button type="button" class="text-bad text-xs" (click)="confirming.set(g.id)">
+                  {{ t('deleteGroup') }}
+                </button>
+              }
+            </div>
+          }
         </div>
       }
 
@@ -189,6 +218,11 @@ export class GroupsSection {
 
   protected readonly renaming = signal<number | null>(null);
   protected readonly creating = signal(false);
+  protected readonly confirming = signal<number | null>(null);
+  /** Groups the backend wouldn't delete, with its reason. */
+  protected readonly refused = signal<ReadonlyMap<number, 'group_not_empty' | 'group_in_use'>>(
+    new Map(),
+  );
 
   protected readonly model = signal({ name: '', slug: '' });
   private slugTouched = false;
@@ -264,6 +298,25 @@ export class GroupsSection {
 
   protected async removeMember(group: Group, userId: number): Promise<void> {
     this.replace(await this.api.invoke(adminRemoveGroupMember, { id: group.id, userId }));
+  }
+
+  /** Only an empty group goes: no members, titles, lists, nights or stats (backend checks). */
+  protected async remove(group: Group): Promise<void> {
+    this.confirming.set(null);
+    try {
+      await this.api.invoke(
+        adminDeleteGroup,
+        { id: group.id },
+        apiContext({ inline: ['conflict'] }),
+      );
+      this.groups.update((list) => list?.filter((g) => g.id !== group.id));
+    } catch (error) {
+      const reason = problemOf(error)?.reason;
+      if (problemOf(error)?.errorCode !== 'conflict') throw error;
+      this.refused.update((m) =>
+        new Map(m).set(group.id, reason === 'group_in_use' ? 'group_in_use' : 'group_not_empty'),
+      );
+    }
   }
 
   private replace(updated: Group): void {

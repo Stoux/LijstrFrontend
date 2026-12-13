@@ -171,7 +171,12 @@
                         [attr.aria-pressed]="withWho().includes(u.id)"
                         (click)="toggleWith(u.id)"
                       >
-                        <app-avatar [initials]="u.initials" [seed]="u.id" [size]="16" />
+                        <app-avatar
+                          [initials]="u.initials"
+                          [seed]="u.id"
+                          [color]="u.color"
+                          [size]="16"
+                        />
                         {{ u.displayName }}
                       </button>
                     }
@@ -241,7 +246,12 @@
             <div class="mt-4 flex flex-wrap justify-center gap-1.5">
               @for (p of others(); track p.user.id) {
                 <span class="chip">
-                  <app-avatar [initials]="p.user.initials" [seed]="p.user.id" [size]="14" />
+                  <app-avatar
+                    [initials]="p.user.initials"
+                    [seed]="p.user.id"
+                    [color]="p.user.color"
+                    [size]="14"
+                  />
                   {{ p.user.displayName.split(' ')[0] }}
                   <app-score-badge class="min-w-0! p-0!" [score]="p.s!" [solid]="false" />
                 </span>

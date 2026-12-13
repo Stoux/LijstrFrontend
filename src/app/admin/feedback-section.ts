@@ -49,7 +49,7 @@ const FILTERS: Filter[] = ['new', 'seen', 'done', 'all'];
         <article class="card mb-3 p-4" data-testid="feedback-item">
           <div class="flex items-center gap-2 text-sm">
             @if (f.user; as u) {
-              <app-avatar [initials]="u.initials" [seed]="u.id" [size]="22" />
+              <app-avatar [initials]="u.initials" [seed]="u.id" [color]="u.color" [size]="22" />
               <b>{{ u.displayName }}</b>
             } @else {
               <span class="text-muted-foreground">{{ t('unknown') }}</span>

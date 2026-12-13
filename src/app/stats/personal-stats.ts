@@ -435,7 +435,12 @@ const IMDB_RANGE = 4;
                     (mouseenter)="tip.set(t('compare.tip', { name: c.user.displayName, n: c.n }))"
                     (mouseleave)="tip.set('')"
                   >
-                    <app-avatar [initials]="c.user.initials" [seed]="c.user.id" [size]="16" />
+                    <app-avatar
+                      [initials]="c.user.initials"
+                      [seed]="c.user.id"
+                      [color]="c.user.color"
+                      [size]="16"
+                    />
                     <span>{{ c.user.displayName }}</span>
                     <b class="num">{{
                       c.pct !== null && c.pct !== undefined ? c.pct + '%' : '–'

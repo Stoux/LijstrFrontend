@@ -37,7 +37,7 @@ test('filmavond: two members and a guest swipe to a match', async ({
   await logIn(page, a);
   await page.goto('/filmavond');
   await page.getByRole('button', { name: 'Filmavond starten' }).click();
-  await expect(page).toHaveURL(/\/filmavond\/[A-Z]+-\d+$/);
+  await expect(page).toHaveURL(/\/filmavond\/(?:[A-Z]+-)+\d+$/);
   const code = page.url().split('/').at(-1) ?? '';
 
   const pageB = await otherBrowser(browser, info);

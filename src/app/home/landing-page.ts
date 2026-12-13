@@ -4,8 +4,10 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { Api } from '../core/api/api';
 import { getGroup } from '../core/api/fn/groups/get-group';
+import { groupCounts } from '../core/api/fn/groups/group-counts';
 import { LAUNCH_GROUP_SLUG } from '../core/config';
 import { apiContext } from '../core/http/api-context';
+import { Language } from '../core/i18n/i18n';
 import { valueOr } from '../core/resource';
 import { GuestArt } from '../shared/guest/guest-art';
 import { monogram } from '../shared/ui/monogram';
@@ -76,7 +78,15 @@ import { Wordmark } from '../shared/ui/wordmark';
                 <span class="block text-sm font-semibold">{{
                   t('viewGroup', { name: g.name })
                 }}</span>
-                <span class="text-muted-foreground block text-xs">{{ t('publicList') }}</span>
+                <span class="text-muted-foreground block text-xs" data-testid="public-group-counts">
+                  {{ t('publicList') }}
+                  @if (counts(); as c) {
+                    · {{ t('films', { n: number(c.films) }) }}
+                    @if (g.showsEnabled) {
+                      · {{ t('shows', { n: number(c.shows) }) }}
+                    }
+                  }
+                </span>
               </span>
               <span class="text-muted-foreground ml-2" aria-hidden="true">›</span>
             </a>
@@ -105,4 +115,17 @@ export class LandingPage {
   });
   protected readonly data = computed(() => valueOr(this.group, null));
   protected readonly badge = computed(() => monogram(this.data()?.name ?? ''));
+
+  private readonly lang = inject(Language).current;
+  /** "1.915 films · 139 series" on the card, only for a public group. */
+  private readonly loadedCounts = resource({
+    params: () => (this.data()?.public ? this.data()?.slug : undefined),
+    loader: ({ params }) =>
+      this.api.invoke(groupCounts, { slug: params }, apiContext({ quiet: true, noRecovery: true })),
+  });
+  protected readonly counts = computed(() => valueOr(this.loadedCounts, null));
+
+  protected number(n: number): string {
+    return n.toLocaleString(this.lang());
+  }
 }

@@ -137,7 +137,7 @@ const NEWS_ICON: Record<string, string> = { series: '📺', seen: '✓', feed: '
                   [attr.aria-pressed]="pins().includes(m.id)"
                   (click)="togglePin(m.id)"
                 >
-                  <app-avatar [initials]="m.initials" [seed]="m.id" [size]="40" />
+                  <app-avatar [initials]="m.initials" [seed]="m.id" [color]="m.color" [size]="40" />
                   <div class="min-w-0 flex-1">
                     <div class="truncate font-semibold">{{ m.displayName }}</div>
                     <div class="text-muted-foreground truncate text-xs">

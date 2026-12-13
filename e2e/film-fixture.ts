@@ -231,11 +231,17 @@ export function watchlistOf(
 
 /** Openstaand from the snapshot: the same buckets the backend makes, disjoint. */
 export function outstandingOf(snapshot: FilmSnapshot, viewerId: number): OutstandingView {
-  const view: OutstandingView = { todo: [], forYou: [], noScore: [], notSeen: [] };
+  // series come from the series world (the mock adds them)
+  const view: OutstandingView = { todo: [], forYou: [], noScore: [], notSeen: [], shows: [] };
   for (const row of snapshot.rows) {
     const mine = row.ops.find((o) => o.u === viewerId);
     const seenBy = row.ops.filter((o) => o.u !== viewerId && o.a === 'yes').length;
-    const entry: OpenEntry = { id: row.id, seenBy, groupAvg: row.groupAvg ?? null };
+    const entry: OpenEntry = {
+      id: row.id,
+      seenBy,
+      groupAvg: row.groupAvg ?? null,
+      playback: false,
+    };
     const a = mine?.a ?? 'none';
     if (a === 'none' && mine?.w) view.forYou.push(entry);
     else if (a === 'none' && seenBy > 0) view.todo.push(entry);

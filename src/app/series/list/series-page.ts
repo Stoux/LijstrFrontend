@@ -103,7 +103,7 @@ export class SeriesPage {
 
   protected readonly count = computed(() => this.state.sorted().length);
   protected readonly memberViews = computed<MemberView[]>(() =>
-    this.store.members().map((m) => ({ ...m, color: memberColor(m.id) })),
+    this.store.members().map((m) => ({ ...m, color: memberColor(m.id, m.color) })),
   );
   protected readonly reviewers = computed(() =>
     this.memberViews().filter((_, slot) => slot !== this.store.viewerSlot()),

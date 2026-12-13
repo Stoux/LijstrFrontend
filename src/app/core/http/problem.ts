@@ -9,7 +9,15 @@ export function problemOf(error: unknown): ProblemDetail | null {
   if (!(error instanceof HttpErrorResponse)) {
     return null;
   }
-  const body: unknown = error.error;
+  let body: unknown = error.error;
+  // calls generated with `responseType: 'text'` (the 204 ones) get the problem as a string
+  if (typeof body === 'string' && body.startsWith('{')) {
+    try {
+      body = JSON.parse(body);
+    } catch {
+      return null;
+    }
+  }
   if (body && typeof body === 'object' && typeof (body as ProblemDetail).errorCode === 'string') {
     return body as ProblemDetail;
   }

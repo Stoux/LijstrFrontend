@@ -7,7 +7,10 @@ export function initialsOf(displayName: string): string {
   return letters.toUpperCase();
 }
 
-/** Initials on a colour picked from the user id, so a person keeps one colour everywhere. */
+/**
+ * Initials on the person's own colour (`UserRef.color`, set in Account), else one picked from the
+ * user id, so a person keeps one colour everywhere.
+ */
 @Component({
   selector: 'app-avatar',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,9 +31,16 @@ export class Avatar {
   readonly seed = input<number>(0);
   readonly size = input<number>(28);
   readonly name = input<string>();
+  /** The colour they picked (`#rrggbb`); absent or empty = the one from `seed`. */
+  readonly color = input<string | null | undefined>(null);
 
   protected readonly fontSize = computed(() =>
     Math.round(this.size() * ([0, 0.42, 0.4, 0.31][this.initials().length] ?? 0.31)),
   );
-  protected readonly colour = computed(() => `oklch(0.6 0.15 ${(this.seed() * 47) % 360})`);
+  protected readonly colour = computed(() => userColor(this.seed(), this.color()));
+}
+
+/** A person's colour: their own pick, else derived from the id (the same everywhere). */
+export function userColor(id: number, picked?: string | null): string {
+  return picked || `oklch(0.6 0.15 ${(id * 47) % 360})`;
 }

@@ -18,6 +18,19 @@ test('the landing page puts the public group posters behind the splash', async (
   await expect(page.getByTestId('public-group-card')).toBeVisible();
 });
 
+test('the public group card and page show the counts', async ({ page, api }) => {
+  api.loginAs(null);
+  const films = api.films.rows.length;
+  const shows = api.series.world.length;
+  await page.goto('/');
+  await expect(page.getByTestId('public-group-counts')).toHaveText(
+    new RegExp(`Publieke lijst\\s*·\\s*${films} films\\s*·\\s*${shows} series`),
+  );
+  await page.getByTestId('public-group-card').click();
+  await expect(page.getByTestId('group-films-count')).toHaveText(String(films));
+  await expect(page.getByTestId('group-series-count')).toHaveText(String(shows));
+});
+
 test('without posters the landing page keeps its glow', async ({ page, api }) => {
   api.loginAs(null);
   await page.goto('/');

@@ -143,7 +143,7 @@ export class EpisodePage {
         return {
           ...row,
           isMe,
-          color: memberColor(p.user.id),
+          color: memberColor(p.user.id, p.user.color),
           view: episodeHeat({ seen: row.seen, s: row.s, t: row.t, comment: row.comments > 0 }),
         };
       })

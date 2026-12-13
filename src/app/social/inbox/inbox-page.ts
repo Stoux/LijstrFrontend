@@ -148,6 +148,7 @@ const ORDER: Section[] = ['playback', 'with', 'yours', 'reminders', 'episodes', 
                         class="shrink-0 self-start"
                         [initials]="a.initials"
                         [seed]="a.id"
+                        [color]="a.color"
                         [size]="28"
                       />
                     } @else if (item.title?.poster; as p) {

@@ -66,6 +66,7 @@ export const epCodeOf = (e: EpRef | null | undefined): string => (e ? `S${e.s}E$
               <app-avatar
                 [initials]="a.initials"
                 [seed]="a.id"
+                [color]="a.color"
                 [size]="24"
                 [name]="a.displayName"
               />
@@ -121,6 +122,7 @@ export const epCodeOf = (e: EpRef | null | undefined): string => (e ? `S${e.s}E$
             class="shrink-0"
             [initials]="f.actor.initials"
             [seed]="f.actor.id"
+            [color]="f.actor.color"
             [size]="32"
             [name]="f.actor.displayName"
           />

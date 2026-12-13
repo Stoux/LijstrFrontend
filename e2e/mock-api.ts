@@ -14,6 +14,7 @@ import type {
   OutstandingView,
   Passkey,
   ScoreHint,
+  SessionInfo,
   UserRef,
 } from '../src/app/core/api/models';
 import { initialsOf } from '../src/app/shared/ui/avatar';
@@ -109,6 +110,8 @@ export class MockApi {
     adminUser(4, 'lotte', 'Lotte Smit', ['movies', 'shows']),
   ];
   groups: Group[] = [{ ...OG, members: this.users.slice(0, 3).map(ref) }];
+  /** Groups with titles or lists left: `DELETE /admin/groups/{id}` refuses them. */
+  groupsInUse = new Set<number>();
   invites: Invite[] = [
     {
       id: 1,
@@ -244,6 +247,27 @@ export class MockApi {
     };
   }
 
+  /** `GET /me/sessions`: this browser, a phone. */
+  sessions: SessionInfo[] = [
+    {
+      id: 'a1b2c3d4e5f60718',
+      current: true,
+      createdAt: '2026-12-01T09:00:00Z',
+      lastSeenAt: '2026-12-13T08:00:00Z',
+      device: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) Gecko/20100101 Firefox/133.0',
+      rememberMe: true,
+    },
+    {
+      id: '0f1e2d3c4b5a6978',
+      current: false,
+      createdAt: '2026-11-20T18:00:00Z',
+      lastSeenAt: '2026-12-10T21:30:00Z',
+      device:
+        'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36',
+      rememberMe: false,
+    },
+  ];
+
   /** Old-site hints ("In 2014: ++") per title, for the viewer, shown while unscored. */
   hints = new Map<number, ScoreHint>();
 
@@ -253,9 +277,33 @@ export class MockApi {
     return hint && my.rating?.s == null ? { ...my, hint } : my;
   }
 
+  /** Titles a media server saw the viewer play: Openstaand marks them `playback`. */
+  playback = new Set<number>();
+
+  /**
+   * Openstaand as the backend adds to it: hints on noScore, `playback`, and the series others saw
+   * that the viewer has no answer or progress on.
+   */
   private withHints(view: OutstandingView): OutstandingView {
-    const add = (e: OpenEntry) => (this.hints.has(e.id) ? { ...e, hint: this.hints.get(e.id) } : e);
-    return { ...view, noScore: view.noScore.map(add) };
+    const add = (e: OpenEntry) => ({
+      ...e,
+      ...(this.hints.has(e.id) ? { hint: this.hints.get(e.id) } : {}),
+      playback: this.playback.has(e.id),
+    });
+    const viewer = this.me?.id ?? 0;
+    const shows = this.series.world
+      .filter((s) => !s.viewers.some((v) => v.user.id === viewer) && !s.answer)
+      .map((s) => ({ s, seenBy: s.viewers.filter((v) => v.user.id !== viewer).length }))
+      .filter((x) => x.seenBy > 0)
+      .map((x) => add({ id: x.s.id, seenBy: x.seenBy, playback: false }));
+    return {
+      ...view,
+      todo: view.todo.map(add),
+      noScore: view.noScore.map(add),
+      notSeen: view.notSeen.map(add),
+      forYou: view.forYou.map(add),
+      shows,
+    };
   }
   resetTokens = new Set(['reset123']);
   credentialIds = new Set<string>();
@@ -524,8 +572,20 @@ export class MockApi {
       }
       const changes = { ...body };
       delete changes['currentPassword'];
+      // like the backend: empty = back to the automatic initials / colour
+      if (changes['initials'] === '') changes['initials'] = initialsOf(this.me.displayName);
+      else if (typeof changes['initials'] === 'string')
+        changes['initials'] = (changes['initials'] as string).toUpperCase();
+      if (changes['color'] === '') changes['color'] = null;
       this.me = { ...this.me, ...changes };
       return this.me;
+    }
+    if (path === '/me/sessions' && method === 'GET') return needMe() ?? this.sessions;
+    if ((m = path.match(/^\/me\/sessions\/(\w+)$/)) && method === 'DELETE') {
+      const id = m[1];
+      if (!this.sessions.some((s) => s.id === id)) return fail(404, 'not_found');
+      this.sessions = this.sessions.filter((s) => s.id !== id);
+      return undefined;
     }
     if (path === '/me/password' && method === 'POST') {
       if (body['currentPassword'] !== PASSWORD) return fail(400, 'invalid_credentials');
@@ -942,6 +1002,16 @@ export class MockApi {
       const group = this.groups.find((g) => g.slug === m?.[1] && (g.public || this.me));
       return group ?? fail(404, 'not_found');
     }
+    if ((m = path.match(/^\/groups\/([^/]+)\/counts$/))) {
+      const group = this.groups.find((g) => g.slug === m?.[1] && (g.public || this.me));
+      if (!group) return fail(404, 'not_found');
+      return {
+        members: group.members.length,
+        films: this.films.rows.length,
+        filmsScored: this.films.rows.filter((r) => r.groupN > 0).length,
+        shows: this.series.world.length,
+      };
+    }
 
     if (path.startsWith('/admin/')) {
       if (!this.me?.permissions.includes('admin')) return fail(403, 'forbidden');
@@ -988,6 +1058,13 @@ export class MockApi {
             method === 'PUT'
               ? [...group.members, ref(this.users.find((u) => u.id === userId) as AdminUser)]
               : group.members.filter((u) => u.id !== userId);
+        } else if (method === 'DELETE') {
+          // like the backend: only an empty group; `groupsInUse` plays "titles left on it"
+          if (group.members.length || this.groupsInUse.has(group.id)) {
+            return fail(409, 'conflict', { reason: 'group_not_empty' });
+          }
+          this.groups = this.groups.filter((g) => g.id !== group.id);
+          return undefined;
         } else {
           Object.assign(group, body);
         }

@@ -50,7 +50,7 @@ import { Avatar } from '../shared/ui/avatar';
         [attr.aria-label]="'shell.userMenu' | transloco"
         data-testid="user-menu"
       >
-        <app-avatar [initials]="me.initials" [seed]="me.id" [size]="30" />
+        <app-avatar [initials]="me.initials" [seed]="me.id" [color]="me.color" [size]="30" />
       </button>
 
       <ng-template #menu>

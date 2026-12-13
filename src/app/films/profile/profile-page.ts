@@ -34,7 +34,7 @@ import { ProfileFilms } from './profile-films';
       @if (who(); as w) {
         <header class="flex items-center gap-4">
           @if (w.initials) {
-            <app-avatar [initials]="w.initials" [seed]="w.id" [size]="64" />
+            <app-avatar [initials]="w.initials" [seed]="w.id" [color]="w.color" [size]="64" />
           }
           <div class="min-w-0 flex-1">
             <h1 class="h-display text-4xl">{{ w.displayName }}</h1>

@@ -18,8 +18,11 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { Api } from '../../core/api/api';
 import { getOutstanding } from '../../core/api/fn/films/get-outstanding';
 import type { Answer, OpenEntry, OutstandingView, StateRequest } from '../../core/api/models';
+import { Auth } from '../../core/auth/auth';
 import { CurrentGroup } from '../../core/auth/current-group';
 import { valueOr } from '../../core/resource';
+import type { ShowRec } from '../../series/data/show-records';
+import { ShowStore } from '../../series/data/show-store';
 import { formatScore, scoreColor } from '../../shared/calc/scores';
 import {
   A_NO,
@@ -53,6 +56,11 @@ export interface OpenRow {
   rec: FilmRec;
 }
 
+interface ShowRow {
+  entry: OpenEntry;
+  rec: ShowRec;
+}
+
 /** Still open for this bucket, by your current op (so answers and undo move rows live). */
 export function stillOpen(bucket: Bucket, rec: FilmRec, slot: number): boolean {
   const a = rec.a[slot];
@@ -84,10 +92,18 @@ export class OutstandingPage {
   readonly focus = input<string>();
   /** `?tab=cijfer|voor-jou|niet-gezien` opens that bucket (links from Home). */
   readonly tab = input<string>();
+  /** `?soort=series`: the series the group saw and you didn't answer. */
+  readonly soort = input<string>();
 
   private readonly api = inject(Api);
   private readonly router = inject(Router);
+  private readonly auth = inject(Auth);
   protected readonly store = inject(FilmStore);
+  private readonly shows = inject(ShowStore);
+  protected readonly canShows = computed(() => this.auth.can('shows'));
+  protected readonly kind = computed<'films' | 'series'>(() =>
+    this.soort() === 'series' && this.canShows() ? 'series' : 'films',
+  );
   private readonly writes = inject(TitleWrites);
   protected readonly group = inject(CurrentGroup);
   protected readonly tmdb = TMDB;
@@ -147,14 +163,40 @@ export class OutstandingPage {
     return rows.sort((a, b) => by[this.sort()](a, b) || a.rec.id - b.rec.id);
   });
 
+  /**
+   * Series tab: the server's list, still open by your current answer in the show list (nothing
+   * answered, no progress), so answering moves a row off live. Most seen first.
+   */
+  protected readonly showRows = computed<ShowRow[]>(() => {
+    const data = valueOr(this.outstanding, null as OutstandingView | null);
+    const slot = this.shows.viewerSlot();
+    if (slot < 0) return [];
+    return (data?.shows ?? [])
+      .map((entry) => ({ entry, rec: this.shows.recordById(entry.id) }))
+      .filter((r): r is ShowRow => !!r.rec && r.rec.a[slot] === A_NONE && !r.rec.p[slot])
+      .sort((a, b) => b.entry.seenBy - a.entry.seenBy || a.rec.id - b.rec.id);
+  });
+
+  protected showWants(rec: ShowRec): boolean {
+    const slot = this.shows.viewerSlot();
+    return slot >= 0 && (rec.f[slot] & F_WANT) !== 0;
+  }
+
+  protected answerShow(rec: ShowRec, body: StateRequest): void {
+    const previous = myTitleOf(rec.id, this.shows.myOp(rec.id));
+    void this.writes.setState(rec.id, body, withState(previous, body), previous);
+  }
+
   protected readonly genreOptions = computed(() =>
     Object.entries(this.store.genres())
       .map(([id, name]) => ({ id: Number(id), name }))
       .sort((a, b) => a.name.localeCompare(b.name)),
   );
-  protected readonly loading = computed(
-    // the queues need the whole list, not the first-paint head
-    () => this.outstanding.isLoading() || (!this.store.complete() && !this.store.failed()),
+  protected readonly loading = computed(() =>
+    this.kind() === 'series'
+      ? this.outstanding.isLoading() || (!this.shows.loaded() && !this.shows.failed())
+      : // the queues need the whole list, not the first-paint head
+        this.outstanding.isLoading() || (!this.store.complete() && !this.store.failed()),
   );
 
   constructor() {
@@ -162,6 +204,12 @@ export class OutstandingPage {
       const slug = this.group.slug();
       if (slug) {
         untracked(() => void this.store.open(slug).catch(() => undefined));
+      }
+    });
+    effect(() => {
+      const slug = this.group.slug();
+      if (slug && this.canShows()) {
+        untracked(() => void this.shows.open(slug, true).catch(() => undefined));
       }
     });
     effect(() => {

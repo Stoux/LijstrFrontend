@@ -38,7 +38,12 @@ type Texts = Record<string, Record<string, string> | undefined>;
         @let actor = user(e.actorId);
         <div class="flex items-start gap-3 border-b py-2.5 text-sm" data-testid="audit-entry">
           @if (actor) {
-            <app-avatar [initials]="actor.initials" [seed]="actor.id" [size]="24" />
+            <app-avatar
+              [initials]="actor.initials"
+              [seed]="actor.id"
+              [color]="actor.color"
+              [size]="24"
+            />
           } @else {
             <span class="bg-secondary size-6 shrink-0 rounded-full"></span>
           }

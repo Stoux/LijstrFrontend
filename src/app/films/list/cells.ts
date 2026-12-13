@@ -1,4 +1,5 @@
 import { formatScore, scoreColor } from '../../shared/calc/scores';
+import { userColor } from '../../shared/ui/avatar';
 import { A_NO, A_UNSURE, A_YES, F_REVIEW, F_WANT, type FilmRec } from '../data/film-records';
 
 export type CellKind = 'score' | 'seen' | 'no' | 'unsure' | 'want' | 'none';
@@ -57,9 +58,9 @@ export function scoreCell(score: number | null | undefined): CellView {
   return score == null ? NONE : (SCORES[0][Math.round(score * 10)] ?? NONE);
 }
 
-/** Same hue formula as the shared avatar. */
-export function memberColor(id: number): string {
-  return `oklch(0.6 0.15 ${(id * 47) % 360})`;
+/** The same colour as the person's avatar: their own pick, else from the id. */
+export function memberColor(id: number, picked?: string | null): string {
+  return userColor(id, picked);
 }
 
 export { TMDB } from '../../shared/ui/tmdb';
