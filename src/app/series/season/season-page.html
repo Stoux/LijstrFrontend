@@ -178,7 +178,7 @@
                     } @else if (r) {
                       @if (r.rating.review; as review) {
                         @if (
-                          !seasonDone() && r.user.id !== meId() && !revealed().has('r' + r.user.id)
+                          !reviewsOpen() && r.user.id !== meId() && !revealed().has('r' + r.user.id)
                         ) {
                           <button
                             type="button"

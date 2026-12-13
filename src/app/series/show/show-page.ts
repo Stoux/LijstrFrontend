@@ -31,6 +31,7 @@ import { TMDB } from '../../films/list/cells';
 import { formatScore, scoreColor } from '../../shared/calc/scores';
 import { ServerBadge } from '../../shared/server/server-badge';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
+import { SpoilerPrefs } from '../../social/data/spoilers';
 import { deltaText, epCode, progressLine } from '../calc/series-display';
 import { seriesScore } from '../calc/series-scores';
 import { Checkin } from '../checkin/checkin';
@@ -94,6 +95,7 @@ export class ShowPage {
   private readonly checkinSheet = inject(Checkin);
   private readonly notifier = inject(Notifier);
   private readonly transloco = inject(TranslocoService);
+  private readonly spoilers = inject(SpoilerPrefs);
   protected readonly group = inject(CurrentGroup);
   protected readonly language = inject(Language);
   protected readonly tmdb = TMDB;
@@ -124,7 +126,7 @@ export class ShowPage {
   protected readonly meId = computed(() => this.auth.me()?.id ?? null);
   protected readonly people = computed<PersonView[]>(() => {
     const d = this.d();
-    return d ? peopleOf(d, this.meId(), this.me()) : [];
+    return d ? peopleOf(d, this.meId(), this.me(), this.spoilers.hides('comments', 'season')) : [];
   });
   protected readonly others = computed(() => this.people().filter((p) => !p.isMe));
   protected readonly peopleRefs = computed(() => this.people().map((p) => p.user));

@@ -36,6 +36,8 @@ export function peopleOf(
   detail: ShowDetail,
   meId: number | null,
   mine: MyShow | null,
+  /** Your spoiler setting: hide reviews of seasons you haven't finished. */
+  hideSeasonReviews = true,
 ): PersonView[] {
   const heat = new Map(detail.heat.filter((h) => h.u != null).map((h) => [h.u, h.cells]));
   const myScore = detail.totals.mine ?? null;
@@ -64,7 +66,10 @@ export function peopleOf(
       gated: !isMe && !!person.review && reviewGated(myProgress, p, person.spoiler),
       seasons: (person.seasons ?? [])
         .filter((s) => s.review || s.s != null)
-        .map((season) => ({ season, gated: !isMe && !myDone.has(season.n) })),
+        .map((season) => ({
+          season,
+          gated: !isMe && hideSeasonReviews && !myDone.has(season.n),
+        })),
       ratingId: person.ratingId ?? null,
       reactions: person.reactions,
     };

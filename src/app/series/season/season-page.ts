@@ -25,6 +25,7 @@ import { plainText } from '../../shared/thread/markdown';
 import { ScoreInput } from '../../shared/ui/score-input';
 import { SeasonReview } from '../show/season-review';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
+import { SpoilerPrefs } from '../../social/data/spoilers';
 import { episodeHeat } from '../calc/series-display';
 import { FIXED_REACTIONS, KIND_THUMBS, seasonScore, showsNumber } from '../calc/series-scores';
 import { SeriesApi } from '../data/series-api';
@@ -89,6 +90,7 @@ export class SeasonPage {
 
   private readonly api = inject(SeriesApi);
   private readonly auth = inject(Auth);
+  private readonly spoilers = inject(SpoilerPrefs);
   protected readonly group = inject(CurrentGroup);
   /** `/series`, or under `/groep/<slug>` on a public group's read-only pages. */
   protected readonly seriesPath = computed(() => `${this.group.base()}/series`);
@@ -196,9 +198,12 @@ export class SeasonPage {
   });
   protected readonly needed = computed(() => Math.max(1, Math.ceil(0.25 * this.aired())));
   protected readonly ups = computed(() => this.mine().filter((m) => m.t === 1).length);
-  /** Season reviews gate on finishing the season. */
   protected readonly seasonDone = computed(
     () => this.aired() > 0 && this.seenCount() >= this.aired(),
+  );
+  /** Others' season reviews: open once you finished the season, or when your spoiler setting allows. */
+  protected readonly reviewsOpen = computed(
+    () => this.seasonDone() || !this.spoilers.hides('comments', 'season'),
   );
   protected readonly thumbs = KIND_THUMBS;
 
