@@ -202,7 +202,7 @@ test('an expired session logs in again in place and keeps what was typed', async
   await page.goto('/instellingen/account');
   await page.getByLabel('Weergavenaam').fill('Robin V.');
   api.sessionExpired = true;
-  await page.getByRole('button', { name: 'Opslaan' }).click();
+  await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
 
   const dialog = page.getByRole('dialog', { name: 'Je bent uitgelogd' });
   await expect(dialog).toBeVisible();
@@ -225,11 +225,11 @@ test('a new e-mail address needs the current password', async ({ page, api }) =>
   await page.getByLabel('E-mail', { exact: true }).fill('robin@nieuw.nl');
   const current = page.getByLabel(/^Huidig wachtwoord \(nodig/);
   await current.fill('fout-wachtwoord');
-  await page.getByRole('button', { name: 'Opslaan' }).click();
+  await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
   await expect(page.getByTestId('email-current-password')).toContainText('Klopt niet.');
 
   await current.fill(PASSWORD);
-  await page.getByRole('button', { name: 'Opslaan' }).click();
+  await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
   await expect(page.getByText('Opgeslagen')).toBeVisible();
   expect(api.requestsTo('PATCH', '/me').at(-1)?.body).toEqual({
     displayName: 'Robin Vos',

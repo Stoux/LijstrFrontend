@@ -108,7 +108,7 @@
       "taken": "Already used by {{ name }}.",
       "color": "Colour",
       "custom": "Own colour",
-      "save": "Save",
+      "save": "Save avatar",
       "saved": "Avatar saved",
       "failed": "That didn't work. Try again."
     },
