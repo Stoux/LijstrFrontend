@@ -139,8 +139,15 @@ export class SocialMock {
     ];
     // `ref` per kind as built (m5-social.md)
     this.inbox = [
-      this.inboxItem(11, 'mention', 'yours', 0, [joris], FILM_A, { commentId: 801 }),
-      this.inboxItem(12, 'reply', 'yours', 1, [fleur], FILM_B, { commentId: 802, onUserId: 1 }),
+      this.inboxItem(11, 'mention', 'yours', 0, [joris], FILM_A, {
+        commentId: 801,
+        bodyMd: '@robin jij was er toch bij in de IMAX?',
+      }),
+      this.inboxItem(12, 'reply', 'yours', 1, [fleur], FILM_B, {
+        commentId: 802,
+        bodyMd: 'Echt niet, dit is **z’n** beste.',
+        onUserId: 1,
+      }),
       this.inboxItem(13, 'reaction', 'yours', 2, [lotte, joris], FILM_B, {
         target: 'rating',
         targetId: 504,
