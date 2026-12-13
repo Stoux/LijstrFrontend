@@ -3,6 +3,7 @@
 
 export interface UserRef {
   avatarUrl?: (string | null);
+  color?: (string | null);
   displayName: string;
   id: number;
   initials: string;

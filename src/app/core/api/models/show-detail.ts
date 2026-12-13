@@ -8,6 +8,7 @@ import { MyShow } from '../models/my-show';
 import { NetworkRef } from '../models/network-ref';
 import { SeasonSummary } from '../models/season-summary';
 import { ShowPerson } from '../models/show-person';
+import { TitleListEntry } from '../models/title-list-entry';
 import { TitleMeta } from '../models/title-meta';
 import { Totals } from '../models/totals';
 export interface ShowDetail {
@@ -16,6 +17,7 @@ export interface ShowDetail {
   heat: Array<HeatRow>;
   lists: Array<ListEntry>;
   me?: (MyShow | null);
+  myLists: Array<TitleListEntry>;
   networks: Array<NetworkRef>;
   order: string;
   people: Array<ShowPerson>;

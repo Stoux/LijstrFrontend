@@ -365,6 +365,30 @@
       }
     },
     "/api/v1/admin/groups/{id}": {
+      "delete": {
+        "operationId": "adminDeleteGroup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": { "content": {}, "description": "OK" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Delete an empty group (no members, no titles)",
+        "tags": ["admin"]
+      },
       "patch": {
         "operationId": "adminUpdateGroup",
         "parameters": [
@@ -2278,6 +2302,13 @@
             "name": "limit",
             "required": false,
             "schema": { "type": "integer", "format": "int32", "default": 40 }
+          },
+          {
+            "description": "`pins`: only your pinned reviewers",
+            "in": "query",
+            "name": "reviewers",
+            "required": false,
+            "schema": { "type": "string" }
           }
         ],
         "responses": {
@@ -2392,6 +2423,32 @@
           }
         },
         "summary": "A group with its members; private groups you're not in are a 404, same as unknown ones",
+        "tags": ["groups"]
+      }
+    },
+    "/api/v1/groups/{slug}/counts": {
+      "get": {
+        "operationId": "groupCounts",
+        "parameters": [
+          { "in": "path", "name": "slug", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/GroupCounts" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Members, films (and how many have scores) and shows of a group",
         "tags": ["groups"]
       }
     },
@@ -3668,6 +3725,55 @@
             "description": "Any error"
           }
         },
+        "tags": ["me"]
+      }
+    },
+    "/api/v1/me/sessions": {
+      "get": {
+        "operationId": "mySessions",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/SessionInfo" }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Where you're logged in, this browser first, then most recent",
+        "tags": ["me"]
+      }
+    },
+    "/api/v1/me/sessions/{id}": {
+      "delete": {
+        "operationId": "endSession",
+        "parameters": [
+          { "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "content": {}, "description": "OK" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Log that browser out (this one too, if you pick it)",
         "tags": ["me"]
       }
     },
@@ -6183,6 +6289,7 @@
         "properties": {
           "comment": { "type": "boolean" },
           "e": { "type": "integer", "format": "int32" },
+          "note": { "oneOf": [{ "$ref": "#/components/schemas/EpisodeNote" }, { "type": "null" }] },
           "reactions": { "type": "array", "items": { "type": "string" } },
           "s": { "type": ["number", "null"], "format": "double" },
           "seen": { "type": "boolean" },
@@ -6231,6 +6338,15 @@
           "votes": { "type": ["integer", "null"], "format": "int32" }
         },
         "required": ["e", "id", "s"]
+      },
+      "EpisodeNote": {
+        "type": "object",
+        "properties": {
+          "commentId": { "type": "integer", "format": "int64" },
+          "spoiler": { "type": "boolean" },
+          "text": { "type": "string" }
+        },
+        "required": ["commentId", "spoiler", "text"]
       },
       "EpisodeOpinionRequest": {
         "type": "object",
@@ -6578,6 +6694,16 @@
           "slug": { "type": "string" }
         },
         "required": ["id", "members", "moviesEnabled", "name", "public", "showsEnabled", "slug"]
+      },
+      "GroupCounts": {
+        "type": "object",
+        "properties": {
+          "films": { "type": "integer", "format": "int32" },
+          "filmsScored": { "type": "integer", "format": "int32" },
+          "members": { "type": "integer", "format": "int32" },
+          "shows": { "type": "integer", "format": "int32" }
+        },
+        "required": ["films", "filmsScored", "members", "shows"]
       },
       "GroupImdb": {
         "type": "object",
@@ -6959,6 +7085,7 @@
       "Me": {
         "type": "object",
         "properties": {
+          "color": { "type": ["string", "null"] },
           "displayName": { "type": "string" },
           "email": { "type": "string" },
           "groups": { "type": "array", "items": { "$ref": "#/components/schemas/GroupRef" } },
@@ -7273,10 +7400,11 @@
           "groupAvg": { "type": ["number", "null"], "format": "double" },
           "hint": { "oneOf": [{ "$ref": "#/components/schemas/ScoreHint" }, { "type": "null" }] },
           "id": { "type": "integer", "format": "int64" },
+          "playback": { "type": "boolean" },
           "seenBy": { "type": "integer", "format": "int32" },
           "suggestedBy": { "type": ["integer", "null"], "format": "int64" }
         },
-        "required": ["id", "seenBy"]
+        "required": ["id", "playback", "seenBy"]
       },
       "OrderSuggestionView": {
         "type": "object",
@@ -7302,9 +7430,10 @@
           "forYou": { "type": "array", "items": { "$ref": "#/components/schemas/OpenEntry" } },
           "noScore": { "type": "array", "items": { "$ref": "#/components/schemas/OpenEntry" } },
           "notSeen": { "type": "array", "items": { "$ref": "#/components/schemas/OpenEntry" } },
+          "shows": { "type": "array", "items": { "$ref": "#/components/schemas/OpenEntry" } },
           "todo": { "type": "array", "items": { "$ref": "#/components/schemas/OpenEntry" } }
         },
-        "required": ["forYou", "noScore", "notSeen", "todo"]
+        "required": ["forYou", "noScore", "notSeen", "shows", "todo"]
       },
       "Overlap": {
         "type": "object",
@@ -7998,6 +8127,18 @@
         },
         "required": ["name"]
       },
+      "SessionInfo": {
+        "type": "object",
+        "properties": {
+          "createdAt": { "type": "string", "format": "date-time" },
+          "current": { "type": "boolean" },
+          "device": { "type": ["string", "null"] },
+          "id": { "type": "string" },
+          "lastSeenAt": { "type": "string", "format": "date-time" },
+          "rememberMe": { "type": "boolean" }
+        },
+        "required": ["createdAt", "current", "id", "lastSeenAt", "rememberMe"]
+      },
       "SetOrderRequest": {
         "type": "object",
         "properties": { "groupId": { "type": ["string", "null"] } }
@@ -8021,6 +8162,10 @@
           "heat": { "type": "array", "items": { "$ref": "#/components/schemas/HeatRow" } },
           "lists": { "type": "array", "items": { "$ref": "#/components/schemas/ListEntry" } },
           "me": { "oneOf": [{ "$ref": "#/components/schemas/MyShow" }, { "type": "null" }] },
+          "myLists": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TitleListEntry" }
+          },
           "networks": { "type": "array", "items": { "$ref": "#/components/schemas/NetworkRef" } },
           "order": { "type": "string" },
           "people": { "type": "array", "items": { "$ref": "#/components/schemas/ShowPerson" } },
@@ -8033,6 +8178,7 @@
           "anthology",
           "heat",
           "lists",
+          "myLists",
           "networks",
           "order",
           "people",
@@ -8547,6 +8693,11 @@
       "UpdateMeRequest": {
         "type": "object",
         "properties": {
+          "color": {
+            "type": ["string", "null"],
+            "description": "Avatar colour `#rrggbb`; empty = back to the default",
+            "pattern": "^(#[0-9a-fA-F]{6})?$"
+          },
           "currentPassword": {
             "type": ["string", "null"],
             "description": "Needed to change the e-mail of an account with a password; passkey-only accounts need a login of the last 10 minutes instead (else 403 reauth_required)"
@@ -8557,6 +8708,11 @@
             "format": "email",
             "maxLength": 254,
             "minLength": 0
+          },
+          "initials": {
+            "type": ["string", "null"],
+            "description": "Up to 3 letters or digits; empty = back to the automatic ones",
+            "pattern": "^[\\p{L}\\p{N}]{0,3}$"
           },
           "profilePublic": { "type": ["boolean", "null"] },
           "uiLang": { "type": ["string", "null"], "pattern": "nl|en" }
@@ -8576,6 +8732,7 @@
         "type": "object",
         "properties": {
           "avatarUrl": { "type": ["string", "null"] },
+          "color": { "type": ["string", "null"] },
           "displayName": { "type": "string" },
           "id": { "type": "integer", "format": "int64" },
           "initials": { "type": "string" },
