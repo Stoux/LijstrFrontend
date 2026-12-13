@@ -7,13 +7,37 @@ map $http_x_forwarded_proto $forwarded_proto {
     ''      $scheme;
 }
 
+# HSTS only over https; an empty value sends no header (local http stays usable)
+map $forwarded_proto $hsts {
+    https   "max-age=31536000";
+    default "";
+}
+
+# The old API host (and www) send everyone to the app's own host, path kept. Live once the host is
+# added to the web container's VIRTUAL_HOST / LETSENCRYPT_HOST (RUNBOOK.md, cutover).
 server {
     listen 80;
+    server_name ~^(?:api|www)\.(?<apex>.+)$;
+    server_tokens off;
+    return 301 https://$apex$request_uri;
+}
+
+server {
+    listen 80 default_server;
     server_name _;
     root /usr/share/nginx/html;
+    server_tokens off;
+    # Redirects keep the browser's scheme and host (behind nginx-proxy ours would be http:80).
+    absolute_redirect off;
 
+    # gzip only: the official nginx image has no brotli module.
     gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_min_length 1024;
     gzip_types text/css application/javascript application/json application/manifest+json image/svg+xml;
+
+    include /etc/nginx/snippets/security-headers.conf;
 
     # the container's own resolvers (filled in by the image entrypoint), looked up per request so
     # nginx starts even when the backend isn't up yet
@@ -28,39 +52,67 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $forwarded_proto;
         proxy_set_header X-Forwarded-Host $host;
+        # Feedback screenshots go up to 3 MB.
+        client_max_body_size 5m;
     }
 
-    # the live stream: hand events through as they come, keep the connection open
-    location = /api/v1/me/stream {
+    # the live streams (the app's own and a movie night's): hand events through as they come, keep
+    # the connection open
+    location ~ "^/api/v1/(?:me/stream|movie-nights/[^/]+/stream)$" {
         set $api_upstream http://${LIJSTR_API_UPSTREAM};
         proxy_pass $api_upstream;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header Connection "";
+        proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $forwarded_proto;
+        proxy_set_header X-Forwarded-Host $host;
         proxy_buffering off;
         proxy_cache off;
+        gzip off;
         proxy_read_timeout 1h;
     }
 
+    # Old Lijstr links (the Angular app before v3). Film ids are the same ones. Keep these paths out
+    # of ngsw-config.json's navigationUrls too, or the service worker answers them with the app.
+    location = /dashboard { return 301 /; }
+    location = /dashboard/login { return 301 /login$is_args$args; }
+    location = /dashboard/logout { return 301 /; }
+    location = /dashboard/forgot-password { return 301 /wachtwoord-vergeten; }
+    location = /dashboard/reset-password { return 301 /wachtwoord-vergeten; }
+    location = /dashboard/email-settings { return 301 /instellingen; }
+    location = /movies { return 301 /films; }
+    location = /movies/stats { return 301 /stats; }
+    location = /movies/add { return 301 /zoeken; }
+    location = /movies/outstanding { return 301 /openstaand; }
+    location = /movies/collections { return 301 /lijsten; }
+    location = /outstanding { return 301 /openstaand; }
+    location = /collections { return 301 /lijsten; }
+    location ~ "^/movies/(\d+)/?$" { return 301 /film/$1; }
+    location ~ "^/admin/(?:users|old-site-sync|endpoint-debugger)(?:/.*)?$" { return 301 /admin; }
+
     # the service worker and its manifest must never be cached, or updates never arrive
     location ~ "^/(?:ngsw-worker\.js|push-sw\.js|ngsw\.json|safety-worker\.js)$" {
+        include /etc/nginx/snippets/security-headers.conf;
         add_header Cache-Control "no-cache";
         try_files $uri =404;
     }
 
     # hashed build output (main-AB12CD34.js, chunk-*.js, media/*) never changes
     location ~* "^/(?:[^/]+-[A-Za-z0-9_-]{8}\.(?:js|css)|media/.+)$" {
+        include /etc/nginx/snippets/security-headers.conf;
         add_header Cache-Control "public, max-age=31536000, immutable";
         try_files $uri =404;
     }
 
     location = /index.html {
+        include /etc/nginx/snippets/security-headers.conf;
         add_header Cache-Control "no-cache";
     }
 
     location = /manifest.webmanifest {
+        include /etc/nginx/snippets/security-headers.conf;
         default_type application/manifest+json;
         add_header Cache-Control "no-cache";
     }
