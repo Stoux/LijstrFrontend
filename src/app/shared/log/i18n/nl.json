@@ -40,6 +40,7 @@
   "reviewLabel": "Review (optioneel)",
   "reviewPlaceholder": "Wat vond je ervan?",
   "spoiler": "Bevat spoilers",
+  "membersOnly": "Alleen voor leden (niet op de openbare groepspagina)",
   "back": "Terug",
   "finish": "Klaar",
   "earlier": "Eerder beoordeeld ({{ n }})",

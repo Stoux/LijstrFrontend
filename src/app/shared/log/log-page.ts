@@ -153,6 +153,8 @@ export class LogPage {
   protected readonly unchanged = signal(false);
   protected readonly review = linkedSignal(() => this.me()?.rating?.review ?? '');
   protected readonly spoiler = linkedSignal(() => this.me()?.rating?.spoiler ?? false);
+  /** Hidden from logged-out visitors of a public group. */
+  protected readonly membersOnly = linkedSignal(() => this.me()?.rating?.visibility === 'members');
 
   protected readonly watchOpen = signal(false);
   protected readonly noWatch = signal(false);
@@ -244,7 +246,7 @@ export class LogPage {
         s: this.score(),
         review: reviewText || null,
         spoiler: this.spoiler(),
-        visibility: this.me()?.rating?.visibility ?? 'public',
+        visibility: this.membersOnly() ? 'members' : 'public',
       },
       season,
       stop,
@@ -279,7 +281,7 @@ export class LogPage {
         s: this.score(),
         review: reviewText || null,
         spoiler: this.spoiler(),
-        visibility: this.me()?.rating?.visibility ?? 'public',
+        visibility: this.membersOnly() ? 'members' : 'public',
       },
       watch,
     };

@@ -40,6 +40,7 @@
   "reviewLabel": "Review (optional)",
   "reviewPlaceholder": "What did you think?",
   "spoiler": "Contains spoilers",
+  "membersOnly": "Members only (not on the public group page)",
   "back": "Back",
   "finish": "Done",
   "earlier": "Rated before ({{ n }})",

@@ -17,6 +17,7 @@ import { deleteComment } from '../../core/api/fn/titles/delete-comment';
 import { editComment } from '../../core/api/fn/titles/edit-comment';
 import { getComments } from '../../core/api/fn/titles/get-comments';
 import { postComment } from '../../core/api/fn/titles/post-comment';
+import { setCommentVisibility } from '../../core/api/fn/titles/set-comment-visibility';
 import { Auth } from '../../core/auth/auth';
 import { Language } from '../../core/i18n/i18n';
 import { valueOr } from '../../core/resource';
@@ -190,6 +191,16 @@ interface ThreadItem {
                     {{ c.hidden ? t('unhide') : t('hide') }}
                   </button>
                 }
+                @if (c.author.id === meId() || canHide()) {
+                  <button
+                    type="button"
+                    class="hover:text-foreground"
+                    (click)="toggleVisibility(c)"
+                    data-testid="comment-visibility"
+                  >
+                    {{ c.visibility === 'members' ? t('makePublic') : t('makeMembersOnly') }}
+                  </button>
+                }
               </div>
             }
           </div>
@@ -336,5 +347,11 @@ export class Thread {
   protected async hide(c: ThreadComment): Promise<void> {
     await this.social.hideComment(c.id, !c.hidden);
     this.put({ ...c, hidden: !c.hidden }, c.id);
+  }
+
+  protected async toggleVisibility(c: ThreadComment): Promise<void> {
+    const visibility = c.visibility === 'members' ? 'public' : 'members';
+    await this.api.invoke(setCommentVisibility, { id: c.id, body: { visibility } });
+    this.put({ ...c, visibility }, c.id);
   }
 }

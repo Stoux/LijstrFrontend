@@ -309,6 +309,16 @@
           />
           {{ t('spoiler') }}
         </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            class="size-4"
+            [checked]="membersOnly()"
+            (change)="membersOnly.set(!membersOnly())"
+            data-testid="log-members-only"
+          />
+          {{ t('membersOnly') }}
+        </label>
         <div class="flex gap-2 pt-2">
           <button
             hlmBtn
