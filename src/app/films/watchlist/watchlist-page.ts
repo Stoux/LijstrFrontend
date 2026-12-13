@@ -12,10 +12,10 @@ import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBookmark, lucidePlay, lucideUsers } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Api } from '../../core/api/api';
 import { getWatchlist } from '../../core/api/fn/films/get-watchlist';
 import type { UserRef, Watchlist, WatchlistRow } from '../../core/api/models';
 import { CurrentGroup } from '../../core/auth/current-group';
+import { Preload, preloadedFor } from '../../core/preload';
 import { valueOr } from '../../core/resource';
 import { formatScore } from '../../shared/calc/scores';
 import { Avatar } from '../../shared/ui/avatar';
@@ -47,7 +47,7 @@ interface WatchCard {
   templateUrl: './watchlist-page.html',
 })
 export class WatchlistPage {
-  private readonly api = inject(Api);
+  private readonly preload = inject(Preload);
   private readonly store = inject(FilmStore);
   private readonly writes = inject(TitleWrites);
   private readonly group = inject(CurrentGroup);
@@ -71,9 +71,13 @@ export class WatchlistPage {
   private readonly removed = signal<ReadonlySet<number>>(new Set());
 
   protected readonly watchlist = resource({
-    loader: () => this.api.invoke(getWatchlist, {}),
+    loader: () => this.preload.take(getWatchlist, {}),
   });
-  protected readonly data = computed(() => valueOr(this.watchlist, null as Watchlist | null));
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly first = preloadedFor(() => [getWatchlist, {}] as const);
+  protected readonly data = computed(
+    () => valueOr(this.watchlist, null as Watchlist | null) ?? this.first() ?? null,
+  );
   protected readonly providers = computed(() => this.data()?.providers ?? {});
   protected readonly providerOptions = computed(() =>
     Object.values(this.providers()).sort((a, b) => a.name.localeCompare(b.name)),

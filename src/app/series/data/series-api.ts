@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Api } from '../../core/api/api';
+import { Preload } from '../../core/preload';
 import { deleteWatch } from '../../core/api/fn/my-titles/delete-watch';
 import { addEpisodeReaction } from '../../core/api/fn/series/add-episode-reaction';
 import { checkin } from '../../core/api/fn/series/checkin';
@@ -46,21 +47,30 @@ import type {
   UpNextItem,
 } from './series-models';
 
+interface CalendarQuery {
+  from: string;
+  to: string;
+  layers: readonly CalendarLayer[];
+  specials: boolean;
+}
+
 /** The series endpoints, as the series screens use them (thin over the generated client). */
 @Injectable({ providedIn: 'root' })
 export class SeriesApi {
   private readonly api = inject(Api);
+  private readonly preload = inject(Preload);
 
+  // the pages' main calls: taken from their route when it started them (core/preload.ts)
   show(id: number, group: string | null): Promise<ShowDetail> {
-    return this.api.invoke(getShow, { id, group: group ?? undefined });
+    return this.preload.take(getShow, { id, group: group ?? undefined });
   }
 
   season(id: number, n: number, group: string | null): Promise<SeasonDetail> {
-    return this.api.invoke(getSeason, { id, n, group: group ?? undefined });
+    return this.preload.take(getSeason, { id, n, group: group ?? undefined });
   }
 
   episode(id: number, group: string | null): Promise<EpisodeDetail> {
-    return this.api.invoke(getEpisode, { id, group: group ?? undefined });
+    return this.preload.take(getEpisode, { id, group: group ?? undefined });
   }
 
   episodeComments(titleId: number, group: string, episode: number): Promise<ShowComment[]> {
@@ -130,16 +140,16 @@ export class SeriesApi {
   }
 
   upNext(): Promise<UpNextItem[]> {
-    return this.api.invoke(getUpNext, {});
+    return this.preload.take(getUpNext, {});
   }
 
-  calendar(params: {
-    from: string;
-    to: string;
-    layers: readonly CalendarLayer[];
-    specials: boolean;
-  }): Promise<CalendarView> {
-    return this.api.invoke(getCalendar, { ...params, layers: params.layers.join(',') });
+  calendar(params: CalendarQuery): Promise<CalendarView> {
+    return this.preload.take(...this.calendarCall(params));
+  }
+
+  /** The call [calendar] makes, for a route to start. */
+  calendarCall(params: CalendarQuery) {
+    return [getCalendar, { ...params, layers: params.layers.join(',') }] as const;
   }
 
   ical(): Promise<FeedUrl> {

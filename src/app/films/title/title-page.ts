@@ -38,6 +38,7 @@ import type {
   PersonOpinion,
   ProviderOffer,
   StateRequest,
+  TitleDetail,
   UserRef,
 } from '../../core/api/models';
 import { Auth } from '../../core/auth/auth';
@@ -45,6 +46,7 @@ import { CurrentGroup } from '../../core/auth/current-group';
 import { apiContext } from '../../core/http/api-context';
 import { Language } from '../../core/i18n/i18n';
 import { Notifier } from '../../core/notify/notifier';
+import { Preload } from '../../core/preload';
 import { valueOr } from '../../core/resource';
 import { delta, formatScore, scoreColor } from '../../shared/calc/scores';
 import { Avatar } from '../../shared/ui/avatar';
@@ -57,6 +59,7 @@ import { TMDB } from '../list/cells';
 import { OpinionCard, stateKey } from './opinion-card';
 import { Thread } from '../../shared/thread/thread';
 import { TitleTimeline } from './timeline';
+import { titleContext } from './title.preload';
 
 export type TitleTab = 'opinions' | 'discussion' | 'info' | 'timeline';
 
@@ -104,8 +107,11 @@ export class TitlePage {
   readonly id = input.required({ transform: numberAttribute });
   /** Shown on top of the list: no document title, no own scroll handling. */
   readonly overlay = input(false);
+  /** From the route (core/preload.ts): the first render has the page's data. */
+  readonly preloaded = input<TitleDetail>();
 
   private readonly api = inject(Api);
+  private readonly preload = inject(Preload);
   private readonly auth = inject(Auth);
   private readonly writes = inject(TitleWrites);
   private readonly notifier = inject(Notifier);
@@ -117,10 +123,14 @@ export class TitlePage {
 
   protected readonly detail = resource({
     params: () => ({ id: this.id(), group: this.group.slug() ?? undefined }),
-    loader: ({ params }) =>
-      this.api.invoke(getTitle, params, apiContext({ inline: ['not_found'] })),
+    loader: ({ params }) => this.preload.take(getTitle, params, titleContext()),
   });
-  protected readonly data = computed(() => valueOr(this.detail, null));
+  protected readonly data = computed(() => valueOr(this.detail, null) ?? this.first());
+  /** The route's data, only while it's for the title on screen. */
+  private readonly first = computed(() => {
+    const pre = this.preloaded();
+    return pre?.title.id === this.id() ? pre : null;
+  });
   protected readonly meta = computed(() => this.data()?.title ?? null);
   protected readonly people = computed(() => this.data()?.people ?? []);
   protected readonly notFound = computed(() => !!this.detail.error());

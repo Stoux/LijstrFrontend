@@ -17,6 +17,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { Auth } from '../../core/auth/auth';
 import { CurrentGroup } from '../../core/auth/current-group';
 import { Language } from '../../core/i18n/i18n';
+import { orPreloaded } from '../../core/resource';
 import { memberColor, TMDB } from '../../films/list/cells';
 import { formatScore, scoreColor } from '../../shared/calc/scores';
 import type { PersonSeason, SeasonReview as SeasonReviewRow } from '../../core/api/models';
@@ -82,6 +83,9 @@ interface OpinionCard {
 export class SeasonPage {
   readonly id = input.required({ transform: numberAttribute });
   readonly n = input.required({ transform: numberAttribute });
+  /** From the route (core/preload.ts). */
+  readonly preloaded = input<SeasonDetail>();
+  readonly preloadedShow = input<ShowDetail>();
 
   private readonly api = inject(SeriesApi);
   private readonly auth = inject(Auth);
@@ -100,12 +104,8 @@ export class SeasonPage {
     params: () => ({ id: this.id(), n: this.n(), group: this.group.slug() }),
     loader: ({ params }) => this.api.season(params.id, params.n, params.group),
   });
-  protected readonly show = computed<ShowDetail | null>(() =>
-    this.showRes.hasValue() ? (this.showRes.value() ?? null) : null,
-  );
-  protected readonly season = computed<SeasonDetail | null>(() =>
-    this.seasonRes.hasValue() ? (this.seasonRes.value() ?? null) : null,
-  );
+  protected readonly show = orPreloaded(this.showRes, this.preloadedShow);
+  protected readonly season = orPreloaded(this.seasonRes, this.preloaded);
   /** Your episodes, replaced in place by write answers. */
   protected readonly mine = linkedSignal<EpisodeCell[]>(() => this.season()?.mine ?? []);
   protected readonly editing = signal(false);

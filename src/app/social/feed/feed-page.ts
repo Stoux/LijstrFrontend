@@ -16,6 +16,8 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { CurrentGroup } from '../../core/auth/current-group';
 import { LiveStream } from '../../core/live/live-stream';
+import { feedSummary } from '../../core/api/fn/social/feed-summary';
+import { preloadedFor } from '../../core/preload';
 import { valueOr } from '../../core/resource';
 import { TitleWrites } from '../../shared/titles/title-writes';
 import { Avatar } from '../../shared/ui/avatar';
@@ -77,7 +79,7 @@ const TEXT_ONLY: FeedType[] = ['reviews', 'comments', 'episodes'];
           </button>
         }
 
-        @if (page.isLoading() && !items().length) {
+        @if (page.isLoading() && !first() && !items().length) {
           <div class="mt-4 space-y-3" aria-busy="true">
             @for (i of [1, 2, 3, 4, 5]; track i) {
               <div class="skeleton h-14"></div>
@@ -303,15 +305,27 @@ export class FeedPage {
     params: () => this.group.slug() ?? undefined,
     loader: ({ params }) => this.api.feedSummary(params),
   });
-  protected readonly summary = computed<FeedSummary | null>(() => valueOr(this.summaryRes, null));
+  /** What the route preloaded (core/preload.ts), for the first render: the unfiltered feed. */
+  protected readonly first = preloadedFor(() => {
+    const group = this.group.slug();
+    return group && this.on().length === FEED_TYPES.length ? this.api.feedCall({ group }) : null;
+  });
+  private readonly firstSummary = preloadedFor(() => {
+    const group = this.group.slug();
+    return group ? ([feedSummary, { group }] as const) : null;
+  });
+  protected readonly summary = computed<FeedSummary | null>(
+    () => valueOr(this.summaryRes, null) ?? this.firstSummary() ?? null,
+  );
   protected readonly counts = computed(() => this.summary()?.counts ?? {});
 
+  private readonly shown = computed(() => valueOr(this.page, null) ?? this.first() ?? null);
   private readonly extra = linkedSignal<{ items: FeedItem[]; next: string | null }>(() => ({
     items: [],
-    next: valueOr(this.page, null)?.next ?? null,
+    next: this.shown()?.next ?? null,
   }));
   protected readonly items = computed(() => [
-    ...(valueOr(this.page, null)?.items ?? []),
+    ...(this.shown()?.items ?? []),
     ...this.extra().items,
   ]);
   protected readonly next = computed(() => this.extra().next);

@@ -4,7 +4,9 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { getUpNext } from '../../core/api/fn/series/get-up-next';
 import { Auth } from '../../core/auth/auth';
+import { preloadedFor } from '../../core/preload';
 import { TMDB } from '../../films/list/cells';
 import { CheckinSheet } from '../checkin/checkin-sheet';
 import { Checkin } from '../checkin/checkin';
@@ -31,7 +33,7 @@ import { seriesScope } from '../series-scope';
           <h2 class="h-display text-2xl">{{ t('title') }}</h2>
           <a routerLink="/series" class="label">{{ t('all') }}</a>
         </div>
-        @if (list.isLoading() && !items().length) {
+        @if (list.isLoading() && !first() && !items().length) {
           <div class="flex gap-3 overflow-hidden">
             @for (i of [1, 2, 3]; track i) {
               <div class="skeleton aspect-video w-56 shrink-0"></div>
@@ -91,8 +93,10 @@ export class UpNext {
     params: () => (this.auth.can('shows') ? true : undefined),
     loader: () => this.api.upNext(),
   });
+  /** What the home route preloaded (core/preload.ts), for the first render. */
+  protected readonly first = preloadedFor(() => [getUpNext, {}] as const);
   protected readonly items = linkedSignal<UpNextItem[]>(() =>
-    this.list.hasValue() ? (this.list.value() ?? []) : [],
+    this.list.hasValue() ? (this.list.value() ?? []) : (this.first() ?? []),
   );
 
   protected code(x: UpNextItem): string {

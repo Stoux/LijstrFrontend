@@ -22,6 +22,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { Auth } from '../../core/auth/auth';
 import { CurrentGroup } from '../../core/auth/current-group';
 import { Language } from '../../core/i18n/i18n';
+import { orPreloaded } from '../../core/resource';
 import { TMDB, memberColor } from '../../films/list/cells';
 import { formatScore, scoreColor } from '../../shared/calc/scores';
 import { Thread } from '../../shared/thread/thread';
@@ -31,7 +32,7 @@ import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 import { epCode, episodeHeat } from '../calc/series-display';
 import { FIXED_REACTIONS } from '../calc/series-scores';
 import { SeriesApi } from '../data/series-api';
-import type { EpisodeCell, EpisodeDetail } from '../data/series-models';
+import type { EpisodeCell, EpisodeDetail, ShowDetail } from '../data/series-models';
 
 /** Your take on the episode: the page's cell, then each write's answer. */
 type MyEpisodeView = Pick<EpisodeCell, 'seen' | 's' | 't' | 'reactions'>;
@@ -64,6 +65,9 @@ import { HeatCellView } from '../ui/heat-cell';
 export class EpisodePage {
   readonly id = input.required({ transform: numberAttribute });
   readonly ep = input.required({ transform: numberAttribute });
+  /** From the route (core/preload.ts). */
+  readonly preloaded = input<EpisodeDetail>();
+  readonly preloadedShow = input<ShowDetail>();
 
   private readonly api = inject(SeriesApi);
   private readonly auth = inject(Auth);
@@ -78,9 +82,7 @@ export class EpisodePage {
     params: () => ({ id: this.ep(), group: this.group.slug() }),
     loader: ({ params }) => this.api.episode(params.id, params.group),
   });
-  protected readonly d = computed<EpisodeDetail | null>(() =>
-    this.res.hasValue() ? (this.res.value() ?? null) : null,
-  );
+  protected readonly d = orPreloaded(this.res, this.preloaded);
   private readonly seasonRes = resource({
     params: () => {
       const d = this.d();
@@ -92,9 +94,8 @@ export class EpisodePage {
     params: () => ({ id: this.id(), group: this.group.slug() }),
     loader: ({ params }) => this.api.show(params.id, params.group),
   });
-  protected readonly showTitle = computed(() =>
-    this.showRes.hasValue() ? (this.showRes.value()?.title.title ?? '') : '',
-  );
+  private readonly showData = orPreloaded(this.showRes, this.preloadedShow);
+  protected readonly showTitle = computed(() => this.showData()?.title.title ?? '');
 
   protected readonly mine = linkedSignal<MyEpisodeView | null>(() => this.d()?.mine ?? null);
   /** The score being picked, starting from your current one. */

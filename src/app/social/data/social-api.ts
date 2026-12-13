@@ -25,6 +25,7 @@ import { unreactOnComment } from '../../core/api/fn/titles/unreact-on-comment';
 import { unreactOnRating } from '../../core/api/fn/titles/unreact-on-rating';
 import type { NewPushSubscription, SpoilerUpdate } from '../../core/api/models';
 import { apiContext } from '../../core/http/api-context';
+import { Preload } from '../../core/preload';
 import type {
   FeedType,
   InboxPage,
@@ -34,31 +35,50 @@ import type {
   SpoilerSettings,
 } from './social-models';
 
+interface FeedQuery {
+  group: string;
+  before?: string | null;
+  types?: FeedType[];
+  pinned?: boolean;
+}
+
 /** The M5 endpoints over the generated client. */
 @Injectable({ providedIn: 'root' })
 export class SocialApi {
   private readonly api = inject(Api);
+  private readonly preload = inject(Preload);
+
+  // pages' first calls: taken from their route when it started them (core/preload.ts)
 
   /** `pinned`: only the reviewers you pinned. */
-  feed(query: { group: string; before?: string | null; types?: FeedType[]; pinned?: boolean }) {
-    return this.api.invoke(feed, {
-      group: query.group,
-      before: query.before ?? undefined,
-      types: query.types,
-      reviewers: query.pinned ? 'pins' : undefined,
-      limit: 40,
-    });
+  feed(query: FeedQuery) {
+    return this.preload.take(...this.feedCall(query));
+  }
+
+  /** The call [feed] makes, for a route to start. */
+  feedCall(query: FeedQuery) {
+    return [
+      feed,
+      {
+        group: query.group,
+        before: query.before ?? undefined,
+        types: query.types,
+        reviewers: query.pinned ? ('pins' as const) : undefined,
+        limit: 40,
+      },
+    ] as const;
   }
 
   feedSummary(group: string) {
-    return this.api.invoke(feedSummary, { group });
+    return this.preload.take(feedSummary, { group });
   }
 
   inbox(section: InboxSection, before?: string | null) {
-    return this.api.invoke(myInbox, {
-      section,
-      before: before ?? undefined,
-    }) as Promise<InboxPage>;
+    return this.preload.take(...this.inboxCall(section, before)) as Promise<InboxPage>;
+  }
+
+  inboxCall(section: InboxSection, before?: string | null) {
+    return [myInbox, { section, before: before ?? undefined }] as const;
   }
 
   /** None = everything. */

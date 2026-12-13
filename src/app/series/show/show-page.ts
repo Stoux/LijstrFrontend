@@ -17,6 +17,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { Api } from '../../core/api/api';
+import { orPreloaded } from '../../core/resource';
 import { addToGroupList } from '../../core/api/fn/films/add-to-group-list';
 import { removeFromGroupList } from '../../core/api/fn/films/remove-from-group-list';
 import { addListItem } from '../../core/api/fn/lists/add-list-item';
@@ -82,6 +83,8 @@ const WIDE = '(min-width: 64rem)';
 })
 export class ShowPage {
   readonly id = input.required<number>();
+  /** From the route (core/preload.ts). */
+  readonly preloaded = input<ShowDetail>();
 
   private readonly api = inject(SeriesApi);
   private readonly raw = inject(Api);
@@ -99,9 +102,7 @@ export class ShowPage {
     params: () => ({ id: this.id(), group: this.group.slug() }),
     loader: ({ params }) => this.api.show(params.id, params.group),
   });
-  protected readonly d = computed<ShowDetail | null>(() =>
-    this.detail.hasValue() ? (this.detail.value() ?? null) : null,
-  );
+  protected readonly d = orPreloaded(this.detail, this.preloaded);
   /** Yours, replaced right away by write answers; a reload follows in the background. */
   protected readonly me = linkedSignal<MyShow | null>(() => this.d()?.me ?? null);
   /** On your group's list; flipped at once, put back when the write fails. */

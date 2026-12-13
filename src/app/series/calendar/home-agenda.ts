@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, resource } from '
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Language } from '../../core/i18n/i18n';
+import { preloadedFor } from '../../core/preload';
 import { valueOr } from '../../core/resource';
 import { TMDB } from '../../shared/ui/tmdb';
 import { epCode } from '../calc/series-display';
@@ -13,6 +14,12 @@ import { addDays, dayKey, groupByDay } from './calendar-days';
 const DAYS = 14;
 const ROWS = 7;
 const LAYERS: CalendarLayer[] = ['watching', 'wish', 'returning', 'reviewers'];
+
+/** The agenda's call; the home route starts it too (core/preload.ts). */
+export function homeAgendaQuery() {
+  const today = dayKey(new Date());
+  return { from: today, to: addDays(today, DAYS - 1), layers: LAYERS, specials: false };
+}
 
 /** One line: a show's episodes of one day (a double drop is one row) or a film. */
 interface AgendaRow {
@@ -37,7 +44,7 @@ interface AgendaRow {
         <h2 class="h-display text-2xl">{{ t('soon') }}</h2>
         <a routerLink="/kalender" class="label hover:text-foreground">{{ t('title') }}</a>
       </div>
-      @if (data.isLoading() && !days().length) {
+      @if (waiting() && !days().length) {
         <div class="skeleton h-32" aria-busy="true"></div>
       }
       @for (g of days(); track g.key) {
@@ -92,7 +99,7 @@ interface AgendaRow {
           }
         </div>
       } @empty {
-        @if (!data.isLoading()) {
+        @if (!waiting()) {
           <p class="text-muted-foreground text-sm">{{ t('soonEmpty') }}</p>
         }
       }
@@ -106,18 +113,14 @@ export class HomeAgenda {
   private readonly today = dayKey(new Date());
   protected readonly tomorrow = addDays(this.today, 1);
 
-  protected readonly data = resource({
-    loader: () =>
-      this.api.calendar({
-        from: this.today,
-        to: addDays(this.today, DAYS - 1),
-        layers: LAYERS,
-        specials: false,
-      }),
-  });
+  protected readonly data = resource({ loader: () => this.api.calendar(homeAgendaQuery()) });
+  /** What the home route preloaded (core/preload.ts), for the first render. */
+  private readonly first = preloadedFor(() => this.api.calendarCall(homeAgendaQuery()));
+  /** No answer yet, not even the preloaded one. */
+  protected readonly waiting = computed(() => this.data.isLoading() && !this.first());
 
   protected readonly days = computed(() => {
-    const view = valueOr(this.data, null as CalendarView | null);
+    const view = valueOr(this.data, null as CalendarView | null) ?? this.first() ?? null;
     // unseen only: what's coming, not what you already logged
     const items = (view?.items ?? []).filter((i) => !i.seen);
     let left = ROWS;

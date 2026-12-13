@@ -6,6 +6,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { CurrentGroup } from '../../core/auth/current-group';
 import { Language } from '../../core/i18n/i18n';
+import { preloadedFor } from '../../core/preload';
 import { valueOr } from '../../core/resource';
 import { Avatar } from '../../shared/ui/avatar';
 import { RelativeTimePipe } from '../../shared/ui/relative-time.pipe';
@@ -42,7 +43,7 @@ const ROWS = 10;
         <h2 class="h-display text-2xl">{{ t('title') }}</h2>
         <a routerLink="/feed" class="label hover:text-foreground">{{ t('all') }}</a>
       </div>
-      @if (page.isLoading() && !items().length) {
+      @if (page.isLoading() && !preloaded() && !items().length) {
         <div class="skeleton h-40" aria-busy="true"></div>
       } @else if (!items().length) {
         <p class="text-muted-foreground text-sm">{{ t('homeEmpty') }}</p>
@@ -117,7 +118,14 @@ export class HomeFeed {
     params: () => this.group.slug() ?? undefined,
     loader: ({ params }) => this.api.feed({ group: params }),
   });
-  protected readonly items = computed(() => valueOr(this.page, null)?.items.slice(0, ROWS) ?? []);
+  /** What the home route preloaded (core/preload.ts), for the first render. */
+  protected readonly preloaded = preloadedFor(() => {
+    const group = this.group.slug();
+    return group ? this.api.feedCall({ group }) : null;
+  });
+  protected readonly items = computed(
+    () => (valueOr(this.page, null) ?? this.preloaded())?.items.slice(0, ROWS) ?? [],
+  );
 
   protected first(f: FeedItem): string {
     return f.actor.displayName.split(' ')[0] ?? '';

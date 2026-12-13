@@ -13,6 +13,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { CurrentGroup } from '../../core/auth/current-group';
 import { Language } from '../../core/i18n/i18n';
+import { preloadedFor } from '../../core/preload';
 import { valueOr } from '../../core/resource';
 import { MdText } from '../../shared/thread/md-text';
 import { Avatar } from '../../shared/ui/avatar';
@@ -20,9 +21,14 @@ import { RelativeTimePipe } from '../../shared/ui/relative-time.pipe';
 import { ScoreBadge } from '../../shared/ui/score-badge';
 import { TMDB } from '../../shared/ui/tmdb';
 import { SocialApi } from '../data/social-api';
-import type { FeedItem } from '../data/social-models';
+import type { FeedItem, FeedType } from '../data/social-models';
 import { titleLink } from '../feed/feed-item';
 import { socialScope } from '../social-scope';
+
+/** The widget's feed query; the home route starts the unpinned one (core/preload.ts). */
+export function homeReviewsQuery(group: string, pinned = false) {
+  return { group, pinned, types: ['ratings', 'reviews'] as FeedType[] };
+}
 
 const WITH_TEXT = 4;
 const BARE = 8;
@@ -83,7 +89,7 @@ export function scored(items: readonly FeedItem[]): FeedItem[] {
           t('all')
         }}</a>
       </div>
-      @if (page.isLoading() && !items().length) {
+      @if (page.isLoading() && !preloaded() && !items().length) {
         <div class="skeleton h-40" aria-busy="true"></div>
       } @else if (!items().length) {
         <div class="card p-4" data-testid="home-reviews-empty">
@@ -214,9 +220,17 @@ export class HomeReviews {
       const group = this.group.slug();
       return group ? { group, pinned: this.pinned() } : undefined;
     },
-    loader: ({ params }) => this.api.feed({ ...params, types: ['ratings', 'reviews'] }),
+    loader: ({ params }) => this.api.feed(homeReviewsQuery(params.group, params.pinned)),
   });
-  protected readonly items = computed(() => scored(valueOr(this.page, null)?.items ?? []));
+  /** What the home route preloaded (core/preload.ts), for the first render. */
+  protected readonly preloaded = preloadedFor(() => {
+    const group = this.group.slug();
+    // the route only starts the unpinned list
+    return group && !this.pinned() ? this.api.feedCall(homeReviewsQuery(group)) : null;
+  });
+  protected readonly items = computed(() =>
+    scored((valueOr(this.page, null) ?? this.preloaded())?.items ?? []),
+  );
   protected readonly withText = computed(() =>
     this.items()
       .filter((f) => f.rating?.review)

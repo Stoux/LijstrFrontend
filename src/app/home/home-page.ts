@@ -4,11 +4,11 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronRight, lucidePlay } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { Api } from '../core/api/api';
 import { getDashboardFilms } from '../core/api/fn/films/get-dashboard-films';
 import type { GroupProgress } from '../core/api/models';
 import { Auth } from '../core/auth/auth';
 import { LiveStream } from '../core/live/live-stream';
+import { Preload, preloadedFor } from '../core/preload';
 import { valueOr } from '../core/resource';
 import { SuggestionsCard } from '../integrations/suggestions-card';
 import { HomeTogether } from '../movienight/together/home-together';
@@ -109,7 +109,7 @@ interface TodoRow {
         </div>
         <div class="contents lg:block lg:space-y-8">
           <div class="max-lg:order-2">
-            @if (dashboard.isLoading()) {
+            @if (dashboard.isLoading() && !dash()) {
               <div class="skeleton h-40" aria-busy="true"></div>
             } @else if (rows().length) {
               <section class="bg-card rounded-card border p-4" data-testid="todo-block">
@@ -142,7 +142,7 @@ interface TodoRow {
                   }
                 </div>
               </section>
-            } @else if (dashboard.hasValue()) {
+            } @else if (dash()) {
               <p class="text-muted-foreground text-sm" data-testid="todo-empty">
                 {{ t('allDone') }}
               </p>
@@ -158,15 +158,18 @@ interface TodoRow {
   `,
 })
 export class HomePage {
-  private readonly api = inject(Api);
+  private readonly preload = inject(Preload);
   protected readonly auth = inject(Auth);
   private readonly live = inject(LiveStream);
   protected readonly onboarding = inject(OnboardingState);
 
   protected readonly dashboard = resource({
-    loader: () => this.api.invoke(getDashboardFilms, {}),
+    loader: () => this.preload.take(getDashboardFilms, {}),
   });
-  protected readonly groups = computed(() => valueOr(this.dashboard, [] as GroupProgress[]));
+  /** What the home route preloaded (core/preload.ts), for the first render. */
+  private readonly first = preloadedFor(() => [getDashboardFilms, {}] as const);
+  protected readonly dash = computed(() => valueOr(this.dashboard, null) ?? this.first() ?? null);
+  protected readonly groups = computed(() => this.dash() ?? ([] as GroupProgress[]));
   protected readonly firstName = computed(() => this.auth.me()?.displayName.split(' ')[0] ?? '');
 
   /** Summed over your groups (launch: one). */

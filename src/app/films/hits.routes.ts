@@ -1,4 +1,5 @@
 import type { Routes } from '@angular/router';
+import { preloadPerson } from './films.preload';
 import { filmsScope } from './films.routes';
 
 export const searchRoutes: Routes = [
@@ -15,6 +16,7 @@ export const personRoutes: Routes = [
     path: ':tmdbId',
     providers: [filmsScope],
     title: 'nav.person',
+    resolve: { ready: preloadPerson },
     loadComponent: () => import('./person/person-page').then((m) => m.PersonPage),
   },
 ];

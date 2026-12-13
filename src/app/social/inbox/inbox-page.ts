@@ -16,6 +16,7 @@ import { postComment } from '../../core/api/fn/titles/post-comment';
 import { Language } from '../../core/i18n/i18n';
 import { LiveStream } from '../../core/live/live-stream';
 import { Notifier } from '../../core/notify/notifier';
+import { preloadedFor } from '../../core/preload';
 import { valueOr } from '../../core/resource';
 import { SuggestionsCard } from '../../integrations/suggestions-card';
 import { Checkin } from '../../series/checkin/checkin';
@@ -119,7 +120,7 @@ const ORDER: Section[] = ['playback', 'with', 'yours', 'reminders', 'episodes', 
           @if (show('playback')) {
             <app-suggestions-card />
           }
-          @if (res.isLoading() && !items().length) {
+          @if (res.isLoading() && !preloaded() && !items().length) {
             <div class="space-y-2" aria-busy="true">
               <div class="skeleton h-16"></div>
               <div class="skeleton h-16"></div>
@@ -359,7 +360,11 @@ export class InboxPage {
 
   protected readonly tab = signal<InboxSection>(this.initialTab());
   protected readonly res = resource({ loader: () => this.api.inbox('all') });
-  private readonly data = linkedSignal<InboxData | null>(() => valueOr(this.res, null));
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  protected readonly preloaded = preloadedFor(() => this.api.inboxCall('all'));
+  private readonly data = linkedSignal<InboxData | null>(
+    () => valueOr(this.res, null) ?? (this.preloaded() as InboxData | undefined) ?? null,
+  );
   protected readonly items = computed(() => this.data()?.items ?? []);
   protected readonly replying = signal<number | null>(null);
   protected readonly rateAfter = signal<InboxItem['title']>(null);

@@ -13,13 +13,13 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Api } from '../../core/api/api';
 import { getPerson } from '../../core/api/fn/films/get-person';
 import type { PersonPage as Person, TitleHit } from '../../core/api/models';
 import { Auth } from '../../core/auth/auth';
 import { CurrentGroup } from '../../core/auth/current-group';
-import { apiContext } from '../../core/http/api-context';
+import { Preload, preloadedFor } from '../../core/preload';
 import { valueOr } from '../../core/resource';
+import { personContext } from '../films.preload';
 import { ShowStore } from '../../series/data/show-store';
 import { ShowListState } from '../../series/list/show-list-state';
 import { average, formatScore, scoreColor } from '../../shared/calc/scores';
@@ -236,7 +236,7 @@ const JOBS: Record<string, string> = {
 export class PersonPage {
   readonly tmdbId = input.required({ transform: numberAttribute });
 
-  private readonly api = inject(Api);
+  private readonly preload = inject(Preload);
   private readonly router = inject(Router);
   private readonly auth = inject(Auth);
   private readonly store = inject(FilmStore);
@@ -251,14 +251,13 @@ export class PersonPage {
 
   protected readonly loaded = resource({
     params: () => this.tmdbId(),
-    loader: ({ params }) =>
-      this.api.invoke(
-        getPerson,
-        { tmdbId: params },
-        apiContext({ inline: ['service_unavailable', 'not_found'] }),
-      ),
+    loader: ({ params }) => this.preload.take(getPerson, { tmdbId: params }, personContext()),
   });
-  protected readonly person = computed(() => valueOr(this.loaded, null as Person | null));
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly first = preloadedFor(() => [getPerson, { tmdbId: this.tmdbId() }] as const);
+  protected readonly person = computed(
+    () => valueOr(this.loaded, null as Person | null) ?? this.first() ?? null,
+  );
   private readonly status = computed(() => {
     const error = this.loaded.error();
     const http = error instanceof HttpErrorResponse ? error : error?.cause;

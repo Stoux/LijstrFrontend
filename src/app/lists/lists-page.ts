@@ -16,6 +16,7 @@ import { createList } from '../core/api/fn/lists/create-list';
 import { getLists } from '../core/api/fn/lists/get-lists';
 import type { ListOverview, ListSummary } from '../core/api/models';
 import { CurrentGroup } from '../core/auth/current-group';
+import { Preload, preloadedFor } from '../core/preload';
 import { valueOr } from '../core/resource';
 import { Avatar } from '../shared/ui/avatar';
 import { TMDB } from '../shared/ui/tmdb';
@@ -45,7 +46,7 @@ import { TMDB } from '../shared/ui/tmdb';
         <a class="chip" routerLink="/openstaand">⏳ {{ t('outstanding') }}</a>
       </div>
 
-      @if (lists.isLoading()) {
+      @if (lists.isLoading() && !first()) {
         <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
           @for (i of [1, 2, 3]; track i) {
             <div class="skeleton h-36"></div>
@@ -190,13 +191,17 @@ import { TMDB } from '../shared/ui/tmdb';
 })
 export class ListsPage {
   private readonly api = inject(Api);
+  private readonly preload = inject(Preload);
   private readonly router = inject(Router);
   protected readonly group = inject(CurrentGroup);
   protected readonly tmdb = TMDB;
 
-  protected readonly lists = resource({ loader: () => this.api.invoke(getLists, {}) });
+  protected readonly lists = resource({ loader: () => this.preload.take(getLists, {}) });
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  protected readonly first = preloadedFor(() => [getLists, {}] as const);
   protected readonly sections = computed(() => {
-    const data = valueOr(this.lists, { mine: [], groups: [] } as ListOverview);
+    const data =
+      valueOr(this.lists, null) ?? this.first() ?? ({ mine: [], groups: [] } as ListOverview);
     return [
       { key: 'mine', lists: data.mine },
       { key: 'groups', lists: data.groups },

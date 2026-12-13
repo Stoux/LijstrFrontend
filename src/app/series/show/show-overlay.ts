@@ -13,6 +13,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideX } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { CurrentGroup } from '../../core/auth/current-group';
+import type { ShowDetail } from '../data/series-models';
 import { ShowStore } from '../data/show-store';
 import { ShowPage } from './show-page';
 
@@ -56,7 +57,7 @@ import { ShowPage } from './show-page';
           </button>
         </div>
         <div class="-mt-15">
-          <app-show-page [id]="id()" />
+          <app-show-page [id]="id()" [preloaded]="preloaded()" />
         </div>
       </div>
     </div>
@@ -64,6 +65,8 @@ import { ShowPage } from './show-page';
 })
 export class ShowOverlay {
   readonly id = input.required({ transform: numberAttribute });
+  /** From the route (core/preload.ts). */
+  readonly preloaded = input<ShowDetail>();
 
   private readonly router = inject(Router);
   private readonly location = inject(Location);

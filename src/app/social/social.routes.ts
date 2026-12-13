@@ -5,12 +5,15 @@ import { FeedPage } from './feed/feed-page';
 import { InboxPage } from './inbox/inbox-page';
 import { seriesScope } from '../series/series-scope';
 import { socialScope } from './social-scope';
+import { preloadFeed, preloadInbox } from './social.preload';
 
 export const feedRoutes: Routes = [
   {
     path: '',
     providers: [socialScope],
-    children: [{ path: '', title: 'nav.feed', component: FeedPage }],
+    children: [
+      { path: '', title: 'nav.feed', resolve: { ready: preloadFeed }, component: FeedPage },
+    ],
   },
 ];
 
@@ -19,7 +22,9 @@ export const inboxRoutes: Routes = [
     path: '',
     // series: the check-in sheet behind "Gezien" on new episodes
     providers: [socialScope, seriesScope],
-    children: [{ path: '', title: 'nav.inbox', component: InboxPage }],
+    children: [
+      { path: '', title: 'nav.inbox', resolve: { ready: preloadInbox }, component: InboxPage },
+    ],
   },
 ];
 

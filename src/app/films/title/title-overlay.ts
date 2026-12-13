@@ -12,6 +12,7 @@ import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideExternalLink, lucideX } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
+import type { TitleDetail } from '../../core/api/models';
 import { CurrentGroup } from '../../core/auth/current-group';
 import { FilmStore } from '../data/film-store';
 import { TitlePage } from './title-page';
@@ -68,13 +69,15 @@ import { TitlePage } from './title-page';
             <ng-icon name="lucideX" size="16" />
           </button>
         </div>
-        <app-title-page [id]="id()" [overlay]="true" />
+        <app-title-page [id]="id()" [preloaded]="preloaded()" [overlay]="true" />
       </div>
     </div>
   `,
 })
 export class TitleOverlay {
   readonly id = input.required({ transform: numberAttribute });
+  /** From the route (core/preload.ts). */
+  readonly preloaded = input<TitleDetail>();
 
   private readonly router = inject(Router);
   private readonly location = inject(Location);

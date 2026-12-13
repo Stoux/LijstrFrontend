@@ -37,7 +37,9 @@ import { updateListItem } from '../core/api/fn/lists/update-list-item';
 import type { ListDetail, ListItem, TitleHit } from '../core/api/models';
 import { apiContext } from '../core/http/api-context';
 import { Notifier } from '../core/notify/notifier';
+import { Preload, preloadedFor } from '../core/preload';
 import { valueOr } from '../core/resource';
+import { listContext } from './lists.preload';
 import { TitleHits, hitKey } from '../films/data/title-hits';
 import { Avatar } from '../shared/ui/avatar';
 import { TMDB } from '../shared/ui/tmdb';
@@ -78,6 +80,7 @@ export class ListPage {
   readonly id = input.required({ transform: numberAttribute });
 
   private readonly api = inject(Api);
+  private readonly preload = inject(Preload);
   private readonly router = inject(Router);
   private readonly hits = inject(TitleHits);
   private readonly notifier = inject(Notifier);
@@ -86,12 +89,13 @@ export class ListPage {
 
   protected readonly loaded = resource({
     params: () => this.id(),
-    loader: ({ params }) =>
-      this.api.invoke(getList, { id: params }, apiContext({ inline: ['not_found'] })),
+    loader: ({ params }) => this.preload.take(getList, { id: params }, listContext()),
   });
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly first = preloadedFor(() => [getList, { id: this.id() }] as const);
   /** The list as shown: from the load, then every write's answer. */
-  protected readonly detail = linkedSignal<ListDetail | null>(() =>
-    valueOr(this.loaded, null as ListDetail | null),
+  protected readonly detail = linkedSignal<ListDetail | null>(
+    () => valueOr(this.loaded, null as ListDetail | null) ?? this.first() ?? null,
   );
   protected readonly items = computed(() => this.detail()?.items ?? []);
   protected readonly canEdit = computed(() => !!this.detail()?.canEdit);

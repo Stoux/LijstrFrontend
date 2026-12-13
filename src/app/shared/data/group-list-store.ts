@@ -1,5 +1,13 @@
 import { HttpClient, type HttpContext, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { computed, inject, signal } from '@angular/core';
+import {
+  computed,
+  effect,
+  type EffectRef,
+  inject,
+  Injector,
+  type Signal,
+  signal,
+} from '@angular/core';
 import { get, set } from 'idb-keyval';
 import { firstValueFrom } from 'rxjs';
 import { Api } from '../../core/api/api';
@@ -281,4 +289,23 @@ export abstract class GroupListStore<
     this.complete.set(true);
     this.epoch.update((e) => e + 1);
   }
+}
+
+/**
+ * For a route holding its page (core/preload.ts), in its injection context: settles once the list
+ * has rows to show (the head on a cold start, the rest streams in after) or its load is done.
+ */
+export function firstRows(
+  store: { open(slug: string): Promise<void>; loaded: Signal<boolean> },
+  slug: string,
+): Promise<unknown> {
+  const injector = inject(Injector);
+  const done = store.open(slug);
+  let watch: EffectRef | undefined;
+  const rows = new Promise<void>((resolve) => {
+    watch = effect(() => store.loaded() && resolve(), { injector });
+  });
+  const first = Promise.race([done, rows]);
+  void first.finally(() => watch?.destroy()).catch(() => undefined);
+  return first;
 }

@@ -2,6 +2,7 @@ import type { Routes } from '@angular/router';
 import { featureScope } from '../core/i18n/i18n';
 import { filmsScope } from '../films/films.routes';
 import { ListsPage } from './lists-page';
+import { preloadList, preloadLists } from './lists.preload';
 
 export default [
   {
@@ -15,10 +16,11 @@ export default [
       filmsScope,
     ],
     children: [
-      { path: '', title: 'nav.lists', component: ListsPage },
+      { path: '', title: 'nav.lists', resolve: { ready: preloadLists }, component: ListsPage },
       {
         path: ':id',
         title: 'nav.lists',
+        resolve: { ready: preloadList },
         loadComponent: () => import('./list-page').then((m) => m.ListPage),
       },
     ],
