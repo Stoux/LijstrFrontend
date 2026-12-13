@@ -14,14 +14,20 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import type { TitleHit } from '../../core/api/models';
 import { Auth } from '../../core/auth/auth';
 import { CurrentGroup } from '../../core/auth/current-group';
-import { Preload } from '../../core/preload';
+import { Preload, preloadedFor } from '../../core/preload';
 import { valueOr } from '../../core/resource';
 import { ShowStore } from '../../series/data/show-store';
 import { ShowListState } from '../../series/list/show-list-state';
 import { A_YES } from '../../shared/data/member-ops';
 import { FilmStore } from '../data/film-store';
 import { FilmListState } from '../list/film-list-state';
-import { TMDB_SHELVES, shelfCall, shelfContext } from './discover.preload';
+import {
+  TMDB_SHELVES,
+  newFilmsCall,
+  newShowsCall,
+  shelfCall,
+  shelfContext,
+} from './discover.preload';
 import { HitCard } from './hit-views';
 
 /** TMDB shelves (`/discover/films`, films only for now), by name. */
@@ -30,8 +36,8 @@ type TmdbShelves = Record<(typeof TMDB_SHELVES)[number], TitleHit[]>;
 const shelvesOf = (lists: readonly TitleHit[][]): TmdbShelves =>
   Object.fromEntries(TMDB_SHELVES.map((s, i) => [s, lists[i]])) as TmdbShelves;
 /** Plus the shelves built here from the group's lists (films and series snapshots + overlays). */
-export type Shelf = (typeof TMDB_SHELVES)[number] | 'reviewers' | 'group' | 'server';
-const ORDER: readonly Shelf[] = ['reviewers', 'group', ...TMDB_SHELVES, 'server'];
+export type Shelf = (typeof TMDB_SHELVES)[number] | 'reviewers' | 'group' | 'providers' | 'server';
+const ORDER: readonly Shelf[] = ['reviewers', 'group', 'providers', ...TMDB_SHELVES, 'server'];
 
 export type DiscoverKind = 'all' | 'films' | 'series';
 const KINDS: readonly DiscoverKind[] = ['all', 'films', 'series'];
@@ -56,7 +62,8 @@ const TOP_SHOW = 7.5;
 
 /**
  * Ontdek: shelves of films and series. From the group's lists: what your reviewers loved and you
- * didn't see, series the group is watching now, what's on a server you may use. From TMDB:
+ * didn't see, series the group is watching now, what's new on an NL streaming service (Nieuw op
+ * NL-diensten, from the API), what's on a server you may use. From TMDB:
  * trending, popular, upcoming, top (films; Verwacht where we know the title). Alles / Films /
  * Series filters every shelf (`?soort=`); "Alles" on a shelf opens it as a grid (`?shelf=`).
  */
@@ -231,6 +238,27 @@ export class DiscoverPage {
     return lists.every((l) => l !== undefined) ? shelvesOf(lists as TitleHit[][]) : undefined;
   });
 
+  /** Nieuw op NL-diensten (our catalog, no TMDB call): films, then series. */
+  private readonly freshFilms = resource({
+    params: () => (this.wantFilms() ? true : undefined),
+    loader: () => this.preload.take(...newFilmsCall()),
+  });
+  private readonly freshShows = resource({
+    params: () => (this.wantShows() ? true : undefined),
+    loader: () => this.preload.take(...newShowsCall()),
+  });
+  private readonly firstFreshFilms = preloadedFor(() => (this.wantFilms() ? newFilmsCall() : null));
+  private readonly firstFreshShows = preloadedFor(() => (this.wantShows() ? newShowsCall() : null));
+  private readonly fresh = computed<Item[]>(() => {
+    const films = this.wantFilms()
+      ? (valueOr(this.freshFilms, null) ?? this.firstFreshFilms() ?? [])
+      : [];
+    const shows = this.wantShows()
+      ? (valueOr(this.freshShows, null) ?? this.firstFreshShows() ?? [])
+      : [];
+    return [...films, ...shows].map((hit) => ({ hit }));
+  });
+
   protected readonly tmdbOff = computed(() => {
     const error = this.tmdb.error();
     // a resource may wrap what the loader threw
@@ -326,6 +354,7 @@ export class DiscoverPage {
     return {
       reviewers: this.reviewers(),
       group: this.watching(),
+      providers: this.fresh(),
       trending: fromTmdb('trending'),
       popular: fromTmdb('popular'),
       upcoming: fromTmdb('upcoming'),
@@ -345,7 +374,7 @@ export class DiscoverPage {
 
   /** Shelves made from the group's lists: everything on them is on the list already. */
   protected fromList(key: Shelf): boolean {
-    return key === 'reviewers' || key === 'group' || key === 'server';
+    return key === 'reviewers' || key === 'group' || key === 'providers' || key === 'server';
   }
 
   protected trackOf(i: Item): string {
@@ -353,6 +382,7 @@ export class DiscoverPage {
   }
 
   protected noteOf(i: Item, t: (key: string, params?: object) => string): string | null {
+    if (i.hit.newOn) return t('newOn', { name: i.hit.newOn.name });
     return i.watching ? t('watchingNow', { n: i.watching }) : null;
   }
 

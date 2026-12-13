@@ -195,6 +195,7 @@
     "shelf": {
       "reviewers": "Your reviewers loved it",
       "group": "Your group is watching",
+      "providers": "New on Dutch streaming",
       "trending": "Trending",
       "popular": "Popular",
       "upcoming": "Coming soon",
@@ -204,6 +205,7 @@
     "sub": {
       "reviewers": "Not seen by you, 8+ with your reviewers",
       "group": "Series others are into right now, you aren't yet",
+      "providers": "From the list, unseen, came to a streaming service in the last month",
       "trending": "This week on TMDB",
       "popular": "What's being watched a lot now",
       "upcoming": "Soon in cinemas",
@@ -211,6 +213,7 @@
       "server": "Watchable on a server you have access to"
     },
     "watchingNow": "{{ n }} watching now",
+    "newOn": "Now on {{ name }}",
     "emptyShelf": "Nothing here right now.",
     "empty": "Nothing to discover yet. Rate a few films and this fills up.",
     "off": "TMDB isn't connected: trending and the rest are off.",

@@ -12,7 +12,7 @@ import { TitleHit } from '../../models/title-hit';
 export interface DiscoverShows$Params {
 
 /**
- * trending, popular, upcoming, top (TMDB) or expected (Verwacht voor jou)
+ * trending, popular, upcoming, top (TMDB), expected (Verwacht voor jou) or providers (Nieuw op NL-diensten)
  */
   shelf?: string;
 }

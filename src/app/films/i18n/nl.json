@@ -200,6 +200,7 @@
     "shelf": {
       "reviewers": "Je reviewers vonden het top",
       "group": "Je groep kijkt nu",
+      "providers": "Nieuw op NL-diensten",
       "trending": "Trending",
       "popular": "Populair",
       "upcoming": "Binnenkort",
@@ -209,6 +210,7 @@
     "sub": {
       "reviewers": "Niet gezien door jou, 8+ bij je reviewers",
       "group": "Series waar anderen nu mee bezig zijn, jij nog niet",
+      "providers": "Van de lijst, niet gezien, de afgelopen maand op een streamingdienst gekomen",
       "trending": "Deze week op TMDB",
       "popular": "Wat nu veel gekeken wordt",
       "upcoming": "Binnenkort in de bioscoop",
@@ -216,6 +218,7 @@
       "server": "Te kijken op een server waar je bij mag"
     },
     "watchingNow": "{{ n }} kijken nu",
+    "newOn": "Nu op {{ name }}",
     "emptyShelf": "Hier staat nu niks.",
     "empty": "Nog niks te ontdekken. Geef wat films een cijfer, dan vult dit zich.",
     "off": "TMDB is niet gekoppeld: trending en de rest staan uit.",

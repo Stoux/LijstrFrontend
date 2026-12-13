@@ -102,4 +102,25 @@ test.describe('discover', () => {
     await expect(page.getByTestId('shelf-group')).toHaveCount(0);
     await expect(page.getByTestId('shelf-trending')).toBeVisible();
   });
+
+  test('Nieuw op NL-diensten says where, also with TMDB off', async ({ page, api }) => {
+    api.tmdbOff = true;
+    const [film] = api.films.rows;
+    api.newOnProviders = [
+      {
+        id: film.id,
+        kind: 'movie',
+        title: film.title,
+        year: film.year,
+        poster: null,
+        onGroupLists: [1],
+        newOn: { id: 8, name: 'Netflix' },
+      },
+    ];
+    await page.goto('/ontdek');
+    const shelf = page.getByTestId('shelf-providers');
+    await expect(shelf).toContainText('Nieuw op NL-diensten');
+    await expect(shelf.getByTestId('hit-card')).toHaveCount(1);
+    await expect(shelf.getByTestId('hit-card')).toContainText('Nu op Netflix');
+  });
 });

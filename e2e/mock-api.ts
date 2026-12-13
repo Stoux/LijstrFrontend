@@ -15,6 +15,7 @@ import type {
   Passkey,
   ImportHint,
   SessionInfo,
+  TitleHit,
   UserRef,
 } from '../src/app/core/api/models';
 import { initialsOf } from '../src/app/shared/ui/avatar';
@@ -279,6 +280,9 @@ export class MockApi {
 
   /** Titles a media server saw the viewer play: Openstaand marks them `playback`. */
   playback = new Set<number>();
+
+  /** Ontdek's Nieuw op NL-diensten, as the API would build it. */
+  newOnProviders: TitleHit[] = [];
 
   /**
    * Openstaand as the backend adds to it: hints on noScore, `playback`, and the series others saw
@@ -957,6 +961,11 @@ export class MockApi {
           })),
         ],
       };
+    }
+    // Nieuw op NL-diensten comes from our own catalog, TMDB off or not
+    if (/^\/discover\/(films|shows)$/.test(path) && this.query.get('shelf') === 'providers') {
+      const kind = path.endsWith('films') ? 'movie' : 'show';
+      return this.newOnProviders.filter((h) => h.kind === kind);
     }
     if (path === '/discover/films' && this.tmdbOff) {
       return fail(503, 'service_unavailable', { reason: 'tmdb_off' });

@@ -2110,7 +2110,7 @@
         "operationId": "discoverFilms",
         "parameters": [
           {
-            "description": "trending, popular, upcoming, top (TMDB) or expected (Verwacht voor jou)",
+            "description": "trending, popular, upcoming, top (TMDB), expected (Verwacht voor jou) or providers (Nieuw op NL-diensten)",
             "in": "query",
             "name": "shelf",
             "required": false,
@@ -2144,7 +2144,7 @@
         "operationId": "discoverShows",
         "parameters": [
           {
-            "description": "trending, popular, upcoming, top (TMDB) or expected (Verwacht voor jou)",
+            "description": "trending, popular, upcoming, top (TMDB), expected (Verwacht voor jou) or providers (Nieuw op NL-diensten)",
             "in": "query",
             "name": "shelf",
             "required": false,
@@ -8786,6 +8786,9 @@
           "imdb": { "type": ["number", "null"], "format": "double" },
           "kind": { "type": "string" },
           "mine": { "oneOf": [{ "$ref": "#/components/schemas/Op" }, { "type": "null" }] },
+          "newOn": {
+            "oneOf": [{ "$ref": "#/components/schemas/ProviderRef" }, { "type": "null" }]
+          },
           "onGroupLists": { "type": "array", "items": { "type": "integer", "format": "int64" } },
           "poster": { "type": ["string", "null"] },
           "subtitle": { "type": ["string", "null"] },
