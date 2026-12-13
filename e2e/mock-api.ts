@@ -275,9 +275,33 @@ export class MockApi {
     return hint && my.rating?.s == null ? { ...my, hint } : my;
   }
 
+  /** Titles a media server saw the viewer play: Openstaand marks them `playback`. */
+  playback = new Set<number>();
+
+  /**
+   * Openstaand as the backend adds to it: hints on noScore, `playback`, and the series others saw
+   * that the viewer has no answer or progress on.
+   */
   private withHints(view: OutstandingView): OutstandingView {
-    const add = (e: OpenEntry) => (this.hints.has(e.id) ? { ...e, hint: this.hints.get(e.id) } : e);
-    return { ...view, noScore: view.noScore.map(add) };
+    const add = (e: OpenEntry) => ({
+      ...e,
+      ...(this.hints.has(e.id) ? { hint: this.hints.get(e.id) } : {}),
+      playback: this.playback.has(e.id),
+    });
+    const viewer = this.me?.id ?? 0;
+    const shows = this.series.world
+      .filter((s) => !s.viewers.some((v) => v.user.id === viewer) && !s.answer)
+      .map((s) => ({ s, seenBy: s.viewers.filter((v) => v.user.id !== viewer).length }))
+      .filter((x) => x.seenBy > 0)
+      .map((x) => add({ id: x.s.id, seenBy: x.seenBy, playback: false }));
+    return {
+      ...view,
+      todo: view.todo.map(add),
+      noScore: view.noScore.map(add),
+      notSeen: view.notSeen.map(add),
+      forYou: view.forYou.map(add),
+      shows,
+    };
   }
   resetTokens = new Set(['reset123']);
   credentialIds = new Set<string>();

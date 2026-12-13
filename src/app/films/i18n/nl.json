@@ -54,6 +54,9 @@
     "title": "Openstaand",
     "intro": "Wat je groep zag en jij nog niet invulde. Zolang dit open staat mist de groep jouw mening.",
     "films": "Films",
+    "series": "Series",
+    "showSeen": "Gezien, invullen",
+    "playback": "Afgespeeld op de server, niet bevestigd",
     "bucketsLabel": "Soort",
     "bucket": {
       "todo": "Nog invullen",
@@ -71,13 +74,15 @@
       "todo": "{{ n }} nog in te vullen",
       "forYou": "{{ n }} voor jou",
       "noScore": "{{ n }} gezien zonder cijfer",
-      "notSeen": "{{ n }} niet gezien of weet niet"
+      "notSeen": "{{ n }} niet gezien of weet niet",
+      "series": "{{ n }} series die je groep zag en jij nog niet invulde"
     },
     "empty": {
       "todo": "Alles ingevuld. Lekker bezig.",
       "forYou": "Niets voor jou op dit moment.",
       "noScore": "Overal een cijfer bij.",
-      "notSeen": "Niets meer met niet gezien of weet niet."
+      "notSeen": "Niets meer met niet gezien of weet niet.",
+      "series": "Alle series ingevuld."
     },
     "genre": "Genre",
     "allGenres": "Alle genres",
