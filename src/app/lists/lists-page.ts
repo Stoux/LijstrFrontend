@@ -40,6 +40,7 @@ import { TMDB } from '../shared/ui/tmdb';
       </div>
       <div class="mt-4 flex gap-2">
         <a class="chip" routerLink="/wil-zien">🔖 {{ t('watchlist') }}</a>
+        <a class="chip" routerLink="/samen-kijken">🍿 {{ t('together') }}</a>
         <a class="chip" routerLink="/openstaand">⏳ {{ t('outstanding') }}</a>
       </div>
 
