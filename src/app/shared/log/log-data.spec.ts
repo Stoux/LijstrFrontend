@@ -51,7 +51,6 @@ function detail(): ShowDetail {
       replies: 0,
       reactions: [],
       seasons: [],
-      reactions: [],
       progress,
     })),
     me: {
