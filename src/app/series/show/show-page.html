@@ -74,6 +74,36 @@
               {{ overview }}
             </button>
           }
+          @if (!group.isPublic && group.group(); as g) {
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button
+                hlmBtn
+                variant="secondary"
+                size="sm"
+                type="button"
+                [hlmDropdownMenuTrigger]="listMenu"
+                data-testid="show-lists"
+              >
+                <ng-icon name="lucideList" size="14" /> {{ t('onList') }}
+                <ng-icon name="lucideChevronDown" size="12" />
+              </button>
+              <ng-template #listMenu>
+                <hlm-dropdown-menu class="w-64">
+                  <hlm-dropdown-menu-label>{{ t('groupList') }}</hlm-dropdown-menu-label>
+                  <button
+                    hlmDropdownMenuCheckbox
+                    type="button"
+                    [checked]="onList()"
+                    data-testid="group-list-toggle"
+                    (triggered)="toggleList()"
+                  >
+                    <hlm-dropdown-menu-checkbox-indicator />
+                    {{ g.name }}
+                  </button>
+                </hlm-dropdown-menu>
+              </ng-template>
+            </div>
+          }
           <!-- your progress, check-in and log: not on a public group's read-only page -->
           @if (!group.isPublic) {
             <app-show-progress-card

@@ -38,6 +38,16 @@ test.describe('show page', () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test('puts the show on the group list from the hero', async ({ page, api }) => {
+    await page.goto(`/series/${LONG_SHOW}`);
+    await page.getByTestId('show-lists').click();
+    const toggle = page.getByTestId('group-list-toggle');
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+    expect(api.requestsTo('POST', `/groups/de-lijstr-og/titles/${LONG_SHOW}`)).toHaveLength(1);
+  });
+
   test('switches tabs: seasons, discussion and timeline', async ({ page }) => {
     await page.goto(`/series/${LONG_SHOW}`);
     await page.getByRole('tab', { name: /Seizoenen/ }).click();

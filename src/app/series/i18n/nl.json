@@ -235,6 +235,8 @@
     "seasonsCount": "{{ n }} seizoenen",
     "original": "Origineel: {{ title }}",
     "moreActions": "Meer",
+    "onList": "Op een lijst",
+    "groupList": "Groepslijst",
     "nobody": "Nog niemand uit je groep volgt deze serie.",
     "calculated": "berekend",
     "reveal": "Toon de review",
