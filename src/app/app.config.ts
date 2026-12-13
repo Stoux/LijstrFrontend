@@ -2,6 +2,7 @@ import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/
 import {
   type ApplicationConfig,
   inject,
+  isDevMode,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
@@ -11,6 +12,7 @@ import {
   withComponentInputBinding,
   withNavigationErrorHandler,
 } from '@angular/router';
+import { provideServiceWorker } from '@angular/service-worker';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 import { routes } from './app.routes';
 import { provideApiConfiguration } from './core/api/api-configuration';
@@ -43,5 +45,10 @@ export const appConfig: ApplicationConfig = {
         .catch(() => undefined),
     ),
     provideAppInitializer(() => void inject(ScrollOnNavigate)),
+    // caching plus web push (push-sw.js wraps ngsw-worker.js); off on the dev server
+    provideServiceWorker('push-sw.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
   ],
 };

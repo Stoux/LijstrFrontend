@@ -33,6 +33,7 @@
             "styles": ["src/styles.css"],
             "define": {
               "LIJSTR_SENTRY_DSN_WEB": "''",
+              "LIJSTR_VAPID_PUBLIC": "''",
               "LIJSTR_WEB_VERSION": "'dev'"
             }
           },
@@ -51,6 +52,7 @@
                 }
               ],
               "outputHashing": "all",
+              "serviceWorker": "ngsw-config.json",
               "fileReplacements": [
                 {
                   "replace": "src/app/dev/dev.routes.ts",

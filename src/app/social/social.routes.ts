@@ -1,17 +1,14 @@
 import type { Routes } from '@angular/router';
-import { featureScope } from '../core/i18n/i18n';
-import { FeedPage } from './feed-page';
-import { InboxPage } from './inbox-page';
-
-const scope = featureScope('social', {
-  nl: () => import('./i18n/nl.json'),
-  en: () => import('./i18n/en.json'),
-});
+import { requirePermission } from '../core/auth/guards';
+import { ComparePage } from './compare/compare-page';
+import { FeedPage } from './feed/feed-page';
+import { InboxPage } from './inbox/inbox-page';
+import { socialScope } from './social-scope';
 
 export const feedRoutes: Routes = [
   {
     path: '',
-    providers: [scope],
+    providers: [socialScope],
     children: [{ path: '', title: 'nav.feed', component: FeedPage }],
   },
 ];
@@ -19,7 +16,20 @@ export const feedRoutes: Routes = [
 export const inboxRoutes: Routes = [
   {
     path: '',
-    providers: [scope],
+    providers: [socialScope],
     children: [{ path: '', title: 'nav.inbox', component: InboxPage }],
+  },
+];
+
+/** Compare is films only in v1. */
+export const compareRoutes: Routes = [
+  {
+    path: '',
+    providers: [socialScope],
+    canActivate: [requirePermission('movies')],
+    children: [
+      { path: '', title: 'nav.compare', component: ComparePage },
+      { path: ':username', title: 'nav.compare', component: ComparePage },
+    ],
   },
 ];

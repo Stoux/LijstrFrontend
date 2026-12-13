@@ -12,6 +12,7 @@ import { lucideBell, lucideMenu, lucideSearch } from '@ng-icons/lucide';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Auth } from '../core/auth/auth';
 import { CurrentGroup } from '../core/auth/current-group';
+import { LiveStream } from '../core/live/live-stream';
 import { Online } from '../core/system/online';
 import { Feedback } from '../shared/feedback/feedback';
 import { FeedbackDialog } from '../shared/feedback/feedback-dialog';
@@ -85,9 +86,21 @@ import { UserMenu } from './user-menu';
               [class.hover:text-foreground]="!rla.isActive"
               [attr.title]="collapsed() ? (item.label | transloco) : null"
             >
-              <ng-icon [name]="item.icon" size="18" />
+              <span class="relative grid">
+                <ng-icon [name]="item.icon" size="18" />
+                @if (collapsed() && item.path === '/inbox' && live.inboxCount()) {
+                  <span class="bg-primary absolute -top-1 -right-1 size-2 rounded-full"></span>
+                }
+              </span>
               @if (!collapsed()) {
                 <span class="flex-1">{{ item.label | transloco }}</span>
+                @if (item.path === '/inbox' && live.inboxCount(); as n) {
+                  <span
+                    class="bg-primary text-primary-foreground num rounded-full px-1.5 text-[11px] font-bold"
+                    data-testid="inbox-badge"
+                    >{{ n }}</span
+                  >
+                }
               }
             </a>
           }
@@ -157,7 +170,16 @@ import { UserMenu } from './user-menu';
             [class.text-primary]="rla.isActive"
             [class.text-muted-foreground]="!rla.isActive"
           >
-            <ng-icon [name]="tab.icon" size="22" />
+            <span class="relative grid">
+              <ng-icon [name]="tab.icon" size="22" />
+              @if (tab.path === '/inbox' && live.inboxCount(); as n) {
+                <span
+                  class="bg-primary text-primary-foreground num absolute -top-1.5 -right-2.5 min-w-4 rounded-full px-1 text-center text-[10px] leading-4 font-bold"
+                  data-testid="inbox-badge"
+                  >{{ n > 99 ? '99+' : n }}</span
+                >
+              }
+            </span>
             <span>{{ tab.label | transloco }}</span>
           </a>
         }
@@ -169,6 +191,8 @@ export class Shell {
   protected readonly auth = inject(Auth);
   protected readonly online = inject(Online);
   protected readonly feedback = inject(Feedback);
+  /** Opens the tab's `/me/stream` for the inbox badge. */
+  protected readonly live = inject(LiveStream);
   protected readonly collapsed = signal(false);
   protected readonly sidebarNav = sidebarNav;
   protected readonly bottomTabs = bottomTabs;

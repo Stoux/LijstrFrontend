@@ -392,6 +392,9 @@ export class SeriesMock {
       deleted: false,
       spoiler,
       visibility: 'members',
+      hidden: false,
+      mentions: [],
+      reactions: [],
     };
   }
 

@@ -55,7 +55,7 @@ import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 import { TitleWrites, withState } from '../../shared/titles/title-writes';
 import { TMDB } from '../list/cells';
 import { OpinionCard, stateKey } from './opinion-card';
-import { Thread } from './thread';
+import { Thread } from '../../shared/thread/thread';
 import { TitleTimeline } from './timeline';
 
 export type TitleTab = 'opinions' | 'discussion' | 'info' | 'timeline';

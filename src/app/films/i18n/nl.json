@@ -102,6 +102,8 @@
     "settings": "Instellingen",
     "notFound": "Dit profiel bestaat niet, of je mag het niet zien.",
     "filled": "{{ pct }}% ingevuld",
+    "match": "eens met jou",
+    "compare": "Vergelijk",
     "open": "{{ n }} nog open",
     "tile": {
       "seen": "Films",
@@ -251,20 +253,6 @@
     "yesScore": "Gezien, cijfer geven",
     "no": "Niet gezien",
     "unsure": "Weet niet of ik hem zag"
-  },
-  "thread": {
-    "you": "Jij",
-    "edited": "aangepast",
-    "deleted": "Bericht verwijderd",
-    "spoiler": "Spoiler, tik om te lezen",
-    "reply": "Reageer",
-    "delete": "Verwijderen",
-    "replyingTo": "Antwoord aan {{ name }}",
-    "cancel": "Annuleren",
-    "placeholder": "Zeg iets…",
-    "markSpoiler": "Spoiler",
-    "send": "Plaatsen",
-    "empty": "Nog geen discussie. Begin er een."
   },
   "timeline": {
     "rating": "{{ name }} gaf een {{ s }}",

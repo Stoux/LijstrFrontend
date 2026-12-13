@@ -78,7 +78,8 @@ test.describe('season and episode pages', () => {
     await page.goto(`${show}/aflevering/${ep(3, 5)}`);
     await expect(page.getByTestId('episode-title')).toHaveText('Laag water');
     await expect(page.getByTestId('episode-heat')).toContainText('Jij');
-    await expect(page.getByTestId('episode-comment')).toContainText('Die cliffhanger');
+    const talk = page.getByTestId('episode-comments');
+    await expect(talk.getByTestId('comment')).toContainText('Die cliffhanger');
     const mine = page.getByTestId('my-episode');
     await mine.getByRole('button', { name: 'Matig' }).click();
     await expect(mine.getByRole('button', { name: 'Matig' })).toHaveAttribute(
@@ -95,11 +96,9 @@ test.describe('season and episode pages', () => {
       .poll(() => api.requestsTo('PUT', `/episodes/${ep(3, 5)}/opinion`).at(-1)?.body)
       .toEqual({ s: picked });
 
-    await mine.getByRole('textbox', { name: 'Opmerking' }).fill('Mooi gefilmd.');
-    await mine.getByRole('button', { name: 'Opslaan', exact: true }).click();
-    await expect(
-      page.getByTestId('episode-comment').filter({ hasText: 'Mooi gefilmd.' }),
-    ).toBeVisible();
+    await talk.getByTestId('composer-input').fill('Mooi gefilmd.');
+    await talk.getByRole('button', { name: 'Plaatsen' }).click();
+    await expect(talk.getByTestId('comment').filter({ hasText: 'Mooi gefilmd.' })).toBeVisible();
     expect(api.requestsTo('POST', `/titles/${LONG_SHOW}/comments`).at(-1)?.body).toMatchObject({
       bodyMd: 'Mooi gefilmd.',
       episodeId: ep(3, 5),

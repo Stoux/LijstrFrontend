@@ -3,6 +3,141 @@
   "info": { "title": "Lijstr API", "version": "3.0.0-SNAPSHOT" },
   "servers": [{ "url": "" }],
   "paths": {
+    "/api/v1/admin/audit": {
+      "get": {
+        "operationId": "adminAuditLog",
+        "parameters": [
+          { "in": "query", "name": "area", "required": false, "schema": { "type": "string" } },
+          {
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/AuditPage" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Admin actions, newest first; area = user | title | account | ...",
+        "tags": ["admin"]
+      }
+    },
+    "/api/v1/admin/audit/{id}/undo": {
+      "post": {
+        "operationId": "adminUndoAudit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/AuditPage" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Terugdraaien; returns the undo's own entry",
+        "tags": ["admin"]
+      }
+    },
+    "/api/v1/admin/comments/{id}/hide": {
+      "delete": {
+        "operationId": "unhideComment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": { "content": {}, "description": "OK" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["titles"]
+      },
+      "post": {
+        "operationId": "hideComment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": { "content": {}, "description": "OK" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Admin: hide a comment for everyone else",
+        "tags": ["titles"]
+      }
+    },
+    "/api/v1/admin/connections": {
+      "get": {
+        "operationId": "adminConnections",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/AdminConnections" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Every media server connection, read-only",
+        "tags": ["admin"]
+      }
+    },
     "/api/v1/admin/episode-order-suggestions": {
       "get": {
         "operationId": "adminListEpisodeOrderSuggestions",
@@ -85,6 +220,98 @@
           }
         },
         "tags": ["shows"]
+      }
+    },
+    "/api/v1/admin/feedback": {
+      "get": {
+        "operationId": "adminFeedback",
+        "parameters": [
+          { "in": "query", "name": "status", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/FeedbackItem" }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "The feedback inbox, newest first",
+        "tags": ["admin"]
+      }
+    },
+    "/api/v1/admin/feedback/{id}": {
+      "patch": {
+        "operationId": "adminFeedbackStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/FeedbackStatus" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": { "description": "No Content" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Mark as new, seen or done",
+        "tags": ["admin"]
+      }
+    },
+    "/api/v1/admin/feedback/{id}/screenshot": {
+      "get": {
+        "operationId": "adminFeedbackScreenshot",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "type": "string", "format": "byte" } } },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "The screenshot as sent",
+        "tags": ["admin"]
       }
     },
     "/api/v1/admin/groups": {
@@ -354,6 +581,275 @@
         "tags": ["admin"]
       }
     },
+    "/api/v1/admin/jobs": {
+      "get": {
+        "operationId": "adminJobs",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/JobView" } }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Every job with its schedule and last five runs",
+        "tags": ["admin"]
+      }
+    },
+    "/api/v1/admin/jobs/{name}/run": {
+      "post": {
+        "operationId": "adminRunJob",
+        "parameters": [
+          { "in": "path", "name": "name", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/RunStarted" } }
+            },
+            "description": "Accepted"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Start a job now in the background; 409 while it runs",
+        "tags": ["admin"]
+      }
+    },
+    "/api/v1/admin/memes": {
+      "get": {
+        "operationId": "adminMemes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Meme" } }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["admin"]
+      },
+      "post": {
+        "operationId": "adminAddMeme",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/MemeRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Meme" } }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["admin"]
+      }
+    },
+    "/api/v1/admin/memes/{id}": {
+      "delete": {
+        "operationId": "adminDeleteMeme",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "No Content" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["admin"]
+      },
+      "put": {
+        "operationId": "adminEditMeme",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/MemeRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Meme" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["admin"]
+      }
+    },
+    "/api/v1/admin/quotes": {
+      "get": {
+        "operationId": "adminQuotes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Quote" } }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["admin"]
+      },
+      "post": {
+        "operationId": "adminAddQuote",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/QuoteRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Quote" } }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["admin"]
+      }
+    },
+    "/api/v1/admin/quotes/{id}": {
+      "delete": {
+        "operationId": "adminDeleteQuote",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "No Content" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["admin"]
+      },
+      "put": {
+        "operationId": "adminEditQuote",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/QuoteRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Quote" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["admin"]
+      }
+    },
     "/api/v1/admin/shows/{id}/episode-order": {
       "put": {
         "operationId": "adminSetEpisodeOrder",
@@ -391,9 +887,194 @@
         "tags": ["shows"]
       }
     },
+    "/api/v1/admin/titles/by-tmdb/{tmdbId}": {
+      "get": {
+        "operationId": "adminTitleByTmdb",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tmdbId",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TitleSummary" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Our film on that TMDB id, to merge with after a tmdb_taken",
+        "tags": ["admin"]
+      }
+    },
+    "/api/v1/admin/titles/duplicates": {
+      "get": {
+        "operationId": "adminDuplicateTitles",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Duplicate" } }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Films that look like the same one",
+        "tags": ["admin"]
+      }
+    },
+    "/api/v1/admin/titles/duplicates/dismiss": {
+      "post": {
+        "operationId": "adminDismissDuplicate",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/PairRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": { "description": "No Content" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Geen dubbele",
+        "tags": ["admin"]
+      }
+    },
+    "/api/v1/admin/titles/merge": {
+      "post": {
+        "operationId": "adminMergeTitles",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/MergeRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MergeResult" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Samenvoegen: everything on drop moves to keep",
+        "tags": ["admin"]
+      }
+    },
+    "/api/v1/admin/titles/{id}/refresh": {
+      "post": {
+        "operationId": "adminRefreshTitle",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TitleSummary" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Fetch the title from TMDB again now",
+        "tags": ["admin"]
+      }
+    },
+    "/api/v1/admin/titles/{id}/rematch": {
+      "post": {
+        "operationId": "adminRematchTitle",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/RematchRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TitleSummary" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Verkeerde match herstellen: switch to another TMDB movie",
+        "tags": ["admin"]
+      }
+    },
     "/api/v1/admin/unmatched-titles": {
       "get": {
         "operationId": "adminListUnmatchedTitles",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "open",
+            "required": false,
+            "schema": { "type": "boolean", "default": false }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -415,6 +1096,38 @@
             "description": "Any error"
           }
         },
+        "summary": "All of them, or with open=true the queue",
+        "tags": ["admin"]
+      }
+    },
+    "/api/v1/admin/unmatched-titles/{id}/discard": {
+      "post": {
+        "operationId": "adminDiscardUnmatchedTitle",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/UnmatchedTitle" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Geen film, weggooien: its waiting opinions are dropped",
         "tags": ["admin"]
       }
     },
@@ -734,6 +1447,125 @@
           }
         },
         "tags": ["titles"]
+      }
+    },
+    "/api/v1/comments/{id}/reactions/{emoji}": {
+      "delete": {
+        "operationId": "unreactOnComment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          { "in": "path", "name": "emoji", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Reaction" } }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["titles"]
+      },
+      "put": {
+        "operationId": "reactOnComment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          { "in": "path", "name": "emoji", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Reaction" } }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Your emoji on a comment; answers its reactions",
+        "tags": ["titles"]
+      }
+    },
+    "/api/v1/compare": {
+      "get": {
+        "operationId": "comparePeople",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/CompareRow" }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Everyone you share a group with, best film match first",
+        "tags": ["social"]
+      }
+    },
+    "/api/v1/compare/{username}": {
+      "get": {
+        "operationId": "compareWith",
+        "parameters": [
+          { "in": "path", "name": "username", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/CompareView" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "You next to them: match, milder, fights, both fans, tips",
+        "tags": ["social"]
       }
     },
     "/api/v1/connections": {
@@ -1414,6 +2246,115 @@
           }
         },
         "tags": ["series"]
+      }
+    },
+    "/api/v1/feed": {
+      "get": {
+        "operationId": "feed",
+        "parameters": [
+          { "in": "query", "name": "group", "required": true, "schema": { "type": "string" } },
+          {
+            "description": "`next` of the page before",
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "description": "Filter chips: ratings, reviews, watching, episodes, comments, wish, added, lists, members",
+            "in": "query",
+            "name": "types",
+            "required": false,
+            "schema": { "type": "array", "items": { "type": "string" } }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": { "type": "integer", "format": "int32", "default": 40 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/FeedPage" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "A group's activity, newest first, bundled",
+        "tags": ["social"]
+      }
+    },
+    "/api/v1/feed/summary": {
+      "get": {
+        "operationId": "feedSummary",
+        "parameters": [
+          { "in": "query", "name": "group", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/FeedSummary" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "The feed's side panel: this week in the group",
+        "tags": ["social"]
+      }
+    },
+    "/api/v1/feedback": {
+      "post": {
+        "operationId": "sendFeedback",
+        "parameters": [
+          { "in": "query", "name": "text", "required": true, "schema": { "type": "string" } },
+          { "in": "query", "name": "pageUrl", "required": false, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": { "screenshot": { "type": "string", "format": "binary" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/FeedbackCreated" } }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Feedback with the page it was sent from and an optional screenshot",
+        "tags": ["admin"]
       }
     },
     "/api/v1/groups/{slug}": {
@@ -2201,6 +3142,29 @@
         "tags": ["films"]
       }
     },
+    "/api/v1/me/digest/preview": {
+      "get": {
+        "operationId": "digestPreview",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/DigestPreview" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Your next digest as it would go out now",
+        "tags": ["me"]
+      }
+    },
     "/api/v1/me/ical": {
       "delete": {
         "operationId": "revokeCalendarFeed",
@@ -2258,6 +3222,149 @@
         },
         "summary": "A new secret feed URL; the old one stops working",
         "tags": ["series"]
+      }
+    },
+    "/api/v1/me/inbox": {
+      "get": {
+        "operationId": "myInbox",
+        "parameters": [
+          {
+            "description": "all, playback, with, yours, reminders, episodes, group",
+            "in": "query",
+            "name": "section",
+            "required": false,
+            "schema": { "type": "string", "default": "all" }
+          },
+          { "in": "query", "name": "before", "required": false, "schema": { "type": "string" } },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": { "type": "integer", "format": "int32", "default": 50 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InboxPage" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Notifications, newest first; done ones drop out",
+        "tags": ["me"]
+      }
+    },
+    "/api/v1/me/inbox/read": {
+      "post": {
+        "operationId": "readInbox",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ReadRequest" } }
+          }
+        },
+        "responses": {
+          "200": { "content": {}, "description": "OK" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Marks the given items read, or everything",
+        "tags": ["me"]
+      }
+    },
+    "/api/v1/me/inbox/{id}/done": {
+      "post": {
+        "operationId": "doneInboxItem",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": { "content": {}, "description": "OK" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Dealt with: leaves the inbox",
+        "tags": ["me"]
+      }
+    },
+    "/api/v1/me/notifications": {
+      "get": {
+        "operationId": "myNotifications",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationSettings" }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["me"]
+      },
+      "put": {
+        "operationId": "updateMyNotifications",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/NotificationSettings" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationSettings" }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "The matrix (only differences from the defaults are kept) and digest",
+        "tags": ["me"]
       }
     },
     "/api/v1/me/passkeys": {
@@ -2372,6 +3479,50 @@
         "tags": ["me"]
       }
     },
+    "/api/v1/me/push-subscriptions": {
+      "delete": {
+        "operationId": "unsubscribePush",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/PushEndpoint" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": { "content": {}, "description": "OK" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["me"]
+      },
+      "put": {
+        "operationId": "subscribePush",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/NewPushSubscription" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": { "content": {}, "description": "OK" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["me"]
+      }
+    },
     "/api/v1/me/request-targets": {
       "get": {
         "operationId": "listRequestTargets",
@@ -2431,6 +3582,111 @@
         "tags": ["films"]
       }
     },
+    "/api/v1/me/seen-suggestions/{id}/confirm": {
+      "post": {
+        "operationId": "confirmSeenSuggestion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MyTitle" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Klopt: logs it as seen, dated like theirs, without a score",
+        "tags": ["me"]
+      }
+    },
+    "/api/v1/me/seen-suggestions/{id}/dismiss": {
+      "post": {
+        "operationId": "dismissSeenSuggestion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": { "content": {}, "description": "OK" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["me"]
+      }
+    },
+    "/api/v1/me/spoilers": {
+      "get": {
+        "operationId": "mySpoilers",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SpoilerSettings" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["me"]
+      },
+      "put": {
+        "operationId": "updateMySpoilers",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/SpoilerUpdate" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SpoilerSettings" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "A preset, or a matrix of your own",
+        "tags": ["me"]
+      }
+    },
     "/api/v1/me/stats": {
       "get": {
         "operationId": "myStats",
@@ -2468,6 +3724,29 @@
         },
         "summary": "Your stats for a period (12m | year | all) and type (all | movie | show)",
         "tags": ["stats"]
+      }
+    },
+    "/api/v1/me/stream": {
+      "get": {
+        "operationId": "myStream",
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": { "schema": { "$ref": "#/components/schemas/SseEmitter" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "One per tab: `badge {inbox, sections}` now and on change, `feed {group, id}` on new activity",
+        "tags": ["me"]
       }
     },
     "/api/v1/me/suggestions": {
@@ -3196,6 +4475,94 @@
         },
         "summary": "Public liveness check with the running version",
         "tags": ["ping"]
+      }
+    },
+    "/api/v1/push/key": {
+      "get": {
+        "operationId": "pushKey",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/PushKey" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "The VAPID public key for `pushManager.subscribe`; absent = push is off",
+        "tags": ["me"]
+      }
+    },
+    "/api/v1/ratings/{id}/reactions/{emoji}": {
+      "delete": {
+        "operationId": "unreactOnRating",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          { "in": "path", "name": "emoji", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Reaction" } }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "tags": ["titles"]
+      },
+      "put": {
+        "operationId": "reactOnRating",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          { "in": "path", "name": "emoji", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Reaction" } }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Your emoji on someone's review; answers its reactions",
+        "tags": ["titles"]
       }
     },
     "/api/v1/requests": {
@@ -4108,6 +5475,20 @@
         },
         "required": ["serverUserId", "serverUserName", "state"]
       },
+      "AdminConnections": {
+        "type": "object",
+        "properties": {
+          "connections": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ConnectionSummary" }
+          },
+          "users": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/UserRef" }
+          }
+        },
+        "required": ["connections", "users"]
+      },
       "AdminUser": {
         "type": "object",
         "properties": {
@@ -4183,6 +5564,44 @@
           "watches": { "type": "integer", "format": "int32" }
         },
         "required": ["comments", "keptExisting", "listItems", "ratings", "states", "watches"]
+      },
+      "AuditEntry": {
+        "type": "object",
+        "properties": {
+          "action": { "type": "string" },
+          "actorId": { "type": ["integer", "null"], "format": "int64" },
+          "after": { "type": ["object", "null"], "additionalProperties": {} },
+          "at": { "type": "string", "format": "date-time" },
+          "before": { "type": ["object", "null"], "additionalProperties": {} },
+          "id": { "type": "integer", "format": "int64" },
+          "target": { "$ref": "#/components/schemas/AuditTarget" },
+          "undoable": { "type": "boolean" },
+          "undoneBy": { "type": ["integer", "null"], "format": "int64" }
+        },
+        "required": ["action", "at", "id", "target", "undoable"]
+      },
+      "AuditPage": {
+        "type": "object",
+        "properties": {
+          "entries": { "type": "array", "items": { "$ref": "#/components/schemas/AuditEntry" } },
+          "titles": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/TitleSummary" }
+          },
+          "users": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/UserRef" }
+          }
+        },
+        "required": ["entries", "titles", "users"]
+      },
+      "AuditTarget": {
+        "type": "object",
+        "properties": {
+          "id": { "type": ["integer", "null"], "format": "int64" },
+          "kind": { "type": "string" }
+        },
+        "required": ["kind"]
       },
       "Bar": {
         "type": "object",
@@ -4271,6 +5690,15 @@
         },
         "required": ["newPassword"]
       },
+      "Channels": {
+        "type": "object",
+        "properties": {
+          "digest": { "type": "boolean" },
+          "inbox": { "type": "boolean" },
+          "push": { "type": "boolean" }
+        },
+        "required": ["digest", "inbox", "push"]
+      },
       "CheckinRequest": {
         "type": "object",
         "properties": {
@@ -4302,13 +5730,26 @@
           "createdAt": { "type": "string", "format": "date-time" },
           "deleted": { "type": "boolean" },
           "editedAt": { "type": ["string", "null"], "format": "date-time" },
+          "hidden": { "type": "boolean" },
           "id": { "type": "integer", "format": "int64" },
+          "mentions": { "type": "array", "items": { "$ref": "#/components/schemas/UserRef" } },
           "parentId": { "type": ["integer", "null"], "format": "int64" },
           "ratingId": { "type": ["integer", "null"], "format": "int64" },
+          "reactions": { "type": "array", "items": { "$ref": "#/components/schemas/Reaction" } },
           "spoiler": { "type": "boolean" },
           "visibility": { "type": "string" }
         },
-        "required": ["author", "createdAt", "deleted", "id", "spoiler", "visibility"]
+        "required": [
+          "author",
+          "createdAt",
+          "deleted",
+          "hidden",
+          "id",
+          "mentions",
+          "reactions",
+          "spoiler",
+          "visibility"
+        ]
       },
       "CommentEdit": {
         "type": "object",
@@ -4356,6 +5797,57 @@
         },
         "required": ["n", "userId"]
       },
+      "CompareDuo": {
+        "type": "object",
+        "properties": {
+          "them": { "type": "number", "format": "double" },
+          "title": { "$ref": "#/components/schemas/CompareTitle" },
+          "you": { "type": "number", "format": "double" }
+        },
+        "required": ["them", "title", "you"]
+      },
+      "CompareRow": {
+        "type": "object",
+        "properties": {
+          "filled": { "type": "integer", "format": "int32" },
+          "match": { "type": ["integer", "null"], "format": "int32" },
+          "n": { "type": "integer", "format": "int32" },
+          "user": { "$ref": "#/components/schemas/UserRef" }
+        },
+        "required": ["filled", "n", "user"]
+      },
+      "CompareTip": {
+        "type": "object",
+        "properties": {
+          "them": { "type": "number", "format": "double" },
+          "title": { "$ref": "#/components/schemas/CompareTitle" }
+        },
+        "required": ["them", "title"]
+      },
+      "CompareTitle": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "poster": { "type": ["string", "null"] },
+          "subtitle": { "type": ["string", "null"] },
+          "title": { "type": "string" },
+          "year": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": ["id", "title"]
+      },
+      "CompareView": {
+        "type": "object",
+        "properties": {
+          "behind": { "type": "boolean" },
+          "bothFans": { "type": "array", "items": { "$ref": "#/components/schemas/CompareDuo" } },
+          "fights": { "type": "array", "items": { "$ref": "#/components/schemas/CompareDuo" } },
+          "match": { "$ref": "#/components/schemas/Match" },
+          "milder": { "oneOf": [{ "$ref": "#/components/schemas/Milder" }, { "type": "null" }] },
+          "tips": { "type": "array", "items": { "$ref": "#/components/schemas/CompareTip" } },
+          "user": { "$ref": "#/components/schemas/UserRef" }
+        },
+        "required": ["behind", "bothFans", "fights", "match", "tips", "user"]
+      },
       "ConfirmRequest": {
         "type": "object",
         "properties": {
@@ -4392,6 +5884,34 @@
             "oneOf": [{ "$ref": "#/components/schemas/SeerrDefaults" }, { "type": "null" }]
           }
         }
+      },
+      "ConnectionSummary": {
+        "type": "object",
+        "properties": {
+          "access": { "type": "integer", "format": "int32" },
+          "autoLog": { "type": "boolean" },
+          "healthy": { "type": "boolean" },
+          "id": { "type": "integer", "format": "int64" },
+          "kind": { "type": "string" },
+          "lastEventAt": { "type": ["string", "null"], "format": "date-time" },
+          "lastOkAt": { "type": ["string", "null"], "format": "date-time" },
+          "lastSyncAt": { "type": ["string", "null"], "format": "date-time" },
+          "mappedAccounts": { "type": "integer", "format": "int32" },
+          "name": { "type": "string" },
+          "ownerId": { "type": "integer", "format": "int64" },
+          "webhook": { "type": "boolean" }
+        },
+        "required": [
+          "access",
+          "autoLog",
+          "healthy",
+          "id",
+          "kind",
+          "mappedAccounts",
+          "name",
+          "ownerId",
+          "webhook"
+        ]
       },
       "ConnectionView": {
         "type": "object",
@@ -4546,6 +6066,23 @@
         },
         "required": ["at", "id", "partial", "precision"]
       },
+      "DigestPreview": {
+        "type": "object",
+        "properties": {
+          "html": { "type": "string" },
+          "subject": { "type": "string" },
+          "text": { "type": "string" }
+        },
+        "required": ["html", "subject", "text"]
+      },
+      "DigestSetting": {
+        "type": "object",
+        "properties": {
+          "day": { "type": ["integer", "null"], "format": "int32" },
+          "interval": { "type": "string" }
+        },
+        "required": ["interval"]
+      },
       "Divisive": {
         "type": "object",
         "properties": {
@@ -4556,6 +6093,23 @@
           "titleId": { "type": "integer", "format": "int64" }
         },
         "required": ["avg", "max", "min", "scores", "titleId"]
+      },
+      "Duplicate": {
+        "type": "object",
+        "properties": {
+          "a": { "$ref": "#/components/schemas/DuplicateTitle" },
+          "b": { "$ref": "#/components/schemas/DuplicateTitle" },
+          "why": { "type": "string" }
+        },
+        "required": ["a", "b", "why"]
+      },
+      "DuplicateTitle": {
+        "type": "object",
+        "properties": {
+          "ratings": { "type": "integer", "format": "int32" },
+          "title": { "$ref": "#/components/schemas/TitleSummary" }
+        },
+        "required": ["ratings", "title"]
       },
       "EnsureRequest": {
         "type": "object",
@@ -4728,7 +6282,130 @@
           "not_mapped"
         ]
       },
+      "FeedBundle": {
+        "type": "object",
+        "properties": {
+          "actors": { "type": "array", "items": { "$ref": "#/components/schemas/UserRef" } },
+          "children": { "type": "array", "items": { "$ref": "#/components/schemas/FeedItem" } },
+          "count": { "type": "integer", "format": "int32" },
+          "from": { "oneOf": [{ "$ref": "#/components/schemas/Ep" }, { "type": "null" }] },
+          "to": { "oneOf": [{ "$ref": "#/components/schemas/Ep" }, { "type": "null" }] }
+        },
+        "required": ["actors", "children", "count"]
+      },
+      "FeedComment": {
+        "type": "object",
+        "properties": {
+          "bodyMd": { "type": ["string", "null"] },
+          "id": { "type": "integer", "format": "int64" },
+          "parentId": { "type": ["integer", "null"], "format": "int64" },
+          "spoiler": { "type": "boolean" }
+        },
+        "required": ["id", "spoiler"]
+      },
+      "FeedItem": {
+        "type": "object",
+        "properties": {
+          "actor": { "$ref": "#/components/schemas/UserRef" },
+          "at": { "type": "string", "format": "date-time" },
+          "bundle": {
+            "oneOf": [{ "$ref": "#/components/schemas/FeedBundle" }, { "type": "null" }]
+          },
+          "comment": {
+            "oneOf": [{ "$ref": "#/components/schemas/FeedComment" }, { "type": "null" }]
+          },
+          "episode": { "oneOf": [{ "$ref": "#/components/schemas/Ep" }, { "type": "null" }] },
+          "gated": { "type": "boolean" },
+          "id": { "type": "integer", "format": "int64" },
+          "kind": { "type": "string" },
+          "list": { "oneOf": [{ "$ref": "#/components/schemas/FeedList" }, { "type": "null" }] },
+          "rating": {
+            "oneOf": [{ "$ref": "#/components/schemas/FeedRating" }, { "type": "null" }]
+          },
+          "reactions": { "type": "array", "items": { "$ref": "#/components/schemas/Reaction" } },
+          "replies": { "type": "integer", "format": "int32" },
+          "season": { "type": ["integer", "null"], "format": "int32" },
+          "title": { "oneOf": [{ "$ref": "#/components/schemas/TitleCard" }, { "type": "null" }] }
+        },
+        "required": ["actor", "at", "gated", "id", "kind", "reactions", "replies"]
+      },
+      "FeedList": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "name": { "type": "string" }
+        },
+        "required": ["id", "name"]
+      },
+      "FeedPage": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/FeedItem" } },
+          "next": { "type": ["string", "null"] }
+        },
+        "required": ["items"]
+      },
+      "FeedRating": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "prev": { "type": ["number", "null"], "format": "double" },
+          "review": { "type": ["string", "null"] },
+          "s": { "type": ["number", "null"], "format": "double" },
+          "spoiler": { "type": "boolean" }
+        },
+        "required": ["id", "spoiler"]
+      },
+      "FeedSummary": {
+        "type": "object",
+        "properties": {
+          "counts": {
+            "type": "object",
+            "additionalProperties": { "type": "integer", "format": "int32" }
+          },
+          "mostReactions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FeedItem" }
+          },
+          "watching": { "type": "array", "items": { "$ref": "#/components/schemas/WatchingNow" } },
+          "week": { "$ref": "#/components/schemas/FeedWeek" }
+        },
+        "required": ["counts", "mostReactions", "watching", "week"]
+      },
       "FeedUrl": { "type": "object", "properties": { "url": { "type": ["string", "null"] } } },
+      "FeedWeek": {
+        "type": "object",
+        "properties": {
+          "busiest": { "oneOf": [{ "$ref": "#/components/schemas/UserRef" }, { "type": "null" }] },
+          "comments": { "type": "integer", "format": "int32" },
+          "episodes": { "type": "integer", "format": "int32" },
+          "ratings": { "type": "integer", "format": "int32" }
+        },
+        "required": ["comments", "episodes", "ratings"]
+      },
+      "FeedbackCreated": {
+        "type": "object",
+        "properties": { "id": { "type": "integer", "format": "int64" } },
+        "required": ["id"]
+      },
+      "FeedbackItem": {
+        "type": "object",
+        "properties": {
+          "at": { "type": "string", "format": "date-time" },
+          "hasScreenshot": { "type": "boolean" },
+          "id": { "type": "integer", "format": "int64" },
+          "pageUrl": { "type": ["string", "null"] },
+          "status": { "type": "string" },
+          "text": { "type": "string" },
+          "user": { "oneOf": [{ "$ref": "#/components/schemas/UserRef" }, { "type": "null" }] }
+        },
+        "required": ["at", "hasScreenshot", "id", "status", "text"]
+      },
+      "FeedbackStatus": {
+        "type": "object",
+        "properties": { "status": { "type": "string", "pattern": "new|seen|done" } },
+        "required": ["status"]
+      },
       "Filled": {
         "type": "object",
         "properties": {
@@ -4974,6 +6651,55 @@
         },
         "required": ["diff", "imdb", "me", "titleId"]
       },
+      "InboxEntry": {
+        "type": "object",
+        "properties": {
+          "actors": { "type": "array", "items": { "$ref": "#/components/schemas/UserRef" } },
+          "at": { "type": "string", "format": "date-time" },
+          "done": { "type": "boolean" },
+          "episode": { "oneOf": [{ "$ref": "#/components/schemas/Ep" }, { "type": "null" }] },
+          "id": { "type": "integer", "format": "int64" },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "reply",
+              "reaction",
+              "mention",
+              "watched_with",
+              "playback",
+              "new_episode",
+              "new_season",
+              "reminder_quiet",
+              "reminder_season",
+              "behind",
+              "group_member",
+              "group_title_added",
+              "yir_ready"
+            ]
+          },
+          "more": { "type": "integer", "format": "int32" },
+          "read": { "type": "boolean" },
+          "ref": { "type": "object", "additionalProperties": {} },
+          "section": {
+            "type": "string",
+            "enum": ["playback", "with", "yours", "reminders", "episodes", "group"]
+          },
+          "title": { "oneOf": [{ "$ref": "#/components/schemas/TitleCard" }, { "type": "null" }] }
+        },
+        "required": ["actors", "at", "done", "id", "kind", "more", "read", "ref", "section"]
+      },
+      "InboxPage": {
+        "type": "object",
+        "properties": {
+          "counts": {
+            "type": "object",
+            "additionalProperties": { "type": "integer", "format": "int32" }
+          },
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/InboxEntry" } },
+          "next": { "type": ["string", "null"] }
+        },
+        "required": ["counts", "items"]
+      },
       "Invite": {
         "type": "object",
         "properties": {
@@ -5004,6 +6730,30 @@
         "type": "object",
         "properties": { "note": { "type": ["string", "null"], "maxLength": 500, "minLength": 0 } }
       },
+      "JobRunView": {
+        "type": "object",
+        "properties": {
+          "durationMs": { "type": ["integer", "null"], "format": "int64" },
+          "error": { "type": ["string", "null"] },
+          "finishedAt": { "type": ["string", "null"], "format": "date-time" },
+          "id": { "type": "integer", "format": "int64" },
+          "startedAt": { "type": "string", "format": "date-time" },
+          "status": { "type": "string" },
+          "summary": { "type": ["object", "null"], "additionalProperties": {} }
+        },
+        "required": ["id", "startedAt", "status"]
+      },
+      "JobView": {
+        "type": "object",
+        "properties": {
+          "cron": { "type": ["string", "null"] },
+          "last": { "oneOf": [{ "$ref": "#/components/schemas/JobRunView" }, { "type": "null" }] },
+          "name": { "type": "string" },
+          "recent": { "type": "array", "items": { "$ref": "#/components/schemas/JobRunView" } },
+          "running": { "type": "boolean" }
+        },
+        "required": ["name", "recent", "running"]
+      },
       "Kpis": {
         "type": "object",
         "properties": {
@@ -5030,6 +6780,15 @@
       },
       "Layer": { "type": "string", "enum": ["watching", "wish", "returning", "reviewers"] },
       "Length": { "type": "string", "enum": ["short", "normal", "long"] },
+      "Levels": {
+        "type": "object",
+        "properties": {
+          "episode": { "type": "boolean" },
+          "season": { "type": "boolean" },
+          "show": { "type": "boolean" }
+        },
+        "required": ["episode", "season", "show"]
+      },
       "ListChanges": {
         "type": "object",
         "properties": {
@@ -5152,6 +6911,14 @@
         "required": ["state"]
       },
       "MappingState": { "type": "string", "enum": ["suggested", "confirmed", "rejected"] },
+      "Match": {
+        "type": "object",
+        "properties": {
+          "n": { "type": "integer", "format": "int32" },
+          "pct": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": ["n"]
+      },
       "Me": {
         "type": "object",
         "properties": {
@@ -5192,6 +6959,54 @@
           "userId": { "type": "integer", "format": "int64" }
         },
         "required": ["n", "userId"]
+      },
+      "Meme": {
+        "type": "object",
+        "properties": {
+          "height": { "type": "integer", "format": "int32" },
+          "id": { "type": "integer", "format": "int64" },
+          "src": { "type": "string" },
+          "subtitle": { "type": ["string", "null"] },
+          "width": { "type": "integer", "format": "int32" }
+        },
+        "required": ["height", "id", "src", "width"]
+      },
+      "MemeRequest": {
+        "type": "object",
+        "properties": {
+          "height": { "type": "integer", "format": "int32", "exclusiveMinimum": 0 },
+          "src": { "type": "string", "maxLength": 1000, "minLength": 0 },
+          "subtitle": { "type": ["string", "null"], "maxLength": 1000, "minLength": 0 },
+          "width": { "type": "integer", "format": "int32", "exclusiveMinimum": 0 }
+        },
+        "required": ["height", "src", "width"]
+      },
+      "MergeRequest": {
+        "type": "object",
+        "properties": {
+          "drop": { "type": "integer", "format": "int64", "exclusiveMinimum": 0 },
+          "keep": { "type": "integer", "format": "int64", "exclusiveMinimum": 0 }
+        },
+        "required": ["drop", "keep"]
+      },
+      "MergeResult": {
+        "type": "object",
+        "properties": {
+          "keep": { "$ref": "#/components/schemas/TitleSummary" },
+          "moved": {
+            "type": "object",
+            "additionalProperties": { "type": "integer", "format": "int32" }
+          }
+        },
+        "required": ["keep", "moved"]
+      },
+      "Milder": {
+        "type": "object",
+        "properties": {
+          "delta": { "type": "number", "format": "double" },
+          "n": { "type": "integer", "format": "int32" }
+        },
+        "required": ["delta", "n"]
       },
       "MyEpisode": {
         "type": "object",
@@ -5300,6 +7115,14 @@
         },
         "required": ["name"]
       },
+      "NewPushSubscription": {
+        "type": "object",
+        "properties": {
+          "endpoint": { "type": "string", "maxLength": 1000, "minLength": 0 },
+          "keys": { "$ref": "#/components/schemas/PushKeys" }
+        },
+        "required": ["endpoint", "keys"]
+      },
       "NextAir": {
         "type": "object",
         "properties": {
@@ -5368,6 +7191,17 @@
         "required": ["answered", "host", "id", "name", "online", "swiped"]
       },
       "NightStatus": { "type": "string", "enum": ["lobby", "questions", "swiping", "done"] },
+      "NotificationSettings": {
+        "type": "object",
+        "properties": {
+          "digest": { "$ref": "#/components/schemas/DigestSetting" },
+          "matrix": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/Channels" }
+          }
+        },
+        "required": ["digest", "matrix"]
+      },
       "Op": {
         "type": "object",
         "properties": {
@@ -5440,6 +7274,14 @@
         },
         "required": ["pct", "userIds"]
       },
+      "PairRequest": {
+        "type": "object",
+        "properties": {
+          "a": { "type": "integer", "format": "int64", "exclusiveMinimum": 0 },
+          "b": { "type": "integer", "format": "int64", "exclusiveMinimum": 0 }
+        },
+        "required": ["a", "b"]
+      },
       "Passkey": {
         "type": "object",
         "properties": {
@@ -5489,7 +7331,10 @@
           "a": { "$ref": "#/components/schemas/Answer" },
           "at": { "type": ["string", "null"], "format": "date-time" },
           "earlier": { "type": "array", "items": { "$ref": "#/components/schemas/RatingVersion" } },
+          "editedAt": { "type": ["string", "null"], "format": "date-time" },
           "lastReplyAt": { "type": ["string", "null"], "format": "date-time" },
+          "ratingId": { "type": ["integer", "null"], "format": "int64" },
+          "reactions": { "type": "array", "items": { "$ref": "#/components/schemas/Reaction" } },
           "replies": { "type": "integer", "format": "int32" },
           "review": { "type": ["string", "null"] },
           "s": { "type": ["number", "null"], "format": "double" },
@@ -5497,7 +7342,7 @@
           "user": { "$ref": "#/components/schemas/UserRef" },
           "w": { "type": "boolean" }
         },
-        "required": ["a", "earlier", "replies", "spoiler", "user", "w"]
+        "required": ["a", "earlier", "reactions", "replies", "spoiler", "user", "w"]
       },
       "PersonPage": {
         "type": "object",
@@ -5517,13 +7362,16 @@
         "type": "object",
         "properties": {
           "at": { "type": "string", "format": "date-time" },
+          "editedAt": { "type": ["string", "null"], "format": "date-time" },
           "n": { "type": "integer", "format": "int32" },
+          "ratingId": { "type": "integer", "format": "int64" },
+          "reactions": { "type": "array", "items": { "$ref": "#/components/schemas/Reaction" } },
           "replies": { "type": "integer", "format": "int32" },
           "review": { "type": ["string", "null"] },
           "s": { "type": ["number", "null"], "format": "double" },
           "spoiler": { "type": "boolean" }
         },
-        "required": ["at", "n", "replies", "spoiler"]
+        "required": ["at", "n", "ratingId", "reactions", "replies", "spoiler"]
       },
       "PersonalRecords": {
         "type": "object",
@@ -5740,6 +7588,7 @@
         "type": "object",
         "properties": {
           "filled": { "type": ["integer", "null"], "format": "int32" },
+          "match": { "oneOf": [{ "$ref": "#/components/schemas/Match" }, { "type": "null" }] },
           "profilePublic": { "type": "boolean" },
           "user": { "$ref": "#/components/schemas/UserRef" }
         },
@@ -5782,6 +7631,36 @@
         },
         "required": ["id", "name"]
       },
+      "PushEndpoint": {
+        "type": "object",
+        "properties": { "endpoint": { "type": "string", "minLength": 1 } },
+        "required": ["endpoint"]
+      },
+      "PushKey": {
+        "type": "object",
+        "properties": { "publicKey": { "type": ["string", "null"] } }
+      },
+      "PushKeys": {
+        "type": "object",
+        "properties": {
+          "auth": { "type": "string", "maxLength": 100, "minLength": 0 },
+          "p256dh": { "type": "string", "maxLength": 200, "minLength": 0 }
+        },
+        "required": ["auth", "p256dh"]
+      },
+      "Quote": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "quote": { "type": "string" }
+        },
+        "required": ["id", "quote"]
+      },
+      "QuoteRequest": {
+        "type": "object",
+        "properties": { "quote": { "type": "string", "maxLength": 1000, "minLength": 0 } },
+        "required": ["quote"]
+      },
       "RatingRequest": {
         "type": "object",
         "properties": {
@@ -5806,6 +7685,15 @@
         },
         "required": ["at", "id"]
       },
+      "Reaction": {
+        "type": "object",
+        "properties": {
+          "count": { "type": "integer", "format": "int32" },
+          "emoji": { "type": "string" },
+          "mine": { "type": "boolean" }
+        },
+        "required": ["count", "emoji", "mine"]
+      },
       "ReactionCount": {
         "type": "object",
         "properties": {
@@ -5813,6 +7701,17 @@
           "emoji": { "type": "string" }
         },
         "required": ["count", "emoji"]
+      },
+      "ReadRequest": {
+        "type": "object",
+        "properties": {
+          "ids": { "type": ["array", "null"], "items": { "type": "integer", "format": "int64" } }
+        }
+      },
+      "RematchRequest": {
+        "type": "object",
+        "properties": { "tmdbId": { "type": "integer", "format": "int64", "exclusiveMinimum": 0 } },
+        "required": ["tmdbId"]
       },
       "RenamePasskeyRequest": {
         "type": "object",
@@ -5852,6 +7751,11 @@
           "unmatched": { "$ref": "#/components/schemas/UnmatchedTitle" }
         },
         "required": ["unmatched"]
+      },
+      "RunStarted": {
+        "type": "object",
+        "properties": { "runId": { "type": "integer", "format": "int64" } },
+        "required": ["runId"]
       },
       "RunView": {
         "type": "object",
@@ -6125,8 +8029,11 @@
         "properties": {
           "a": { "$ref": "#/components/schemas/Answer" },
           "at": { "type": ["string", "null"], "format": "date-time" },
+          "editedAt": { "type": ["string", "null"], "format": "date-time" },
           "lastReplyAt": { "type": ["string", "null"], "format": "date-time" },
           "progress": { "$ref": "#/components/schemas/Progress" },
+          "ratingId": { "type": ["integer", "null"], "format": "int64" },
+          "reactions": { "type": "array", "items": { "$ref": "#/components/schemas/Reaction" } },
           "replies": { "type": "integer", "format": "int32" },
           "review": { "type": ["string", "null"] },
           "s": { "type": ["number", "null"], "format": "double" },
@@ -6136,7 +8043,17 @@
           "user": { "$ref": "#/components/schemas/UserRef" },
           "w": { "type": "boolean" }
         },
-        "required": ["a", "progress", "replies", "seasons", "spoiler", "sx", "user", "w"]
+        "required": [
+          "a",
+          "progress",
+          "reactions",
+          "replies",
+          "seasons",
+          "spoiler",
+          "sx",
+          "user",
+          "w"
+        ]
       },
       "ShowRow": {
         "type": "object",
@@ -6219,6 +8136,35 @@
           "minutes": { "type": "integer", "format": "int32" }
         },
         "required": ["episodes", "films", "minutes"]
+      },
+      "SpoilerMatrix": {
+        "type": "object",
+        "properties": {
+          "comments": { "$ref": "#/components/schemas/Levels" },
+          "plots": { "$ref": "#/components/schemas/Levels" },
+          "ratings": { "$ref": "#/components/schemas/Levels" },
+          "reactions": { "$ref": "#/components/schemas/Levels" },
+          "stills": { "$ref": "#/components/schemas/Levels" },
+          "titles": { "$ref": "#/components/schemas/Levels" }
+        },
+        "required": ["comments", "plots", "ratings", "reactions", "stills", "titles"]
+      },
+      "SpoilerSettings": {
+        "type": "object",
+        "properties": {
+          "matrix": { "$ref": "#/components/schemas/SpoilerMatrix" },
+          "preset": { "type": "string" }
+        },
+        "required": ["matrix", "preset"]
+      },
+      "SpoilerUpdate": {
+        "type": "object",
+        "properties": {
+          "matrix": {
+            "oneOf": [{ "$ref": "#/components/schemas/SpoilerMatrix" }, { "type": "null" }]
+          },
+          "preset": { "type": ["string", "null"] }
+        }
       },
       "SseEmitter": {
         "type": "object",
@@ -6307,7 +8253,7 @@
         "type": "object",
         "properties": {
           "id": { "type": "integer", "format": "int64" },
-          "kind": { "type": "string", "enum": ["MOVIE", "SHOW"] },
+          "kind": { "type": "string", "enum": ["movie", "show"] },
           "poster": { "type": ["string", "null"] },
           "subtitle": { "type": ["string", "null"] },
           "title": { "type": "string" },
@@ -6480,6 +8426,7 @@
         "type": "object",
         "properties": {
           "candidates": { "type": "array", "items": { "$ref": "#/components/schemas/Candidate" } },
+          "discarded": { "type": "boolean" },
           "id": { "type": "integer", "format": "int64" },
           "imdbId": { "type": ["string", "null"] },
           "oldMovieId": { "type": "integer", "format": "int64" },
@@ -6492,7 +8439,15 @@
           "waiting": { "type": "integer", "format": "int32" },
           "year": { "type": ["integer", "null"], "format": "int32" }
         },
-        "required": ["candidates", "id", "oldMovieId", "oldTitle", "skipped", "waiting"]
+        "required": [
+          "candidates",
+          "discarded",
+          "id",
+          "oldMovieId",
+          "oldTitle",
+          "skipped",
+          "waiting"
+        ]
       },
       "UpNextItem": {
         "type": "object",
@@ -6642,6 +8597,14 @@
           "userId": { "type": "integer", "format": "int64" }
         },
         "required": ["episodes", "userId"]
+      },
+      "WatchingNow": {
+        "type": "object",
+        "properties": {
+          "people": { "type": "array", "items": { "$ref": "#/components/schemas/UserRef" } },
+          "show": { "$ref": "#/components/schemas/TitleCard" }
+        },
+        "required": ["people", "show"]
       },
       "Watchlist": {
         "type": "object",

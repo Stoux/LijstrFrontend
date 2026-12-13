@@ -106,6 +106,8 @@ export class ProfileFilms {
   protected readonly stats = computed(() => this.data()?.stats ?? null);
   /** Who this is, from whichever view answered (the page header shows it). */
   readonly user = computed(() => this.data()?.user ?? this.shows()?.user ?? null);
+  /** "82% eens met jou" on someone else's profile. */
+  protected readonly match = computed(() => this.user()?.match?.pct ?? null);
   /** Spoiler reviews opened by a tap. */
   protected readonly revealed = signal<ReadonlySet<string>>(new Set());
 

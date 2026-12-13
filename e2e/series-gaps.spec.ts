@@ -45,7 +45,7 @@ test.describe('series: networks, season reviews, releases, diary', () => {
       .toBe(true);
     const box = page.getByRole('textbox', { name: 'Reageer op de review van S1' }).first();
     await box.fill('Eens, die finale!');
-    await box.press('Enter');
+    await box.press('Control+Enter');
     await expect
       .poll(() => api.requestsTo('POST', `/titles/${LONG_SHOW}/comments`).at(-1)?.body)
       .toMatchObject({ season: 1, bodyMd: 'Eens, die finale!' });

@@ -8,14 +8,14 @@ import {
   signal,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCheck, lucideEyeOff, lucideMessageCircle } from '@ng-icons/lucide';
+import { lucideCheck, lucideEyeOff } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Language } from '../../core/i18n/i18n';
 import { formatScore, scoreColor } from '../../shared/calc/scores';
-import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
+import { Reactions } from '../../shared/thread/reactions';
+import { Thread } from '../../shared/thread/thread';
 import { deltaText, epCode, progressLine } from '../calc/series-display';
-import { SeriesApi } from '../data/series-api';
-import type { Ep, ShowComment } from '../data/series-models';
+import type { Ep } from '../data/series-models';
 import { SeasonReview } from './season-review';
 import type { PersonView } from './show-view';
 
@@ -23,13 +23,13 @@ const LONG = 420;
 
 /**
  * One person on Meningen: where they are, their series score and review (hidden while they're
- * further than you), and the thread on it, then their season reviews with their own threads.
- * A series-local thread until the shared one lands.
+ * further than you) with reactions and the thread on it, then their season reviews with their
+ * own threads.
  */
 @Component({
   selector: 'app-show-person-card',
-  imports: [NgIcon, TranslocoDirective, ShortDatePipe, SeasonReview],
-  providers: [provideIcons({ lucideCheck, lucideEyeOff, lucideMessageCircle })],
+  imports: [NgIcon, TranslocoDirective, SeasonReview, Reactions, Thread],
+  providers: [provideIcons({ lucideCheck, lucideEyeOff })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
@@ -111,49 +111,20 @@ const LONG = 420;
         }
       }
 
-      @if (person().replies || threadOpen()) {
-        <div class="mt-2.5 space-y-2 border-l-2 pl-3">
-          @if (!threadOpen()) {
-            <button
-              type="button"
-              class="text-muted-foreground hover:text-foreground text-xs"
-              (click)="openThread()"
-            >
-              {{ person().replies === 1 ? t('oneReply') : t('replies', { n: person().replies }) }}
-            </button>
-          } @else {
-            @for (c of comments(); track c.id) {
-              <div class="text-sm">
-                <b>{{ c.author.displayName.split(' ')[0] }}</b>
-                <span class="text-muted-foreground text-xs">
-                  {{ c.createdAt | shortDate: language.current() }}</span
-                >
-                <div class="whitespace-pre-line">{{ c.bodyMd }}</div>
-              </div>
-            }
-            <form
-              class="flex gap-2"
-              (submit)="$event.preventDefault(); reply(input.value); input.value = ''"
-            >
-              <input
-                #input
-                class="input py-1.5! text-sm"
-                [placeholder]="t('replyTo', { name: person().isMe ? t('yourself') : firstName() })"
-                [attr.aria-label]="t('reply')"
-              />
-              <button type="submit" class="chip">↵</button>
-            </form>
-          }
+      @if (person().ratingId; as ratingId) {
+        <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+          <app-reactions target="ratings" [targetId]="ratingId" [reactions]="person().reactions" />
         </div>
-      } @else {
-        <button
-          type="button"
-          class="text-muted-foreground hover:text-foreground mt-2 inline-flex items-center gap-1 text-xs"
-          (click)="openThread()"
-        >
-          <ng-icon name="lucideMessageCircle" size="12" /> {{ t('reply') }}
-        </button>
       }
+      <app-thread
+        class="mt-2.5 border-l-2 pl-3"
+        [titleId]="showId()"
+        [group]="group()"
+        [onUser]="person().user.id"
+        [collapsed]="true"
+        [count]="person().replies"
+        [placeholder]="t('replyTo', { name: person().isMe ? t('yourself') : firstName() })"
+      />
 
       @if (person().seasons.length) {
         <div class="mt-3 space-y-2.5 border-t pt-2.5" data-testid="person-seasons">
@@ -181,13 +152,10 @@ export class ShowPersonCard {
   readonly flash = input(false);
   readonly checkin = output<Ep>();
 
-  private readonly api = inject(SeriesApi);
   protected readonly language = inject(Language);
 
   protected readonly revealed = signal(false);
   protected readonly expanded = signal(false);
-  protected readonly threadOpen = signal(false);
-  protected readonly comments = signal<ShowComment[]>([]);
 
   protected readonly line = computed(() => progressLine(this.person().p));
   protected readonly lineText = computed(() => {
@@ -209,26 +177,5 @@ export class ShowPersonCard {
 
   protected deltaOf(d: number): string {
     return deltaText(d);
-  }
-
-  protected async openThread(): Promise<void> {
-    this.threadOpen.set(true);
-    if (this.person().replies) {
-      this.comments.set(
-        await this.api.comments(this.showId(), this.group(), this.person().user.id),
-      );
-    }
-  }
-
-  protected async reply(body: string): Promise<void> {
-    const text = body.trim();
-    if (!text) {
-      return;
-    }
-    const comment = await this.api.postComment(this.showId(), {
-      bodyMd: text,
-      onUser: this.person().user.id,
-    });
-    this.comments.update((list) => [...list, comment]);
   }
 }

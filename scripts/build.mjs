@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
 const defines = {
   LIJSTR_SENTRY_DSN_WEB: process.env.LIJSTR_SENTRY_DSN_WEB ?? '',
+  LIJSTR_VAPID_PUBLIC: process.env.LIJSTR_VAPID_PUBLIC ?? '',
   LIJSTR_WEB_VERSION: version,
 };
 

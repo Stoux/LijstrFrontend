@@ -2,6 +2,7 @@ import { memberColor } from '../../films/list/cells';
 import { round1 } from '../../shared/calc/scores';
 import { personRank, reviewGated } from '../calc/series-display';
 import type { PersonSeason } from '../../core/api/models';
+import type { Reaction } from '../../social/data/social-models';
 import type { Bar, HeatCell, MyShow, Progress, ShowDetail, UserRef } from '../data/series-models';
 
 export interface PersonView {
@@ -22,6 +23,9 @@ export interface PersonView {
   gated: boolean;
   /** Their season scores / reviews; gated until you finished that season. */
   seasons: { season: PersonSeason; gated: boolean }[];
+  /** For reactions on their series score / review. */
+  ratingId: number | null;
+  reactions: Reaction[];
 }
 
 export const barsOf = (cells: readonly HeatCell[] | null | undefined): Bar[] =>
@@ -61,6 +65,8 @@ export function peopleOf(
       seasons: (person.seasons ?? [])
         .filter((s) => s.review || s.s != null)
         .map((season) => ({ season, gated: !isMe && !myDone.has(season.n) })),
+      ratingId: person.ratingId ?? null,
+      reactions: person.reactions,
     };
   });
   const me = views.filter((v) => v.isMe);

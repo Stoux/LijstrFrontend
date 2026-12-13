@@ -6,9 +6,10 @@ RUN corepack enable pnpm
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm install --frozen-lockfile
 COPY . .
-# empty = Sentry off
+# empty = Sentry off; empty VAPID key = ask the backend (`/push/key`)
 ARG LIJSTR_SENTRY_DSN_WEB=""
-RUN LIJSTR_SENTRY_DSN_WEB="$LIJSTR_SENTRY_DSN_WEB" pnpm build
+ARG LIJSTR_VAPID_PUBLIC=""
+RUN LIJSTR_SENTRY_DSN_WEB="$LIJSTR_SENTRY_DSN_WEB" LIJSTR_VAPID_PUBLIC="$LIJSTR_VAPID_PUBLIC" pnpm build
 
 FROM nginx:1.30-alpine
 ENV LIJSTR_API_UPSTREAM=backend:8090 \

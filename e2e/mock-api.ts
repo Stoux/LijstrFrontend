@@ -28,6 +28,7 @@ import {
 } from './film-fixture';
 import { IntegrationsMock, NOT_INTEGRATIONS } from './integrations-mock';
 import { NOT_NIGHT, NightsMock } from './night-mock';
+import { NOT_SOCIAL, SocialMock } from './social-mock';
 import { NOT_SERIES, SeriesMock } from './series-mock';
 import { NOT_STATS, StatsMock } from './stats-mock';
 
@@ -152,6 +153,7 @@ export class MockApi {
   /** `POST /feedback` as received (multipart, parsed roughly). */
   feedback: { text: string; pageUrl: string; screenshot: boolean }[] = [];
   integrations = new IntegrationsMock(this.users.map(ref));
+  social = new SocialMock(this.users.map(ref));
   pins: number[] = [];
   /** Your state per title once a test or a write touched it; else read from the snapshot. */
   myTitles = new Map<number, MyTitle>();
@@ -365,6 +367,8 @@ export class MockApi {
     if (night !== NOT_NIGHT) return night;
     const integrations = this.integrations.dispatch(method, path, body, this.query);
     if (integrations !== NOT_INTEGRATIONS) return needMe() ?? integrations;
+    const social = this.social.dispatch(method, path, body, this.query, this.me?.id ?? null);
+    if (social !== NOT_SOCIAL) return needMe() ?? social;
 
     if (method === 'POST' && path === '/auth/login') {
       const user = checkLogin();
@@ -592,10 +596,16 @@ export class MockApi {
           author: ref(this.users.find((u) => u.id === this.me?.id) ?? this.users[0]),
           bodyMd: body['bodyMd'] as string,
           spoiler: !!body['spoiler'],
-          visibility: 'group',
+          visibility: (body['visibility'] as string | undefined) ?? 'public',
           parentId: (body['parentId'] as number | null) ?? null,
           createdAt: new Date().toISOString(),
           deleted: false,
+          hidden: false,
+          reactions: [],
+          // `@username` of group members become mentions
+          mentions: this.users
+            .filter((u) => String(body['bodyMd']).includes(`@${u.username}`))
+            .map(ref),
         };
         this.comments.push({
           titleId: id,
@@ -797,7 +807,10 @@ export class MockApi {
     if ((m = path.match(/^\/users\/([^/]+)\/films$/))) {
       const user = this.films.members.find((u) => u.username === m![1]);
       if (!user) return fail(404, 'not_found');
-      return needMe() ?? profileFilmsOf(this.films, user.id, user.id === this.me?.id);
+      const view = profileFilmsOf(this.films, user.id, user.id === this.me?.id);
+      // M5: "82% eens met jou" on someone else's profile
+      const match = user.id === this.me?.id ? null : { pct: 82, n: 312 };
+      return needMe() ?? { ...view, user: { ...view.user, match } };
     }
     if ((m = path.match(/^\/people\/(\d+)$/))) {
       if (this.tmdbOff) return fail(503, 'service_unavailable', { reason: 'tmdb_off' });

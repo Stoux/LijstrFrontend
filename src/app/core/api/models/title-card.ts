@@ -3,7 +3,7 @@
 
 export interface TitleCard {
   id: number;
-  kind: 'MOVIE' | 'SHOW';
+  kind: 'movie' | 'show';
   poster?: (string | null);
   subtitle?: (string | null);
   title: string;

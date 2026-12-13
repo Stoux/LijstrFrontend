@@ -7,7 +7,7 @@ const user = (id: number, displayName: string): UserRef => ({
   displayName,
   initials: displayName[0],
 });
-const title = (id: number, name: string, kind: 'MOVIE' | 'SHOW' = 'MOVIE'): TitleCard => ({
+const title = (id: number, name: string, kind: 'movie' | 'show' = 'movie'): TitleCard => ({
   id,
   kind,
   title: name,
@@ -19,7 +19,7 @@ const users = { 1: user(1, 'Sam Jansen'), 2: user(2, 'Noor Visser'), 3: user(3, 
 const titles = {
   10: title(10, 'Paper Kites'),
   11: title(11, 'Low Tide'),
-  12: title(12, 'River Run', 'SHOW'),
+  12: title(12, 'River Run', 'show'),
   13: title(13, 'Old Pier'),
 };
 

@@ -1,10 +1,236 @@
 {
   "feed": {
     "title": "Feed",
-    "intro": "What the group watches and thinks of it."
+    "intro": "All your groups together, without doubles. Runs are bundled; tap to unfold.",
+    "show": "Show",
+    "all": "All",
+    "textOnly": "Text only",
+    "types": {
+      "ratings": "Scores",
+      "reviews": "Reviews",
+      "watching": "Watching",
+      "episodes": "Episodes",
+      "comments": "Replies",
+      "wish": "Want to see",
+      "added": "Added",
+      "lists": "Lists",
+      "members": "Members"
+    },
+    "verb": {
+      "rating": "scored",
+      "review": "reviewed",
+      "season_rating": "scored season {{ n }} of",
+      "episodes": "watched",
+      "show_started": "started",
+      "show_finished": "finished",
+      "show_stopped": "stopped watching",
+      "comment": "commented on",
+      "episode_comment": "said something about",
+      "reply": "replied on",
+      "wish": "wants to see",
+      "group_title_added": "added to the group list:",
+      "list_item_added": "added to {{ list }}:",
+      "member_joined": "joined"
+    },
+    "bundle": {
+      "episodes": "watched {{ n }} episodes of",
+      "people": "{{ n }} people",
+      "rated": "scored",
+      "season": "scored season {{ n }} of",
+      "tap": "{{ n }} items, tap to unfold"
+    },
+    "fold": "Fold",
+    "gated": "You haven't seen {{ code }} yet. Read anyway?",
+    "reply": "Reply",
+    "replies": "{{ n }} replies",
+    "oneReply": "1 reply",
+    "replyTo": "Reply to {{ name }}…",
+    "actions": "Actions for {{ title }}",
+    "seen": "Seen",
+    "want": "Want to see",
+    "open": "Open",
+    "close": "Close",
+    "more": "Load more",
+    "fresh": "New in your feed",
+    "about": "on",
+    "week": {
+      "title": "This week",
+      "ratings": "scores",
+      "episodes": "episodes",
+      "comments": "replies",
+      "busiest": "{{ name }} was the busiest."
+    },
+    "watching": "Watching now",
+    "hot": "Most reactions",
+    "empty": {
+      "title": "Quiet here",
+      "text": "Nobody in the group did anything lately. Be the first: log what you watched yesterday."
+    }
   },
   "inbox": {
     "title": "Inbox",
-    "intro": "Replies, reminders and playback suggestions."
+    "readAll": "Mark all read",
+    "sections": {
+      "all": "All",
+      "playback": "Playback",
+      "with": "Watched with you",
+      "yours": "On your things",
+      "reminders": "Reminders",
+      "episodes": "Episodes",
+      "group": "Group"
+    },
+    "namesOne": "{{ a }}",
+    "namesTwo": "{{ a }} and {{ b }}",
+    "namesMore": "{{ a }} and {{ n }} others",
+    "kind": {
+      "reply": "replied to your review of",
+      "reaction": "reacted {{ emoji }} on",
+      "mention": "mentioned you on",
+      "watched_with": "watched with you:",
+      "playback": "on the server:",
+      "new_episode": "{{ title }} {{ code }} is out.",
+      "new_season": "{{ title }} gets a new season. You stopped watching it.",
+      "reminder_quiet": "Nothing of {{ title }} for a while. Stopped?",
+      "reminder_season": "{{ title }} season {{ n }} finished. Season score?",
+      "behind": "You're {{ n }} films behind.",
+      "group_member": "joined your group",
+      "group_title_added": "added to the group list:",
+      "yir_ready": "Your Year in Review {{ n }} is ready."
+    },
+    "reply": "Reply",
+    "replyTo": "Reply to {{ name }}…",
+    "replied": "Reply posted",
+    "logged": "Logged without a score",
+    "loggedNoScore": "Logged without a score.",
+    "addScore": "+ Score",
+    "act": {
+      "no": "No",
+      "yes": "Right",
+      "stillWatching": "Still watching",
+      "stopped": "Stopped",
+      "later": "Later",
+      "rate": "Rate",
+      "fillIn": "Fill in",
+      "open": "View"
+    },
+    "empty": {
+      "title": "Inbox zero",
+      "text": "Nothing to do. Playback suggestions, replies on your things, reminders and new episodes come in here."
+    }
+  },
+  "compare": {
+    "title": "Compare",
+    "intro": "How well your taste fits the others'. Films, on the titles you both scored.",
+    "you": "You",
+    "pick": "Compare with",
+    "profile": "{{ name }}'s profile",
+    "overlap": "Overlap",
+    "match": "taste match",
+    "together": "Together",
+    "togetherText": "films you both scored",
+    "diff": "Avg. difference",
+    "stricter": "{{ name }} is stricter",
+    "milder": "{{ name }} is milder",
+    "behind": "Only means something once you both fill in what's open: under 80% filled in the match says little.",
+    "fillIn": "Fill in",
+    "rowText": "{{ n }} films together",
+    "nobody": "Nobody to compare with yet.",
+    "story": {
+      "match": "{{ pct }}% match",
+      "matchText": "Over {{ n }} films you both scored.",
+      "fight": "Fight: {{ title }}",
+      "fan": "Both fans of {{ title }}",
+      "scores": "You {{ you }}, {{ name }} {{ them }}.",
+      "stricter": "{{ name }} is stricter",
+      "milder": "{{ name }} is milder",
+      "milderText": "On average {{ d }} points off from you.",
+      "tip": "Tip from {{ name }}: {{ title }}",
+      "tipText": "{{ name }} gave it a {{ s }}, you haven't seen it yet."
+    }
+  },
+  "settings": {
+    "notifications": {
+      "intro": "Per notification: in your inbox, in the digest e-mail, or as a push.",
+      "groups": {
+        "yours": "On your things",
+        "watching": "Watching",
+        "group": "Group"
+      },
+      "triggers": {
+        "reply": "Reply to your review or comment",
+        "reaction": "Emoji reaction on your things",
+        "reactionSub": "Bundled per title",
+        "mention": "Mentions",
+        "watched_with": "Watched with you",
+        "watched_withSub": "Someone tags you in a viewing",
+        "new_episode": "New episode of a show you watch",
+        "new_season": "New season of a show you stopped",
+        "reminder": "Reminders",
+        "reminderSub": "Stopped? Season done but no score?",
+        "behind": "You're behind",
+        "behindSub": "Weekly, while 5 or more are open",
+        "playback": "Playback suggestion (Jellyfin / Plex)",
+        "group_activity": "Group activity",
+        "group_activitySub": "New member, title added to the list",
+        "yir": "Year in Review is ready",
+        "yirSub": "1 December"
+      },
+      "channels": {
+        "inbox": "Inbox",
+        "digest": "Digest",
+        "push": "Push"
+      },
+      "digest": "Digest",
+      "interval": {
+        "weekly": "Weekly",
+        "fortnightly": "Every 2 weeks",
+        "monthly": "Monthly",
+        "off": "Off"
+      },
+      "day": "On",
+      "monthDay": "Day of the month",
+      "weekdays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      "digestAt": "Around 11:45.",
+      "preview": "See a preview",
+      "push": "Push on this device",
+      "pushOn": "On for this device",
+      "pushAllow": "Allow",
+      "pushOff": "Turn off",
+      "pushDenied": "Your browser blocks notifications for Lijstr. Turn them on in your browser settings.",
+      "pushIos": "On an iPhone push works once Lijstr is on your home screen (Share › Add to Home Screen).",
+      "pushNeedsDevice": "Push only goes to devices where you turned it on.",
+      "saved": "Saved"
+    },
+    "spoilers": {
+      "intro": "What do we hide for episodes you haven't seen? Hidden things always show that they're there (\"3 reviews\").",
+      "presets": {
+        "strict": "Strict",
+        "strictText": "Hide everything you haven't seen, also scores and reactions per episode.",
+        "normal": "Normal (recommended)",
+        "normalText": "Stills, titles, plots and comments hidden. Scores and emoji visible.",
+        "none": "Hide nothing",
+        "noneText": "You see everything, also of episodes you haven't seen.",
+        "custom": "Custom"
+      },
+      "customize": "Customise",
+      "hideDetails": "Hide details",
+      "hide": "Hide",
+      "things": {
+        "stills": "Stills and screenshots",
+        "titles": "Episode titles",
+        "plots": "Plots and descriptions",
+        "comments": "Others' comments",
+        "reactions": "Others' emoji reactions",
+        "ratings": "Others' ratings"
+      },
+      "levels": {
+        "show": "Show",
+        "season": "Season",
+        "episode": "Episode"
+      },
+      "marked": "Marked = hidden at that level.",
+      "toggle": "Hide {{ thing }} at {{ level }}",
+      "saved": "Saved"
+    }
   }
 }

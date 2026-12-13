@@ -22,15 +22,16 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { Auth } from '../../core/auth/auth';
 import { CurrentGroup } from '../../core/auth/current-group';
 import { Language } from '../../core/i18n/i18n';
-import { valueOr } from '../../core/resource';
 import { TMDB, memberColor } from '../../films/list/cells';
 import { formatScore, scoreColor } from '../../shared/calc/scores';
+import { Thread } from '../../shared/thread/thread';
+import { SpoilerPrefs } from '../../social/data/spoilers';
 import { ScoreInput } from '../../shared/ui/score-input';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 import { epCode, episodeHeat } from '../calc/series-display';
 import { FIXED_REACTIONS } from '../calc/series-scores';
 import { SeriesApi } from '../data/series-api';
-import type { EpisodeCell, EpisodeDetail, ShowComment } from '../data/series-models';
+import type { EpisodeCell, EpisodeDetail } from '../data/series-models';
 
 /** Your take on the episode: the page's cell, then each write's answer. */
 type MyEpisodeView = Pick<EpisodeCell, 'seen' | 's' | 't' | 'reactions'>;
@@ -51,6 +52,7 @@ import { HeatCellView } from '../ui/heat-cell';
     ShortDatePipe,
     HeatCellView,
     ScoreInput,
+    Thread,
   ],
   providers: [
     provideIcons({ lucideArrowLeft, lucideCheck, lucideChevronLeft, lucideChevronRight }),
@@ -84,14 +86,6 @@ export class EpisodePage {
     },
     loader: ({ params }) => this.api.season(params.id, params.n, params.group),
   });
-  private readonly commentsRes = resource({
-    params: () => {
-      const slug = this.group.slug();
-      return slug ? { id: this.id(), group: slug, ep: this.ep() } : undefined;
-    },
-    loader: ({ params }) => this.api.episodeComments(params.id, params.group, params.ep),
-  });
-
   private readonly showRes = resource({
     params: () => ({ id: this.id(), group: this.group.slug() }),
     loader: ({ params }) => this.api.show(params.id, params.group),
@@ -104,12 +98,27 @@ export class EpisodePage {
   /** The score being picked, starting from your current one. */
   protected readonly draft = linkedSignal(() => this.mine()?.s ?? null);
   protected readonly revealed = signal(false);
-  protected readonly spoiler = signal(false);
-  private readonly posted = signal<ShowComment[]>([]);
 
   protected readonly meId = computed(() => this.auth.me()?.id ?? null);
   protected readonly seen = computed(() => !!this.mine()?.seen);
   protected readonly open = computed(() => this.seen() || this.revealed());
+  /** Your spoiler settings decide what an unseen episode hides (Instellingen › Spoilers). */
+  protected readonly spoilers = inject(SpoilerPrefs);
+  protected readonly stillOpen = computed(
+    () => this.open() || !this.spoilers.hides('stills', 'episode'),
+  );
+  protected readonly titleOpen = computed(
+    () => this.open() || !this.spoilers.hides('titles', 'episode'),
+  );
+  protected readonly plotOpen = computed(
+    () => this.open() || !this.spoilers.hides('plots', 'episode'),
+  );
+  protected readonly ratingsOpen = computed(
+    () => this.open() || !this.spoilers.hides('ratings', 'episode'),
+  );
+  protected readonly reactionsOpen = computed(
+    () => this.open() || !this.spoilers.hides('reactions', 'episode'),
+  );
   protected readonly code = computed(() => {
     const d = this.d();
     return d ? epCode({ s: d.episode.s, e: d.episode.e }) : '';
@@ -149,11 +158,6 @@ export class EpisodePage {
       (p) => !p.isMe && (p.s != null || p.t || p.reactions.length || p.comments),
     ),
   );
-  protected readonly comments = computed(() => [
-    ...valueOr(this.commentsRes, [] as ShowComment[]).filter((c) => !c.deleted),
-    ...this.posted(),
-  ]);
-
   protected score(s: number | null | undefined): string {
     return formatScore(s);
   }
@@ -185,18 +189,5 @@ export class EpisodePage {
     if (emoji) {
       await this.react(emoji);
     }
-  }
-
-  protected async post(body: string): Promise<void> {
-    const text = body.trim();
-    if (!text) {
-      return;
-    }
-    const c = await this.api.postEpisodeComment(this.id(), this.ep(), {
-      bodyMd: text,
-      spoiler: this.spoiler(),
-    });
-    this.posted.update((list) => [...list, c]);
-    this.spoiler.set(false);
   }
 }
