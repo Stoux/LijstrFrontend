@@ -13,10 +13,20 @@ test.describe('person', () => {
     await expect(page).toHaveURL('/persoon/1001');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ada Regisseur');
     await expect(page.getByText('Regisseur', { exact: true })).toBeVisible();
-    await expect(page.getByTestId('person-ours')).toHaveText(`${directed.length} op onze lijst`);
+    // films and the one series
+    await expect(page.getByTestId('person-ours')).toHaveText(
+      `${directed.length + 1} op onze lijst`,
+    );
     const credits = page.getByTestId('person-credit');
-    await expect(credits).toHaveCount(directed.length);
+    await expect(credits).toHaveCount(directed.length + 1);
     await expect(credits.filter({ hasText: directed[0].title })).toContainText('Regie, Scenario');
+    await page.getByTestId('person-kind-films').click();
+    await expect(credits).toHaveCount(directed.length);
+    await page.getByTestId('person-kind-series').click();
+    await expect(credits).toHaveCount(1);
+    await expect(credits.first()).toContainText('Serie');
+    await expect(page.getByTestId('person-rest')).toHaveCount(0);
+    await page.getByTestId('person-kind-films').click();
 
     const rest = page.getByTestId('person-rest').getByTestId('hit-card');
     await expect(rest).toHaveCount(2);
@@ -25,6 +35,25 @@ test.describe('person', () => {
       .getByRole('button', { name: 'Op de lijst van De Lijstr OG zetten' })
       .click();
     await expect(page.getByTestId('person-credit')).toHaveCount(directed.length + 1);
+  });
+
+  test('your reviewers’ scores per row, and the films list filtered on this person', async ({
+    page,
+    api,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'the member chips are desktop only');
+    const other = api.films.rows.find((r) => !r.people.includes(1001))!;
+    await page.goto('/persoon/1001');
+    await expect(page.getByTestId('person-members').first()).toBeVisible();
+
+    await page.getByTestId('person-filter').click();
+    await expect(page).toHaveURL('/films');
+    await page.getByRole('button', { name: 'Filters' }).click();
+    await expect(page.getByTestId('filters-panel')).toContainText('Ada Regisseur');
+    await page.keyboard.press('Escape');
+    await page.getByRole('searchbox', { name: 'Zoek in lijst' }).fill(other.title);
+    await expect(page.getByText(other.title, { exact: true })).toHaveCount(0);
   });
 
   test('explains when TMDB is off', async ({ page, api }) => {

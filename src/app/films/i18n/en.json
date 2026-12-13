@@ -146,7 +146,11 @@
     "group": "group",
     "you": "you",
     "off": "People are off: TMDB isn't connected.",
-    "notFound": "We don't know this person."
+    "notFound": "We don't know this person.",
+    "filterList": "Filter the list on this person",
+    "kindLabel": "Kind",
+    "kind": { "all": "All", "films": "Films", "series": "Series" },
+    "show": "Series"
   },
   "hits": {
     "onList": "On {{ group }}",

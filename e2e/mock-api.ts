@@ -844,6 +844,20 @@ export class MockApi {
             role: 'crew',
             job: 'Director',
           })),
+          // combined credits: a series of the group's too
+          ...this.series.world.slice(0, 1).map((s) => ({
+            title: {
+              id: s.id,
+              kind: 'show',
+              title: s.title,
+              year: s.year,
+              poster: null,
+              onGroupLists: [1],
+              mine: null,
+            },
+            role: 'crew',
+            job: 'Director',
+          })),
         ],
       };
     }

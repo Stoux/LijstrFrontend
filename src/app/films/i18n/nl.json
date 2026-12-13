@@ -151,7 +151,11 @@
     "group": "groep",
     "you": "jij",
     "off": "Personen staan uit: TMDB is niet gekoppeld.",
-    "notFound": "Deze persoon kennen we niet."
+    "notFound": "Deze persoon kennen we niet.",
+    "filterList": "Filter de lijst op deze persoon",
+    "kindLabel": "Soort",
+    "kind": { "all": "Alles", "films": "Films", "series": "Series" },
+    "show": "Serie"
   },
   "hits": {
     "onList": "Op {{ group }}",
