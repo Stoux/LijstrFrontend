@@ -26,6 +26,10 @@ export class Feedback {
     this.openFor.set(null);
   }
 
+  /**
+   * Everything as multipart fields: the generated `sendFeedback` puts `text` in the query string,
+   * too short for 4000 characters (Spring reads `@RequestParam` from either).
+   */
   async send(text: string, pageUrl: string, screenshot: Blob | null): Promise<void> {
     const form = new FormData();
     form.set('text', text);

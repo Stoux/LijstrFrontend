@@ -49,6 +49,7 @@ function detail(): ShowDetail {
       s: id === 1 ? 7.6 : id === 2 ? 8.2 : null,
       spoiler: false,
       replies: 0,
+      reactions: [],
       seasons: [],
       reactions: [],
       progress,
