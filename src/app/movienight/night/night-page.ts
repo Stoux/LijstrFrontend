@@ -44,11 +44,14 @@ const STEPS = ['lobby', 'questions', 'swiping', 'done'] as const;
   template: `
     <div *transloco="let t; prefix: 'movienight'" class="max-w-5xl px-4 py-6 lg:px-8">
       <div class="flex items-center gap-3">
-        <h1 class="h-display flex-1 text-3xl lg:text-4xl">{{ t('title') }} 🍿</h1>
+        <!-- min-w-0 + wrap: a wider fallback font can't push the page wider than the screen -->
+        <h1 class="h-display min-w-0 flex-1 text-3xl break-words lg:text-4xl">
+          {{ t('title') }} 🍿
+        </h1>
         @if (session.night(); as n) {
           <button
             type="button"
-            class="chip num"
+            class="chip num shrink-0"
             [attr.aria-label]="t('copyLink')"
             (click)="share()"
             data-testid="night-code"

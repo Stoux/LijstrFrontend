@@ -66,11 +66,14 @@ const TOP_SHOW = 7.5;
   template: `
     <div *transloco="let t; prefix: 'films.discover'" class="px-4 pt-4 pb-12 lg:px-8 lg:pt-8">
       <div class="flex flex-wrap items-end gap-3">
-        <h1 class="h-display flex-1 text-4xl lg:text-5xl">
+        <!-- min-w-0 + wrap: a wider fallback font can't push the page wider than the screen -->
+        <h1 class="h-display min-w-0 flex-1 text-4xl break-words lg:text-5xl">
           {{ full() ? t('shelf.' + full()) : t('title') }}
         </h1>
         @if (full()) {
-          <a class="label" routerLink="/ontdek" [queryParams]="kindParams()">← {{ t('back') }}</a>
+          <a class="label shrink-0" routerLink="/ontdek" [queryParams]="kindParams()"
+            >← {{ t('back') }}</a
+          >
         }
       </div>
       @if (kinds().length > 1) {

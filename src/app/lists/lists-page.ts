@@ -30,11 +30,12 @@ import { TMDB } from '../shared/ui/tmdb';
   template: `
     <div *transloco="let t; prefix: 'lists'" class="px-4 pt-4 pb-12 lg:px-8 lg:pt-8">
       <div class="flex items-end gap-3">
-        <div class="flex-1">
-          <h1 class="h-display text-4xl lg:text-5xl">{{ t('title') }}</h1>
+        <!-- min-w-0 + wrap: a wider fallback font can't push the page wider than the screen -->
+        <div class="min-w-0 flex-1">
+          <h1 class="h-display text-4xl break-words lg:text-5xl">{{ t('title') }}</h1>
           <p class="text-muted-foreground mt-1 text-sm">{{ t('intro') }}</p>
         </div>
-        <button hlmBtn type="button" (click)="openNew()">
+        <button hlmBtn type="button" class="shrink-0" (click)="openNew()">
           <ng-icon name="lucidePlus" size="16" /> {{ t('new') }}
         </button>
       </div>
