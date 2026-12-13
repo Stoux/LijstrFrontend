@@ -54,20 +54,6 @@
     "apiOffline": "API onbereikbaar",
     "soon": "Komt in een volgende versie."
   },
-  "public": {
-    "visitor": "Je bekijkt dit als bezoeker · alleen publieke groepen en reacties"
-  },
-  "landing": {
-    "tagline": "Wat vinden je vrienden ervan? Films en series, met de mensen wiens smaak je kent.",
-    "login": "Inloggen",
-    "invite": "Ik heb een uitnodiging",
-    "viewGroup": "Bekijk {{ name }}",
-    "publicList": "Publieke lijst",
-    "films": "{{ n }} films",
-    "shows": "{{ n }} series",
-    "inviteOnly": "Alleen op uitnodiging. Geen open registratie.",
-    "about": "Over · TMDB"
-  },
   "session": {
     "title": "Je bent uitgelogd",
     "text": "Je sessie is verlopen. Log opnieuw in, dan ga je verder waar je was. Wat je net invulde blijft staan.",

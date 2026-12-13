@@ -117,7 +117,7 @@ import { UserMenu } from './user-menu';
           }
         </nav>
 
-        @if (!collapsed()) {
+        @if (!collapsed() && auth.me()) {
           <div class="min-h-0 overflow-y-auto">
             @if (groups().length > 1) {
               <div class="label mt-5 px-3">{{ 'shell.groups' | transloco }}</div>
@@ -153,8 +153,8 @@ import { UserMenu } from './user-menu';
 
         <div class="mt-auto flex items-center gap-2 border-t px-2 pt-3">
           <app-user-menu side="top" />
-          @if (!collapsed()) {
-            <span class="flex-1 truncate text-sm font-medium">{{ auth.me()?.displayName }}</span>
+          @if (!collapsed() && auth.me(); as me) {
+            <span class="flex-1 truncate text-sm font-medium">{{ me.displayName }}</span>
             <a
               routerLink="/inbox"
               class="text-muted-foreground hover:bg-secondary grid size-9 place-items-center rounded-ui"

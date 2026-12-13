@@ -9,33 +9,33 @@ async function stubImages(page: Page): Promise<void> {
   );
 }
 
-test('the landing page puts the public group posters behind the splash', async ({ page, api }) => {
+test('a visitor lands on the public films list in the normal shell', async ({ page, api }) => {
   api.loginAs(null);
-  await stubImages(page);
-  api.films.rows.forEach((row, i) => (row.poster = `/poster-${i}.jpg`));
   await page.goto('/');
-  await expect(page.getByTestId('poster-wall').locator('img')).toHaveCount(32);
-  await expect(page.getByTestId('public-group-card')).toBeVisible();
+  await expect(page).toHaveURL('/films');
+  await expect(page.getByText('240 films')).toBeVisible();
+  await expect(page.locator('[data-testid=visitor-login]:visible')).toBeVisible();
+  expect(api.requestsTo('GET', '/groups/de-lijstr-og/films/me')).toHaveLength(0);
+
+  const first = page.locator('a[href^="/films/"]').first();
+  await first.click();
+  const overlay = page.getByTestId('title-overlay');
+  await expect(overlay).toBeVisible();
+  await expect(overlay.getByRole('link', { name: 'Open als pagina' })).toHaveCount(0);
+  await expect(overlay.locator('a[href$="/loggen"]')).toHaveCount(0);
 });
 
-test('the public group card and page show the counts', async ({ page, api }) => {
+test('a visitor opening a members-only page goes to the login', async ({ page, api }) => {
   api.loginAs(null);
-  const films = api.films.rows.length;
-  const shows = api.series.world.length;
-  await page.goto('/');
-  await expect(page.getByTestId('public-group-counts')).toHaveText(
-    new RegExp(`Publieke lijst\\s*·\\s*${films} films\\s*·\\s*${shows} series`),
-  );
-  await page.getByTestId('public-group-card').click();
-  await expect(page.getByTestId('group-films-count')).toHaveText(String(films));
-  await expect(page.getByTestId('group-series-count')).toHaveText(String(shows));
+  await page.goto('/feed');
+  await expect(page).toHaveURL('/login?terug=%2Ffeed');
 });
 
-test('without posters the landing page keeps its glow', async ({ page, api }) => {
+test('the public group page shows the counts', async ({ page, api }) => {
   api.loginAs(null);
-  await page.goto('/');
-  await expect(page.getByTestId('public-group-card')).toBeVisible();
-  await expect(page.getByTestId('poster-wall')).toHaveCount(0);
+  await page.goto('/groep/de-lijstr-og');
+  await expect(page.getByTestId('group-films-count')).toHaveText(String(api.films.rows.length));
+  await expect(page.getByTestId('group-series-count')).toHaveText(String(api.series.world.length));
 });
 
 test('login shows a backdrop from the group favourite on desktop', async ({ page, api }, info) => {

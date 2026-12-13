@@ -9,6 +9,7 @@ test.describe('login @smoke', () => {
   }) => {
     api.loginAs(null);
     await page.goto('/films');
+    await page.locator('[data-testid=visitor-login]:visible').click();
     await expect(page).toHaveURL('/login?terug=%2Ffilms');
 
     await page.getByLabel('Gebruikersnaam of e-mail').fill('robin');
@@ -33,12 +34,12 @@ test.describe('login @smoke', () => {
       : page.getByTestId('sidebar').getByTestId('user-menu');
     await menu.click();
     await page.getByRole('menuitem', { name: 'Uitloggen' }).click();
-    await expect(page.getByRole('link', { name: 'Ik heb een uitnodiging' })).toBeVisible();
+    await expect(page.locator('[data-testid=visitor-login]:visible')).toBeVisible();
     expect(api.requestsTo('POST', '/auth/logout')).toHaveLength(1);
     expect(consoleErrors).toEqual([]);
   });
 
-  test('logging out from Home lands on the front page too', async ({ page, isMobile }) => {
+  test('logging out from Home lands on the public list', async ({ page, isMobile }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: /^Hoi / })).toBeVisible();
     const menu = isMobile
@@ -47,7 +48,8 @@ test.describe('login @smoke', () => {
     await menu.click();
     await page.getByRole('menuitem', { name: 'Uitloggen' }).click();
 
-    await expect(page.getByRole('link', { name: 'Ik heb een uitnodiging' })).toBeVisible();
+    await expect(page).toHaveURL('/films');
+    await expect(page.locator('[data-testid=visitor-login]:visible')).toBeVisible();
   });
 });
 
@@ -255,11 +257,9 @@ test.describe('public pages', () => {
   test('a visitor sees a public group read-only, a private one is a 404', async ({ page, api }) => {
     api.loginAs(null);
     api.groups.push({ ...api.groups[0], id: 2, slug: 'geheim', name: 'Geheim', public: false });
-    await page.goto('/');
-    await page.getByTestId('public-group-card').click();
+    await page.goto('/groep/de-lijstr-og');
 
-    await expect(page).toHaveURL('/groep/de-lijstr-og');
-    await expect(page.getByTestId('public-bar')).toBeVisible();
+    await expect(page.locator('[data-testid=visitor-login]:visible')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'De Lijstr OG' })).toBeVisible();
     await expect(page.getByTestId('group-members').locator('app-avatar')).toHaveCount(3);
 
@@ -271,6 +271,6 @@ test.describe('public pages', () => {
     await page.goto('/groep/de-lijstr-og');
 
     await expect(page.getByRole('heading', { name: 'De Lijstr OG' })).toBeVisible();
-    await expect(page.getByTestId('public-bar')).toHaveCount(0);
+    await expect(page.getByTestId('visitor-login')).toHaveCount(0);
   });
 });

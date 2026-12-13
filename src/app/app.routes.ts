@@ -2,7 +2,6 @@ import type { Routes } from '@angular/router';
 import { FORBIDDEN_PATH, loggedIn, requireLogin, requirePermission } from './core/auth/guards';
 import { ERROR_PATH } from './core/errors/error-reporting';
 import { devRoutes } from './dev/dev.routes';
-import { PublicLayout } from './shell/public-layout';
 import { Shell } from './shell/shell';
 // eager: it must open when a lazy chunk can't be loaded
 import { ErrorPage } from './system/error-page';
@@ -14,8 +13,8 @@ const groups = () => import('./groups/groups.routes');
 const about = () => import('./system/about-page').then((m) => m.AboutPage);
 
 // URLs are Dutch (user-facing), see the route column of the M0 contract. Matching order matters:
-// guest pages, then the app (logged in), then the landing page, then pages visitors may see;
-// anything else sends a visitor to the login page and back.
+// guest pages, then the app (logged in), then the visitor's shell with the pages visitors may
+// see; anything else sends a visitor to the login page and back.
 export const routes: Routes = [
   { path: 'login', loadChildren: () => auth().then((m) => m.loginRoutes) },
   { path: 'wachtwoord-vergeten', loadChildren: () => auth().then((m) => m.forgotRoutes) },
@@ -110,14 +109,9 @@ export const routes: Routes = [
     ],
   },
   {
+    // visitors get the same shell (Leon, 13 Dec): the launch group's lists, the rest logs in
     path: '',
-    pathMatch: 'full',
-    title: 'nav.welcome',
-    loadComponent: () => import('./home/landing-page').then((m) => m.LandingPage),
-  },
-  {
-    path: '',
-    component: PublicLayout,
+    component: Shell,
     children: [
       { path: 'groep', loadChildren: groups },
       { path: 'over', title: 'nav.about', loadComponent: about },
@@ -128,7 +122,8 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./movienight/movienight.routes').then((m) => m.guestNightRoutes),
       },
+      { path: '', loadChildren: () => groups().then((m) => m.visitorRoutes) },
+      { path: '**', canActivate: [requireLogin], children: [] },
     ],
   },
-  { path: '**', canActivate: [requireLogin], children: [] },
 ];

@@ -54,20 +54,6 @@
     "apiOffline": "API unreachable",
     "soon": "Coming in a later version."
   },
-  "public": {
-    "visitor": "You're viewing this as a visitor · public groups and comments only"
-  },
-  "landing": {
-    "tagline": "What do your friends think? Films and series, with the people whose taste you know.",
-    "login": "Log in",
-    "invite": "I have an invite",
-    "viewGroup": "View {{ name }}",
-    "publicList": "Public list",
-    "films": "{{ n }} films",
-    "shows": "{{ n }} series",
-    "inviteOnly": "Invite only. No open sign-up.",
-    "about": "About · TMDB"
-  },
   "session": {
     "title": "You're logged out",
     "text": "Your session expired. Log in again and you'll pick up where you left off. What you just typed stays.",

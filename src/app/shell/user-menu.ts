@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideArrowLeft,
@@ -117,6 +119,14 @@ import { Avatar } from '../shared/ui/avatar';
           </button>
         </hlm-dropdown-menu>
       </ng-template>
+    } @else {
+      <a
+        routerLink="/login"
+        [queryParams]="{ terug: url() }"
+        class="bg-primary text-primary-foreground rounded-ui px-3 py-1.5 text-sm font-semibold"
+        data-testid="visitor-login"
+        >{{ 'nav.login' | transloco }}</a
+      >
     }
   `,
 })
@@ -129,6 +139,14 @@ export class UserMenu {
   protected readonly langs = LANGS;
   protected readonly language = inject(Language);
   protected readonly theme = inject(Theme);
+  /** A visitor logs in and comes back to the page they were on. */
+  protected readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
 
   protected async logout(): Promise<void> {
     await this.auth.logout();

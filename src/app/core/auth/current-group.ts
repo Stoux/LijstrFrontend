@@ -30,3 +30,9 @@ export class PublicGroup extends CurrentGroup {
   override readonly base = computed(() => `/groep/${this.detail()?.slug ?? ''}`);
   override readonly isPublic = true;
 }
+
+/** A visitor's `/`, `/films` and `/series`: the launch group's public lists at the app's URLs. */
+@Injectable()
+export class VisitorGroup extends PublicGroup {
+  override readonly base = computed(() => '');
+}
