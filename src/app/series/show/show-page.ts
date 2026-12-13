@@ -19,6 +19,8 @@ import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { Api } from '../../core/api/api';
 import { addToGroupList } from '../../core/api/fn/films/add-to-group-list';
 import { removeFromGroupList } from '../../core/api/fn/films/remove-from-group-list';
+import { addListItem } from '../../core/api/fn/lists/add-list-item';
+import { removeListItem } from '../../core/api/fn/lists/remove-list-item';
 import { Auth } from '../../core/auth/auth';
 import { apiContext } from '../../core/http/api-context';
 import { CurrentGroup } from '../../core/auth/current-group';
@@ -107,6 +109,8 @@ export class ShowPage {
     const slug = this.group.slug();
     return this.d()?.lists.find((l) => l.group.slug === slug)?.onList ?? false;
   });
+  /** Your own lists (and the group lists you can edit), flipped at once like the group list. */
+  protected readonly myLists = linkedSignal(() => this.d()?.myLists ?? []);
 
   protected readonly tab = signal<ShowTab>('men');
   protected readonly wide = signal(matchMedia(WIDE).matches);
@@ -298,6 +302,26 @@ export class ShowPage {
       await this.raw.invoke(call, { slug, titleId: this.id() }, apiContext({ quiet: true }));
     } catch {
       this.onList.set(was);
+      this.notifier.error(this.transloco.translate('writes.failed'));
+    }
+  }
+
+  protected async toggleMyList(listId: number): Promise<void> {
+    const was = this.myLists().find((l) => l.id === listId)?.onList ?? false;
+    const flip = (on: boolean) =>
+      this.myLists.update((lists) =>
+        lists.map((l) => (l.id === listId ? { ...l, onList: on } : l)),
+      );
+    flip(!was);
+    try {
+      const context = apiContext({ quiet: true });
+      if (was) {
+        await this.raw.invoke(removeListItem, { id: listId, titleId: this.id() }, context);
+      } else {
+        await this.raw.invoke(addListItem, { id: listId, body: { titleId: this.id() } }, context);
+      }
+    } catch {
+      flip(was);
       this.notifier.error(this.transloco.translate('writes.failed'));
     }
   }

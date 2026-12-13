@@ -289,6 +289,18 @@ export class MockApi {
     };
   }
 
+  /** `myLists` on a title or show: your lists and the group's, with whether it's on them. */
+  private myListsFor(titleId: number) {
+    return this.lists
+      .filter((l) => l.ownerId === this.me?.id || l.group === OG.slug)
+      .map((l) => ({
+        id: l.id,
+        name: l.name,
+        group: l.group ? { id: OG.id, slug: OG.slug, name: OG.name } : null,
+        onList: l.items.some((i) => i.titleId === titleId),
+      }));
+  }
+
   /** Sets `Me.onboarding` for the logged-in user (before `page.goto`). */
   onboarding(status: 'new' | 'existing' | 'done'): this {
     if (this.me) this.me = { ...this.me, onboarding: status };
@@ -377,7 +389,14 @@ export class MockApi {
       /^\/(groups\/[^/]+\/shows|shows\/\d+(\/seasons\/\d+)?|episodes\/\d+|titles\/\d+\/(comments|timeline))$/.test(
         path,
       );
-    if (series !== NOT_SERIES) return publicSeries ? series : (needMe() ?? series);
+    if (series !== NOT_SERIES) {
+      // a show's own lists live here, like a film's (empty for a visitor)
+      const show = method === 'GET' ? path.match(/^\/shows\/(\d+)$/) : null;
+      if (show && series && typeof series === 'object') {
+        return { ...series, myLists: this.me ? this.myListsFor(Number(show[1])) : [] };
+      }
+      return publicSeries ? series : (needMe() ?? series);
+    }
     const stats = this.stats.dispatch(method, path, this.query);
     if (stats !== NOT_STATS) return needMe() ?? stats;
     const night = this.nights.dispatch(method, path, body, this.query, {
@@ -604,17 +623,9 @@ export class MockApi {
         this.myTitle(id),
         !this.offList.has(id),
       );
-      const myLists = this.lists
-        .filter((l) => l.ownerId === this.me?.id || l.group === OG.slug)
-        .map((l) => ({
-          id: l.id,
-          name: l.name,
-          group: l.group ? { id: OG.id, slug: OG.slug, name: OG.name } : null,
-          onList: l.items.some((i) => i.titleId === id),
-        }));
       // public: a visitor gets it too (a public group's list), without lists of their own
       if (!detail) return fail(404, 'not_found');
-      return this.me ? { ...detail, myLists } : { ...detail, myLists: [] };
+      return { ...detail, myLists: this.me ? this.myListsFor(id) : [] };
     }
     if ((m = path.match(/^\/titles\/(\d+)\/comments$/))) {
       const id = Number(m[1]);
