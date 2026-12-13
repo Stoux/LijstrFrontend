@@ -90,6 +90,18 @@ test.describe('inbox', () => {
       .poll(() => api.requestsTo('POST', '/titles/1/comments').at(-1)?.body)
       .toMatchObject({ bodyMd: 'Klopt, rij 7.', parentId: 801 });
   });
+
+  test('a new episode checks in from the inbox with the usual sheet', async ({ page, api }) => {
+    await page.goto('/inbox?sectie=episodes');
+    const item = page.getByTestId('inbox-item').filter({ hasText: 'S4E1' });
+    await item.getByTestId('inbox-checkin').click();
+    await expect(page.getByTestId('checkin-sheet')).toBeVisible();
+    // translated: the series scope sits on the inbox route too
+    await expect(page.getByTestId('checkin-sheet')).toContainText('Lantern Precinct');
+    await expect(page.getByTestId('checkin-sheet')).not.toContainText('checkin.');
+    expect(api.requestsTo('POST', '/episodes/50010401/checkin')).toHaveLength(1);
+    await expect(item).toHaveCount(0);
+  });
 });
 
 test.describe('threads', () => {
