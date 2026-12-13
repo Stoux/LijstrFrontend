@@ -179,6 +179,8 @@
     "status": "Status",
     "active": "Actief",
     "deactivated": "Gedeactiveerd",
+    "deactivateConfirm": "{{ name }} deactiveren? Logt ook overal uit.",
+    "deactivateYes": "Deactiveren",
     "perm": {
       "movies": "Films",
       "shows": "Series",
@@ -197,6 +199,9 @@
     "emailPlaceholder": "naam@voorbeeld.nl",
     "emailHint": "Dan sturen we de link ook per mail.",
     "forExistingUser": "Voor iemand met een account",
+    "grants": "Mag zien",
+    "grantMovies": "Films",
+    "grantShows": "Series",
     "create": "Link maken",
     "link": "Uitnodigingslink",
     "copy": "Kopiëren",
@@ -213,6 +218,8 @@
     "resend": "opnieuw sturen",
     "resent": "Opnieuw gestuurd naar {{ email }}",
     "revoke": "intrekken",
+    "revokeConfirm": "Link intrekken?",
+    "revokeYes": "Intrekken",
     "none": "Nog geen uitnodigingen."
   },
   "groups": {

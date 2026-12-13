@@ -104,5 +104,7 @@ test('rename and remove a passkey', async ({ page, api }) => {
   expect(api.requestsTo('PATCH', '/me/passkeys/1').at(-1)?.body).toEqual({ name: 'Werklaptop' });
 
   await list.getByRole('button', { name: 'verwijderen' }).click();
+  expect(api.requestsTo('DELETE', '/me/passkeys/1')).toHaveLength(0);
+  await list.getByRole('button', { name: 'Verwijderen', exact: true }).click();
   await expect(list).toContainText('Nog geen passkeys.');
 });

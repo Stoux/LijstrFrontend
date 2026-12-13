@@ -51,6 +51,8 @@ test.describe('settings, account', () => {
     await expect(sessions.first()).toContainText('Firefox · Mac · deze');
     await expect(sessions.nth(1)).toContainText('Chrome · Android');
     await sessions.nth(1).getByRole('button', { name: 'uitloggen' }).click();
+    await expect(sessions.nth(1)).toContainText('Daar uitloggen?');
+    await sessions.nth(1).getByRole('button', { name: 'Uitloggen', exact: true }).click();
     await expect(page.getByText('Uitgelogd op dat apparaat')).toBeVisible();
     await expect(sessions).toHaveCount(1);
     expect(api.requestsTo('DELETE', '/me/sessions/0f1e2d3c4b5a6978')).toHaveLength(1);
@@ -58,12 +60,9 @@ test.describe('settings, account', () => {
 
   test('logging out this session is logging out', async ({ page }) => {
     await page.goto('/instellingen/account');
-    await page
-      .getByTestId('sessions')
-      .getByTestId('session')
-      .first()
-      .getByRole('button', { name: 'uitloggen' })
-      .click();
+    const current = page.getByTestId('sessions').getByTestId('session').first();
+    await current.getByRole('button', { name: 'uitloggen' }).click();
+    await current.getByRole('button', { name: 'Uitloggen', exact: true }).click();
     await expect(page).toHaveURL('/login');
   });
 });

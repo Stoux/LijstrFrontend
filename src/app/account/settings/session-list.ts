@@ -10,6 +10,7 @@ import { apiContext } from '../../core/http/api-context';
 import { Language } from '../../core/i18n/i18n';
 import { Notifier } from '../../core/notify/notifier';
 import { valueOr } from '../../core/resource';
+import { ConfirmButton } from '../../shared/ui/confirm-button';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 
 /** "Firefox · Mac" from a user agent; null when it says nothing we know. */
@@ -45,7 +46,7 @@ export function deviceLabel(agent: string | null | undefined): string | null {
  */
 @Component({
   selector: 'app-session-list',
-  imports: [TranslocoDirective, ShortDatePipe],
+  imports: [TranslocoDirective, ShortDatePipe, ConfirmButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -70,9 +71,14 @@ export function deviceLabel(agent: string | null | undefined): string | null {
               }
             </span>
           </span>
-          <button type="button" class="text-bad shrink-0 text-xs" (click)="end(s)">
+          <app-confirm-button
+            class="shrink-0"
+            [question]="s.current ? t('endThisConfirm') : t('endConfirm')"
+            [action]="t('endYes')"
+            (confirmed)="end(s)"
+          >
             {{ t('end') }}
-          </button>
+          </app-confirm-button>
         </div>
       } @empty {
         @if (!sessions.isLoading()) {

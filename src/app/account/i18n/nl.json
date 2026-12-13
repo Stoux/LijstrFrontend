@@ -123,6 +123,9 @@
       "lastSeen": "laatst {{ date }}",
       "remembered": "onthouden",
       "end": "uitloggen",
+      "endConfirm": "Daar uitloggen?",
+      "endThisConfirm": "Hier uitloggen?",
+      "endYes": "Uitloggen",
       "ended": "Uitgelogd op dat apparaat",
       "none": "Geen sessies."
     },
@@ -150,6 +153,8 @@
       "lastUsed": "laatst gebruikt {{ date }}",
       "rename": "hernoemen",
       "remove": "verwijderen",
+      "removeConfirm": "{{ name }} verwijderen? Daarmee log je dan niet meer in.",
+      "removeYes": "Verwijderen",
       "none": "Nog geen passkeys.",
       "add": "Passkey toevoegen",
       "defaultName": "Passkey",

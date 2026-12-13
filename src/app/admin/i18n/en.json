@@ -179,6 +179,8 @@
     "status": "Status",
     "active": "Active",
     "deactivated": "Deactivated",
+    "deactivateConfirm": "Deactivate {{ name }}? Also logs them out everywhere.",
+    "deactivateYes": "Deactivate",
     "perm": {
       "movies": "Films",
       "shows": "Series",
@@ -197,6 +199,9 @@
     "emailPlaceholder": "name@example.com",
     "emailHint": "Then we mail the link too.",
     "forExistingUser": "For someone with an account",
+    "grants": "May see",
+    "grantMovies": "Films",
+    "grantShows": "Series",
     "create": "Create link",
     "link": "Invite link",
     "copy": "Copy",
@@ -213,6 +218,8 @@
     "resend": "resend",
     "resent": "Sent again to {{ email }}",
     "revoke": "revoke",
+    "revokeConfirm": "Revoke this link?",
+    "revokeYes": "Revoke",
     "none": "No invites yet."
   },
   "groups": {

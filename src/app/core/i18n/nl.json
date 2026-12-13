@@ -49,6 +49,7 @@
     "logout": "Uitloggen",
     "showPassword": "Wachtwoord tonen",
     "hidePassword": "Wachtwoord verbergen",
+    "cancel": "Annuleren",
     "version": "v{{ version }}",
     "apiOffline": "API onbereikbaar",
     "soon": "Komt in een volgende versie."
@@ -122,6 +123,8 @@
     "markSpoiler": "Spoiler",
     "membersOnly": "Alleen leden",
     "membersOnlyTag": "alleen leden",
+    "makeMembersOnly": "alleen leden",
+    "makePublic": "openbaar maken",
     "mdHint": "**vet** *schuin* ||spoiler|| @naam",
     "mentionPick": "Iemand noemen",
     "react": "Reageer met emoji",

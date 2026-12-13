@@ -21,11 +21,12 @@ import { PasskeyCancelled, WebAuthn } from '../../core/auth/webauthn';
 import { Language } from '../../core/i18n/i18n';
 import { Notifier } from '../../core/notify/notifier';
 import { valueOr } from '../../core/resource';
+import { ConfirmButton } from '../../shared/ui/confirm-button';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 
 @Component({
   selector: 'app-passkey-list',
-  imports: [NgIcon, TranslocoDirective, HlmButtonImports, ShortDatePipe],
+  imports: [NgIcon, TranslocoDirective, HlmButtonImports, ShortDatePipe, ConfirmButton],
   providers: [provideIcons({ lucidePlus })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -36,7 +37,7 @@ import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
     >
       <div class="label mb-2">{{ t('title') }}</div>
       @for (passkey of items(); track passkey.id) {
-        <div class="flex items-center justify-between gap-3 py-1">
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1">
           @if (editing() === passkey.id) {
             <input
               class="input py-1! text-sm!"
@@ -57,13 +58,18 @@ import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
                 }
               </span>
             </span>
-            <span class="flex shrink-0 gap-3 text-xs">
+            <span class="flex min-w-0 flex-wrap gap-3 text-xs">
               <button type="button" class="text-muted-foreground" (click)="editing.set(passkey.id)">
                 {{ t('rename') }}
               </button>
-              <button type="button" class="text-bad" (click)="remove(passkey)">
+              <app-confirm-button
+                linkClass="text-bad"
+                [question]="t('removeConfirm', { name: passkey.name })"
+                [action]="t('removeYes')"
+                (confirmed)="remove(passkey)"
+              >
                 {{ t('remove') }}
-              </button>
+              </app-confirm-button>
             </span>
           }
         </div>

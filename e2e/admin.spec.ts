@@ -4,17 +4,17 @@ test('admin toggles a permission and deactivates a user', async ({ page, api, is
   await page.goto('/admin/gebruikers');
   const users = page.getByTestId('admin-users');
 
+  const joris = isMobile
+    ? users.locator('div.py-3', { hasText: 'Joris Bakker' })
+    : users.getByRole('row', { name: /Joris Bakker/ });
   if (isMobile) {
-    const joris = users.locator('div.py-3', { hasText: 'Joris Bakker' });
     await joris.getByRole('button', { name: 'Series' }).click();
-    await joris.getByRole('button', { name: 'Actief' }).click();
   } else {
     await users.getByRole('switch', { name: 'Series voor Joris Bakker' }).click();
-    await users
-      .getByRole('row', { name: /Joris Bakker/ })
-      .getByRole('button', { name: 'Actief' })
-      .click();
   }
+  await joris.getByRole('button', { name: 'Actief' }).click();
+  await expect(joris).toContainText('Joris Bakker deactiveren?');
+  await joris.getByRole('button', { name: 'Deactiveren', exact: true }).click();
 
   await expect(users.getByRole('button', { name: 'Gedeactiveerd' }).first()).toBeVisible();
   expect(api.requestsTo('PATCH', '/admin/users/3').map((r) => r.body)).toEqual([
@@ -36,12 +36,18 @@ test('admin creates an invite for the group and revokes the old one', async ({ p
     groupId: 1,
     email: 'nieuw@voorbeeld.nl',
     forExistingUser: false,
+    permissions: ['movies', 'shows'],
   });
 
-  await invites
-    .locator('div.border-b', { hasText: 'kim@voorbeeld.nl' })
-    .getByRole('button', { name: 'intrekken' })
-    .click();
+  await invites.getByTestId('invite-shows').uncheck();
+  await invites.getByRole('button', { name: 'Link maken' }).click();
+  await expect
+    .poll(() => api.requestsTo('POST', '/admin/invites').at(-1)?.body)
+    .toMatchObject({ permissions: ['movies'] });
+
+  const kim = invites.locator('div.border-b', { hasText: 'kim@voorbeeld.nl' });
+  await kim.getByRole('button', { name: 'intrekken' }).click();
+  await kim.getByRole('button', { name: 'Intrekken', exact: true }).click();
   await expect(invites.locator('div.border-b', { hasText: 'kim@voorbeeld.nl' })).toContainText(
     'ingetrokken',
   );

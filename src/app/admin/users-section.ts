@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, resource } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Api } from '../core/api/api';
@@ -7,12 +8,13 @@ import type { AdminUser, UpdateUserRequest } from '../core/api/models';
 import { Auth, type Permission } from '../core/auth/auth';
 import { valueOr } from '../core/resource';
 import { Avatar, initialsOf } from '../shared/ui/avatar';
+import { ConfirmButton } from '../shared/ui/confirm-button';
 
 export const PERMISSIONS: readonly Permission[] = ['movies', 'shows', 'integrations', 'admin'];
 
 @Component({
   selector: 'app-users-section',
-  imports: [TranslocoDirective, Avatar],
+  imports: [NgTemplateOutlet, TranslocoDirective, Avatar, ConfirmButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section *transloco="let t; prefix: 'admin.users'" data-testid="admin-users">
@@ -52,15 +54,10 @@ export const PERMISSIONS: readonly Permission[] = ['movies', 'shows', 'integrati
                 </td>
               }
               <td>
-                <button
-                  type="button"
-                  class="chip"
-                  [class.text-bad]="u.deactivated"
-                  [disabled]="isMe(u)"
-                  (click)="toggleDeactivated(u)"
-                >
-                  {{ u.deactivated ? t('deactivated') : t('active') }}
-                </button>
+                <ng-container
+                  [ngTemplateOutlet]="status"
+                  [ngTemplateOutletContext]="{ $implicit: u, cls: 'chip' }"
+                />
               </td>
             </tr>
           }
@@ -76,15 +73,10 @@ export const PERMISSIONS: readonly Permission[] = ['movies', 'shows', 'integrati
                 <div class="truncate text-sm font-semibold">{{ u.displayName }}</div>
                 <div class="text-muted-foreground truncate text-xs">&#64;{{ u.username }}</div>
               </div>
-              <button
-                type="button"
-                class="chip py-0.5! text-[11px]!"
-                [class.text-bad]="u.deactivated"
-                [disabled]="isMe(u)"
-                (click)="toggleDeactivated(u)"
-              >
-                {{ u.deactivated ? t('deactivated') : t('active') }}
-              </button>
+              <ng-container
+                [ngTemplateOutlet]="status"
+                [ngTemplateOutletContext]="{ $implicit: u, cls: 'chip py-0.5! text-[11px]!' }"
+              />
             </div>
             <div class="mt-2 flex gap-1.5">
               @for (p of permissions; track p) {
@@ -104,6 +96,30 @@ export const PERMISSIONS: readonly Permission[] = ['movies', 'shows', 'integrati
         }
       </div>
       <p class="text-muted-foreground mt-3 text-xs">{{ t('footnote') }}</p>
+
+      <!-- Deactivating asks first; bringing someone back doesn't. -->
+      <ng-template #status let-u let-cls="cls">
+        @if (u.deactivated) {
+          <button
+            type="button"
+            [class]="cls + ' text-bad'"
+            [disabled]="isMe(u)"
+            (click)="toggleDeactivated(u)"
+          >
+            {{ t('deactivated') }}
+          </button>
+        } @else {
+          <app-confirm-button
+            [linkClass]="cls"
+            [disabled]="isMe(u)"
+            [question]="t('deactivateConfirm', { name: u.displayName })"
+            [action]="t('deactivateYes')"
+            (confirmed)="toggleDeactivated(u)"
+          >
+            {{ t('active') }}
+          </app-confirm-button>
+        }
+      </ng-template>
     </section>
   `,
 })

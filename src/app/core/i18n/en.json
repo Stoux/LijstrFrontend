@@ -49,6 +49,7 @@
     "logout": "Log out",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
+    "cancel": "Cancel",
     "version": "v{{ version }}",
     "apiOffline": "API unreachable",
     "soon": "Coming in a later version."
@@ -122,6 +123,8 @@
     "markSpoiler": "Spoiler",
     "membersOnly": "Members only",
     "membersOnlyTag": "members only",
+    "makeMembersOnly": "members only",
+    "makePublic": "make public",
     "mdHint": "**bold** *italic* ||spoiler|| @name",
     "mentionPick": "Mention someone",
     "react": "React with an emoji",

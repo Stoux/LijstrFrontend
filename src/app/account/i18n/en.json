@@ -120,6 +120,9 @@
       "lastSeen": "last {{ date }}",
       "remembered": "remembered",
       "end": "log out",
+      "endConfirm": "Log out there?",
+      "endThisConfirm": "Log out here?",
+      "endYes": "Log out",
       "ended": "Logged out on that device",
       "none": "No sessions."
     },
@@ -147,6 +150,8 @@
       "lastUsed": "last used {{ date }}",
       "rename": "rename",
       "remove": "remove",
+      "removeConfirm": "Remove {{ name }}? You can't log in with it anymore.",
+      "removeYes": "Remove",
       "none": "No passkeys yet.",
       "add": "Add passkey",
       "defaultName": "Passkey",

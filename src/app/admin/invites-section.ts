@@ -21,6 +21,7 @@ import type { Invite } from '../core/api/models';
 import { submitErrors } from '../core/http/problem';
 import { valueOr } from '../core/resource';
 import { Notifier } from '../core/notify/notifier';
+import { ConfirmButton } from '../shared/ui/confirm-button';
 import { FieldErrors, FormError } from '../shared/ui/form-errors';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -39,6 +40,7 @@ export function daysLeft(expiresAt: string, now = Date.now()): number {
     HlmButtonImports,
     FieldErrors,
     FormError,
+    ConfirmButton,
   ],
   providers: [provideIcons({ lucideCopy })],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -91,6 +93,29 @@ export function daysLeft(expiresAt: string, now = Date.now()): number {
           />
           {{ t('forExistingUser') }}
         </label>
+        @if (!forExistingUser()) {
+          <fieldset class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+            <legend class="label mb-1">{{ t('grants') }}</legend>
+            <label class="flex items-center gap-2">
+              <input
+                type="checkbox"
+                [checked]="movies()"
+                (change)="movies.set(!movies())"
+                data-testid="invite-movies"
+              />
+              {{ t('grantMovies') }}
+            </label>
+            <label class="flex items-center gap-2">
+              <input
+                type="checkbox"
+                [checked]="shows()"
+                (change)="shows.set(!shows())"
+                data-testid="invite-shows"
+              />
+              {{ t('grantShows') }}
+            </label>
+          </fieldset>
+        }
         <button hlmBtn type="submit" [disabled]="f().submitting()">{{ t('create') }}</button>
         @if (created(); as invite) {
           <div class="flex gap-2">
@@ -152,9 +177,13 @@ export function daysLeft(expiresAt: string, now = Date.now()): number {
                     {{ t('resend') }}
                   </button>
                 }
-                <button type="button" class="text-bad text-xs" (click)="revoke(invite)">
+                <app-confirm-button
+                  [question]="t('revokeConfirm')"
+                  [action]="t('revokeYes')"
+                  (confirmed)="revoke(invite)"
+                >
                   {{ t('revoke') }}
-                </button>
+                </app-confirm-button>
               </span>
             }
           </div>
@@ -183,6 +212,9 @@ export class InvitesSection {
   /** For someone who already has an account. */
   protected readonly forExistingUser = signal(false);
   protected readonly groupId = signal<number | null>(null);
+  /** What the new account may see. */
+  protected readonly movies = signal(true);
+  protected readonly shows = signal(true);
   protected readonly created = signal<Invite | null>(null);
 
   private readonly model = signal({ email: '' });
@@ -202,6 +234,10 @@ export class InvitesSection {
               groupId,
               email: this.model().email.trim() || undefined,
               forExistingUser: this.forExistingUser(),
+              permissions: [
+                ...(this.movies() ? (['movies'] as const) : []),
+                ...(this.shows() ? (['shows'] as const) : []),
+              ],
             },
           });
           this.created.set(invite);
