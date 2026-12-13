@@ -89,7 +89,8 @@ jobs:
   deploy:
     name: Deploy
     needs: image
-    if: github.event_name == 'push' && github.ref == 'refs/heads/v3'
+    # Off until the repo variable DEPLOY_ENABLED is "true" (set once the VPS and secrets exist).
+    if: github.event_name == 'push' && github.ref == 'refs/heads/v3' && vars.DEPLOY_ENABLED == 'true'
     uses: ./.github/workflows/deploy.yml
     with:
       tag: ${{ github.sha }}
