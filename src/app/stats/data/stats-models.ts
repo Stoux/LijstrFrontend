@@ -11,7 +11,9 @@ export interface Lookups {
 
 /** A stand-in when a map misses an id, so a block never breaks on one bad row. */
 export function titleOf(lookups: Lookups, id: number): TitleCard {
-  return lookups.titles[id] ?? { id, kind: 'MOVIE', title: '?' };
+  // `satisfies`: a kind the API doesn't have (it's lowercase) fails the build
+  const missing = { id, kind: 'movie', title: '?' } satisfies TitleCard;
+  return lookups.titles[id] ?? missing;
 }
 
 export function userOf(lookups: Lookups, id: number): UserRef {
