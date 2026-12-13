@@ -35,7 +35,7 @@ import {
 } from '../data/film-records';
 import { FilmStore } from '../data/film-store';
 import { TitleWrites, myTitleOf, withState } from '../../shared/titles/title-writes';
-import { ScoreHint } from '../../shared/ui/score-hint';
+import { ImportHintLine } from '../../shared/ui/import-hint';
 import { TMDB } from '../list/cells';
 import { FocusMode } from './focus-mode';
 
@@ -81,7 +81,7 @@ export function stillOpen(bucket: Bucket, rec: FilmRec, slot: number): boolean {
  */
 @Component({
   selector: 'app-outstanding-page',
-  imports: [RouterLink, NgIcon, TranslocoDirective, HlmButtonImports, FocusMode, ScoreHint],
+  imports: [RouterLink, NgIcon, TranslocoDirective, HlmButtonImports, FocusMode, ImportHintLine],
   providers: [provideIcons({ lucideBookmark, lucideCheck, lucidePencil, lucidePlay, lucideX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },

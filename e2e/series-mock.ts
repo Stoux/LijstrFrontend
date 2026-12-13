@@ -1,4 +1,5 @@
 import type { Route } from '@playwright/test';
+import type { ImportHint } from '../src/app/core/api/models';
 import type {
   CalendarItem,
   CalendarView,
@@ -48,6 +49,8 @@ export class SeriesMock {
   readonly world: WorldShow[];
   snapshot: SeriesSnapshot;
   comments: ShowComment[] = [];
+  /** Old-site lines per show for the viewer, on the show page while unscored. */
+  hints = new Map<number, ImportHint>();
   private watchId = 100;
   icalUrl: string | null = null;
 
@@ -316,7 +319,13 @@ export class SeriesMock {
     body: Record<string, unknown>,
     me: UserRef | undefined,
   ): Result {
-    if (method === 'GET' && rest === '') return showDetail(show, me?.id ?? null);
+    if (method === 'GET' && rest === '') {
+      const detail = showDetail(show, me?.id ?? null);
+      const hint = this.hints.get(show.id);
+      return hint && detail.me && detail.me.rating?.s == null
+        ? { ...detail, me: { ...detail.me, hint } }
+        : detail;
+    }
     const season = rest.match(/^\/seasons\/(\d+)$/);
     if (method === 'GET' && season) return seasonDetail(show, Number(season[1]), me?.id ?? null);
     if (method === 'GET' && rest === '/episode-groups') {

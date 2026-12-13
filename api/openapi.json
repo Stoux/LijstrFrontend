@@ -7080,6 +7080,20 @@
         },
         "required": ["diff", "imdb", "me", "titleId"]
       },
+      "ImportHint": {
+        "type": "object",
+        "properties": {
+          "comment": { "type": ["string", "null"] },
+          "hint": { "type": ["string", "null"] },
+          "progress": { "type": ["string", "null"] },
+          "seasons": { "type": ["integer", "null"], "format": "int32" },
+          "seen": { "type": ["string", "null"] },
+          "source": { "type": "string" },
+          "startScore": { "type": ["number", "null"], "format": "double" },
+          "upto": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": ["source"]
+      },
       "InboxEntry": {
         "type": "object",
         "properties": {
@@ -7483,6 +7497,7 @@
         "properties": {
           "a": { "$ref": "#/components/schemas/Answer" },
           "earlier": { "type": "array", "items": { "$ref": "#/components/schemas/RatingVersion" } },
+          "hint": { "oneOf": [{ "$ref": "#/components/schemas/ImportHint" }, { "type": "null" }] },
           "includeSpecials": { "type": "boolean" },
           "progress": { "$ref": "#/components/schemas/Progress" },
           "rating": { "oneOf": [{ "$ref": "#/components/schemas/MyRating" }, { "type": "null" }] },
@@ -7521,7 +7536,7 @@
         "properties": {
           "a": { "$ref": "#/components/schemas/Answer" },
           "earlier": { "type": "array", "items": { "$ref": "#/components/schemas/RatingVersion" } },
-          "hint": { "oneOf": [{ "$ref": "#/components/schemas/ScoreHint" }, { "type": "null" }] },
+          "hint": { "oneOf": [{ "$ref": "#/components/schemas/ImportHint" }, { "type": "null" }] },
           "noScoreOk": { "type": "boolean" },
           "rating": { "oneOf": [{ "$ref": "#/components/schemas/MyRating" }, { "type": "null" }] },
           "titleId": { "type": "integer", "format": "int64" },
@@ -7677,7 +7692,7 @@
         "type": "object",
         "properties": {
           "groupAvg": { "type": ["number", "null"], "format": "double" },
-          "hint": { "oneOf": [{ "$ref": "#/components/schemas/ScoreHint" }, { "type": "null" }] },
+          "hint": { "oneOf": [{ "$ref": "#/components/schemas/ImportHint" }, { "type": "null" }] },
           "id": { "type": "integer", "format": "int64" },
           "playback": { "type": "boolean" },
           "seenBy": { "type": "integer", "format": "int32" },
@@ -8232,15 +8247,6 @@
           "startedAt": { "type": "string", "format": "date-time" }
         },
         "required": ["id", "progress", "startedAt"]
-      },
-      "ScoreHint": {
-        "type": "object",
-        "properties": {
-          "hint": { "type": "string" },
-          "source": { "type": "string" },
-          "startScore": { "type": ["number", "null"], "format": "double" }
-        },
-        "required": ["hint", "source"]
       },
       "ScoredTitle": {
         "type": "object",

@@ -30,7 +30,7 @@ import { TITLE_PATH, type TitleKind } from '../titles/title-path';
 import { TitleWrites } from '../titles/title-writes';
 import { Avatar } from '../ui/avatar';
 import { ScoreBadge } from '../ui/score-badge';
-import { ScoreHint } from '../ui/score-hint';
+import { ImportHintLine } from '../ui/import-hint';
 import { ScoreInput } from '../ui/score-input';
 import { ShortDatePipe } from '../ui/short-date.pipe';
 import { TMDB } from '../ui/tmdb';
@@ -61,7 +61,7 @@ function todayIso(): string {
     HlmButtonImports,
     Avatar,
     ScoreBadge,
-    ScoreHint,
+    ImportHintLine,
     ScoreInput,
     ShortDatePipe,
   ],

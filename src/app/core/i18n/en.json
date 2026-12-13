@@ -1,5 +1,14 @@
 {
-  "scoreHint": { "site_2014": "In 2014: {{ hint }}", "other": "Before: {{ hint }}" },
+  "importHint": {
+    "site_2014": "In 2014:",
+    "other": "Before:",
+    "all": "up to S{{ seasons }}, all there was",
+    "upto": "up to S{{ n }}",
+    "tv": "on TV",
+    "unsure": "seen",
+    "no": "not seen",
+    "card": "What you filled in back in 2014, as a reminder. Where you are now is up to you."
+  },
   "nav": {
     "home": "Home",
     "films": "Films",

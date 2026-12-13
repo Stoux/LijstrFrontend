@@ -3,6 +3,7 @@
 
 import { Answer } from '../models/answer';
 import { Ep } from '../models/ep';
+import { ImportHint } from '../models/import-hint';
 import { MyRating } from '../models/my-rating';
 import { Progress } from '../models/progress';
 import { RatingVersion } from '../models/rating-version';
@@ -13,6 +14,7 @@ import { ShowStatus } from '../models/show-status';
 export interface MyShow {
   a: Answer;
   earlier: Array<RatingVersion>;
+  hint?: (ImportHint | null);
   includeSpecials: boolean;
   progress: Progress;
   rating?: (MyRating | null);

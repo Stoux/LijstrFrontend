@@ -1,5 +1,14 @@
 {
-  "scoreHint": { "site_2014": "In 2014: {{ hint }}", "other": "Eerder: {{ hint }}" },
+  "importHint": {
+    "site_2014": "In 2014:",
+    "other": "Eerder:",
+    "all": "t/m S{{ seasons }}, alles van toen",
+    "upto": "t/m S{{ n }}",
+    "tv": "op tv",
+    "unsure": "gezien",
+    "no": "niet gezien",
+    "card": "Wat je in 2014 invulde, als geheugensteun. Waar je nu bent vul je zelf in."
+  },
   "nav": {
     "home": "Home",
     "films": "Films",

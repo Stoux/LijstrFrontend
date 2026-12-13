@@ -43,7 +43,7 @@ test.describe('series in the shared log flow', () => {
     if (me) me.seriesScore = null;
     api.hints.set(LONG_SHOW, { source: 'site_2014', hint: '++', startScore: 8.2 });
     await page.goto(`/series/${LONG_SHOW}/loggen`);
-    await expect(page.getByTestId('score-hint')).toHaveText('In 2014: ++');
+    await expect(page.getByTestId('import-hint')).toHaveText('In 2014: ++');
     await expect(page.getByTestId('score-value')).toHaveText('8.2');
   });
 

@@ -59,6 +59,11 @@
                 <span class="text-muted-foreground block truncate text-xs">
                   {{ r.rec.year }} · {{ t('seenBy', { n: r.entry.seenBy }) }}
                 </span>
+                @if (r.entry.hint; as h) {
+                  <span class="text-primary block text-xs font-semibold">
+                    <app-import-hint [hint]="h" />
+                  </span>
+                }
                 @if (r.entry.playback) {
                   <span class="text-primary block text-xs" data-testid="open-playback">
                     ▶ {{ t('playback') }}
@@ -213,7 +218,7 @@
                 </span>
                 @if (r.entry.hint; as h) {
                   <span class="text-primary block text-xs font-semibold">
-                    <app-score-hint [hint]="h" />
+                    <app-import-hint [hint]="h" />
                   </span>
                 }
                 @if (r.entry.playback) {

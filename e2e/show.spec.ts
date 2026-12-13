@@ -57,6 +57,28 @@ test.describe('show page', () => {
     expect(api.requestsTo('POST', '/lists/2/items').at(-1)?.body).toEqual({ titleId: LONG_SHOW });
   });
 
+  test('a 2014 line is one card above the quick answers, not your progress', async ({
+    page,
+    api,
+  }) => {
+    const show = api.series.world.find((s) => !s.viewers.some((v) => v.user.id === 1));
+    if (!show) throw new Error('fixture has no show the viewer never touched');
+    const hint = { source: 'site_2014', hint: '++', startScore: 8.2, seen: 'yes' };
+    api.series.hints.set(show.id, {
+      ...hint,
+      progress: 'upto',
+      upto: 2,
+      seasons: 3,
+      comment: 'Mooi',
+    });
+    await page.goto(`/series/${show.id}`);
+
+    const card = page.getByTestId('hint-card');
+    await expect(card.getByTestId('import-hint')).toHaveText('In 2014: t/m S2 · ++');
+    await expect(card).toContainText('“Mooi”');
+    await expect(page.getByTestId('seen-question')).toBeVisible();
+  });
+
   test('switches tabs: seasons, discussion and timeline', async ({ page }) => {
     await page.goto(`/series/${LONG_SHOW}`);
     await page.getByRole('tab', { name: /Seizoenen/ }).click();

@@ -21,7 +21,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import type { Answer, StateRequest } from '../../core/api/models';
 import { formatScore, scoreColor } from '../../shared/calc/scores';
-import { ScoreHint } from '../../shared/ui/score-hint';
+import { ImportHintLine } from '../../shared/ui/import-hint';
 import { ScoreInput, nudgeScore } from '../../shared/ui/score-input';
 import type { FilmRec } from '../data/film-records';
 import { F_WANT } from '../data/film-records';
@@ -36,7 +36,7 @@ import type { OpenRow } from './outstanding-page';
  */
 @Component({
   selector: 'app-focus-mode',
-  imports: [NgIcon, TranslocoDirective, HlmButtonImports, ScoreInput, ScoreHint],
+  imports: [NgIcon, TranslocoDirective, HlmButtonImports, ScoreInput, ImportHintLine],
   providers: [
     provideIcons({ lucideBookmark, lucideCheck, lucideChevronLeft, lucideChevronRight, lucideX }),
   ],
@@ -93,7 +93,7 @@ import type { OpenRow } from './outstanding-page';
             </p>
             @if (entry()?.hint; as h) {
               <p class="text-primary mt-1 text-sm font-semibold">
-                <app-score-hint [hint]="h" />
+                <app-import-hint [hint]="h" />
               </p>
             }
 

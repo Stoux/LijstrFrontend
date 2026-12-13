@@ -16,11 +16,12 @@ import {
   lucideRepeat,
   lucideX,
 } from '@ng-icons/lucide';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { Language } from '../../core/i18n/i18n';
 import { formatScore } from '../../shared/calc/scores';
+import { ImportHintLine } from '../../shared/ui/import-hint';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 import { epCode, hoursLeft } from '../calc/series-display';
 import type { Answer, Bar, Ep, MyShow, ShowStatus } from '../data/series-models';
@@ -40,10 +41,12 @@ export type EntryAnswer = Answer | 'want' | '';
     RouterLink,
     NgIcon,
     TranslocoDirective,
+    TranslocoPipe,
     HlmButtonImports,
     HlmDropdownMenuImports,
     SeasonBar,
     ShortDatePipe,
+    ImportHintLine,
   ],
   providers: [
     provideIcons({ lucideBookmark, lucideCheck, lucideChevronDown, lucideRepeat, lucideX }),
@@ -97,6 +100,15 @@ export type EntryAnswer = Answer | 'want' | '';
         style="background: color-mix(in oklab, var(--surface) 88%, transparent)"
         data-testid="progress-card"
       >
+        @if (me()?.hint; as h) {
+          <div class="mb-3 border-b pb-3 text-sm" data-testid="hint-card">
+            <div class="text-primary font-semibold"><app-import-hint [hint]="h" /></div>
+            @if (h.comment) {
+              <p class="mt-1 italic">“{{ h.comment }}”</p>
+            }
+            <p class="text-muted-foreground mt-1 text-xs">{{ 'importHint.card' | transloco }}</p>
+          </div>
+        }
         @if (me(); as me) {
           @if (asked() && !stopAsk()) {
             <div class="mb-3 flex flex-wrap items-center gap-2 border-b pb-3 text-sm">

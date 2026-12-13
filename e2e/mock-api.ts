@@ -13,7 +13,7 @@ import type {
   OpenEntry,
   OutstandingView,
   Passkey,
-  ScoreHint,
+  ImportHint,
   SessionInfo,
   UserRef,
 } from '../src/app/core/api/models';
@@ -269,7 +269,7 @@ export class MockApi {
   ];
 
   /** Old-site hints ("In 2014: ++") per title, for the viewer, shown while unscored. */
-  hints = new Map<number, ScoreHint>();
+  hints = new Map<number, ImportHint>();
 
   myTitle(titleId: number): MyTitle {
     const my = this.myTitles.get(titleId) ?? myTitleOf(this.films, titleId, this.me?.id ?? 0);
