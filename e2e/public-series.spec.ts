@@ -29,5 +29,10 @@ test('a public show page stays read-only and links stay under the group', async 
   await expect(page.locator(`a[href^="/series/"]`)).toHaveCount(0);
   await page.locator(`a[href^="${base}/${LONG_SHOW}/aflevering/"]`).first().click();
   await expect(page).toHaveURL(new RegExp(`${base}/${LONG_SHOW}/aflevering/\\d+$`));
+  // the comments load too (a 401 there bounced visitors to the login), nothing to write in
+  // (gated: a visitor has no progress)
+  await expect(page.getByTestId('comment').first()).toContainText('Fleur de Wit');
+  await expect(page.getByTestId('composer-input')).toHaveCount(0);
   await expect(page.getByTestId('my-episode')).toHaveCount(0);
+  await expect(page).toHaveURL(new RegExp(`${base}/${LONG_SHOW}/aflevering/\\d+$`));
 });

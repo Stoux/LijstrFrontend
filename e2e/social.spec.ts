@@ -101,6 +101,12 @@ test.describe('inbox', () => {
     else await page.getByRole('button', { name: /Op jouw dingen/ }).click();
     await expect(page.getByTestId('inbox-with')).toHaveCount(0);
     const mention = page.getByTestId('inbox-item').filter({ hasText: 'noemde je bij' });
+    // what they wrote, mention linked
+    await expect(mention.getByTestId('inbox-quote')).toContainText(
+      'jij was er toch bij in de IMAX?',
+    );
+    const reply = page.getByTestId('inbox-item').filter({ hasText: 'reageerde op je review' });
+    await expect(reply.getByTestId('inbox-quote').locator('b')).toHaveText('z’n');
     await mention.getByRole('button', { name: 'Reageer' }).click();
     await mention.getByTestId('composer-input').fill('Klopt, rij 7.');
     await mention.getByRole('button', { name: 'Plaatsen' }).click();
