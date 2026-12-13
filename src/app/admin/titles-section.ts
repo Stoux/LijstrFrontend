@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   inject,
+  linkedSignal,
   resource,
   signal,
 } from '@angular/core';
@@ -16,6 +17,7 @@ import { adminMergeTitles } from '../core/api/fn/admin/admin-merge-titles';
 import { adminRefreshTitle } from '../core/api/fn/admin/admin-refresh-title';
 import { adminRematchTitle } from '../core/api/fn/admin/admin-rematch-title';
 import { adminTitleByTmdb } from '../core/api/fn/admin/admin-title-by-tmdb';
+import { search } from '../core/api/fn/films/search';
 import { getTitle } from '../core/api/fn/titles/get-title';
 import type { Duplicate, TitleMeta, TitleSummary } from '../core/api/models';
 import { apiContext } from '../core/http/api-context';
@@ -92,6 +94,23 @@ const key = (d: Duplicate) => `${d.a.title.id}-${d.b.title.id}`;
       <div class="card p-5" data-testid="fix-match">
         <h2 class="font-semibold">{{ t('fix') }}</h2>
         <p class="text-muted-foreground mt-1 text-sm">{{ t('fixText') }}</p>
+        <input
+          class="input mt-3"
+          type="search"
+          [placeholder]="t('searchTitle')"
+          [attr.aria-label]="t('searchTitle')"
+          [value]="titleQuery()"
+          (input)="titleQuery.set($any($event.target).value)"
+        />
+        @if (localHits().length) {
+          <div class="mt-2 flex flex-wrap gap-2" data-testid="fix-title-hits">
+            @for (h of localHits(); track h.id) {
+              <button type="button" class="chip" (click)="pickTitle(h.id ?? 0)">
+                {{ h.title }}{{ h.year ? ' (' + h.year + ')' : '' }} · id {{ h.id }}
+              </button>
+            }
+          </div>
+        }
         <form class="mt-3 flex gap-2" (submit)="$event.preventDefault(); load()">
           <input
             class="input"
@@ -122,14 +141,29 @@ const key = (d: Duplicate) => `${d.a.title.id}-${d.b.title.id}`;
               <div class="label">{{ t('becomes') }}</div>
               <input
                 class="input mt-1 py-1! text-sm!"
-                inputmode="numeric"
-                [placeholder]="t('tmdbId')"
-                [attr.aria-label]="t('tmdbId')"
+                [placeholder]="t('tmdbSearch')"
+                [attr.aria-label]="t('tmdbSearch')"
                 [value]="tmdbId()"
                 (input)="tmdbId.set($any($event.target).value)"
               />
+              @if (picked(); as p) {
+                <div class="mt-1 text-xs font-semibold">{{ p }}</div>
+              }
             </div>
           </div>
+          @if (tmdbHits().length) {
+            <div class="mt-2 flex flex-wrap gap-2" data-testid="fix-tmdb-hits">
+              @for (h of tmdbHits(); track h.tmdbId) {
+                <button
+                  type="button"
+                  class="chip"
+                  (click)="pickTmdb(h.tmdbId ?? 0, h.title, h.year)"
+                >
+                  {{ h.title }}{{ h.year ? ' (' + h.year + ')' : '' }} · tmdb {{ h.tmdbId }}
+                </button>
+              }
+            </div>
+          }
           @if (taken(); as other) {
             <p class="text-bad mt-3 text-sm" data-testid="tmdb-taken">
               {{ t('taken', { title: other.displayTitle }) }}
@@ -186,7 +220,53 @@ export class TitlesSection {
   protected readonly tmdbOff = signal(false);
   protected readonly busy = signal(false);
   protected readonly idValue = computed(() => this.number(this.titleId()));
-  protected readonly tmdbValue = computed(() => this.number(this.tmdbId()));
+  /** A film picked from the TMDB search; typing in the field again drops it. */
+  private readonly pickedTmdb = linkedSignal<string, { id: number; label: string } | null>({
+    source: this.tmdbId,
+    computation: (_, previous) =>
+      previous?.value?.label === this.tmdbId() ? previous.value : null,
+  });
+  protected readonly picked = computed(() => this.pickedTmdb()?.label ?? null);
+  protected readonly tmdbValue = computed(
+    () => this.pickedTmdb()?.id ?? this.number(this.tmdbId()),
+  );
+
+  /** Find the Lijstr title by name (the id field stays as the fallback). */
+  protected readonly titleQuery = signal('');
+  private readonly titleSearch = this.searchFor(() => this.titleQuery());
+  protected readonly localHits = computed(() =>
+    (valueOr(this.titleSearch, null)?.local ?? []).filter((h) => h.id).slice(0, 6),
+  );
+  /** Find the right film on TMDB by name, or type its id. */
+  private readonly tmdbSearch = this.searchFor(() =>
+    this.pickedTmdb() || this.number(this.tmdbId()) ? '' : this.tmdbId(),
+  );
+  protected readonly tmdbHits = computed(() =>
+    (valueOr(this.tmdbSearch, null)?.tmdb ?? []).filter((h) => h.tmdbId).slice(0, 6),
+  );
+
+  protected pickTitle(id: number): void {
+    this.titleId.set(String(id));
+    this.titleQuery.set('');
+    void this.load();
+  }
+
+  protected pickTmdb(id: number, title: string, year: number | null | undefined): void {
+    const label = year ? `${title} (${year})` : title;
+    this.tmdbId.set(label);
+    this.pickedTmdb.set({ id, label });
+  }
+
+  private searchFor(query: () => string) {
+    return resource({
+      params: () => (query().trim().length >= 2 ? query().trim() : undefined),
+      loader: async ({ params, abortSignal }) => {
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        if (abortSignal.aborted) return null;
+        return this.api.invoke(search, { q: params, kind: 'movie' }, apiContext({ quiet: true }));
+      },
+    });
+  }
 
   protected trackDupe(d: Duplicate): string {
     return key(d);

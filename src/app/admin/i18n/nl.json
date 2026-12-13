@@ -65,6 +65,8 @@
     "now": "Nu",
     "becomes": "Wordt",
     "tmdbId": "Juiste TMDB-id",
+    "tmdbSearch": "Zoek de juiste film op TMDB, of plak het id",
+    "searchTitle": "Zoek de titel in Lijstr",
     "rematch": "Match wijzigen",
     "refresh": "Opnieuw ophalen bij TMDB",
     "refreshed": "{{ title }} opnieuw opgehaald",
@@ -82,7 +84,14 @@
     "approve": "Overnemen",
     "reject": "Afwijzen",
     "approved": "Volgorde van {{ title }} aangepast",
-    "airing": "uitzendvolgorde"
+    "airing": "uitzendvolgorde",
+    "perShow": "Volgorde van een serie zetten",
+    "searchShow": "Zoek een serie in Lijstr",
+    "current": "Nu: {{ order }}",
+    "order": "Volgorde",
+    "group": "{{ name }} ({{ seasons }} seizoenen, {{ episodes }} afl.)",
+    "save": "Opslaan",
+    "noGroups": "TMDB heeft geen andere volgordes voor deze serie."
   },
   "connections": {
     "intro": "Alle server-koppelingen van iedereen, alleen lezen. Geen geheimen of adressen.",

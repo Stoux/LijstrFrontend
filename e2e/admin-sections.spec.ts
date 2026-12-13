@@ -62,10 +62,21 @@ test('titles: merge a duplicate, and a rematch onto a taken film becomes a merge
   expect(api.requestsTo('POST', '/admin/titles/merge')[0].body).toEqual({ keep: 41, drop: 42 });
   await expect(page.getByText('Geen dubbele titels gevonden.')).toBeVisible();
 
+  // find both sides by name: the Lijstr title, then the right film on TMDB
   const fix = page.getByTestId('fix-match');
-  await fix.getByPlaceholder('Lijstr-id van de titel').fill('3');
-  await fix.getByRole('button', { name: 'Ophalen' }).click();
-  await fix.getByPlaceholder('Juiste TMDB-id').fill('9001');
+  const film = api.films.rows.find((r) => r.id === 3);
+  await fix.getByPlaceholder('Zoek de titel in Lijstr').fill(film?.title ?? '');
+  await page
+    .getByTestId('fix-title-hits')
+    .getByRole('button', { name: /· id 3$/ })
+    .click();
+  await expect(fix).toContainText(film?.title ?? '');
+  await fix.getByPlaceholder('Zoek de juiste film op TMDB, of plak het id').fill('Paper Lan');
+  await page
+    .getByTestId('fix-tmdb-hits')
+    .getByRole('button', { name: /tmdb 9001/ })
+    .click();
+  await expect(fix).toContainText('Paper Lantern (2024)');
   await fix.getByRole('button', { name: 'Match wijzigen' }).click();
   await expect(page.getByTestId('tmdb-taken')).toContainText('Copper Moon');
   await fix.getByRole('button', { name: 'Samenvoegen met Copper Moon' }).click();
@@ -74,6 +85,42 @@ test('titles: merge a duplicate, and a rematch onto a taken film becomes a merge
     .toEqual({
       keep: 77,
       drop: 3,
+    });
+});
+
+test('titles: the id fields still work without search', async ({ page, api }) => {
+  await page.goto('/admin/titels');
+  const fix = page.getByTestId('fix-match');
+  await fix.getByPlaceholder('Lijstr-id van de titel').fill('3');
+  await fix.getByRole('button', { name: 'Ophalen' }).click();
+  await fix.getByPlaceholder('Zoek de juiste film op TMDB, of plak het id').fill('8123');
+  await fix.getByRole('button', { name: 'Match wijzigen' }).click();
+  await expect
+    .poll(() => api.requestsTo('POST', '/admin/titles/3/rematch').at(-1)?.body)
+    .toEqual({
+      tmdbId: 8123,
+    });
+});
+
+test('episode order: set a show to one of its TMDB groups', async ({ page, api }) => {
+  await page.route(/\/api\/v1\/search\?.*kind=show/, (route) =>
+    route.fulfill({
+      json: {
+        local: [{ id: 5001, kind: 'show', title: 'Night Frontier', year: 2002, onGroupLists: [] }],
+        tmdb: [],
+      },
+    }),
+  );
+  await page.goto('/admin/volgorde');
+  const picker = page.getByTestId('order-picker');
+  await picker.getByPlaceholder('Zoek een serie in Lijstr').fill('Night');
+  await picker.getByRole('button', { name: 'Night Frontier (2002)' }).click();
+  await picker.getByLabel('Volgorde').selectOption('g-dvd');
+  await picker.getByRole('button', { name: 'Opslaan' }).click();
+  await expect
+    .poll(() => api.requestsTo('PUT', '/admin/shows/5001/episode-order').at(-1)?.body)
+    .toEqual({
+      groupId: 'g-dvd',
     });
 });
 
