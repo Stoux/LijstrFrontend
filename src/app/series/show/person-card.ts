@@ -17,6 +17,7 @@ import { Thread } from '../../shared/thread/thread';
 import { deltaText, epCode, progressLine } from '../calc/series-display';
 import type { Ep } from '../data/series-models';
 import { SeasonReview } from './season-review';
+import { ReviewVisibility } from '../../shared/thread/review-visibility';
 import type { PersonView } from './show-view';
 
 const LONG = 420;
@@ -28,7 +29,7 @@ const LONG = 420;
  */
 @Component({
   selector: 'app-show-person-card',
-  imports: [NgIcon, TranslocoDirective, SeasonReview, Reactions, Thread],
+  imports: [NgIcon, TranslocoDirective, SeasonReview, Reactions, ReviewVisibility, Thread],
   providers: [provideIcons({ lucideCheck, lucideEyeOff })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -119,6 +120,9 @@ const LONG = 420;
             [reactions]="person().reactions"
             [readOnly]="readOnly()"
           />
+          @if (person().review) {
+            <app-review-visibility [ratingId]="ratingId" [visibility]="person().visibility" />
+          }
         </div>
       }
       <app-thread

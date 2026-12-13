@@ -1074,6 +1074,11 @@ export class MockApi {
       if (admin !== NOT_ADMIN) return admin;
     }
 
+    // the author's or an admin's members-only switch; recorded, the page flips it locally
+    if (method === 'PUT' && /^\/(ratings|comments)\/\d+\/visibility$/.test(path)) {
+      return undefined;
+    }
+
     return fail(404, 'not_found');
   }
 }

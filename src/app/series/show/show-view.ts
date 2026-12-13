@@ -26,6 +26,7 @@ export interface PersonView {
   /** For reactions on their series score / review. */
   ratingId: number | null;
   reactions: Reaction[];
+  visibility: string | null;
 }
 
 export const barsOf = (cells: readonly HeatCell[] | null | undefined): Bar[] =>
@@ -72,6 +73,7 @@ export function peopleOf(
         })),
       ratingId: person.ratingId ?? null,
       reactions: person.reactions,
+      visibility: person.visibility ?? null,
     };
   });
   const me = views.filter((v) => v.isMe);

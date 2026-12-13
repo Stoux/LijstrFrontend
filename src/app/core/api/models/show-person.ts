@@ -21,5 +21,6 @@ export interface ShowPerson {
   spoiler: boolean;
   sx: boolean;
   user: UserRef;
+  visibility?: (string | null);
   w: boolean;
 }

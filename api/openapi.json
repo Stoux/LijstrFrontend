@@ -7837,7 +7837,8 @@
           "replies": { "type": "integer", "format": "int32" },
           "review": { "type": ["string", "null"] },
           "s": { "type": ["number", "null"], "format": "double" },
-          "spoiler": { "type": "boolean" }
+          "spoiler": { "type": "boolean" },
+          "visibility": { "type": ["string", "null"] }
         },
         "required": ["at", "n", "ratingId", "reactions", "replies", "spoiler"]
       },
@@ -8540,6 +8541,7 @@
           "spoiler": { "type": "boolean" },
           "sx": { "type": "boolean" },
           "user": { "$ref": "#/components/schemas/UserRef" },
+          "visibility": { "type": ["string", "null"] },
           "w": { "type": "boolean" }
         },
         "required": [

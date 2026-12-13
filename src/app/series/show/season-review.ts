@@ -6,6 +6,7 @@ import type { PersonSeason, UserRef } from '../../core/api/models';
 import { Language } from '../../core/i18n/i18n';
 import { formatScore, scoreColor } from '../../shared/calc/scores';
 import { Reactions } from '../../shared/thread/reactions';
+import { ReviewVisibility } from '../../shared/thread/review-visibility';
 import { Thread } from '../../shared/thread/thread';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 
@@ -15,7 +16,7 @@ import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
  */
 @Component({
   selector: 'app-season-review',
-  imports: [NgIcon, TranslocoDirective, ShortDatePipe, Thread, Reactions],
+  imports: [NgIcon, TranslocoDirective, ShortDatePipe, Thread, Reactions, ReviewVisibility],
   providers: [provideIcons({ lucideEyeOff })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -53,6 +54,12 @@ import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
             [reactions]="season().reactions"
             [readOnly]="readOnly()"
           />
+          @if (season().review) {
+            <app-review-visibility
+              [ratingId]="season().ratingId"
+              [visibility]="season().visibility"
+            />
+          }
         </div>
       }
       @if (season().review || season().replies) {

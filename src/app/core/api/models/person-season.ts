@@ -12,4 +12,5 @@ export interface PersonSeason {
   review?: (string | null);
   s?: (number | null);
   spoiler: boolean;
+  visibility?: (string | null);
 }

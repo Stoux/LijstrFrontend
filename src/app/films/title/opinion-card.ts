@@ -1,18 +1,8 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
-import { Api } from '../../core/api/api';
-import { setRatingVisibility } from '../../core/api/fn/titles/set-rating-visibility';
 import type { PersonOpinion } from '../../core/api/models';
-import { Auth } from '../../core/auth/auth';
 import { Reactions } from '../../shared/thread/reactions';
+import { ReviewVisibility } from '../../shared/thread/review-visibility';
 import { Language } from '../../core/i18n/i18n';
 import { delta } from '../../shared/calc/scores';
 import { Avatar } from '../../shared/ui/avatar';
@@ -48,6 +38,7 @@ export function stateKey(o: { a: string; w: boolean; s?: number | null }): strin
     ScoreDelta,
     Thread,
     Reactions,
+    ReviewVisibility,
     TranslocoPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -137,21 +128,8 @@ export function stateKey(o: { a: string; w: boolean; s?: number | null }): strin
             @if (opinion().editedAt) {
               <span class="text-muted-foreground">{{ 'thread.edited' | transloco }}</span>
             }
-            @if (visibility() === 'members') {
-              <span class="text-muted-foreground">· {{ 'thread.membersOnlyTag' | transloco }}</span>
-            }
-            @if (admin() && opinion().review) {
-              <button
-                type="button"
-                class="text-muted-foreground hover:text-foreground ml-auto"
-                (click)="toggleVisibility(ratingId)"
-                data-testid="review-visibility"
-              >
-                {{
-                  (visibility() === 'members' ? 'thread.makePublic' : 'thread.makeMembersOnly')
-                    | transloco
-                }}
-              </button>
+            @if (opinion().review) {
+              <app-review-visibility [ratingId]="ratingId" [visibility]="opinion().visibility" />
             }
           </div>
         }
@@ -214,18 +192,7 @@ export class OpinionCard {
   readonly group = input.required<string>();
   readonly canWrite = input(true);
 
-  private readonly api = inject(Api);
-  private readonly auth = inject(Auth);
   protected readonly lang = inject(Language).current;
-  protected readonly admin = computed(() => this.auth.can('admin'));
-  /** Flipped here by an admin; the page's data catches up on its next load. */
-  protected readonly visibility = linkedSignal(() => this.opinion().visibility ?? 'public');
-
-  protected async toggleVisibility(ratingId: number): Promise<void> {
-    const visibility = this.visibility() === 'members' ? 'public' : 'members';
-    await this.api.invoke(setRatingVisibility, { id: ratingId, body: { visibility } });
-    this.visibility.set(visibility);
-  }
   protected readonly open = signal(false);
   protected readonly expanded = signal(false);
   protected readonly revealed = signal(false);

@@ -79,6 +79,18 @@ test.describe('show page', () => {
     await expect(page.getByTestId('seen-question')).toBeVisible();
   });
 
+  test('an admin makes a series review members-only from the show page', async ({ page }) => {
+    await page.goto(`/series/${LONG_SHOW}`);
+    const toggle = page.getByTestId('review-visibility').first();
+    await expect(toggle).toHaveText('alleen leden');
+    const put = page.waitForRequest(
+      (r) => r.method() === 'PUT' && /\/api\/v1\/ratings\/\d+\/visibility$/.test(r.url()),
+    );
+    await toggle.click();
+    expect((await put).postDataJSON()).toEqual({ visibility: 'members' });
+    await expect(toggle).toHaveText('openbaar maken');
+  });
+
   test('switches tabs: seasons, discussion and timeline', async ({ page }) => {
     await page.goto(`/series/${LONG_SHOW}`);
     await page.getByRole('tab', { name: /Seizoenen/ }).click();
