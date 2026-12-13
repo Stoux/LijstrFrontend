@@ -42,5 +42,9 @@
   "noResults": "Nothing found.",
   "onIt": "On it",
   "addTitle": "Add {{ title }}",
+  "share": "Share",
+  "linkCopied": "Link copied",
+  "asRows": "As rows",
+  "asPosters": "As posters",
   "failed": "That didn't work. Try again in a moment."
 }

@@ -15,8 +15,11 @@ import {
   lucideArrowDown,
   lucideArrowUp,
   lucideGripVertical,
+  lucideLayoutGrid,
+  lucideList,
   lucidePencil,
   lucidePlus,
+  lucideShare2,
   lucideTrash2,
   lucideX,
 } from '@ng-icons/lucide';
@@ -41,10 +44,14 @@ import { TMDB } from '../shared/ui/tmdb';
 
 const SEARCH_MIN = 2;
 const DEBOUNCE_MS = 250;
+/** Posters or rows, per device. */
+const VIEW_KEY = 'lijstr:list-view';
+type ListView = 'poster' | 'rows';
 
 /**
- * One list: numbered titles with notes. Who may edit (`canEdit`) gets Bewerken (drag or ↑ ↓ to
- * reorder, notes, remove, rename) and Toevoegen (search, add). Every write answers the list.
+ * One list: numbered posters (or rows) with notes, a share button. Who may edit (`canEdit`) gets
+ * Bewerken (drag or ↑ ↓ to reorder, notes, remove, rename) and Toevoegen (search, add). Every
+ * write answers the list.
  */
 @Component({
   selector: 'app-list-page',
@@ -54,8 +61,11 @@ const DEBOUNCE_MS = 250;
       lucideArrowDown,
       lucideArrowUp,
       lucideGripVertical,
+      lucideLayoutGrid,
+      lucideList,
       lucidePencil,
       lucidePlus,
+      lucideShare2,
       lucideTrash2,
       lucideX,
     }),
@@ -89,6 +99,9 @@ export class ListPage {
 
   protected readonly editing = signal(false);
   protected readonly adding = signal(false);
+  protected readonly view = signal<ListView>(
+    localStorage.getItem(VIEW_KEY) === 'rows' ? 'rows' : 'poster',
+  );
   protected readonly dragFrom = signal<number | null>(null);
   protected readonly confirmDelete = signal(false);
 
@@ -191,6 +204,27 @@ export class ListPage {
     this.dragFrom.set(null);
     if (from !== null) {
       this.move(from, to);
+    }
+  }
+
+  protected setView(view: ListView): void {
+    this.view.set(view);
+    localStorage.setItem(VIEW_KEY, view);
+  }
+
+  /** The phone's share sheet where there is one, else the link on the clipboard. */
+  protected async share(name: string): Promise<void> {
+    const url = location.href;
+    if (typeof navigator.share === 'function') {
+      // dismissing the sheet rejects: nothing to say about that
+      await navigator.share({ title: name, url }).catch(() => undefined);
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      this.notifier.success(this.transloco.translate('lists.linkCopied'));
+    } catch {
+      this.notifier.error(this.transloco.translate('lists.failed'));
     }
   }
 

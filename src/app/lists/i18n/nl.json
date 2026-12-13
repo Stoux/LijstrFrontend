@@ -42,5 +42,9 @@
   "noResults": "Niets gevonden.",
   "onIt": "Staat erop",
   "addTitle": "{{ title }} toevoegen",
+  "share": "Delen",
+  "linkCopied": "Link gekopieerd",
+  "asRows": "Als rijen",
+  "asPosters": "Als posters",
   "failed": "Dat lukte niet. Probeer het zo nog eens."
 }

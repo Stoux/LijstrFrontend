@@ -45,6 +45,8 @@ test.describe('lists', () => {
     await expect(items(page)).toHaveCount(5);
 
     await page.getByRole('button', { name: 'Bewerken' }).click();
+    // edit mode swaps the poster grid for draggable rows
+    await expect(page.getByRole('textbox', { name: /^Notitie bij / }).first()).toBeVisible();
     const second = (await items(page).nth(1).locator('.font-semibold').textContent())?.trim() ?? '';
     await page.getByRole('button', { name: `${second} omhoog` }).click();
     await expect(items(page).first()).toContainText(second);
@@ -60,6 +62,29 @@ test.describe('lists', () => {
     await expect(items(page)).toHaveCount(4);
     await page.getByRole('button', { name: 'Klaar' }).click();
     await expect(items(page).first()).toContainText('Eerst deze');
+  });
+
+  test('numbered posters by default, rows on request (remembered), share copies the link', async ({
+    page,
+    context,
+  }) => {
+    // no share sheet here: the link goes on the clipboard
+    await page.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined }));
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('/lijsten/1');
+    const grid = page.getByTestId('list-grid');
+    await expect(grid.getByTestId('list-item')).toHaveCount(4);
+    await expect(grid.getByTestId('list-item').first()).toContainText('1');
+
+    await page.getByTestId('list-view').click();
+    await expect(page.getByTestId('list-grid')).toHaveCount(0);
+    await expect(page.getByTestId('list-items').getByTestId('list-item')).toHaveCount(4);
+    await page.reload();
+    await expect(page.getByTestId('list-items').getByTestId('list-item')).toHaveCount(4);
+
+    await page.getByTestId('list-share').click();
+    await expect(page.getByText('Link gekopieerd')).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/lijsten\/1$/);
   });
 
   test("someone else's list is read-only", async ({ page }) => {
