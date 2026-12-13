@@ -7,12 +7,15 @@ const openTitle = (api: MockApi) => api.films.rows.find((r) => !r.ops.some((o) =
 const myCard = (page: Page) => page.getByTestId('my-card');
 
 test.describe('title page', () => {
-  test('opens as an overlay from the list, then as its own page', async ({ page }) => {
+  test('opens as an overlay from the list, then as its own page', async ({ page, api }) => {
+    // one with opinions of others (the newest-active rows can be fresh adds without any)
+    const { title } = api.films.rows.find((r) => r.ops.some((o) => o.u !== 1 && o.s != null))!;
     await page.goto('/films');
     // past the first-paint head, so the rows don't re-sort under the click
     await expect(page.getByText('De Lijstr OG · 240 films')).toBeVisible();
+    await page.getByRole('searchbox', { name: 'Zoek in lijst' }).fill(title);
     const link = page.locator('app-virtual-list > [data-key] a').first();
-    const title = (await link.getByTestId('row-title').textContent())?.trim() ?? '';
+    await expect(link.getByTestId('row-title')).toHaveText(title);
     await link.click();
 
     const overlay = page.getByTestId('title-overlay');

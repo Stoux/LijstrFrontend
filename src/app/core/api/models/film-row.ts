@@ -3,6 +3,7 @@
 
 import { Op } from '../models/op';
 export interface FilmRow {
+  activity: string;
   addedAt: string;
   addedBy?: (number | null);
   comments: number;

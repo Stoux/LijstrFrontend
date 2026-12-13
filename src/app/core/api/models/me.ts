@@ -10,6 +10,8 @@ export interface Me {
   hasPassword: boolean;
   id: number;
   initials: string;
+  memberSince: string;
+  onboarding: string;
   passkeyCount: number;
   permissions: Array<Permission>;
   profilePublic: boolean;

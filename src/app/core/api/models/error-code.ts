@@ -5,5 +5,5 @@
 /**
  * Stable error code, the frontend translates by it
  */
-export type ErrorCode = 'bad_request' | 'validation_failed' | 'invalid_api_version' | 'unauthenticated' | 'forbidden' | 'not_found' | 'method_not_allowed' | 'conflict' | 'not_acceptable' | 'payload_too_large' | 'unsupported_media_type' | 'internal_error' | 'service_unavailable' | 'invalid_credentials' | 'account_deactivated' | 'rate_limited' | 'weak_password' | 'username_taken' | 'email_taken' | 'token_invalid' | 'invite_invalid' | 'reauth_required' | 'connection_failed' | 'not_mapped';
+export type ErrorCode = 'bad_request' | 'validation_failed' | 'invalid_api_version' | 'unauthenticated' | 'forbidden' | 'not_found' | 'title_merged' | 'method_not_allowed' | 'conflict' | 'not_acceptable' | 'payload_too_large' | 'unsupported_media_type' | 'internal_error' | 'service_unavailable' | 'invalid_credentials' | 'account_deactivated' | 'rate_limited' | 'weak_password' | 'username_taken' | 'email_taken' | 'token_invalid' | 'invite_invalid' | 'reauth_required' | 'connection_failed' | 'not_mapped';
 

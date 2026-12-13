@@ -26,6 +26,8 @@ const row = (
   providers: [],
   people: [],
   addedAt: '2026-01-01T10:00:00Z',
+  // like the server: the newest day of add, answers and comments
+  activity: [...ops.map((o) => o.d ?? ''), '2026-01-01'].sort().at(-1) ?? '2026-01-01',
   groupN: 0,
   comments: 0,
   ops,
@@ -68,7 +70,7 @@ function setup() {
 }
 
 describe('film list state', () => {
-  it('orders by the latest activity of you and your reviewers, nothing last', () => {
+  it('orders by the server’s activity day, then added, then id', () => {
     const { titles } = setup();
     expect(titles()).toEqual(['Alpha', 'Charlie', 'Bravo', 'The Delta']);
   });

@@ -72,6 +72,7 @@ export function filmSnapshot(members: UserRef[], titles = 240): FilmSnapshot {
         });
       });
       const scored = ops.filter((o) => o.s != null).map((o) => o.s as number);
+      const addedAt = iso(fixture.today - (titles - id) * 3);
       return {
         id,
         title,
@@ -84,7 +85,9 @@ export function filmSnapshot(members: UserRef[], titles = 240): FilmSnapshot {
         genres: [genreIds[id % genreIds.length]],
         providers: id % 7 === 0 ? [8] : [],
         people: [1001 + (id % 3)],
-        addedAt: iso(fixture.today - (titles - id) * 3),
+        addedAt,
+        // like the server: the newest day of the add and anyone's answer
+        activity: [addedAt, ...ops.map((o) => o.d ?? '')].sort().at(-1)!.slice(0, 10),
         addedBy: null,
         groupAvg: scored.length
           ? Math.round((scored.reduce((a, b) => a + b, 0) / scored.length) * 10) / 10

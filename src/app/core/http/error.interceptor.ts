@@ -24,6 +24,7 @@ const XSRF_HEADER = 'X-XSRF-TOKEN';
  *   401 while anonymous → login page, back here afterwards
  * - codes the caller handles inline, and `validation_failed` → left to the caller
  * - 403 → no-access page in place
+ * - 410 `title_merged` → the same page for the title it was merged into
  * - everything else → toast + Sentry
  * The error is always rethrown so callers can still react.
  */
@@ -50,6 +51,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           );
         }
         void router.navigate(['/login'], { queryParams: { terug: router.url } });
+        return throwError(() => error);
+      }
+      if (code === 'title_merged') {
+        followMerge(router, req.url, problemOf(error)?.redirect);
         return throwError(() => error);
       }
       if (
@@ -79,6 +84,18 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     }),
   );
 };
+
+/**
+ * 410 `title_merged`: the title (or show) was merged into `redirect`. When the page shows the
+ * old id, the same page opens for the new one, replacing the dead URL in the history.
+ */
+function followMerge(router: Router, apiUrl: string, redirect: number | null | undefined): void {
+  const old = /\/(?:titles|shows)\/(\d+)/.exec(apiUrl)?.[1];
+  if (!old || !redirect) return;
+  const segment = new RegExp(`/${old}(?=[/?#]|$)`);
+  if (!segment.test(router.url)) return;
+  void router.navigateByUrl(router.url.replace(segment, `/${redirect}`), { replaceUrl: true });
+}
 
 /** Logging in again rotates the CSRF cookie; the retried call needs the new token. */
 function withFreshXsrf(req: HttpRequest<unknown>, token: string | null): HttpRequest<unknown> {

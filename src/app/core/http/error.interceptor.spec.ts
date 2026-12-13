@@ -79,6 +79,24 @@ describe('errorInterceptor', () => {
     return result;
   }
 
+  it('opens the merged-into title on 410 title_merged, without a toast', async () => {
+    const router = TestBed.inject(Router);
+    vi.spyOn(router, 'url', 'get').mockReturnValue('/film/12/loggen?van=lijst');
+    await respond('/api/v1/titles/12', 410, problem(410, 'title_merged', { redirect: 34 }));
+
+    expect(navigateByUrl).toHaveBeenCalledWith('/film/34/loggen?van=lijst', { replaceUrl: true });
+    expect(notifier.error).not.toHaveBeenCalled();
+    expect(reporter.report).not.toHaveBeenCalled();
+  });
+
+  it('leaves the page alone when a merged title is not what it shows', async () => {
+    const router = TestBed.inject(Router);
+    vi.spyOn(router, 'url', 'get').mockReturnValue('/films/120');
+    await respond('/api/v1/shows/12', 410, problem(410, 'title_merged', { redirect: 34 }));
+
+    expect(navigateByUrl).not.toHaveBeenCalled();
+  });
+
   it('toasts the translated errorCode and reports to Sentry', async () => {
     const error = await respond('/api/v1/ping', 500, problem(500, 'internal_error'));
 

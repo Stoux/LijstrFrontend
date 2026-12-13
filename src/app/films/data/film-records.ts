@@ -36,6 +36,8 @@ export interface FilmRec extends MemberOps {
   readonly providers: readonly number[];
   readonly people: readonly number[];
   readonly addedAt: number;
+  /** Day of the newest add, answer, score, review or comment by anyone (the server's sort). */
+  readonly activity: number;
   readonly addedBy: number | null;
   readonly groupAvg: number | null;
   readonly groupN: number;
@@ -63,6 +65,7 @@ function recordOf(row: FilmRow, slots: number, slotOf: ReadonlyMap<number, numbe
     providers: row.providers,
     people: row.people,
     addedAt: dayOf(row.addedAt),
+    activity: dayOf(row.activity),
     addedBy: row.addedBy ?? null,
     groupAvg: row.groupAvg ?? null,
     groupN: row.groupN,

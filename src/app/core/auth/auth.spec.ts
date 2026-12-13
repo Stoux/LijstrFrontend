@@ -20,6 +20,8 @@ export const ME: Me = {
   groups: [{ id: 1, slug: 'de-lijstr-og', name: 'De Lijstr OG' }],
   hasPassword: true,
   passkeyCount: 0,
+  onboarding: 'done',
+  memberSince: '2015-04-01T00:00:00Z',
 };
 
 describe('Auth', () => {

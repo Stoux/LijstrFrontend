@@ -271,15 +271,14 @@ export class MockApi {
       groups: user.groups,
       hasPassword: !this.passkeyOnly,
       passkeyCount: this.passkeys.length,
-      // backend adds these after its M5 build (not in the OpenAPI yet)
       onboarding: 'existing',
       memberSince: '2014-03-01T00:00:00Z',
-    } as Me;
+    };
   }
 
   /** Sets `Me.onboarding` for the logged-in user (before `page.goto`). */
   onboarding(status: 'new' | 'existing' | 'done'): this {
-    if (this.me) this.me = { ...this.me, onboarding: status } as Me;
+    if (this.me) this.me = { ...this.me, onboarding: status };
     return this;
   }
 
@@ -464,7 +463,7 @@ export class MockApi {
       const missing = needMe();
       if (missing) return missing;
       this.onboarding('done');
-      return undefined;
+      return this.me;
     }
     if (path === '/me' && method === 'GET') return needMe() ?? this.me;
     if (path === '/me' && method === 'PATCH') {
@@ -545,9 +544,14 @@ export class MockApi {
     if ((m = path.match(/^\/groups\/([^/]+)\/films$/))) {
       const head = Number(this.query.get('head') ?? 0);
       if (head > 0) {
-        // newest rows only, no ETag; slow down the full one in tests with `fullSnapshotDelay`
+        // most recently active rows only, no ETag; slow the full one with `fullSnapshotDelay`
         const rows = [...this.films.rows]
-          .sort((a, b) => b.addedAt.localeCompare(a.addedAt))
+          .sort(
+            (a, b) =>
+              b.activity.localeCompare(a.activity) ||
+              b.addedAt.localeCompare(a.addedAt) ||
+              b.id - a.id,
+          )
           .slice(0, head);
         return { ...this.films, rows };
       }

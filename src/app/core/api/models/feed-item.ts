@@ -6,6 +6,7 @@ import { FeedBundle } from '../models/feed-bundle';
 import { FeedComment } from '../models/feed-comment';
 import { FeedList } from '../models/feed-list';
 import { FeedRating } from '../models/feed-rating';
+import { GroupRef } from '../models/group-ref';
 import { Reaction } from '../models/reaction';
 import { TitleCard } from '../models/title-card';
 import { UserRef } from '../models/user-ref';
@@ -16,6 +17,7 @@ export interface FeedItem {
   comment?: (FeedComment | null);
   episode?: (Ep | null);
   gated: boolean;
+  group?: (GroupRef | null);
   id: number;
   kind: string;
   list?: (FeedList | null);

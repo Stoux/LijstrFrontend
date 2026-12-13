@@ -135,9 +135,14 @@ export abstract class GroupListStore<
         return list;
       }
       const next = list.slice();
-      next[index] = withOp(list[index], slot, opOf(my, me.id));
+      next[index] = this.touched(withOp(list[index], slot, opOf(my, me.id)));
       return next;
     });
+  }
+
+  /** A record you just changed: lists that sort by an activity day bump it to today. */
+  protected touched(rec: R): R {
+    return rec;
   }
 
   /** TitleWrites: remember the row before an optimistic patch, to put it back on failure. */

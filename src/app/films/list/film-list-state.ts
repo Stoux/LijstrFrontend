@@ -160,7 +160,6 @@ export class FilmListState {
 
   private order(records: readonly FilmRec[]): number[] {
     const viewer = this.store.viewerSlot();
-    const slots = this.slots();
     const reviewers = this.reviewerSlots();
     const seen = this.seen();
     const f = this.filters();
@@ -187,7 +186,7 @@ export class FilmListState {
       indices.push(i);
     }
 
-    const key = this.sortKey(slots);
+    const key = this.sortKey();
     const keys = new Float64Array(records.length);
     for (const i of indices) {
       keys[i] = key(records[i]);
@@ -211,19 +210,14 @@ export class FilmListState {
     });
   }
 
-  private sortKey(slots: readonly number[]): (r: FilmRec) => number {
+  private sortKey(): (r: FilmRec) => number {
     const sort = this.sort();
     const viewer = this.store.viewerSlot();
     const score = (r: FilmRec, slot: number) => (slot >= 0 && r.s[slot] ? r.s[slot] / 10 : NaN);
     switch (sort) {
       case 'activity':
-        return (r) => {
-          let max = 0;
-          for (const s of slots) {
-            if (r.d[s] > max) max = r.d[s];
-          }
-          return max || NaN;
-        };
+        // the server's order (it cuts the first-paint head by it): activity, then added, then id
+        return (r) => (r.activity ? r.activity * 100_000 + r.addedAt : NaN);
       case 'year':
         return (r) => r.year ?? NaN;
       case 'added':
@@ -250,7 +244,7 @@ export class FilmListState {
   /** Jumper buckets per sort. */
   private bucketKeyOf(): (r: FilmRec) => string {
     const sort = this.sort();
-    const key = this.sortKey(this.slots());
+    const key = this.sortKey();
     switch (sort) {
       case 'title':
         return (r) => r.letter;
@@ -262,9 +256,8 @@ export class FilmListState {
       case 'activity': {
         const now = today();
         return (r) => {
-          const last = key(r);
-          if (Number.isNaN(last)) return 'old';
-          const age = now - last;
+          if (!r.activity) return 'old';
+          const age = now - r.activity;
           return age <= 7 ? 'week' : age <= 31 ? 'month' : age <= 365 ? 'year' : 'old';
         };
       }

@@ -2252,7 +2252,13 @@
       "get": {
         "operationId": "feed",
         "parameters": [
-          { "in": "query", "name": "group", "required": true, "schema": { "type": "string" } },
+          {
+            "description": "Only this group (slug)",
+            "in": "query",
+            "name": "group",
+            "required": false,
+            "schema": { "type": "string" }
+          },
           {
             "description": "`next` of the page before",
             "in": "query",
@@ -2290,7 +2296,7 @@
             "description": "Any error"
           }
         },
-        "summary": "A group's activity, newest first, bundled",
+        "summary": "Activity in all your groups (or one), newest first, bundled, once each",
         "tags": ["social"]
       }
     },
@@ -2298,7 +2304,13 @@
       "get": {
         "operationId": "feedSummary",
         "parameters": [
-          { "in": "query", "name": "group", "required": true, "schema": { "type": "string" } }
+          {
+            "description": "Only this group (slug)",
+            "in": "query",
+            "name": "group",
+            "required": false,
+            "schema": { "type": "string" }
+          }
         ],
         "responses": {
           "200": {
@@ -2316,7 +2328,7 @@
             "description": "Any error"
           }
         },
-        "summary": "The feed's side panel: this week in the group",
+        "summary": "The feed's side panel: this week in your groups (or one)",
         "tags": ["social"]
       }
     },
@@ -3364,6 +3376,27 @@
           }
         },
         "summary": "The matrix (only differences from the defaults are kept) and digest",
+        "tags": ["me"]
+      }
+    },
+    "/api/v1/me/onboarding/done": {
+      "post": {
+        "operationId": "finishOnboarding",
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Me" } } },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Through Welkom: it doesn't come back",
         "tags": ["me"]
       }
     },
@@ -6262,6 +6295,7 @@
           "unauthenticated",
           "forbidden",
           "not_found",
+          "title_merged",
           "method_not_allowed",
           "conflict",
           "not_acceptable",
@@ -6316,6 +6350,7 @@
           },
           "episode": { "oneOf": [{ "$ref": "#/components/schemas/Ep" }, { "type": "null" }] },
           "gated": { "type": "boolean" },
+          "group": { "oneOf": [{ "$ref": "#/components/schemas/GroupRef" }, { "type": "null" }] },
           "id": { "type": "integer", "format": "int64" },
           "kind": { "type": "string" },
           "list": { "oneOf": [{ "$ref": "#/components/schemas/FeedList" }, { "type": "null" }] },
@@ -6455,6 +6490,7 @@
       "FilmRow": {
         "type": "object",
         "properties": {
+          "activity": { "type": "string", "format": "date" },
           "addedAt": { "type": "string", "format": "date" },
           "addedBy": { "type": ["integer", "null"], "format": "int64" },
           "comments": { "type": "integer", "format": "int32" },
@@ -6475,6 +6511,7 @@
           "year": { "type": ["integer", "null"], "format": "int32" }
         },
         "required": [
+          "activity",
           "addedAt",
           "comments",
           "genres",
@@ -6928,6 +6965,8 @@
           "hasPassword": { "type": "boolean" },
           "id": { "type": "integer", "format": "int64" },
           "initials": { "type": "string" },
+          "memberSince": { "type": "string", "format": "date-time" },
+          "onboarding": { "type": "string" },
           "passkeyCount": { "type": "integer", "format": "int32" },
           "permissions": {
             "type": "array",
@@ -6944,6 +6983,8 @@
           "hasPassword",
           "id",
           "initials",
+          "memberSince",
+          "onboarding",
           "passkeyCount",
           "permissions",
           "profilePublic",
@@ -7500,6 +7541,11 @@
           "reason": {
             "type": ["string", "null"],
             "description": "Refines errorCode, e.g. invite_invalid: unknown, used, revoked, expired"
+          },
+          "redirect": {
+            "type": ["integer", "null"],
+            "format": "int64",
+            "description": "Only present when errorCode is title_merged: the title id to go to instead"
           },
           "status": { "type": "integer", "format": "int32" },
           "title": { "type": "string" },
