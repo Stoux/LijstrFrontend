@@ -4,11 +4,21 @@
 export interface UpdateMeRequest {
 
   /**
+   * Avatar colour `#rrggbb`; empty = back to the default
+   */
+  color?: (string | null);
+
+  /**
    * Needed to change the e-mail of an account with a password; passkey-only accounts need a login of the last 10 minutes instead (else 403 reauth_required)
    */
   currentPassword?: (string | null);
   displayName?: (string | null);
   email?: (string | null);
+
+  /**
+   * Up to 3 letters or digits; empty = back to the automatic ones
+   */
+  initials?: (string | null);
   profilePublic?: (boolean | null);
   uiLang?: (string | null);
 }

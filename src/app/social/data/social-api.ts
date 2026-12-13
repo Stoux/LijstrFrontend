@@ -39,11 +39,13 @@ import type {
 export class SocialApi {
   private readonly api = inject(Api);
 
-  feed(query: { group: string; before?: string | null; types?: FeedType[] }) {
+  /** `pinned`: only the reviewers you pinned. */
+  feed(query: { group: string; before?: string | null; types?: FeedType[]; pinned?: boolean }) {
     return this.api.invoke(feed, {
       group: query.group,
       before: query.before ?? undefined,
       types: query.types,
+      reviewers: query.pinned ? 'pins' : undefined,
       limit: 40,
     });
   }

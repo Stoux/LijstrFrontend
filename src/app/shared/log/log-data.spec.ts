@@ -27,6 +27,7 @@ function detail(): ShowDetail {
     networks: [],
     order: 'aired',
     lists: [],
+    myLists: [],
     seasons: [],
     totals: { groupN: 0 },
     heat: [

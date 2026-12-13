@@ -146,6 +146,7 @@ export class SocialMock {
       this.inboxItem(12, 'reply', 'yours', 1, [fleur], FILM_B, {
         commentId: 802,
         bodyMd: 'Echt niet, dit is **z’n** beste.',
+        answeredMd: 'Te lang, maar wat een *einde*.',
         onUserId: 1,
       }),
       this.inboxItem(13, 'reaction', 'yours', 2, [lotte, joris], FILM_B, {
@@ -153,7 +154,14 @@ export class SocialMock {
         targetId: 504,
         emoji: '😂',
       }),
-      this.inboxItem(14, 'watched_with', 'with', 1, [fleur], FILM_C, { suggestionId: 61 }),
+      this.inboxItem(14, 'watched_with', 'with', 1, [fleur], FILM_C, {
+        suggestionId: 61,
+        // Saturday 14 Nov in Amsterdam
+        at: '2026-11-14T19:30:00Z',
+        precision: 'day',
+        whereKind: 'cinema',
+        reason: 'watched_with',
+      }),
       this.inboxItem(15, 'reminder_quiet', 'reminders', 3, [], SHOW, { episodeId: 50010221 }),
       this.inboxItem(16, 'reminder_season', 'reminders', 3, [], SHOW, { season: 2 }),
       this.inboxItem(
@@ -299,6 +307,7 @@ export class SocialMock {
     body: Record<string, unknown>,
     query: URLSearchParams,
     meId: number | null,
+    pins: readonly number[] = [],
   ): Result {
     let m: RegExpMatchArray | null;
     if (path === '/me/stream') return this.stream();
@@ -322,7 +331,20 @@ export class SocialMock {
         list_item_added: 'lists',
         member_joined: 'members',
       };
-      const items = types ? this.feed.filter((f) => types.includes(cat[f.kind])) : this.feed;
+      const typed = types ? this.feed.filter((f) => types.includes(cat[f.kind])) : this.feed;
+      // `reviewers=pins`: only people you pinned, like the backend
+      const pinnedOnly = query.get('reviewers') === 'pins';
+      // (the backend filters before bundling, so a bundle keeps only the pinned people)
+      const items = !pinnedOnly
+        ? typed
+        : typed.flatMap((f) => {
+            if (!f.bundle) return pins.includes(f.actor.id) ? [f] : [];
+            const children = f.bundle.children.filter((c) => pins.includes(c.actor.id));
+            if (!children.length) return [];
+            return children.length === 1
+              ? children
+              : [{ ...f, bundle: { ...f.bundle, children, count: children.length } }];
+          });
       return query.get('before') ? { items: [] } : { items, next: null };
     }
     if (path === '/feed/summary') return this.summary();

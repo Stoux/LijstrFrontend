@@ -17,6 +17,24 @@ test.describe('home blocks', () => {
     await expect(page).toHaveURL('/feed?types=ratings,reviews');
     expect(consoleErrors).toEqual([]);
   });
+
+  test('Mijn reviewers: only the people you pinned', async ({ page, api }) => {
+    const fleur = api.users.find((u) => u.username === 'fleur');
+    api.pins = fleur ? [fleur.id] : [];
+    await page.goto('/');
+    const reviews = page.getByTestId('home-reviews');
+    await expect(reviews.getByTestId('home-rating')).toHaveCount(2);
+    await reviews.getByTestId('reviews-pinned').click();
+    await expect(reviews.getByTestId('home-rating')).toHaveCount(1);
+    await expect(reviews.getByTestId('home-review')).toContainText('Fleur');
+    expect(api.requestsTo('GET', '/feed').some((r) => r.query['reviewers'] === 'pins')).toBe(true);
+
+    // nobody pinned: a way to pick them
+    api.pins = [];
+    await page.reload();
+    await page.getByTestId('reviews-pinned').click();
+    await expect(page.getByTestId('home-reviews-empty')).toContainText('Reviewers kiezen');
+  });
 });
 
 test.describe('feed', () => {
@@ -82,6 +100,8 @@ test.describe('inbox', () => {
     await expect(page.getByTestId('inbox-badge').filter({ visible: true })).toHaveText('8');
 
     const withYou = page.getByTestId('inbox-with');
+    // when and where, from their watch
+    await expect(withYou.getByTestId('inbox-watched')).toHaveText('za 14 nov · Bioscoop');
     await withYou.getByRole('button', { name: 'Klopt' }).click();
     await expect(page.getByTestId('rate-after')).toContainText('+ Cijfer');
     expect(api.requestsTo('POST', '/me/seen-suggestions/61/confirm')).toHaveLength(1);
@@ -107,6 +127,11 @@ test.describe('inbox', () => {
     );
     const reply = page.getByTestId('inbox-item').filter({ hasText: 'reageerde op je review' });
     await expect(reply.getByTestId('inbox-quote').locator('b')).toHaveText('z’n');
+    // and yours it answers, as plain text
+    await expect(reply.getByTestId('inbox-answered')).toHaveText(
+      'jij: “Te lang, maar wat een einde.”',
+    );
+    await expect(mention.getByTestId('inbox-answered')).toHaveCount(0);
     await mention.getByRole('button', { name: 'Reageer' }).click();
     await mention.getByTestId('composer-input').fill('Klopt, rij 7.');
     await mention.getByRole('button', { name: 'Plaatsen' }).click();

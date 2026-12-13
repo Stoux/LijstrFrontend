@@ -21,6 +21,7 @@ import { SuggestionsCard } from '../../integrations/suggestions-card';
 import { Checkin } from '../../series/checkin/checkin';
 import { CheckinSheet } from '../../series/checkin/checkin-sheet';
 import { Composer, type ComposerValue } from '../../shared/thread/composer';
+import { plainText } from '../../shared/thread/markdown';
 import { MdText } from '../../shared/thread/md-text';
 import { Avatar } from '../../shared/ui/avatar';
 import { RelativeTimePipe } from '../../shared/ui/relative-time.pipe';
@@ -33,6 +34,7 @@ import {
   type InboxSection,
 } from '../data/social-models';
 import { epCodeOf, titleLink } from '../feed/feed-item';
+import { watchDate } from './watch-date';
 
 type Section = Exclude<InboxSection, 'all'>;
 const ORDER: Section[] = ['playback', 'with', 'yours', 'reminders', 'episodes', 'group'];
@@ -193,6 +195,22 @@ const ORDER: Section[] = ['playback', 'with', 'yours', 'reminders', 'episodes', 
                           data-testid="inbox-quote"
                           [text]="body"
                         />
+                        @if (answered(item); as mine) {
+                          <div
+                            class="text-muted-foreground mt-1 truncate text-xs"
+                            data-testid="inbox-answered"
+                          >
+                            {{ t('mine', { text: mine }) }}
+                          </div>
+                        }
+                      }
+                      @if (watchedLine(item, t); as line) {
+                        <div
+                          class="text-muted-foreground mt-0.5 text-xs"
+                          data-testid="inbox-watched"
+                        >
+                          {{ line }}
+                        </div>
                       }
                       <div class="text-muted-foreground mt-1 flex items-center gap-3 text-[11px]">
                         <span>{{ item.at | relativeTime: lang() }}</span>
@@ -467,6 +485,24 @@ export class InboxPage {
   /** What they wrote, on replies and mentions (gone once deleted or hidden). */
   protected quote(item: InboxItem): string | null {
     return item.kind === 'reply' || item.kind === 'mention' ? (item.ref.bodyMd ?? null) : null;
+  }
+
+  /** Yours that they answered, one line of plain text. */
+  protected answered(item: InboxItem): string | null {
+    const md = item.ref.answeredMd;
+    return md ? plainText(md) : null;
+  }
+
+  /** "za 14 nov · Bioscoop": their watch, only as precise as they logged it. */
+  protected watchedLine(item: InboxItem, t: (key: string) => string): string | null {
+    if (item.kind !== 'watched_with') return null;
+    const { at, precision, whereKind, reason } = item.ref;
+    const parts: string[] = [];
+    const when = at ? watchDate(at, precision ?? 'day', this.lang()) : null;
+    if (when) parts.push(when);
+    if (whereKind) parts.push(t('where.' + whereKind));
+    if (reason && reason !== 'watched_with') parts.push(t('reason.' + reason));
+    return parts.length ? parts.join(' · ') : null;
   }
 
   /** Replies and mentions point at a comment; answer in the same thread. */

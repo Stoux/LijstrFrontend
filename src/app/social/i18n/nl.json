@@ -10,7 +10,13 @@
       "noneText": "Zodra je groep iets rate of erover schrijft, zie je het hier.",
       "gated": "Je bent nog niet zo ver · toon",
       "bare": "Alleen een cijfer",
-      "allReviews": "Alle reviews en ratings"
+      "allReviews": "Alle reviews en ratings",
+      "who": "Van wie",
+      "everyone": "Iedereen",
+      "pinned": "Mijn reviewers",
+      "nonePinned": "Niks van je reviewers",
+      "nonePinnedText": "Je reviewers schreven of rateden nog niks, of je pinde er nog geen.",
+      "pickReviewers": "Reviewers kiezen"
     },
     "intro": "Alle groepen samen, zonder dubbelingen. Reeksen worden gebundeld; tik om open te klappen.",
     "show": "Laat zien",
@@ -110,6 +116,19 @@
     },
     "reply": "Reageer",
     "replyTo": "Reageer op {{ name }}…",
+    "mine": "jij: “{{ text }}”",
+    "where": {
+      "cinema": "Bioscoop",
+      "netflix": "Netflix",
+      "prime": "Prime Video",
+      "tv": "Tv",
+      "download": "Gedownload",
+      "other": "Ergens anders"
+    },
+    "reason": {
+      "playback": "op de server",
+      "movie_night": "Filmavond"
+    },
     "replied": "Reactie geplaatst",
     "logged": "Gelogd zonder cijfer",
     "loggedNoScore": "Gelogd zonder cijfer.",

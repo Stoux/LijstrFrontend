@@ -38,7 +38,10 @@ test.describe('show page', () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test('puts the show on the group list from the hero', async ({ page, api }) => {
+  test('puts the show on the group list and your own lists from the hero', async ({
+    page,
+    api,
+  }) => {
     await page.goto(`/series/${LONG_SHOW}`);
     await page.getByTestId('show-lists').click();
     const toggle = page.getByTestId('group-list-toggle');
@@ -46,6 +49,12 @@ test.describe('show page', () => {
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-checked', 'true');
     expect(api.requestsTo('POST', `/groups/de-lijstr-og/titles/${LONG_SHOW}`)).toHaveLength(1);
+
+    const top = page.getByTestId('my-list-toggle').filter({ hasText: 'Mijn top 3' });
+    await expect(top).toHaveAttribute('aria-checked', 'false');
+    await top.click();
+    await expect(top).toHaveAttribute('aria-checked', 'true');
+    expect(api.requestsTo('POST', '/lists/2/items').at(-1)?.body).toEqual({ titleId: LONG_SHOW });
   });
 
   test('switches tabs: seasons, discussion and timeline', async ({ page }) => {

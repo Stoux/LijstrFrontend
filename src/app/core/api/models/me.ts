@@ -4,6 +4,7 @@
 import { GroupRef } from '../models/group-ref';
 import { Permission } from '../models/permission';
 export interface Me {
+  color?: (string | null);
   displayName: string;
   email: string;
   groups: Array<GroupRef>;

@@ -19,7 +19,8 @@ import { CurrentGroup } from '../../core/auth/current-group';
 import { Language } from '../../core/i18n/i18n';
 import { memberColor, TMDB } from '../../films/list/cells';
 import { formatScore, scoreColor } from '../../shared/calc/scores';
-import type { PersonSeason } from '../../core/api/models';
+import type { PersonSeason, SeasonReview as SeasonReviewRow } from '../../core/api/models';
+import { plainText } from '../../shared/thread/markdown';
 import { ScoreInput } from '../../shared/ui/score-input';
 import { SeasonReview } from '../show/season-review';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
@@ -40,6 +41,20 @@ interface Who {
   user: UserRef;
   color: string;
   isMe: boolean;
+}
+
+/** Someone's note on an episode (their episode comment), as one line. */
+interface EpisodeNoteView {
+  w: Who;
+  ep: EpisodeInfo;
+  text: string;
+  spoiler: boolean;
+}
+
+interface OpinionCard {
+  w: Who;
+  review: SeasonReviewRow | null;
+  notes: EpisodeNoteView[];
 }
 
 /**
@@ -206,6 +221,50 @@ export class SeasonPage {
     return this.who()
       .map((w) => ({ w, r: cells.get(w.user.id)?.get(ep.e) }))
       .filter((x) => x.r && (x.r.seen || x.r.s != null || x.r.t || x.r.reactions.length));
+  }
+
+  /** Meningen: everyone with a season review or an episode note, you first. */
+  protected readonly cards = computed<OpinionCard[]>(() => {
+    const season = this.season();
+    if (!season) return [];
+    return this.who().flatMap((w) => {
+      const review = season.reviews.find((r) => r.user.id === w.user.id) ?? null;
+      const notes = season.episodes.flatMap((ep) =>
+        this.notesOf(ep).filter((n) => n.w.user.id === w.user.id),
+      );
+      return review || notes.length ? [{ w, review, notes }] : [];
+    });
+  });
+  private readonly tabs = signal<ReadonlyMap<number, 'season' | 'eps'>>(new Map());
+
+  /** The season review when there is one, else the episodes. */
+  protected tabOf(c: OpinionCard): 'season' | 'eps' {
+    return this.tabs().get(c.w.user.id) ?? (c.review ? 'season' : 'eps');
+  }
+
+  protected setTab(c: OpinionCard, tab: 'season' | 'eps'): void {
+    this.tabs.update((m) => new Map(m).set(c.w.user.id, tab));
+  }
+
+  /** The first note on an episode, in the people order (you first). */
+  protected noteFor(ep: EpisodeInfo): EpisodeNoteView | null {
+    for (const x of this.notesOf(ep)) return x;
+    return null;
+  }
+
+  /** Every note on an episode, plain text. */
+  protected notesOf(ep: EpisodeInfo): EpisodeNoteView[] {
+    const cells = this.season()?.cells ?? [];
+    return this.who().flatMap((w) => {
+      const note = cells.find((c) => c.u === w.user.id)?.rows.find((r) => r.e === ep.e)?.note;
+      return note ? [{ w, ep, text: plainText(note.text), spoiler: note.spoiler }] : [];
+    });
+  }
+
+  /** Past where you are, or marked spoiler: closed until tapped (yours never). */
+  protected noteHidden(ep: EpisodeInfo, n: EpisodeNoteView): boolean {
+    if (n.w.isMe || this.revealed().has(`n${ep.e}`)) return false;
+    return n.spoiler || !this.seen(ep.e);
   }
 
   protected seen(e: number): boolean {

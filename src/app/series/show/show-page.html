@@ -100,6 +100,26 @@
                     <hlm-dropdown-menu-checkbox-indicator />
                     {{ g.name }}
                   </button>
+                  @if (myLists().length) {
+                    <hlm-dropdown-menu-label>{{ t('myLists') }}</hlm-dropdown-menu-label>
+                    @for (l of myLists(); track l.id) {
+                      <button
+                        hlmDropdownMenuCheckbox
+                        type="button"
+                        [checked]="l.onList"
+                        data-testid="my-list-toggle"
+                        (triggered)="toggleMyList(l.id)"
+                      >
+                        <hlm-dropdown-menu-checkbox-indicator />
+                        <span class="min-w-0 flex-1 truncate">
+                          {{ l.name }}
+                          @if (l.group; as lg) {
+                            <span class="text-muted-foreground text-xs">· {{ lg.name }}</span>
+                          }
+                        </span>
+                      </button>
+                    }
+                  }
                 </hlm-dropdown-menu>
               </ng-template>
             </div>
