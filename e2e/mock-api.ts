@@ -14,6 +14,7 @@ import type {
   OutstandingView,
   Passkey,
   ScoreHint,
+  SessionInfo,
   UserRef,
 } from '../src/app/core/api/models';
 import { initialsOf } from '../src/app/shared/ui/avatar';
@@ -243,6 +244,27 @@ export class MockApi {
       }),
     };
   }
+
+  /** `GET /me/sessions`: this browser, a phone. */
+  sessions: SessionInfo[] = [
+    {
+      id: 'a1b2c3d4e5f60718',
+      current: true,
+      createdAt: '2026-12-01T09:00:00Z',
+      lastSeenAt: '2026-12-13T08:00:00Z',
+      device: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) Gecko/20100101 Firefox/133.0',
+      rememberMe: true,
+    },
+    {
+      id: '0f1e2d3c4b5a6978',
+      current: false,
+      createdAt: '2026-11-20T18:00:00Z',
+      lastSeenAt: '2026-12-10T21:30:00Z',
+      device:
+        'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36',
+      rememberMe: false,
+    },
+  ];
 
   /** Old-site hints ("In 2014: ++") per title, for the viewer, shown while unscored. */
   hints = new Map<number, ScoreHint>();
@@ -498,8 +520,20 @@ export class MockApi {
       }
       const changes = { ...body };
       delete changes['currentPassword'];
+      // like the backend: empty = back to the automatic initials / colour
+      if (changes['initials'] === '') changes['initials'] = initialsOf(this.me.displayName);
+      else if (typeof changes['initials'] === 'string')
+        changes['initials'] = (changes['initials'] as string).toUpperCase();
+      if (changes['color'] === '') changes['color'] = null;
       this.me = { ...this.me, ...changes };
       return this.me;
+    }
+    if (path === '/me/sessions' && method === 'GET') return needMe() ?? this.sessions;
+    if ((m = path.match(/^\/me\/sessions\/(\w+)$/)) && method === 'DELETE') {
+      const id = m[1];
+      if (!this.sessions.some((s) => s.id === id)) return fail(404, 'not_found');
+      this.sessions = this.sessions.filter((s) => s.id !== id);
+      return undefined;
     }
     if (path === '/me/password' && method === 'POST') {
       if (body['currentPassword'] !== PASSWORD) return fail(400, 'invalid_credentials');

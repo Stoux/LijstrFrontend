@@ -16,12 +16,13 @@ import { Auth } from '../../core/auth/auth';
 import { apiContext } from '../../core/http/api-context';
 import { problemOf, submitErrors } from '../../core/http/problem';
 import { Notifier } from '../../core/notify/notifier';
-import { Avatar } from '../../shared/ui/avatar';
 import { FieldErrors, FormError } from '../../shared/ui/form-errors';
 import { PasswordInput } from '../../shared/ui/password-input';
 import { PasskeyLogin } from '../auth/passkey-login';
 import { newPassword } from '../auth/password-rules';
+import { AvatarEditor } from './avatar-editor';
 import { PasskeyList } from './passkey-list';
+import { SessionList } from './session-list';
 
 @Component({
   selector: 'app-account-settings',
@@ -30,11 +31,12 @@ import { PasskeyList } from './passkey-list';
     FormField,
     TranslocoDirective,
     HlmButtonImports,
-    Avatar,
+    AvatarEditor,
     FieldErrors,
     FormError,
     PasswordInput,
     PasskeyList,
+    SessionList,
   ],
   providers: [PasskeyLogin],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,17 +46,9 @@ import { PasskeyList } from './passkey-list';
         *transloco="let t; prefix: 'account.settings.account'"
         class="card max-w-xl space-y-4 p-5"
       >
-        <div class="flex items-center gap-4">
-          <app-avatar [initials]="me.initials" [seed]="me.id" [color]="me.color" [size]="56" />
-          <div class="min-w-0">
-            <div class="truncate font-semibold">{{ me.displayName }}</div>
-            <div class="text-muted-foreground text-xs">
-              {{ t('initials', { initials: me.initials }) }}
-            </div>
-          </div>
-        </div>
+        <app-avatar-editor class="block" />
 
-        <form [formRoot]="profile" class="space-y-4">
+        <form [formRoot]="profile" class="space-y-4 border-t pt-4">
           <app-form-error [state]="profile()" />
           <label class="block">
             <span class="label">{{ t('username') }}</span>
@@ -143,6 +137,7 @@ import { PasskeyList } from './passkey-list';
         </form>
 
         <app-passkey-list class="block border-t pt-3" />
+        <app-session-list class="block border-t pt-3" />
       </section>
     }
   `,
