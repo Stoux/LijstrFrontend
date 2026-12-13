@@ -1,11 +1,6 @@
 import type { Routes } from '@angular/router';
-import { featureScope } from '../core/i18n/i18n';
 import { MovienightPage } from './movienight-page';
-
-const scope = featureScope('movienight', {
-  nl: () => import('./i18n/nl.json'),
-  en: () => import('./i18n/en.json'),
-});
+import { movienightScope as scope } from './movienight-scope';
 
 const night = () => import('./night/night-page').then((m) => m.NightPage);
 

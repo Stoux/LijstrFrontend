@@ -1,5 +1,11 @@
 {
   "title": "Filmavond",
+  "home": {
+    "title": "Samen kijken",
+    "open": "Openen",
+    "you": "Jij",
+    "who": "{{ names }} willen deze zien"
+  },
   "start": {
     "intro": "Samen een film kiezen: iedereen swipet hetzelfde deck op z'n eigen telefoon, een match is als iedereen 🍿 zegt.",
     "new": "Filmavond starten",

@@ -11,6 +11,7 @@ import { Auth } from '../core/auth/auth';
 import { LiveStream } from '../core/live/live-stream';
 import { valueOr } from '../core/resource';
 import { SuggestionsCard } from '../integrations/suggestions-card';
+import { HomeTogether } from '../movienight/together/home-together';
 import { OnboardingState } from '../onboarding/onboarding-state';
 import { HomeAgenda } from '../series/calendar/home-agenda';
 import { UpNext } from '../series/up-next/up-next';
@@ -27,7 +28,7 @@ interface TodoRow {
 /**
  * Home: the "Je loopt N films achter" banner, Up next, a pointer to the inbox's playback,
  * Recente reviews and the Feed; beside them Te doen (each row straight into the right
- * Openstaand bucket) and Binnenkort.
+ * Openstaand bucket), Binnenkort and Samen kijken.
  */
 @Component({
   selector: 'app-home-page',
@@ -41,6 +42,7 @@ interface TodoRow {
     HomeReviews,
     HomeFeed,
     HomeAgenda,
+    HomeTogether,
   ],
   providers: [provideIcons({ lucideChevronRight, lucidePlay })],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -147,6 +149,9 @@ interface TodoRow {
             }
           </div>
           <app-home-agenda class="max-lg:order-4" />
+          @if (auth.can('movies')) {
+            <app-home-together class="max-lg:order-6" />
+          }
         </div>
       </div>
     </div>
@@ -154,7 +159,7 @@ interface TodoRow {
 })
 export class HomePage {
   private readonly api = inject(Api);
-  private readonly auth = inject(Auth);
+  protected readonly auth = inject(Auth);
   private readonly live = inject(LiveStream);
   protected readonly onboarding = inject(OnboardingState);
 

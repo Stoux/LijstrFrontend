@@ -1,5 +1,11 @@
 {
   "title": "Movie night",
+  "home": {
+    "title": "Watch together",
+    "open": "Open",
+    "you": "You",
+    "who": "{{ names }} want to see these"
+  },
   "start": {
     "intro": "Pick a film together: everyone swipes the same deck on their own phone, a match is when everyone says 🍿.",
     "new": "Start a movie night",
