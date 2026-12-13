@@ -21,6 +21,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import type { Answer, StateRequest } from '../../core/api/models';
 import { formatScore, scoreColor } from '../../shared/calc/scores';
+import { ScoreHint } from '../../shared/ui/score-hint';
 import { ScoreInput, nudgeScore } from '../../shared/ui/score-input';
 import type { FilmRec } from '../data/film-records';
 import { F_WANT } from '../data/film-records';
@@ -35,7 +36,7 @@ import type { OpenRow } from './outstanding-page';
  */
 @Component({
   selector: 'app-focus-mode',
-  imports: [NgIcon, TranslocoDirective, HlmButtonImports, ScoreInput],
+  imports: [NgIcon, TranslocoDirective, HlmButtonImports, ScoreInput, ScoreHint],
   providers: [
     provideIcons({ lucideBookmark, lucideCheck, lucideChevronLeft, lucideChevronRight, lucideX }),
   ],
@@ -90,6 +91,11 @@ import type { OpenRow } from './outstanding-page';
                 · <b [style.color]="color(avg)">{{ text(avg) }}</b>
               }
             </p>
+            @if (entry()?.hint; as h) {
+              <p class="text-primary mt-1 text-sm font-semibold">
+                <app-score-hint [hint]="h" />
+              </p>
+            }
 
             @if (rating()) {
               <div class="mt-6" data-testid="focus-score">
@@ -229,7 +235,8 @@ export class FocusMode implements OnInit {
 
   protected startRating(): void {
     this.rating.set(true);
-    this.score.set(null);
+    // an old-site hint ("In 2014: ++") is where the score starts, never a score by itself
+    this.score.set(this.entry()?.hint?.startScore ?? null);
   }
 
   protected nudge(by: number): void {

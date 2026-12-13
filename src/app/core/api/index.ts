@@ -214,6 +214,7 @@ export type { ResolveResult } from './models/resolve-result';
 export type { RunStarted } from './models/run-started';
 export type { RunView } from './models/run-view';
 export type { ScoredTitle } from './models/scored-title';
+export type { ScoreHint } from './models/score-hint';
 export type { Scoring } from './models/scoring';
 export type { SearchResult } from './models/search-result';
 export type { SeasonPage } from './models/season-page';

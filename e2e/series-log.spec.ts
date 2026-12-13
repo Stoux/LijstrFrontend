@@ -37,6 +37,16 @@ test.describe('series in the shared log flow', () => {
       });
   });
 
+  test('a 2014 hint: "In 2014: ++" and the score starts there', async ({ page, api }) => {
+    const show = unrated(api);
+    const me = show.viewers.find((v) => v.user.id === 1);
+    if (me) me.seriesScore = null;
+    api.hints.set(LONG_SHOW, { source: 'site_2014', hint: '++', startScore: 8.2 });
+    await page.goto(`/series/${LONG_SHOW}/loggen`);
+    await expect(page.getByTestId('score-hint')).toHaveText('In 2014: ++');
+    await expect(page.getByTestId('score-value')).toHaveText('8.2');
+  });
+
   test('the whole series shows the calculated score', async ({ page, api }) => {
     unrated(api);
     await page.goto(`/series/${LONG_SHOW}/loggen`);

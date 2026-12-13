@@ -1,4 +1,5 @@
 {
+  "scoreHint": { "site_2014": "In 2014: {{ hint }}", "other": "Eerder: {{ hint }}" },
   "nav": {
     "home": "Home",
     "films": "Films",

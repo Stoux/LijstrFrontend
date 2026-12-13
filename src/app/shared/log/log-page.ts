@@ -18,16 +18,19 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { Api } from '../../core/api/api';
 import { getShow } from '../../core/api/fn/series/get-show';
 import { logShow } from '../../core/api/fn/series/log-show';
+import { getMyTitle } from '../../core/api/fn/my-titles/get-my-title';
 import { getTitle } from '../../core/api/fn/titles/get-title';
 import type { LogMode, LogRequest, ShowLogRequest, WatchRequest } from '../../core/api/models';
 import { Auth } from '../../core/auth/auth';
 import { CurrentGroup } from '../../core/auth/current-group';
+import { apiContext } from '../../core/http/api-context';
 import { Language } from '../../core/i18n/i18n';
 import { valueOr } from '../../core/resource';
 import { TITLE_PATH, type TitleKind } from '../titles/title-path';
 import { TitleWrites } from '../titles/title-writes';
 import { Avatar } from '../ui/avatar';
 import { ScoreBadge } from '../ui/score-badge';
+import { ScoreHint } from '../ui/score-hint';
 import { ScoreInput } from '../ui/score-input';
 import { ShortDatePipe } from '../ui/short-date.pipe';
 import { TMDB } from '../ui/tmdb';
@@ -58,6 +61,7 @@ function todayIso(): string {
     HlmButtonImports,
     Avatar,
     ScoreBadge,
+    ScoreHint,
     ScoreInput,
     ShortDatePipe,
   ],
@@ -127,7 +131,25 @@ export class LogPage {
   protected readonly rated = computed(() => this.previous() !== null);
   protected readonly step = signal<'score' | 'review'>('score');
 
-  protected readonly score = linkedSignal<number | null>(() => this.previous());
+  /**
+   * A series has no `MyTitle` in its detail: the old-site hint comes from `/titles/{id}/me`,
+   * for the series score only (not a season), while you have none.
+   */
+  private readonly myShowTitle = resource({
+    params: () => (this.isShow() && !this.s() ? this.id() : undefined),
+    loader: ({ params }) =>
+      this.api.invoke(getMyTitle, { id: params }, apiContext({ quiet: true })),
+  });
+  /** "In 2014: ++" while unscored; the score input starts at its `startScore`. */
+  protected readonly hint = computed(() => {
+    if (this.previous() !== null) return null;
+    const me = this.isShow() ? valueOr(this.myShowTitle, null) : valueOr(this.detail, null)?.me;
+    return me?.hint ?? null;
+  });
+
+  protected readonly score = linkedSignal<number | null>(
+    () => this.previous() ?? this.hint()?.startScore ?? null,
+  );
   protected readonly unchanged = signal(false);
   protected readonly review = linkedSignal(() => this.me()?.rating?.review ?? '');
   protected readonly spoiler = linkedSignal(() => this.me()?.rating?.spoiler ?? false);

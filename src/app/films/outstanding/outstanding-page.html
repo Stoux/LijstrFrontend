@@ -94,6 +94,11 @@
                 }
                 · {{ t('seenBy', { n: r.entry.seenBy }) }}
               </span>
+              @if (r.entry.hint; as h) {
+                <span class="text-primary block text-xs font-semibold">
+                  <app-score-hint [hint]="h" />
+                </span>
+              }
             </span>
           </a>
           @if (r.entry.groupAvg; as avg) {

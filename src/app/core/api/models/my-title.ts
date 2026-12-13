@@ -4,10 +4,12 @@
 import { Answer } from '../models/answer';
 import { MyRating } from '../models/my-rating';
 import { RatingVersion } from '../models/rating-version';
+import { ScoreHint } from '../models/score-hint';
 import { WatchView } from '../models/watch-view';
 export interface MyTitle {
   a: Answer;
   earlier: Array<RatingVersion>;
+  hint?: (ScoreHint | null);
   noScoreOk: boolean;
   rating?: (MyRating | null);
   titleId: number;

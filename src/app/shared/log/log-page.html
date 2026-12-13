@@ -226,6 +226,10 @@
               {{ t('previous') }} <b class="text-foreground">{{ previous()!.toFixed(1) }}</b>.
               {{ t('still') }}
             </p>
+          } @else if (hint(); as h) {
+            <p class="text-primary text-sm font-semibold">
+              <app-score-hint [hint]="h" />
+            </p>
           }
           <app-score-input
             class="mt-3"

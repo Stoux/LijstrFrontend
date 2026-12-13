@@ -10,7 +10,10 @@ import type {
   LogRequest,
   Me,
   MyTitle,
+  OpenEntry,
+  OutstandingView,
   Passkey,
+  ScoreHint,
   UserRef,
 } from '../src/app/core/api/models';
 import { initialsOf } from '../src/app/shared/ui/avatar';
@@ -241,8 +244,18 @@ export class MockApi {
     };
   }
 
+  /** Old-site hints ("In 2014: ++") per title, for the viewer, shown while unscored. */
+  hints = new Map<number, ScoreHint>();
+
   myTitle(titleId: number): MyTitle {
-    return this.myTitles.get(titleId) ?? myTitleOf(this.films, titleId, this.me?.id ?? 0);
+    const my = this.myTitles.get(titleId) ?? myTitleOf(this.films, titleId, this.me?.id ?? 0);
+    const hint = this.hints.get(titleId);
+    return hint && my.rating?.s == null ? { ...my, hint } : my;
+  }
+
+  private withHints(view: OutstandingView): OutstandingView {
+    const add = (e: OpenEntry) => (this.hints.has(e.id) ? { ...e, hint: this.hints.get(e.id) } : e);
+    return { ...view, noScore: view.noScore.map(add) };
   }
   resetTokens = new Set(['reset123']);
   credentialIds = new Set<string>();
@@ -576,6 +589,9 @@ export class MockApi {
         }
       );
     }
+    if ((m = path.match(/^\/titles\/(\d+)\/me$/)) && method === 'GET') {
+      return needMe() ?? this.myTitle(Number(m[1]));
+    }
     if ((m = path.match(/^\/titles\/(\d+)$/)) && method === 'GET') {
       const id = Number(m[1]);
       const detail = titleDetail(
@@ -895,7 +911,7 @@ export class MockApi {
       return needMe() ?? watchlistOf(this.films, this.me?.id ?? 0, this.myTitles);
     }
     if (path.match(/^\/groups\/([^/]+)\/outstanding$/)) {
-      return needMe() ?? outstandingOf(this.films, this.me?.id ?? 0);
+      return needMe() ?? this.withHints(outstandingOf(this.films, this.me?.id ?? 0));
     }
     if (path === '/me/reviewer-pins' && method === 'PUT') {
       this.pins = (body['userIds'] as number[]) ?? [];

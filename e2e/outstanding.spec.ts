@@ -45,6 +45,22 @@ test.describe('Openstaand', () => {
     await expect(page).toHaveURL(/\/film\/\d+\/loggen$/);
   });
 
+  test('"Nog een cijfer" with a 2014 hint: shown on the row, the log flow starts there', async ({
+    page,
+    api,
+  }) => {
+    const [first] = outstandingOf(api.films, 1).noScore;
+    api.hints.set(first.id, { source: 'site_2014', hint: '+', startScore: 6.4 });
+    await page.goto('/openstaand?tab=cijfer');
+    const row = rows(page).filter({ has: page.getByTestId('score-hint') });
+    await expect(row).toHaveCount(1);
+    await expect(row.getByTestId('score-hint')).toHaveText('In 2014: +');
+    await row.getByRole('button', { name: 'Cijfer geven' }).click();
+    await expect(page).toHaveURL(`/film/${first.id}/loggen`);
+    await expect(page.getByTestId('score-hint')).toHaveText('In 2014: +');
+    await expect(page.getByTestId('score-value')).toHaveText('6.4');
+  });
+
   test('Eén voor één with the keyboard', async ({ page, api }) => {
     const total = outstandingOf(api.films, 1).todo.length;
     await page.goto('/openstaand?focus=1');

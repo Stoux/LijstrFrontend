@@ -7115,6 +7115,7 @@
         "properties": {
           "a": { "$ref": "#/components/schemas/Answer" },
           "earlier": { "type": "array", "items": { "$ref": "#/components/schemas/RatingVersion" } },
+          "hint": { "oneOf": [{ "$ref": "#/components/schemas/ScoreHint" }, { "type": "null" }] },
           "noScoreOk": { "type": "boolean" },
           "rating": { "oneOf": [{ "$ref": "#/components/schemas/MyRating" }, { "type": "null" }] },
           "titleId": { "type": "integer", "format": "int64" },
@@ -7270,6 +7271,7 @@
         "type": "object",
         "properties": {
           "groupAvg": { "type": ["number", "null"], "format": "double" },
+          "hint": { "oneOf": [{ "$ref": "#/components/schemas/ScoreHint" }, { "type": "null" }] },
           "id": { "type": "integer", "format": "int64" },
           "seenBy": { "type": "integer", "format": "int32" },
           "suggestedBy": { "type": ["integer", "null"], "format": "int64" }
@@ -7811,6 +7813,15 @@
           "startedAt": { "type": "string", "format": "date-time" }
         },
         "required": ["id", "progress", "startedAt"]
+      },
+      "ScoreHint": {
+        "type": "object",
+        "properties": {
+          "hint": { "type": "string" },
+          "source": { "type": "string" },
+          "startScore": { "type": ["number", "null"], "format": "double" }
+        },
+        "required": ["hint", "source"]
       },
       "ScoredTitle": {
         "type": "object",
