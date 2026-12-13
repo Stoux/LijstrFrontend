@@ -293,6 +293,8 @@ export type { MyNotifications$Params as MyNotifications$Params } from './fn/me/m
 export { myNotifications as myNotifications } from './fn/me/my-notifications';
 export type { UpdateMyNotifications$Params as UpdateMyNotifications$Params } from './fn/me/update-my-notifications';
 export { updateMyNotifications as updateMyNotifications } from './fn/me/update-my-notifications';
+export type { FinishOnboarding$Params as FinishOnboarding$Params } from './fn/me/finish-onboarding';
+export { finishOnboarding as finishOnboarding } from './fn/me/finish-onboarding';
 export type { ListPasskeys$Params as ListPasskeys$Params } from './fn/me/list-passkeys';
 export { listPasskeys as listPasskeys } from './fn/me/list-passkeys';
 export type { DeletePasskey$Params as DeletePasskey$Params } from './fn/me/delete-passkey';

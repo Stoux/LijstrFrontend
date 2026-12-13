@@ -21,6 +21,11 @@ export interface ProblemDetail {
    * Refines errorCode, e.g. invite_invalid: unknown, used, revoked, expired
    */
   reason?: (string | null);
+
+  /**
+   * Only present when errorCode is title_merged: the title id to go to instead
+   */
+  redirect?: (number | null);
   status?: number;
   title?: string;
   type?: string;

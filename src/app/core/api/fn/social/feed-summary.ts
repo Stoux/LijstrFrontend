@@ -10,10 +10,14 @@ import { RequestBuilder } from '../../request-builder';
 import { FeedSummary } from '../../models/feed-summary';
 
 export interface FeedSummary$Params {
-  group: string;
+
+/**
+ * Only this group (slug)
+ */
+  group?: string;
 }
 
-export function feedSummary(http: HttpClient, rootUrl: string, params: FeedSummary$Params, context?: HttpContext): Observable<StrictHttpResponse<FeedSummary>> {
+export function feedSummary(http: HttpClient, rootUrl: string, params?: FeedSummary$Params, context?: HttpContext): Observable<StrictHttpResponse<FeedSummary>> {
   const rb = new RequestBuilder(rootUrl, feedSummary.PATH, 'get');
   if (params) {
     rb.query('group', params.group, {});

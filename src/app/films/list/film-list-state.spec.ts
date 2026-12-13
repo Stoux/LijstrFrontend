@@ -26,6 +26,7 @@ const row = (
   providers: [],
   people: [],
   addedAt: '2026-01-01T10:00:00Z',
+  activity: '2026-01-01',
   groupN: 0,
   comments: 0,
   ops,

@@ -85,6 +85,8 @@ export function filmSnapshot(members: UserRef[], titles = 240): FilmSnapshot {
         providers: id % 7 === 0 ? [8] : [],
         people: [1001 + (id % 3)],
         addedAt: iso(fixture.today - (titles - id) * 3),
+        // last group activity (a date); the add day is good enough for the fixture
+        activity: iso(fixture.today - (titles - id) * 3),
         addedBy: null,
         groupAvg: scored.length
           ? Math.round((scored.reduce((a, b) => a + b, 0) / scored.length) * 10) / 10

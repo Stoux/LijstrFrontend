@@ -13,6 +13,7 @@ export const ERROR_CODE: ErrorCode[] = [
   'unauthenticated',
   'forbidden',
   'not_found',
+  'title_merged',
   'method_not_allowed',
   'conflict',
   'not_acceptable',

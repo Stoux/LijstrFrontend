@@ -10,7 +10,11 @@ import { RequestBuilder } from '../../request-builder';
 import { FeedPage } from '../../models/feed-page';
 
 export interface Feed$Params {
-  group: string;
+
+/**
+ * Only this group (slug)
+ */
+  group?: string;
 
 /**
  * `next` of the page before
@@ -24,7 +28,7 @@ export interface Feed$Params {
   limit?: number;
 }
 
-export function feed(http: HttpClient, rootUrl: string, params: Feed$Params, context?: HttpContext): Observable<StrictHttpResponse<FeedPage>> {
+export function feed(http: HttpClient, rootUrl: string, params?: Feed$Params, context?: HttpContext): Observable<StrictHttpResponse<FeedPage>> {
   const rb = new RequestBuilder(rootUrl, feed.PATH, 'get');
   if (params) {
     rb.query('group', params.group, {});
