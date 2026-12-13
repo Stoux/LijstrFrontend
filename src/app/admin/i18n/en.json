@@ -230,6 +230,13 @@
     "everyoneIn": "Everyone is a member already.",
     "new": "New group",
     "create": "Create group",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "deleteGroup": "Delete group",
+    "deleteConfirm": "Really delete \"{{ name }}\"? This can't be undone.",
+    "delete": "Delete",
+    "deleteRefused": {
+      "group_not_empty": "Can't: titles or lists are still on this group.",
+      "group_in_use": "Can't: movie nights or stats still hang on it."
+    }
   }
 }

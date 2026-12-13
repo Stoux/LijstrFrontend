@@ -110,6 +110,8 @@ export class MockApi {
     adminUser(4, 'lotte', 'Lotte Smit', ['movies', 'shows']),
   ];
   groups: Group[] = [{ ...OG, members: this.users.slice(0, 3).map(ref) }];
+  /** Groups with titles or lists left: `DELETE /admin/groups/{id}` refuses them. */
+  groupsInUse = new Set<number>();
   invites: Invite[] = [
     {
       id: 1,
@@ -1038,6 +1040,13 @@ export class MockApi {
             method === 'PUT'
               ? [...group.members, ref(this.users.find((u) => u.id === userId) as AdminUser)]
               : group.members.filter((u) => u.id !== userId);
+        } else if (method === 'DELETE') {
+          // like the backend: only an empty group; `groupsInUse` plays "titles left on it"
+          if (group.members.length || this.groupsInUse.has(group.id)) {
+            return fail(409, 'conflict', { reason: 'group_not_empty' });
+          }
+          this.groups = this.groups.filter((g) => g.id !== group.id);
+          return undefined;
         } else {
           Object.assign(group, body);
         }
