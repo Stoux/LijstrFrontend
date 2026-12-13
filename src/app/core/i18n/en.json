@@ -36,6 +36,9 @@
   },
   "shell": {
     "mainNav": "Main menu",
+    "groups": "Groups",
+    "lists": "Lists",
+    "together": "Watch together",
     "collapse": "Collapse or expand menu",
     "userMenu": "User menu",
     "profile": "Profile",

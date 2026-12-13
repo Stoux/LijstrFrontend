@@ -36,6 +36,9 @@
   },
   "shell": {
     "mainNav": "Hoofdmenu",
+    "groups": "Groepen",
+    "lists": "Lijsten",
+    "together": "Samen kijken",
     "collapse": "Menu in- of uitklappen",
     "userMenu": "Gebruikersmenu",
     "profile": "Profiel",

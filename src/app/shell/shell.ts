@@ -3,21 +3,32 @@ import {
   Component,
   Injector,
   afterNextRender,
+  computed,
   inject,
+  resource,
   signal,
 } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBell, lucideMenu, lucideSearch } from '@ng-icons/lucide';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { filter } from 'rxjs';
+import { Api } from '../core/api/api';
+import { getLists } from '../core/api/fn/lists/get-lists';
 import { Auth } from '../core/auth/auth';
 import { CurrentGroup } from '../core/auth/current-group';
+import { apiContext } from '../core/http/api-context';
+import { valueOr } from '../core/resource';
 import { LiveStream } from '../core/live/live-stream';
 import { Online } from '../core/system/online';
 import { Feedback } from '../shared/feedback/feedback';
 import { FeedbackDialog } from '../shared/feedback/feedback-dialog';
 import { Wordmark } from '../shared/ui/wordmark';
 import { bottomTabs, navIcons, sidebarNav } from './nav';
+
+/** Lists under "Lijsten" in the sidebar. */
+const SIDEBAR_LISTS = 4;
 import { UserMenu } from './user-menu';
 
 /** App shell from the prototype: sidebar on desktop, sticky header + bottom tabs on mobile. */
@@ -105,6 +116,40 @@ import { UserMenu } from './user-menu';
             </a>
           }
         </nav>
+
+        @if (!collapsed()) {
+          <div class="min-h-0 overflow-y-auto">
+            @if (groups().length > 1) {
+              <div class="label mt-5 px-3">{{ 'shell.groups' | transloco }}</div>
+              <div class="flex flex-col" data-testid="sidebar-groups">
+                @for (g of groups(); track g.id) {
+                  <a
+                    [routerLink]="['/groep', g.slug]"
+                    class="text-muted-foreground hover:text-foreground flex items-center gap-2 px-3 py-1.5 text-sm"
+                  >
+                    <span class="bg-primary size-2 shrink-0 rounded-full"></span>
+                    <span class="truncate">{{ g.name }}</span>
+                  </a>
+                }
+              </div>
+            }
+            <div class="label mt-4 px-3">{{ 'shell.lists' | transloco }}</div>
+            <div class="flex flex-col" data-testid="sidebar-lists">
+              @for (l of recentLists(); track l.id) {
+                <a
+                  [routerLink]="['/lijsten', l.id]"
+                  class="text-muted-foreground hover:text-foreground truncate px-3 py-1.5 text-sm"
+                  >{{ l.name }}</a
+                >
+              }
+              <a
+                routerLink="/samen-kijken"
+                class="text-muted-foreground hover:text-foreground truncate px-3 py-1.5 text-sm"
+                >🍿 {{ 'shell.together' | transloco }}</a
+              >
+            </div>
+          </div>
+        }
 
         <div class="mt-auto flex items-center gap-2 border-t px-2 pt-3">
           <app-user-menu side="top" />
@@ -196,10 +241,35 @@ export class Shell {
   protected readonly collapsed = signal(false);
   protected readonly sidebarNav = sidebarNav;
   protected readonly bottomTabs = bottomTabs;
+  protected readonly groups = computed(() => this.auth.me()?.groups ?? []);
+
+  private readonly api = inject(Api);
+  /** Bumped on every visit to a Lijsten page: lists made or renamed there show up. */
+  private readonly listsSeen = signal(0);
+  private readonly lists = resource({
+    params: () => (this.auth.loggedIn() ? this.listsSeen() : undefined),
+    loader: () => this.api.invoke(getLists, {}, apiContext({ quiet: true })),
+  });
+  /** The sidebar's shortcuts: your and your groups' lists, most recently changed first. */
+  protected readonly recentLists = computed(() => {
+    const data = valueOr(this.lists, null);
+    return data
+      ? [...data.mine, ...data.groups]
+          .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+          .slice(0, SIDEBAR_LISTS)
+      : [];
+  });
 
   constructor() {
     const injector = inject(Injector);
     const group = inject(CurrentGroup);
+    inject(Router)
+      .events.pipe(
+        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+        filter((e) => e.urlAfterRedirects.startsWith('/lijsten')),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.listsSeen.update((n) => n + 1));
     // warm the films list in the background once the first page is up, so it opens from memory
     afterNextRender(() => {
       const slug = group.slug();

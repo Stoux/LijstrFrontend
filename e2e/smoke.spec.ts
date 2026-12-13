@@ -8,16 +8,31 @@ test.describe('shell @smoke', () => {
     const nav = isMobile ? page.getByTestId('bottom-tabs') : page.getByTestId('sidebar');
     await expect(nav).toBeVisible();
 
-    await nav.getByRole('link', { name: 'Films' }).click();
+    // exact: the sidebar's Lijsten shortcuts may hold a "Kerstfilms"
+    await nav.getByRole('link', { name: 'Films', exact: true }).click();
     await expect(page).toHaveURL('/films');
     await expect(page.getByRole('heading', { level: 1, name: 'Films' })).toBeVisible();
     await expect(page).toHaveTitle('Films · Lijstr');
 
-    await nav.getByRole('link', { name: 'Series' }).click();
+    await nav.getByRole('link', { name: 'Series', exact: true }).click();
     await expect(page).toHaveURL('/series');
     await expect(page.getByRole('heading', { level: 1, name: 'Series' })).toBeVisible();
 
     expect(consoleErrors).toEqual([]);
+  });
+
+  test('the sidebar lists your lists and Samen kijken (one group: no Groepen)', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'the sidebar is desktop only');
+    await page.goto('/');
+    const lists = page.getByTestId('sidebar-lists');
+    await expect(lists.getByRole('link', { name: 'Kerstfilms' })).toBeVisible();
+    await expect(lists.getByRole('link', { name: '🍿 Samen kijken' })).toBeVisible();
+    await expect(page.getByTestId('sidebar-groups')).toHaveCount(0);
+    await lists.getByRole('link', { name: 'Kerstfilms' }).click();
+    await expect(page).toHaveURL('/lijsten/1');
   });
 
   test('shows the API version from ping', async ({ page }) => {
