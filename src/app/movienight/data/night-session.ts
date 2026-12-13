@@ -1,4 +1,4 @@
-import { HttpContext } from '@angular/common/http';
+import { HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { Api } from '../../core/api/api';
 import { answerMovieNight } from '../../core/api/fn/movie-night/answer-movie-night';
@@ -65,19 +65,34 @@ export class NightSession {
   }
 
   /** Opens a night by code: remembers a guest token from this browser, then connects. */
-  async open(raw: string): Promise<Night> {
+  /**
+   * Opens a night by code. The API only shows a night to its members (404 otherwise, and for an
+   * unknown code): null then means "join first"; a stale guest token is dropped.
+   */
+  async open(raw: string): Promise<Night | null> {
     const code = normalizeCode(raw);
     this.code.set(code);
     this.guestToken.set(sessionStorage.getItem(tokenKey(code)));
-    const night = await this.api.invoke(movieNight, this.with({ code }), this.quiet404());
-    this.take(night);
-    if (night.me !== null && night.me !== undefined) this.connect();
-    return night;
+    try {
+      const night = await this.api.invoke(movieNight, this.with({ code }), this.quiet404());
+      this.take(night);
+      if (night.me !== null && night.me !== undefined) this.connect();
+      return night;
+    } catch (error) {
+      if (!(error instanceof HttpErrorResponse && error.status === 404)) throw error;
+      sessionStorage.removeItem(tokenKey(code));
+      this.guestToken.set(null);
+      return null;
+    }
   }
 
   /** Logged in: become a member (anyone with the code may). */
   async join(): Promise<void> {
-    const night = await this.api.invoke(joinMovieNight, { code: this.mustCode() });
+    const night = await this.api.invoke(
+      joinMovieNight,
+      { code: this.mustCode() },
+      apiContext({ inline: ['not_found', 'conflict'] }),
+    );
     this.take(night);
     this.connect();
   }
@@ -85,7 +100,11 @@ export class NightSession {
   /** No account: join with just a name; the token stays for this browser tab's session. */
   async joinAsGuest(name: string): Promise<void> {
     const code = this.mustCode();
-    const res = await this.api.invoke(joinMovieNightAsGuest, { code, body: { name } });
+    const res = await this.api.invoke(
+      joinMovieNightAsGuest,
+      { code, body: { name } },
+      this.quiet404(),
+    );
     sessionStorage.setItem(tokenKey(code), res.token);
     this.guestToken.set(res.token);
     this.take(res.night);

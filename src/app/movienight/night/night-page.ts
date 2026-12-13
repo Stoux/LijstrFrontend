@@ -70,7 +70,7 @@ const STEPS = ['lobby', 'questions', 'swiping', 'done'] as const;
 
       @if (notFound()) {
         <p class="text-muted-foreground mt-8" data-testid="night-not-found">{{ t('notFound') }}</p>
-      } @else if (!session.night()) {
+      } @else if (!session.night() && !needsJoin()) {
         <div class="skeleton mt-8 h-64" aria-busy="true"></div>
       } @else if (session.me() === null) {
         <!-- not in it yet -->
@@ -143,6 +143,8 @@ export class NightPage {
 
   protected readonly steps = STEPS;
   protected readonly notFound = signal(false);
+  /** Not in the night yet and not logged in: the guest form, before we know the night. */
+  protected readonly needsJoin = signal(false);
   protected readonly busy = signal(false);
   protected readonly name = signal('');
   protected readonly stepIndex = computed(() => STEPS.indexOf(this.session.status() ?? 'lobby'));
@@ -178,16 +180,18 @@ export class NightPage {
 
   private async load(code: string): Promise<void> {
     this.notFound.set(false);
+    this.needsJoin.set(false);
     try {
+      // null: the API only shows a night to its members, so not in it (or no such code) yet
       const night = await this.session.open(code);
-      // opening the link is the intent: logged-in people join right away
-      if (
-        (night.me === null || night.me === undefined) &&
-        this.auth.loggedIn() &&
-        night.status !== 'done'
-      ) {
-        await this.session.join();
+      if (night && night.me !== null && night.me !== undefined) return;
+      if (!this.auth.loggedIn()) {
+        // a guest names themselves first; a wrong code shows up when they try
+        this.needsJoin.set(true);
+        return;
       }
+      // opening the link is the intent: logged-in people join right away
+      if (!night || night.status !== 'done') await this.session.join();
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 404) {
         this.notFound.set(true);
@@ -201,6 +205,10 @@ export class NightPage {
     this.busy.set(true);
     try {
       await action();
+    } catch (error) {
+      // joining a code that doesn't exist (or a night that's gone)
+      if (!(error instanceof HttpErrorResponse && error.status === 404)) throw error;
+      this.notFound.set(true);
     } finally {
       this.busy.set(false);
     }

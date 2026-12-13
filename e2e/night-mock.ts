@@ -94,7 +94,9 @@ export class NightsMock {
     const rest = m[2] ?? '';
     const me = this.memberOf(night, caller);
 
-    if (rest === '' && method === 'GET') return this.view(night, caller);
+    // like the backend: only members see the night ("404 = not in it")
+    if (rest === '' && method === 'GET')
+      return me ? this.view(night, caller) : fail(404, 'not_found');
     if (rest === '/join' && method === 'POST') {
       if (!caller.user) return fail(401, 'unauthenticated');
       if (night.status === 'done') return fail(409, 'conflict');
