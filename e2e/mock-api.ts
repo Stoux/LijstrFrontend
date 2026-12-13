@@ -406,7 +406,14 @@ export class MockApi {
     if (night !== NOT_NIGHT) return night;
     const integrations = this.integrations.dispatch(method, path, body, this.query);
     if (integrations !== NOT_INTEGRATIONS) return needMe() ?? integrations;
-    const social = this.social.dispatch(method, path, body, this.query, this.me?.id ?? null);
+    const social = this.social.dispatch(
+      method,
+      path,
+      body,
+      this.query,
+      this.me?.id ?? null,
+      this.pins,
+    );
     if (social !== NOT_SOCIAL) return needMe() ?? social;
 
     if (method === 'POST' && path === '/auth/login') {

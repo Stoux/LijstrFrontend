@@ -56,18 +56,47 @@ export function scored(items: readonly FeedItem[]): FeedItem[] {
   host: { class: 'block' },
   template: `
     <section *transloco="let t; prefix: 'social.feed.home'" data-testid="home-reviews">
-      <div class="mb-3 flex items-end justify-between">
-        <h2 class="h-display text-2xl">{{ t('reviews') }}</h2>
-        <a routerLink="/feed" [queryParams]="{ types: 'ratings,reviews' }" class="label">{{
+      <div class="mb-3 flex flex-wrap items-center gap-2">
+        <h2 class="h-display mr-auto text-2xl">{{ t('reviews') }}</h2>
+        <div class="flex gap-1" role="group" [attr.aria-label]="t('who')">
+          <button
+            type="button"
+            class="chip"
+            [class.chip-on]="!pinned()"
+            [attr.aria-pressed]="!pinned()"
+            (click)="pinned.set(false)"
+          >
+            {{ t('everyone') }}
+          </button>
+          <button
+            type="button"
+            class="chip"
+            [class.chip-on]="pinned()"
+            [attr.aria-pressed]="pinned()"
+            data-testid="reviews-pinned"
+            (click)="pinned.set(true)"
+          >
+            {{ t('pinned') }}
+          </button>
+        </div>
+        <a routerLink="/feed" [queryParams]="{ types: 'ratings,reviews' }" class="label ml-2">{{
           t('all')
         }}</a>
       </div>
       @if (page.isLoading() && !items().length) {
         <div class="skeleton h-40" aria-busy="true"></div>
       } @else if (!items().length) {
-        <div class="card p-4">
-          <b>{{ t('none') }}</b>
-          <p class="text-muted-foreground text-sm">{{ t('noneText') }}</p>
+        <div class="card p-4" data-testid="home-reviews-empty">
+          @if (pinned()) {
+            <b>{{ t('nonePinned') }}</b>
+            <p class="text-muted-foreground text-sm">
+              {{ t('nonePinnedText') }}
+              <a class="link" routerLink="/instellingen/reviewers">{{ t('pickReviewers') }}</a>
+            </p>
+          } @else {
+            <b>{{ t('none') }}</b>
+            <p class="text-muted-foreground text-sm">{{ t('noneText') }}</p>
+          }
         </div>
       } @else {
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -177,9 +206,14 @@ export class HomeReviews {
   protected readonly lang = inject(Language).current;
   protected readonly tmdb = TMDB;
 
+  /** "Mijn reviewers": only the people you pinned. */
+  protected readonly pinned = signal(false);
   protected readonly page = resource({
-    params: () => this.group.slug() ?? undefined,
-    loader: ({ params }) => this.api.feed({ group: params, types: ['ratings', 'reviews'] }),
+    params: () => {
+      const group = this.group.slug();
+      return group ? { group, pinned: this.pinned() } : undefined;
+    },
+    loader: ({ params }) => this.api.feed({ ...params, types: ['ratings', 'reviews'] }),
   });
   protected readonly items = computed(() => scored(valueOr(this.page, null)?.items ?? []));
   protected readonly withText = computed(() =>

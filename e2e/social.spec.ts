@@ -17,6 +17,24 @@ test.describe('home blocks', () => {
     await expect(page).toHaveURL('/feed?types=ratings,reviews');
     expect(consoleErrors).toEqual([]);
   });
+
+  test('Mijn reviewers: only the people you pinned', async ({ page, api }) => {
+    const fleur = api.users.find((u) => u.username === 'fleur');
+    api.pins = fleur ? [fleur.id] : [];
+    await page.goto('/');
+    const reviews = page.getByTestId('home-reviews');
+    await expect(reviews.getByTestId('home-rating')).toHaveCount(2);
+    await reviews.getByTestId('reviews-pinned').click();
+    await expect(reviews.getByTestId('home-rating')).toHaveCount(1);
+    await expect(reviews.getByTestId('home-review')).toContainText('Fleur');
+    expect(api.requestsTo('GET', '/feed').some((r) => r.query['reviewers'] === 'pins')).toBe(true);
+
+    // nobody pinned: a way to pick them
+    api.pins = [];
+    await page.reload();
+    await page.getByTestId('reviews-pinned').click();
+    await expect(page.getByTestId('home-reviews-empty')).toContainText('Reviewers kiezen');
+  });
 });
 
 test.describe('feed', () => {

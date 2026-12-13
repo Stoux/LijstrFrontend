@@ -307,6 +307,7 @@ export class SocialMock {
     body: Record<string, unknown>,
     query: URLSearchParams,
     meId: number | null,
+    pins: readonly number[] = [],
   ): Result {
     let m: RegExpMatchArray | null;
     if (path === '/me/stream') return this.stream();
@@ -330,7 +331,20 @@ export class SocialMock {
         list_item_added: 'lists',
         member_joined: 'members',
       };
-      const items = types ? this.feed.filter((f) => types.includes(cat[f.kind])) : this.feed;
+      const typed = types ? this.feed.filter((f) => types.includes(cat[f.kind])) : this.feed;
+      // `reviewers=pins`: only people you pinned, like the backend
+      const pinnedOnly = query.get('reviewers') === 'pins';
+      // (the backend filters before bundling, so a bundle keeps only the pinned people)
+      const items = !pinnedOnly
+        ? typed
+        : typed.flatMap((f) => {
+            if (!f.bundle) return pins.includes(f.actor.id) ? [f] : [];
+            const children = f.bundle.children.filter((c) => pins.includes(c.actor.id));
+            if (!children.length) return [];
+            return children.length === 1
+              ? children
+              : [{ ...f, bundle: { ...f.bundle, children, count: children.length } }];
+          });
       return query.get('before') ? { items: [] } : { items, next: null };
     }
     if (path === '/feed/summary') return this.summary();

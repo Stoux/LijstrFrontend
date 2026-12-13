@@ -10,7 +10,13 @@
       "noneText": "Once your group scores or writes about something, it shows up here.",
       "gated": "You're not that far yet · show",
       "bare": "Just a score",
-      "allReviews": "All reviews and ratings"
+      "allReviews": "All reviews and ratings",
+      "who": "From whom",
+      "everyone": "Everyone",
+      "pinned": "My reviewers",
+      "nonePinned": "Nothing from your reviewers",
+      "nonePinnedText": "Your reviewers haven't scored or written anything yet, or you haven't pinned any.",
+      "pickReviewers": "Pick reviewers"
     },
     "intro": "All your groups together, without doubles. Runs are bundled; tap to unfold.",
     "show": "Show",
