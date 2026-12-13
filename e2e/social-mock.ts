@@ -146,6 +146,7 @@ export class SocialMock {
       this.inboxItem(12, 'reply', 'yours', 1, [fleur], FILM_B, {
         commentId: 802,
         bodyMd: 'Echt niet, dit is **z’n** beste.',
+        answeredMd: 'Te lang, maar wat een *einde*.',
         onUserId: 1,
       }),
       this.inboxItem(13, 'reaction', 'yours', 2, [lotte, joris], FILM_B, {
@@ -153,7 +154,14 @@ export class SocialMock {
         targetId: 504,
         emoji: '😂',
       }),
-      this.inboxItem(14, 'watched_with', 'with', 1, [fleur], FILM_C, { suggestionId: 61 }),
+      this.inboxItem(14, 'watched_with', 'with', 1, [fleur], FILM_C, {
+        suggestionId: 61,
+        // Saturday 14 Nov in Amsterdam
+        at: '2026-11-14T19:30:00Z',
+        precision: 'day',
+        whereKind: 'cinema',
+        reason: 'watched_with',
+      }),
       this.inboxItem(15, 'reminder_quiet', 'reminders', 3, [], SHOW, { episodeId: 50010221 }),
       this.inboxItem(16, 'reminder_season', 'reminders', 3, [], SHOW, { season: 2 }),
       this.inboxItem(

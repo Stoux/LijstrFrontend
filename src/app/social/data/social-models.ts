@@ -101,12 +101,19 @@ export interface InboxRef {
   commentId?: number | null;
   /** Reply / mention: the comment as it reads now; null once deleted or hidden. */
   bodyMd?: string | null;
+  /** Reply / mention: what it answers (your comment, else your review); null when gone. */
+  answeredMd?: string | null;
   onUserId?: number | null;
   episodeId?: number | null;
   target?: 'rating' | 'comment' | string | null;
   targetId?: number | null;
   emoji?: string | null;
   suggestionId?: number | null;
+  /** watched_with: their watch, as precise as they logged it. */
+  at?: string | null;
+  precision?: 'exact' | 'day' | 'month' | 'year' | 'none' | string | null;
+  whereKind?: string | null;
+  reason?: 'watched_with' | 'playback' | 'movie_night' | string | null;
   groupId?: number | null;
   season?: number | null;
   open?: number | null;

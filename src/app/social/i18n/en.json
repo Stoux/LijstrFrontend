@@ -110,6 +110,19 @@
     },
     "reply": "Reply",
     "replyTo": "Reply to {{ name }}…",
+    "mine": "you: “{{ text }}”",
+    "where": {
+      "cinema": "Cinema",
+      "netflix": "Netflix",
+      "prime": "Prime Video",
+      "tv": "TV",
+      "download": "Downloaded",
+      "other": "Elsewhere"
+    },
+    "reason": {
+      "playback": "on the server",
+      "movie_night": "Movie night"
+    },
     "replied": "Reply posted",
     "logged": "Logged without a score",
     "loggedNoScore": "Logged without a score.",
