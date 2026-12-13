@@ -1538,6 +1538,38 @@
         "tags": ["titles"]
       }
     },
+    "/api/v1/comments/{id}/visibility": {
+      "put": {
+        "operationId": "setCommentVisibility",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/VisibilityRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": { "content": {}, "description": "OK" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Public or members-only on a comment: its author or an admin",
+        "tags": ["titles"]
+      }
+    },
     "/api/v1/compare": {
       "get": {
         "operationId": "comparePeople",
@@ -2078,6 +2110,7 @@
         "operationId": "discoverFilms",
         "parameters": [
           {
+            "description": "trending, popular, upcoming, top (TMDB) or expected (Verwacht voor jou)",
             "in": "query",
             "name": "shelf",
             "required": false,
@@ -2102,7 +2135,41 @@
             "description": "Any error"
           }
         },
-        "summary": "An Ontdek shelf (TMDB, NL), with Verwacht where we have the title",
+        "summary": "An Ontdek shelf of films, with Verwacht where we have the title",
+        "tags": ["films"]
+      }
+    },
+    "/api/v1/discover/shows": {
+      "get": {
+        "operationId": "discoverShows",
+        "parameters": [
+          {
+            "description": "trending, popular, upcoming, top (TMDB) or expected (Verwacht voor jou)",
+            "in": "query",
+            "name": "shelf",
+            "required": false,
+            "schema": { "type": "string", "default": "trending" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/TitleHit" } }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "An Ontdek shelf of series, with Verwacht where we have the title",
         "tags": ["films"]
       }
     },
@@ -3232,6 +3299,40 @@
         },
         "summary": "Your next digest as it would go out now",
         "tags": ["me"]
+      }
+    },
+    "/api/v1/me/favourites": {
+      "put": {
+        "operationId": "setFavourites",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/FavouritesRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/FavouriteTitle" }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Your picks in slot order (max 4, [] = all from your scores)",
+        "tags": ["films"]
       }
     },
     "/api/v1/me/ical": {
@@ -4639,6 +4740,29 @@
         "tags": ["me"]
       }
     },
+    "/api/v1/quotes/today": {
+      "get": {
+        "operationId": "quotesToday",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/QuotesToday" } }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Today's quote and meme image; changes at midnight (Amsterdam)",
+        "tags": ["social"]
+      }
+    },
     "/api/v1/ratings/{id}/reactions/{emoji}": {
       "delete": {
         "operationId": "unreactOnRating",
@@ -4701,6 +4825,38 @@
           }
         },
         "summary": "Your emoji on someone's review; answers its reactions",
+        "tags": ["titles"]
+      }
+    },
+    "/api/v1/ratings/{id}/visibility": {
+      "put": {
+        "operationId": "setRatingVisibility",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/VisibilityRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": { "content": {}, "description": "OK" },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Public or members-only on a review: its author or an admin",
         "tags": ["titles"]
       }
     },
@@ -5458,6 +5614,37 @@
         "tags": ["my-titles"]
       }
     },
+    "/api/v1/users/{username}/favourites": {
+      "get": {
+        "operationId": "getFavourites",
+        "parameters": [
+          { "in": "path", "name": "username", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/FavouriteTitle" }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Four titles: picked first (by slot), then their top scores",
+        "tags": ["films"]
+      }
+    },
     "/api/v1/users/{username}/films": {
       "get": {
         "operationId": "getProfileFilms",
@@ -5481,6 +5668,37 @@
           }
         },
         "tags": ["films"]
+      }
+    },
+    "/api/v1/users/{username}/lists": {
+      "get": {
+        "operationId": "getUserLists",
+        "parameters": [
+          { "in": "path", "name": "username", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ListSummary" }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+              }
+            },
+            "description": "Any error"
+          }
+        },
+        "summary": "Someone's own lists for their profile; empty unless you share a group (logged in only)",
+        "tags": ["lists"]
       }
     },
     "/api/v1/users/{username}/shows": {
@@ -6134,7 +6352,8 @@
             "minLength": 0
           },
           "forExistingUser": { "type": "boolean" },
-          "groupId": { "type": ["integer", "null"], "format": "int64" }
+          "groupId": { "type": ["integer", "null"], "format": "int64" },
+          "permissions": { "type": "array", "items": { "$ref": "#/components/schemas/Permission" } }
         }
       },
       "CreateNight": {
@@ -6174,6 +6393,25 @@
           "tmdbId": { "type": "integer", "format": "int32" }
         },
         "required": ["job", "name", "personId", "tmdbId"]
+      },
+      "DayMeme": {
+        "type": "object",
+        "properties": {
+          "height": { "type": "integer", "format": "int32" },
+          "id": { "type": "integer", "format": "int64" },
+          "src": { "type": "string" },
+          "subtitle": { "type": ["string", "null"] },
+          "width": { "type": "integer", "format": "int32" }
+        },
+        "required": ["height", "id", "src", "width"]
+      },
+      "DayQuote": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "quote": { "type": "string" }
+        },
+        "required": ["id", "quote"]
       },
       "DeckPage": {
         "type": "object",
@@ -6432,6 +6670,33 @@
           "not_mapped",
           "movie_night_full"
         ]
+      },
+      "FavouriteTitle": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "kind": { "type": "string" },
+          "picked": { "type": "boolean" },
+          "poster": { "type": ["string", "null"] },
+          "s": { "type": ["number", "null"], "format": "double" },
+          "slot": { "type": "integer", "format": "int32" },
+          "subtitle": { "type": ["string", "null"] },
+          "title": { "type": "string" },
+          "year": { "type": ["integer", "null"], "format": "int32" }
+        },
+        "required": ["id", "kind", "picked", "slot", "title"]
+      },
+      "FavouritesRequest": {
+        "type": "object",
+        "properties": {
+          "titleIds": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int64" },
+            "maxItems": 4,
+            "minItems": 0
+          }
+        },
+        "required": ["titleIds"]
       },
       "FeedBundle": {
         "type": "object",
@@ -6873,10 +7138,22 @@
           "forExistingUser": { "type": "boolean" },
           "group": { "oneOf": [{ "$ref": "#/components/schemas/GroupRef" }, { "type": "null" }] },
           "id": { "type": "integer", "format": "int64" },
+          "permissions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Permission" }
+          },
           "status": { "$ref": "#/components/schemas/InviteStatus" },
           "url": { "type": "string" }
         },
-        "required": ["createdAt", "expiresAt", "forExistingUser", "id", "status", "url"]
+        "required": [
+          "createdAt",
+          "expiresAt",
+          "forExistingUser",
+          "id",
+          "permissions",
+          "status",
+          "url"
+        ]
       },
       "InvitePreview": {
         "type": "object",
@@ -6986,13 +7263,14 @@
           "addedBy": { "oneOf": [{ "$ref": "#/components/schemas/UserRef" }, { "type": "null" }] },
           "id": { "type": "integer", "format": "int64" },
           "imdb": { "type": ["number", "null"], "format": "double" },
+          "kind": { "type": "string" },
           "note": { "type": ["string", "null"] },
           "poster": { "type": ["string", "null"] },
           "subtitle": { "type": ["string", "null"] },
           "title": { "type": "string" },
           "year": { "type": ["integer", "null"], "format": "int32" }
         },
-        "required": ["addedAt", "id", "title"]
+        "required": ["addedAt", "id", "kind", "title"]
       },
       "ListOrder": {
         "type": "object",
@@ -7513,6 +7791,7 @@
           "s": { "type": ["number", "null"], "format": "double" },
           "spoiler": { "type": "boolean" },
           "user": { "$ref": "#/components/schemas/UserRef" },
+          "visibility": { "type": ["string", "null"] },
           "w": { "type": "boolean" }
         },
         "required": ["a", "earlier", "reactions", "replies", "spoiler", "user", "w"]
@@ -7526,6 +7805,7 @@
             "items": { "$ref": "#/components/schemas/PersonCreditHit" }
           },
           "name": { "type": "string" },
+          "personId": { "type": ["integer", "null"], "format": "int64" },
           "profile": { "type": ["string", "null"] },
           "tmdbId": { "type": "integer", "format": "int64" }
         },
@@ -7838,6 +8118,15 @@
         "type": "object",
         "properties": { "quote": { "type": "string", "maxLength": 1000, "minLength": 0 } },
         "required": ["quote"]
+      },
+      "QuotesToday": {
+        "type": "object",
+        "properties": {
+          "date": { "type": "string", "format": "date" },
+          "meme": { "oneOf": [{ "$ref": "#/components/schemas/DayMeme" }, { "type": "null" }] },
+          "quote": { "oneOf": [{ "$ref": "#/components/schemas/DayQuote" }, { "type": "null" }] }
+        },
+        "required": ["date"]
       },
       "RatingRequest": {
         "type": "object",
@@ -8766,6 +9055,11 @@
           "official": { "type": "boolean" }
         },
         "required": ["key", "official"]
+      },
+      "VisibilityRequest": {
+        "type": "object",
+        "properties": { "visibility": { "type": "string", "pattern": "public|members" } },
+        "required": ["visibility"]
       },
       "VoteRequest": {
         "type": "object",

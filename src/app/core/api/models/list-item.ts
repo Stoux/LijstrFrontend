@@ -7,6 +7,7 @@ export interface ListItem {
   addedBy?: (UserRef | null);
   id: number;
   imdb?: (number | null);
+  kind: string;
   note?: (string | null);
   poster?: (string | null);
   subtitle?: (string | null);

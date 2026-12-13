@@ -18,5 +18,6 @@ export interface PersonOpinion {
   s?: (number | null);
   spoiler: boolean;
   user: UserRef;
+  visibility?: (string | null);
   w: boolean;
 }

@@ -6,6 +6,7 @@ export interface PersonPage {
   bio?: (string | null);
   credits: Array<PersonCreditHit>;
   name: string;
+  personId?: (number | null);
   profile?: (string | null);
   tmdbId: number;
 }

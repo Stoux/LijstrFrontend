@@ -10,6 +10,10 @@ import { RequestBuilder } from '../../request-builder';
 import { TitleHit } from '../../models/title-hit';
 
 export interface DiscoverFilms$Params {
+
+/**
+ * trending, popular, upcoming, top (TMDB) or expected (Verwacht voor jou)
+ */
   shelf?: string;
 }
 

@@ -3,6 +3,7 @@
 
 import { GroupRef } from '../models/group-ref';
 import { InviteStatus } from '../models/invite-status';
+import { Permission } from '../models/permission';
 export interface Invite {
   createdAt: string;
   email?: (string | null);
@@ -10,6 +11,7 @@ export interface Invite {
   forExistingUser: boolean;
   group?: (GroupRef | null);
   id: number;
+  permissions: Array<Permission>;
   status: InviteStatus;
   url: string;
 }
