@@ -55,6 +55,7 @@ export type FeedKind =
   | 'show_started'
   | 'show_finished'
   | 'show_stopped'
+  | 'rewatch'
   | 'comment'
   | 'episode_comment'
   | 'reply'
