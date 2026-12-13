@@ -14,6 +14,14 @@ describe('problem helpers', () => {
     expect(errorCodeOf(response(404, body))).toBe('not_found');
   });
 
+  it('reads a ProblemDetail that came as text (calls with responseType text)', () => {
+    const body = { status: 409, errorCode: 'conflict', reason: 'group_not_empty' };
+
+    expect(problemOf(response(409, JSON.stringify(body)))).toEqual(body);
+    expect(errorCodeOf(response(409, JSON.stringify(body)))).toBe('conflict');
+    expect(problemOf(response(500, '{not json'))).toBeNull();
+  });
+
   it('ignores bodies without an errorCode', () => {
     expect(problemOf(response(502, '<html></html>'))).toBeNull();
     expect(problemOf(new Error('boom'))).toBeNull();
