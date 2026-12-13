@@ -111,6 +111,7 @@ export function scored(items: readonly FeedItem[]): FeedItem[] {
                     class="shrink-0"
                     [initials]="f.actor.initials"
                     [seed]="f.actor.id"
+                    [color]="f.actor.color"
                     [size]="18"
                     [name]="f.actor.displayName"
                   />

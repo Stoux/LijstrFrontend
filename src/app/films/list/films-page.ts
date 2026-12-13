@@ -142,7 +142,7 @@ export class FilmsPage {
 
   protected readonly count = computed(() => this.state.sorted().length);
   protected readonly memberViews = computed<MemberView[]>(() =>
-    this.store.members().map((m) => ({ ...m, color: memberColor(m.id) })),
+    this.store.members().map((m) => ({ ...m, color: memberColor(m.id, m.color) })),
   );
   /** Everyone, you first, for the matrix. */
   protected readonly everyone = computed(() => {

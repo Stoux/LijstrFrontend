@@ -65,6 +65,7 @@ import type { StoryCard } from './yir-cards';
                   <app-avatar
                     [initials]="r.user.initials"
                     [seed]="r.user.id"
+                    [color]="r.user.color"
                     [size]="small() ? 16 : 22"
                   />
                   <span class="text-white/70">{{ r.label }}</span>
@@ -82,6 +83,7 @@ import type { StoryCard } from './yir-cards';
           <app-avatar
             [initials]="u.initials"
             [seed]="u.id"
+            [color]="u.color"
             [size]="small() ? 20 : 30"
             [name]="u.displayName"
           />

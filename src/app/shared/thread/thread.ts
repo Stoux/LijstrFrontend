@@ -111,6 +111,7 @@ interface ThreadItem {
           <app-avatar
             [initials]="c.author.initials"
             [seed]="c.author.id"
+            [color]="c.author.color"
             [size]="20"
             [name]="c.author.displayName"
           />

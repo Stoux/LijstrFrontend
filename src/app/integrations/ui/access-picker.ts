@@ -17,7 +17,7 @@ import { Avatar } from '../../shared/ui/avatar';
         [attr.aria-pressed]="selected().includes(u.id)"
         (click)="toggle(u.id)"
       >
-        <app-avatar [initials]="u.initials" [seed]="u.id" [size]="16" />
+        <app-avatar [initials]="u.initials" [seed]="u.id" [color]="u.color" [size]="16" />
         {{ u.displayName }}
       </button>
     }

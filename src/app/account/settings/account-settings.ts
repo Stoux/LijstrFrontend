@@ -45,7 +45,7 @@ import { PasskeyList } from './passkey-list';
         class="card max-w-xl space-y-4 p-5"
       >
         <div class="flex items-center gap-4">
-          <app-avatar [initials]="me.initials" [seed]="me.id" [size]="56" />
+          <app-avatar [initials]="me.initials" [seed]="me.id" [color]="me.color" [size]="56" />
           <div class="min-w-0">
             <div class="truncate font-semibold">{{ me.displayName }}</div>
             <div class="text-muted-foreground text-xs">

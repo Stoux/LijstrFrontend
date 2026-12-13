@@ -55,6 +55,7 @@ export function stateKey(o: { a: string; w: boolean; s?: number | null }): strin
         <app-avatar
           [initials]="opinion().user.initials"
           [seed]="opinion().user.id"
+          [color]="opinion().user.color"
           [size]="opinion().review ? 26 : 22"
         />
         <b class="text-sm">{{ opinion().user.displayName }}</b>

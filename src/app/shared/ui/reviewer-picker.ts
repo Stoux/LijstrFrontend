@@ -59,7 +59,12 @@ export interface ReviewerOption {
                   [checked]="picked().includes(o.user.id)"
                   (change)="toggle(o.user.id)"
                 />
-                <app-avatar [initials]="o.user.initials" [seed]="o.user.id" [size]="22" />
+                <app-avatar
+                  [initials]="o.user.initials"
+                  [seed]="o.user.id"
+                  [color]="o.user.color"
+                  [size]="22"
+                />
                 <span class="flex-1">{{ o.user.displayName }}</span>
                 @if (o.open !== null && o.open >= behindFrom) {
                   <span class="text-muted-foreground text-xs">{{

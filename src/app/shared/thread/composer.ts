@@ -67,7 +67,7 @@ export interface ComposerValue {
               [attr.aria-selected]="i === active()"
               (mousedown)="$event.preventDefault(); insert(u)"
             >
-              <app-avatar [initials]="u.initials" [seed]="u.id" [size]="20" />
+              <app-avatar [initials]="u.initials" [seed]="u.id" [color]="u.color" [size]="20" />
               <span class="min-w-0 flex-1 truncate">{{ u.displayName }}</span>
               <span class="text-muted-foreground text-xs">&#64;{{ u.username }}</span>
             </li>

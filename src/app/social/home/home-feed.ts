@@ -58,6 +58,7 @@ const ROWS = 10;
                 class="shrink-0"
                 [initials]="f.actor.initials"
                 [seed]="f.actor.id"
+                [color]="f.actor.color"
                 [size]="28"
                 [name]="f.actor.displayName"
               />

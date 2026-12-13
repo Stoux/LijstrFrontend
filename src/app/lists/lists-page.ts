@@ -95,6 +95,7 @@ import { TMDB } from '../shared/ui/tmdb';
                           <app-avatar
                             [initials]="u.initials"
                             [seed]="u.id"
+                            [color]="u.color"
                             [size]="18"
                             [name]="u.displayName"
                           />

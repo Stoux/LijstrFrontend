@@ -53,7 +53,7 @@ import { VENN, combos, membersOf, regionLabels } from '../data/night-calc';
                 [attr.aria-pressed]="picked().includes(u.id)"
                 (click)="flip(u.id)"
               >
-                <app-avatar [initials]="u.initials" [seed]="u.id" [size]="16" />
+                <app-avatar [initials]="u.initials" [seed]="u.id" [color]="u.color" [size]="16" />
                 {{ first(u) }}
               </button>
             }
@@ -142,6 +142,7 @@ import { VENN, combos, membersOf, regionLabels } from '../data/night-calc';
                     <app-avatar
                       [initials]="people()[i].initials"
                       [seed]="people()[i].id"
+                      [color]="people()[i].color"
                       [size]="18"
                     />
                   }
@@ -216,6 +217,7 @@ import { VENN, combos, membersOf, regionLabels } from '../data/night-calc';
                         <app-avatar
                           [initials]="people()[i].initials"
                           [seed]="people()[i].id"
+                          [color]="people()[i].color"
                           [size]="14"
                         />
                       }
@@ -288,7 +290,8 @@ export class TogetherPage {
   }
 
   protected color(i: number): string {
-    return memberColor(this.people()[i]?.id ?? i);
+    const person = this.people()[i];
+    return memberColor(person?.id ?? i, person?.color);
   }
 
   protected first(user: UserRef): string {

@@ -102,7 +102,7 @@ type Flag = 'moviesEnabled' | 'showsEnabled' | 'public';
           <div class="mt-2 flex flex-wrap gap-1.5">
             @for (m of g.members; track m.id) {
               <span class="chip py-1!">
-                <app-avatar [initials]="m.initials" [seed]="m.id" [size]="16" />
+                <app-avatar [initials]="m.initials" [seed]="m.id" [color]="m.color" [size]="16" />
                 {{ m.displayName }}
                 <button
                   type="button"

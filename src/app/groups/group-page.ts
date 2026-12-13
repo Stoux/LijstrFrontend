@@ -34,6 +34,7 @@ import { monogram } from '../shared/ui/monogram';
             <app-avatar
               [initials]="member.initials"
               [seed]="member.id"
+              [color]="member.color"
               [name]="member.displayName"
             />
           }

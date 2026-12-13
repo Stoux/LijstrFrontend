@@ -112,7 +112,7 @@ export class SeasonPage {
       .filter((p) => ids.has(p.user.id))
       .map((p) => ({
         user: p.user,
-        color: memberColor(p.user.id),
+        color: memberColor(p.user.id, p.user.color),
         isMe: p.user.id === this.meId(),
       }));
     return [...list.filter((w) => w.isMe), ...list.filter((w) => !w.isMe)];
