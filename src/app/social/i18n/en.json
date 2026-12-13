@@ -1,6 +1,17 @@
 {
   "feed": {
     "title": "Feed",
+    "full": "Full feed",
+    "homeEmpty": "This is where you see what the group does. Quiet for now.",
+    "home": {
+      "reviews": "Recent reviews",
+      "all": "All",
+      "none": "No reviews yet",
+      "noneText": "Once your group scores or writes about something, it shows up here.",
+      "gated": "You're not that far yet · show",
+      "bare": "Just a score",
+      "allReviews": "All reviews and ratings"
+    },
     "intro": "All your groups together, without doubles. Runs are bundled; tap to unfold.",
     "show": "Show",
     "all": "All",
@@ -107,6 +118,7 @@
       "no": "No",
       "yes": "Right",
       "stillWatching": "Still watching",
+      "seen": "Seen",
       "stopped": "Stopped",
       "later": "Later",
       "rate": "Rate",

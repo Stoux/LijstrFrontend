@@ -44,7 +44,17 @@
     "icalTitle": "iCal feed",
     "icalText": "Your series in your own calendar (Google, Apple, Outlook).",
     "icalSetup": "Set up",
-    "failed": "The calendar won't load. Try again in a bit."
+    "failed": "The calendar won't load. Try again in a bit.",
+    "soon": "Coming up",
+    "soonEmpty": "Nothing you follow comes out in the next two weeks.",
+    "seasonStarts": "Season {{ n }} starts",
+    "epsRange": "{{ code }}-E{{ e }} · {{ n }} eps",
+    "layerShort": {
+      "watching": "watching",
+      "wish": "want to see",
+      "returning": "returning",
+      "reviewers": "reviewers"
+    }
   },
   "ical": {
     "title": "Personal iCal feed",
@@ -235,6 +245,8 @@
     "seasonsCount": "{{ n }} seasons",
     "original": "Original: {{ title }}",
     "moreActions": "More",
+    "onList": "On a list",
+    "groupList": "Group list",
     "nobody": "Nobody in your group follows this series yet.",
     "calculated": "calculated",
     "reveal": "Show the review",

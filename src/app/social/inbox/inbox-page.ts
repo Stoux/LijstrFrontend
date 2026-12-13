@@ -18,6 +18,8 @@ import { LiveStream } from '../../core/live/live-stream';
 import { Notifier } from '../../core/notify/notifier';
 import { valueOr } from '../../core/resource';
 import { SuggestionsCard } from '../../integrations/suggestions-card';
+import { Checkin } from '../../series/checkin/checkin';
+import { CheckinSheet } from '../../series/checkin/checkin-sheet';
 import { Composer, type ComposerValue } from '../../shared/thread/composer';
 import { Avatar } from '../../shared/ui/avatar';
 import { RelativeTimePipe } from '../../shared/ui/relative-time.pipe';
@@ -50,6 +52,7 @@ const ORDER: Section[] = ['playback', 'with', 'yours', 'reminders', 'episodes', 
     RelativeTimePipe,
     Composer,
     SuggestionsCard,
+    CheckinSheet,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -248,6 +251,32 @@ const ORDER: Section[] = ['playback', 'with', 'yours', 'reminders', 'episodes', 
                             {{ t('act.rate') }}
                           </button>
                         }
+                        @case ('new_episode') {
+                          @if (item.episode && item.title) {
+                            <button
+                              hlmBtn
+                              size="sm"
+                              type="button"
+                              data-testid="inbox-checkin"
+                              (click)="checkin(item)"
+                            >
+                              {{ t('act.seen') }}
+                            </button>
+                          }
+                        }
+                        @case ('new_season') {
+                          @if (item.title; as title) {
+                            <a
+                              hlmBtn
+                              variant="secondary"
+                              size="sm"
+                              [routerLink]="titleLink(title)"
+                              (click)="done(item)"
+                            >
+                              {{ t('act.open') }}
+                            </a>
+                          }
+                        }
                         @case ('behind') {
                           <a hlmBtn size="sm" routerLink="/openstaand" (click)="done(item)">
                             {{ t('act.fillIn') }}
@@ -277,6 +306,7 @@ const ORDER: Section[] = ['playback', 'with', 'yours', 'reminders', 'episodes', 
         </div>
       </div>
     </div>
+    <app-checkin-sheet />
   `,
 })
 export class InboxPage {
@@ -286,6 +316,7 @@ export class InboxPage {
   private readonly router = inject(Router);
   private readonly notifier = inject(Notifier);
   private readonly transloco = inject(TranslocoService);
+  private readonly checkins = inject(Checkin);
   protected readonly lang = inject(Language).current;
   protected readonly tmdb = TMDB;
   protected readonly titleLink = titleLink;
@@ -393,6 +424,14 @@ export class InboxPage {
     await this.done(item);
     if (item.title)
       await this.router.navigate([...titleLink(item.title), 'loggen'], { queryParams: query });
+  }
+
+  /** "Gezien" on a new episode: the same check-in (and sheet) as everywhere else. */
+  protected async checkin(item: InboxItem): Promise<void> {
+    if (!item.title || !item.episode) return;
+    const { id, title, poster } = item.title;
+    await this.checkins.open({ show: { id, title, poster }, ep: item.episode });
+    await this.done(item);
   }
 
   protected async seenWith(item: InboxItem, yes: boolean): Promise<void> {

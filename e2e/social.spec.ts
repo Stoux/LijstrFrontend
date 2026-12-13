@@ -1,6 +1,24 @@
 import { expect, test } from './fixtures';
 import { MockApi } from './mock-api';
 
+test.describe('home blocks', () => {
+  test('recent reviews, the feed and what is coming up', async ({ page, consoleErrors }) => {
+    await page.goto('/');
+    const reviews = page.getByTestId('home-reviews');
+    await expect(reviews.getByTestId('home-review')).toHaveCount(1);
+    await expect(reviews.getByTestId('home-review')).toContainText('Fleur');
+    await expect(reviews.getByTestId('home-rating')).toHaveCount(2);
+    await expect(page.getByTestId('home-feed-row').first()).toContainText('De Stille Rivier');
+    await expect(page.getByTestId('agenda-row').first()).toBeVisible();
+    // the inbox's unread count joins Te doen
+    await expect(page.getByTestId('todo-inbox')).toHaveAttribute('href', '/inbox');
+
+    await reviews.getByRole('link', { name: /Alle reviews en ratings/ }).click();
+    await expect(page).toHaveURL('/feed?types=ratings,reviews');
+    expect(consoleErrors).toEqual([]);
+  });
+});
+
 test.describe('feed', () => {
   test('bundles, gates, reactions and an inline reply', async ({ page, api }) => {
     await page.goto('/feed');
@@ -89,6 +107,18 @@ test.describe('inbox', () => {
     await expect
       .poll(() => api.requestsTo('POST', '/titles/1/comments').at(-1)?.body)
       .toMatchObject({ bodyMd: 'Klopt, rij 7.', parentId: 801 });
+  });
+
+  test('a new episode checks in from the inbox with the usual sheet', async ({ page, api }) => {
+    await page.goto('/inbox?sectie=episodes');
+    const item = page.getByTestId('inbox-item').filter({ hasText: 'S4E1' });
+    await item.getByTestId('inbox-checkin').click();
+    await expect(page.getByTestId('checkin-sheet')).toBeVisible();
+    // translated: the series scope sits on the inbox route too
+    await expect(page.getByTestId('checkin-sheet')).toContainText('Lantern Precinct');
+    await expect(page.getByTestId('checkin-sheet')).not.toContainText('checkin.');
+    expect(api.requestsTo('POST', '/episodes/50010401/checkin')).toHaveLength(1);
+    await expect(item).toHaveCount(0);
   });
 });
 

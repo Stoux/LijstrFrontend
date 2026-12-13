@@ -1,6 +1,17 @@
 {
   "feed": {
     "title": "Feed",
+    "full": "Volledige feed",
+    "homeEmpty": "Hier zie je wat de groep doet. Nog even stil.",
+    "home": {
+      "reviews": "Recente reviews",
+      "all": "Alles",
+      "none": "Nog geen reviews",
+      "noneText": "Zodra je groep iets rate of erover schrijft, zie je het hier.",
+      "gated": "Je bent nog niet zo ver · toon",
+      "bare": "Alleen een cijfer",
+      "allReviews": "Alle reviews en ratings"
+    },
     "intro": "Alle groepen samen, zonder dubbelingen. Reeksen worden gebundeld; tik om open te klappen.",
     "show": "Laat zien",
     "all": "Alles",
@@ -107,6 +118,7 @@
       "no": "Nee",
       "yes": "Klopt",
       "stillWatching": "Kijk nog",
+      "seen": "Gezien",
       "stopped": "Gestopt",
       "later": "Later",
       "rate": "Beoordelen",

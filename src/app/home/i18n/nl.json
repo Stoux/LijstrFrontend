@@ -10,12 +10,14 @@
   "row": {
     "todo": "Niet ingevuld",
     "noScore": "Gezien, nog geen cijfer",
-    "forYou": "Voor jou"
+    "forYou": "Voor jou",
+    "inbox": "Inbox"
   },
   "rowSub": {
     "todo": "De groep zag het, jij vulde nog niks in",
     "noScore": "Je zei ✓ maar gaf nooit een cijfer",
-    "forYou": "Op je wil-zien, of iemand denkt dat je hem zag"
+    "forYou": "Op je wil-zien, of iemand denkt dat je hem zag",
+    "inbox": "Playback, reacties op jouw dingen en herinneringen"
   },
   "allDone": "Niets te doen. Alles ingevuld.",
   "welcome": {

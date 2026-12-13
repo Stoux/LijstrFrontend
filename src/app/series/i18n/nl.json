@@ -44,7 +44,17 @@
     "icalTitle": "iCal-feed",
     "icalText": "Je series in je eigen agenda (Google, Apple, Outlook).",
     "icalSetup": "Instellen",
-    "failed": "De kalender laadt niet. Probeer het zo nog eens."
+    "failed": "De kalender laadt niet. Probeer het zo nog eens.",
+    "soon": "Binnenkort",
+    "soonEmpty": "De komende twee weken komt er niks uit van wat je volgt.",
+    "seasonStarts": "Seizoen {{ n }} start",
+    "epsRange": "{{ code }}-E{{ e }} · {{ n }} afl.",
+    "layerShort": {
+      "watching": "je kijkt",
+      "wish": "wil zien",
+      "returning": "keert terug",
+      "reviewers": "reviewers"
+    }
   },
   "ical": {
     "title": "Persoonlijke iCal-feed",
@@ -235,6 +245,8 @@
     "seasonsCount": "{{ n }} seizoenen",
     "original": "Origineel: {{ title }}",
     "moreActions": "Meer",
+    "onList": "Op een lijst",
+    "groupList": "Groepslijst",
     "nobody": "Nog niemand uit je groep volgt deze serie.",
     "calculated": "berekend",
     "reveal": "Toon de review",

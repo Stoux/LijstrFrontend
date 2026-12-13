@@ -12,11 +12,15 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCalendar, lucideEllipsis } from '@ng-icons/lucide';
+import { lucideCalendar, lucideChevronDown, lucideEllipsis, lucideList } from '@ng-icons/lucide';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { Api } from '../../core/api/api';
+import { addToGroupList } from '../../core/api/fn/films/add-to-group-list';
+import { removeFromGroupList } from '../../core/api/fn/films/remove-from-group-list';
 import { Auth } from '../../core/auth/auth';
+import { apiContext } from '../../core/http/api-context';
 import { CurrentGroup } from '../../core/auth/current-group';
 import { Language } from '../../core/i18n/i18n';
 import { Notifier } from '../../core/notify/notifier';
@@ -69,7 +73,7 @@ const WIDE = '(min-width: 64rem)';
     EntryModal,
     ServerBadge,
   ],
-  providers: [provideIcons({ lucideCalendar, lucideEllipsis })],
+  providers: [provideIcons({ lucideCalendar, lucideChevronDown, lucideEllipsis, lucideList })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   templateUrl: './show-page.html',
@@ -78,6 +82,7 @@ export class ShowPage {
   readonly id = input.required<number>();
 
   private readonly api = inject(SeriesApi);
+  private readonly raw = inject(Api);
   private readonly auth = inject(Auth);
   private readonly store = inject(ShowStore);
   private readonly router = inject(Router);
@@ -97,6 +102,11 @@ export class ShowPage {
   );
   /** Yours, replaced right away by write answers; a reload follows in the background. */
   protected readonly me = linkedSignal<MyShow | null>(() => this.d()?.me ?? null);
+  /** On your group's list; flipped at once, put back when the write fails. */
+  protected readonly onList = linkedSignal(() => {
+    const slug = this.group.slug();
+    return this.d()?.lists.find((l) => l.group.slug === slug)?.onList ?? false;
+  });
 
   protected readonly tab = signal<ShowTab>('men');
   protected readonly wide = signal(matchMedia(WIDE).matches);
@@ -273,6 +283,22 @@ export class ShowPage {
     const first = (await this.api.season(this.id(), 1, group)).episodes[0];
     if (first) {
       await this.checkin({ ep: { id: first.id, s: 1, e: first.e }, run: false });
+    }
+  }
+
+  protected async toggleList(): Promise<void> {
+    const slug = this.group.slug();
+    if (!slug) {
+      return;
+    }
+    const was = this.onList();
+    this.onList.set(!was);
+    try {
+      const call = was ? removeFromGroupList : addToGroupList;
+      await this.raw.invoke(call, { slug, titleId: this.id() }, apiContext({ quiet: true }));
+    } catch {
+      this.onList.set(was);
+      this.notifier.error(this.transloco.translate('writes.failed'));
     }
   }
 

@@ -3,6 +3,7 @@ import { requirePermission } from '../core/auth/guards';
 import { ComparePage } from './compare/compare-page';
 import { FeedPage } from './feed/feed-page';
 import { InboxPage } from './inbox/inbox-page';
+import { seriesScope } from '../series/series-scope';
 import { socialScope } from './social-scope';
 
 export const feedRoutes: Routes = [
@@ -16,7 +17,8 @@ export const feedRoutes: Routes = [
 export const inboxRoutes: Routes = [
   {
     path: '',
-    providers: [socialScope],
+    // series: the check-in sheet behind "Gezien" on new episodes
+    providers: [socialScope, seriesScope],
     children: [{ path: '', title: 'nav.inbox', component: InboxPage }],
   },
 ];
