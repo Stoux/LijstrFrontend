@@ -26,6 +26,7 @@ import {
   tmdbHit,
   watchlistOf,
 } from './film-fixture';
+import { AdminMock, NOT_ADMIN } from './admin-mock';
 import { IntegrationsMock, NOT_INTEGRATIONS } from './integrations-mock';
 import { NOT_NIGHT, NightsMock } from './night-mock';
 import { NOT_SOCIAL, SocialMock } from './social-mock';
@@ -150,6 +151,8 @@ export class MockApi {
   stats = new StatsMock(this.users.map(ref));
   /** Movie nights; give several contexts' mocks the same instance for one night together. */
   nights = new NightsMock(this.users.map(ref));
+  /** The M9 admin sections. */
+  admin = new AdminMock(this.users.map(ref));
   /** `POST /feedback` as received (multipart, parsed roughly). */
   feedback: { text: string; pageUrl: string; screenshot: boolean }[] = [];
   integrations = new IntegrationsMock(this.users.map(ref));
@@ -933,6 +936,8 @@ export class MockApi {
         }
         return group;
       }
+      const admin = this.admin.dispatch(method, path, body, this.query, this.me.id);
+      if (admin !== NOT_ADMIN) return admin;
     }
 
     return fail(404, 'not_found');

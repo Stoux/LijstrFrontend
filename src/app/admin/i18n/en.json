@@ -1,7 +1,6 @@
 {
   "title": "Admin",
   "kicker": "Only with the admin permission",
-  "soon": "Coming in a later version.",
   "sections": {
     "gebruikers": { "label": "Users", "description": "Permissions, deactivate" },
     "uitnodigingen": { "label": "Invites", "description": "Create and revoke links" },
@@ -110,7 +109,7 @@
     "runFor": "Run {{ name }} now",
     "started": "{{ name }} started",
     "running": "running",
-    "state": { "running": "● running", "succeeded": "✓ ok", "failed": "✕ failed" },
+    "state": { "running": "● running", "succeeded": "✓ ok", "failed": "✕ failed", "never": "–" },
     "alreadyRunning": "{{ name }} is already running."
   },
   "feedback": {
