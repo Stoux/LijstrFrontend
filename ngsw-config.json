@@ -1,7 +1,21 @@
 {
   "$schema": "./node_modules/@angular/service-worker/config/schema.json",
   "index": "/index.html",
-  "navigationUrls": ["/**", "!/api/**", "!/**/*.*"],
+  "navigationUrls": [
+    "/**",
+    "!/api/**",
+    "!/**/*.*",
+    "!/dashboard",
+    "!/dashboard/**",
+    "!/movies",
+    "!/movies/**",
+    "!/outstanding",
+    "!/collections",
+    "!/admin/users",
+    "!/admin/users/**",
+    "!/admin/old-site-sync",
+    "!/admin/endpoint-debugger"
+  ],
   "assetGroups": [
     {
       "name": "app",
