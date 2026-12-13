@@ -21,6 +21,7 @@ import { SuggestionsCard } from '../../integrations/suggestions-card';
 import { Checkin } from '../../series/checkin/checkin';
 import { CheckinSheet } from '../../series/checkin/checkin-sheet';
 import { Composer, type ComposerValue } from '../../shared/thread/composer';
+import { MdText } from '../../shared/thread/md-text';
 import { Avatar } from '../../shared/ui/avatar';
 import { RelativeTimePipe } from '../../shared/ui/relative-time.pipe';
 import { TMDB } from '../../shared/ui/tmdb';
@@ -50,6 +51,7 @@ const ORDER: Section[] = ['playback', 'with', 'yours', 'reminders', 'episodes', 
     HlmButtonImports,
     Avatar,
     RelativeTimePipe,
+    MdText,
     Composer,
     SuggestionsCard,
     CheckinSheet,
@@ -58,8 +60,15 @@ const ORDER: Section[] = ['playback', 'with', 'yours', 'reminders', 'episodes', 
   template: `
     <div *transloco="let t; prefix: 'social.inbox'" class="max-w-6xl px-4 py-6 lg:px-8">
       <div class="flex items-end gap-3">
-        <h1 class="h-display flex-1 text-4xl lg:text-5xl">{{ t('title') }}</h1>
-        <button hlmBtn variant="secondary" size="sm" type="button" (click)="readAll()">
+        <h1 class="h-display min-w-0 flex-1 text-4xl break-words lg:text-5xl">{{ t('title') }}</h1>
+        <button
+          hlmBtn
+          variant="secondary"
+          size="sm"
+          type="button"
+          class="shrink-0"
+          (click)="readAll()"
+        >
           {{ t('readAll') }}
         </button>
       </div>
@@ -178,6 +187,13 @@ const ORDER: Section[] = ['playback', 'with', 'yours', 'reminders', 'episodes', 
                           >
                         }
                       </div>
+                      @if (quote(item); as body) {
+                        <app-md-text
+                          class="mt-1.5 line-clamp-3 border-l-2 border-primary pl-2 text-sm"
+                          data-testid="inbox-quote"
+                          [text]="body"
+                        />
+                      }
                       <div class="text-muted-foreground mt-1 flex items-center gap-3 text-[11px]">
                         <span>{{ item.at | relativeTime: lang() }}</span>
                         @if (canReply(item)) {
@@ -446,6 +462,11 @@ export class InboxPage {
     } else {
       await this.api.dismissSeen(id);
     }
+  }
+
+  /** What they wrote, on replies and mentions (gone once deleted or hidden). */
+  protected quote(item: InboxItem): string | null {
+    return item.kind === 'reply' || item.kind === 'mention' ? (item.ref.bodyMd ?? null) : null;
   }
 
   /** Replies and mentions point at a comment; answer in the same thread. */

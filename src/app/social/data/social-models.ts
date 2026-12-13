@@ -99,6 +99,8 @@ export type InboxKind = InboxEntry['kind'];
  */
 export interface InboxRef {
   commentId?: number | null;
+  /** Reply / mention: the comment as it reads now; null once deleted or hidden. */
+  bodyMd?: string | null;
   onUserId?: number | null;
   episodeId?: number | null;
   target?: 'rating' | 'comment' | string | null;

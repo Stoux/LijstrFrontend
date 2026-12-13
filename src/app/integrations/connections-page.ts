@@ -20,11 +20,13 @@ import { RelativeTimePipe } from '../shared/ui/relative-time.pipe';
   template: `
     <div *transloco="let t; prefix: 'integrations'" class="max-w-4xl px-4 py-6 lg:px-8">
       <div class="flex items-end gap-3">
-        <div class="flex-1">
+        <!-- min-w-0 + wrap: a wider fallback font (before the display font loads) can't push
+             the page wider than the screen -->
+        <div class="min-w-0 flex-1">
           <div class="label">{{ t('kicker') }}</div>
-          <h1 class="h-display text-4xl lg:text-5xl">{{ t('title') }}</h1>
+          <h1 class="h-display text-4xl break-words lg:text-5xl">{{ t('title') }}</h1>
         </div>
-        <a hlmBtn routerLink="nieuw" data-testid="new-connection">
+        <a hlmBtn class="shrink-0" routerLink="nieuw" data-testid="new-connection">
           <ng-icon name="lucidePlus" size="14" /> {{ t('add') }}
         </a>
       </div>
