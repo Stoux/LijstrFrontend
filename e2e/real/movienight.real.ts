@@ -1,11 +1,11 @@
 import type { Page } from '@playwright/test';
-import type { SearchResult } from '../../src/app/core/api/models';
+import { FILMS, film } from './catalog';
 import { as, expect, logIn, otherBrowser, test } from './fixtures';
 
 // M8 Filmavond against the real backend: the night's SSE stream, a guest by name, a match.
 
-/** The deck deals the room's Wil zien, the group list, then TMDB shelves (often off locally). */
-const LIST = ['Pulp Fiction', 'The Shawshank Redemption', 'American History X'];
+/** The deck deals the room's Wil zien, then the group list, then TMDB shelves. */
+const LIST = [FILMS.pulpFiction, FILMS.shawshank, FILMS.americanHistoryX];
 
 async function answerAll(page: Page): Promise<void> {
   const q = page.getByTestId('night-questions');
@@ -27,13 +27,10 @@ test('filmavond: two members and a guest swipe to a match', async ({
   const w = await admin.world('night', 2);
   const [a, b] = w.people;
   const api = await as(a);
-  for (const title of LIST) {
-    const found = (await api.call(
-      'GET',
-      `/search?q=${encodeURIComponent(title)}&kind=movie`,
-    )) as SearchResult;
-    const id = found.local.find((h) => h.title === title)?.id;
-    if (id) await api.call('POST', `/groups/${w.group.slug}/titles/${id}`);
+  for (const which of LIST) {
+    const f = await film(api, which);
+    test.skip(!f, 'TMDB off: no films in the e2e database');
+    await api.call('POST', `/groups/${w.group.slug}/titles/${f?.id ?? 0}`);
   }
   await api.dispose();
 

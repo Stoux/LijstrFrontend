@@ -1,21 +1,22 @@
-import type { SearchResult } from '../../src/app/core/api/models';
+import { showWithEpisodes } from './catalog';
 import { as, expect, logIn, test } from './fixtures';
 
-// M4 series: bulk entry ("t/m een seizoen"), then a check-in from Up next. Needs a show in the
-// catalog; locally (no TMDB key, no series import) there may be none: then it skips, saying why.
+// M4 series: bulk entry ("t/m een seizoen"), then a check-in from Up next. The show comes from
+// TMDB (with its episodes, see `showWithEpisodes`); without a key the test skips.
 
 test('series: bulk entry up to a season, then check in the next episode from Up next', async ({
   page,
   admin,
 }) => {
+  test.slow();
+  const show = await showWithEpisodes(admin);
+  test.skip(!show, 'TMDB off: no shows in the e2e database');
+  const { id, title } = show ?? { id: 0, title: '' };
   const w = await admin.world('series', 1);
   const [a] = w.people;
   const api = await as(a);
-  const found = (await api.call('GET', '/search?q=the&kind=show')) as SearchResult;
-  const show = found.local.find((h) => h.id);
-  test.skip(!show?.id, 'no show in the local catalog (TMDB off, no series import)');
-  const id = show?.id ?? 0;
   await api.call('POST', `/groups/${w.group.slug}/titles/${id}`);
+  await api.dispose();
 
   await logIn(page, a);
   await page.goto(`/series/${id}`);
@@ -24,19 +25,22 @@ test('series: bulk entry up to a season, then check in the next episode from Up 
   await modal.getByRole('button', { name: 'T/m een seizoen' }).click();
   await modal.getByTestId('entry-upto').getByRole('button', { name: 'S1' }).click();
   await expect(modal.getByTestId('entry-summary')).toHaveText('t/m S1');
+  // still watching: that's what puts it in Up next
+  await modal.getByRole('button', { name: /Ja, in Up next/ }).click();
   await modal.getByTestId('entry-next').click();
+  const score = modal.getByTestId('entry-score');
+  await score.getByRole('button', { name: '+1' }).click();
+  await score.getByRole('button', { name: 'Verder' }).click();
   await modal.getByTestId('entry-save').click();
   await expect(modal.getByTestId('entry-done')).toContainText('t/m S1');
 
+  // Up next: the first episode of season 2, checked in from the dashboard
   await page.goto('/');
-  const card = page
-    .getByTestId('up-next-card')
-    .filter({ hasText: show?.title ?? '' })
-    .first();
+  const card = page.getByTestId('up-next-card').filter({ hasText: title }).first();
   const button = card.getByRole('button', { name: /gezien$/ });
-  const before = await button.textContent();
+  await expect(button).toContainText('S2');
+  const before = (await button.textContent()) ?? '';
   await button.click();
   await page.getByTestId('checkin-done').click();
-  await expect(card.getByRole('button', { name: /gezien$/ })).not.toHaveText(before ?? '');
-  await api.dispose();
+  await expect(card.getByRole('button', { name: /gezien$/ })).not.toHaveText(before);
 });

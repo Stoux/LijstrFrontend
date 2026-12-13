@@ -1,20 +1,10 @@
 import type { Page } from '@playwright/test';
-import type { MyTitle, SearchResult } from '../../src/app/core/api/models';
+import type { MyTitle } from '../../src/app/core/api/models';
 import type { ApiSession, World } from './backend';
+import { type CatalogFilm, FILMS, film } from './catalog';
 import { as, expect, logIn, test } from './fixtures';
 
 // Smoke (lijstr-rework §3) and one real flow per films milestone (M3 lists, M6 stats).
-
-/** A catalog film by title (the local import has them; TMDB may be off). */
-async function film(session: ApiSession, title: string): Promise<{ id: number; title: string }> {
-  const result = (await session.call(
-    'GET',
-    `/search?q=${encodeURIComponent(title)}&kind=movie`,
-  )) as SearchResult;
-  const hit = result.local.find((h) => h.title === title && h.id) ?? result.local.find((h) => h.id);
-  if (!hit?.id) throw new Error(`no catalog film for "${title}"`);
-  return { id: hit.id, title: hit.title };
-}
 
 const addToList = (s: ApiSession, w: World, id: number) =>
   s.call('POST', `/groups/${w.group.slug}/titles/${id}`);
@@ -26,6 +16,13 @@ const rate = (s: ApiSession, id: number, score: number) =>
     // like the log flow's "now": an exact watch needs its time, or it's stored undated
     watch: { precision: 'exact', partial: false, at: new Date().toISOString() },
   });
+
+/** The film from TMDB, or the test skips (no TMDB key: the e2e database has no catalog). */
+async function needFilm(session: ApiSession, which: (typeof FILMS)[keyof typeof FILMS]) {
+  const f = await film(session, which);
+  test.skip(!f, 'TMDB off: no films in the e2e database');
+  return f as CatalogFilm;
+}
 
 async function openFromList(page: Page, title: string): Promise<void> {
   await page.goto('/films');
@@ -39,7 +36,7 @@ test('smoke: log in, rate a film from the group list, undo it', async ({ page, a
   const w = await admin.world('smoke', 1);
   const [a] = w.people;
   const api = await as(a);
-  const f = await film(api, 'Pulp Fiction');
+  const f = await needFilm(api, FILMS.pulpFiction);
   await addToList(api, w, f.id);
 
   await logIn(page, a);
@@ -66,7 +63,7 @@ test('openstaand: answer a film the group saw', async ({ page, admin }) => {
   const w = await admin.world('open', 2);
   const [a, b] = w.people;
   const apiB = await as(b);
-  const f = await film(apiB, 'The Shawshank Redemption');
+  const f = await needFilm(apiB, FILMS.shawshank);
   await addToList(apiB, w, f.id);
   await rate(apiB, f.id, 9);
 
@@ -86,32 +83,35 @@ test('openstaand: answer a film the group saw', async ({ page, admin }) => {
   await apiB.dispose();
 });
 
-test('search: put a catalog hit on the group list', async ({ page, admin }) => {
+test('search: put a hit on the group list (TMDB the first time, the catalog after)', async ({
+  page,
+  admin,
+}) => {
   const w = await admin.world('search', 1);
   const [a] = w.people;
+  const api = await as(a);
+  // only to know whether TMDB is on
+  await needFilm(api, FILMS.americanHistoryX);
+
   await logIn(page, a);
   await page.goto('/zoeken');
-  await page.getByRole('searchbox', { name: 'Zoeken' }).fill('American History X');
-  const row = page
-    .getByTestId('local-hits')
-    .getByTestId('hit-row')
-    .filter({ hasText: 'American History X' })
-    .first();
+  await page.getByRole('searchbox', { name: 'Zoeken' }).fill('Paper Moon');
+  // a TMDB hit on a fresh database, a catalog hit once an earlier run pulled it in
+  const row = page.getByTestId('hit-row').filter({ hasText: 'Paper Moon' }).first();
   await row.getByRole('button', { name: `Op de lijst van ${w.group.name} zetten` }).click();
   await expect(row.getByTestId('on-list')).toBeVisible();
 
-  const api = await as(a);
-  const snapshot = (await api.call('GET', `/groups/${w.group.slug}/films`)) as {
-    rows: { title: string }[];
-  };
-  expect(snapshot.rows.map((r) => r.title)).toContain('American History X');
-
-  // TMDB hits only when the backend has a TMDB key; locally it's often off
-  const tmdb = (await api.call('GET', '/search?q=Paper&kind=movie')) as SearchResult;
-  test.info().annotations.push({
-    type: 'tmdb',
-    description: tmdb.tmdb.length ? 'TMDB on' : 'TMDB off: TMDB hits not checked',
-  });
+  await expect
+    .poll(
+      async () => {
+        const snapshot = (await api.call('GET', `/groups/${w.group.slug}/films`)) as {
+          rows: { title: string }[];
+        };
+        return snapshot.rows.map((r) => r.title);
+      },
+      { timeout: 15_000 },
+    )
+    .toContain('Paper Moon');
   await api.dispose();
 });
 
@@ -119,7 +119,7 @@ test('stats: your page shows the film you just saw', async ({ page, admin }) => 
   const w = await admin.world('stats', 1);
   const [a] = w.people;
   const api = await as(a);
-  const f = await film(api, 'The Wolf of Wall Street');
+  const f = await needFilm(api, FILMS.wolfOfWallStreet);
   await addToList(api, w, f.id);
   await rate(api, f.id, 7.5);
 

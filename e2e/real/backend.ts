@@ -1,8 +1,27 @@
+import { execFileSync } from 'node:child_process';
 import { type APIRequest, type APIRequestContext, request } from '@playwright/test';
 import type { AdminUser, Group, Invite } from '../../src/app/core/api/models';
 
-/** Straight to the backend, not through the dev server. */
-export const API = 'http://127.0.0.1:8090/api/v1';
+/** Straight to the e2e backend (its own port and database), not through the dev server. */
+export const API = 'http://127.0.0.1:8094/api/v1';
+/** The suite's own database: never the dev one (`lijstr_v3`, real import). */
+export const E2E_DB = process.env['LIJSTR_E2E_DB'] ?? 'lijstr_v3_e2e';
+
+/**
+ * SQL straight into the e2e database, for test data no API makes (old-site rows from the
+ * importer). Refuses any other database. Returns the rows, one per line.
+ */
+export function e2eSql(sql: string): string[] {
+  if (!E2E_DB.endsWith('_e2e')) throw new Error(`not an e2e database: ${E2E_DB}`);
+  const out = execFileSync(
+    'psql',
+    ['-h', '127.0.0.1', '-U', 'postgres', '-d', E2E_DB, '-At', '-c', sql],
+    {
+      encoding: 'utf8',
+    },
+  );
+  return out.split('\n').filter(Boolean);
+}
 const MAILPIT = 'http://127.0.0.1:8025/api/v1';
 /** Every account the suite makes ends in this domain; cleanup only ever touches those. */
 export const E2E_DOMAIN = '@e2e.lijstr.test';

@@ -1,4 +1,5 @@
-import type { Comment, SearchResult } from '../../src/app/core/api/models';
+import type { Comment } from '../../src/app/core/api/models';
+import { FILMS, film } from './catalog';
 import { as, expect, logIn, otherBrowser, test } from './fixtures';
 
 // M5 social: a mention reaches the other person live, through the real /me/stream SSE.
@@ -11,9 +12,9 @@ test('a comment with a mention lights up the other person’s inbox live', async
   const w = await admin.world('social', 2);
   const [a, b] = w.people;
   const apiA = await as(a);
-  const result = (await apiA.call('GET', '/search?q=Pulp%20Fiction&kind=movie')) as SearchResult;
-  const id = result.local.find((h) => h.id)?.id;
-  if (!id) throw new Error('no catalog film');
+  const f = await film(apiA, FILMS.pulpFiction);
+  test.skip(!f, 'TMDB off: no films in the e2e database');
+  const id = f?.id ?? 0;
   await apiA.call('POST', `/groups/${w.group.slug}/titles/${id}`);
 
   // B sits on the dashboard with the stream open
