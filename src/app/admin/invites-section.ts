@@ -19,6 +19,7 @@ import { adminResendInvite } from '../core/api/fn/admin/admin-resend-invite';
 import { adminRevokeInvite } from '../core/api/fn/admin/admin-revoke-invite';
 import type { Invite } from '../core/api/models';
 import { submitErrors } from '../core/http/problem';
+import { Preload, preloadedFor } from '../core/preload';
 import { valueOr } from '../core/resource';
 import { Notifier } from '../core/notify/notifier';
 import { ConfirmButton } from '../shared/ui/confirm-button';
@@ -188,7 +189,7 @@ export function daysLeft(expiresAt: string, now = Date.now()): number {
             }
           </div>
         } @empty {
-          @if (!invites.isLoading()) {
+          @if (!pending()) {
             <p class="text-muted-foreground text-sm">{{ t('none') }}</p>
           }
         }
@@ -202,10 +203,19 @@ export class InvitesSection {
   private readonly transloco = inject(TranslocoService);
   protected readonly daysLeft = daysLeft;
 
-  protected readonly invites = resource({ loader: () => this.api.invoke(adminListInvites) });
-  private readonly groupList = resource({ loader: () => this.api.invoke(adminListGroups) });
-  protected readonly inviteList = computed(() => valueOr(this.invites, []));
-  protected readonly groups = computed(() => valueOr(this.groupList, []));
+  private readonly preload = inject(Preload);
+  protected readonly invites = resource({ loader: () => this.preload.take(adminListInvites, {}) });
+  private readonly groupList = resource({ loader: () => this.preload.take(adminListGroups, {}) });
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly firstInvites = preloadedFor(() => [adminListInvites, {}] as const);
+  private readonly firstGroups = preloadedFor(() => [adminListGroups, {}] as const);
+  protected readonly inviteList = computed(
+    () => valueOr(this.invites, null) ?? this.firstInvites() ?? [],
+  );
+  protected readonly groups = computed(
+    () => valueOr(this.groupList, null) ?? this.firstGroups() ?? [],
+  );
+  protected readonly pending = computed(() => this.invites.isLoading() && !this.firstInvites());
   protected readonly multiGroup = computed(() => this.groups().length > 1);
 
   protected readonly addToGroup = signal(true);

@@ -6,6 +6,7 @@ import { adminListUsers } from '../core/api/fn/admin/admin-list-users';
 import { adminUpdateUser } from '../core/api/fn/admin/admin-update-user';
 import type { AdminUser, UpdateUserRequest } from '../core/api/models';
 import { Auth, type Permission } from '../core/auth/auth';
+import { Preload, preloadedFor } from '../core/preload';
 import { valueOr } from '../core/resource';
 import { Avatar, initialsOf } from '../shared/ui/avatar';
 import { ConfirmButton } from '../shared/ui/confirm-button';
@@ -128,8 +129,11 @@ export class UsersSection {
   private readonly auth = inject(Auth);
   protected readonly permissions = PERMISSIONS;
 
-  protected readonly users = resource({ loader: () => this.api.invoke(adminListUsers) });
-  protected readonly list = computed(() => valueOr(this.users, []));
+  private readonly preload = inject(Preload);
+  protected readonly users = resource({ loader: () => this.preload.take(adminListUsers, {}) });
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly first = preloadedFor(() => [adminListUsers, {}] as const);
+  protected readonly list = computed(() => valueOr(this.users, null) ?? this.first() ?? []);
 
   protected initials(user: AdminUser): string {
     return initialsOf(user.displayName);

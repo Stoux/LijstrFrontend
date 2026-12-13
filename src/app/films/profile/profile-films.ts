@@ -15,9 +15,10 @@ import { getLists } from '../../core/api/fn/lists/get-lists';
 import { getProfileShows } from '../../core/api/fn/series/get-profile-shows';
 import type { ProfileFilmsView, ProfileShowsView } from '../../core/api/models';
 import { Auth } from '../../core/auth/auth';
-import { apiContext } from '../../core/http/api-context';
 import { Language } from '../../core/i18n/i18n';
+import { Preload, preloadedFor } from '../../core/preload';
 import { valueOr } from '../../core/resource';
+import { profileContext, profileFilmsCall, profileShowsCall } from './profile.preload';
 import { formatScore, scoreColor } from '../../shared/calc/scores';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
 import { TMDB } from '../list/cells';
@@ -78,7 +79,8 @@ interface Tile {
   templateUrl: './profile-films.html',
 })
 export class ProfileFilms {
-  readonly username = input.required<string>();
+  /** Empty until bound: the page reads [user] before its inputs are set. */
+  readonly username = input('');
   readonly self = input(false);
 
   private readonly api = inject(Api);
@@ -92,19 +94,29 @@ export class ProfileFilms {
   protected readonly sort = signal<ProfileSort>('recent');
   protected readonly shown = signal(PAGE);
 
+  private readonly preload = inject(Preload);
   protected readonly loaded = resource({
-    params: () => this.username(),
+    params: () => this.username() || undefined,
     loader: ({ params }) =>
-      this.api.invoke(getProfileFilms, { username: params }, apiContext({ inline: ['not_found'] })),
+      this.preload.take(getProfileFilms, { username: params }, profileContext()),
   });
   private readonly loadedShows = resource({
-    params: () => (this.auth.can('shows') ? this.username() : undefined),
+    params: () => (this.auth.can('shows') ? this.username() || undefined : undefined),
     loader: ({ params }) =>
-      this.api.invoke(getProfileShows, { username: params }, apiContext({ inline: ['not_found'] })),
+      this.preload.take(getProfileShows, { username: params }, profileContext()),
   });
-  protected readonly data = computed(() => valueOr(this.loaded, null as ProfileFilmsView | null));
-  private readonly shows = computed(() =>
-    valueOr(this.loadedShows, null as ProfileShowsView | null),
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly firstFilms = preloadedFor(() =>
+    this.username() ? profileFilmsCall(this.username()) : null,
+  );
+  private readonly firstShows = preloadedFor(() =>
+    this.username() && this.auth.can('shows') ? profileShowsCall(this.username()) : null,
+  );
+  protected readonly data = computed(
+    () => valueOr(this.loaded, null as ProfileFilmsView | null) ?? this.firstFilms() ?? null,
+  );
+  private readonly shows = computed(
+    () => valueOr(this.loadedShows, null as ProfileShowsView | null) ?? this.firstShows() ?? null,
   );
   protected readonly stats = computed(() => this.data()?.stats ?? null);
   /** Who this is, from whichever view answered (the page header shows it). */

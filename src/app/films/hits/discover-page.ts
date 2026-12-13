@@ -11,22 +11,24 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Api } from '../../core/api/api';
-import { discoverFilms } from '../../core/api/fn/films/discover-films';
 import type { TitleHit } from '../../core/api/models';
 import { Auth } from '../../core/auth/auth';
 import { CurrentGroup } from '../../core/auth/current-group';
-import { apiContext } from '../../core/http/api-context';
+import { Preload } from '../../core/preload';
 import { valueOr } from '../../core/resource';
 import { ShowStore } from '../../series/data/show-store';
 import { ShowListState } from '../../series/list/show-list-state';
 import { A_YES } from '../../shared/data/member-ops';
 import { FilmStore } from '../data/film-store';
 import { FilmListState } from '../list/film-list-state';
+import { TMDB_SHELVES, shelfCall, shelfContext } from './discover.preload';
 import { HitCard } from './hit-views';
 
-/** TMDB shelves (`/discover/films`): films only for now. */
-export const TMDB_SHELVES = ['trending', 'popular', 'upcoming', 'top'] as const;
+/** TMDB shelves (`/discover/films`, films only for now), by name. */
+type TmdbShelves = Record<(typeof TMDB_SHELVES)[number], TitleHit[]>;
+
+const shelvesOf = (lists: readonly TitleHit[][]): TmdbShelves =>
+  Object.fromEntries(TMDB_SHELVES.map((s, i) => [s, lists[i]])) as TmdbShelves;
 /** Plus the shelves built here from the group's lists (films and series snapshots + overlays). */
 export type Shelf = (typeof TMDB_SHELVES)[number] | 'reviewers' | 'group' | 'server';
 const ORDER: readonly Shelf[] = ['reviewers', 'group', ...TMDB_SHELVES, 'server'];
@@ -148,7 +150,7 @@ const TOP_SHOW = 7.5;
         }
 
         @if (showTmdb()) {
-          @if (tmdb.isLoading()) {
+          @if (tmdbPending()) {
             <div class="mt-8 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6" aria-busy="true">
               @for (i of [1, 2, 3, 4, 5, 6]; track i) {
                 <div class="skeleton aspect-[2/3]"></div>
@@ -164,7 +166,7 @@ const TOP_SHOW = 7.5;
             </p>
           }
         }
-        @if (!views().length && !tmdb.isLoading() && (!showTmdb() || tmdb.hasValue())) {
+        @if (!views().length && !tmdbPending() && (!showTmdb() || tmdb.hasValue() || firstTmdb())) {
           <p class="text-muted-foreground py-10 text-center text-sm" data-testid="discover-empty">
             {{ t('empty') }}
           </p>
@@ -177,7 +179,7 @@ export class DiscoverPage {
   readonly shelf = input<string>();
   readonly soort = input<string>();
 
-  private readonly api = inject(Api);
+  private readonly preload = inject(Preload);
   private readonly auth = inject(Auth);
   private readonly group = inject(CurrentGroup);
   private readonly films = inject(FilmStore);
@@ -216,19 +218,17 @@ export class DiscoverPage {
     params: () => (this.wantFilms() ? true : undefined),
     loader: async () => {
       const lists = await Promise.all(
-        TMDB_SHELVES.map((shelf) =>
-          this.api.invoke(
-            discoverFilms,
-            { shelf },
-            apiContext({ inline: ['service_unavailable'] }),
-          ),
-        ),
+        TMDB_SHELVES.map((shelf) => this.preload.take(...shelfCall(shelf), shelfContext())),
       );
-      return Object.fromEntries(TMDB_SHELVES.map((s, i) => [s, lists[i]])) as Record<
-        (typeof TMDB_SHELVES)[number],
-        TitleHit[]
-      >;
+      return shelvesOf(lists);
     },
+  });
+  protected readonly tmdbPending = computed(() => this.tmdb.isLoading() && !this.firstTmdb());
+  /** What the route preloaded (core/preload.ts), for the first render: all four or nothing. */
+  protected readonly firstTmdb = computed(() => {
+    if (!this.wantFilms()) return undefined;
+    const lists = TMDB_SHELVES.map((shelf) => this.preload.peek(...shelfCall(shelf)));
+    return lists.every((l) => l !== undefined) ? shelvesOf(lists as TitleHit[][]) : undefined;
   });
 
   protected readonly tmdbOff = computed(() => {
@@ -320,7 +320,7 @@ export class DiscoverPage {
   });
 
   private readonly lists = computed<Record<Shelf, Item[]>>(() => {
-    const tmdb = this.wantFilms() ? valueOr(this.tmdb, null) : null;
+    const tmdb = this.wantFilms() ? (valueOr(this.tmdb, null) ?? this.firstTmdb() ?? null) : null;
     const fromTmdb = (key: (typeof TMDB_SHELVES)[number]) =>
       (tmdb?.[key] ?? []).map((hit) => ({ hit }));
     return {

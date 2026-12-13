@@ -1,6 +1,7 @@
 import type { Routes } from '@angular/router';
 import { featureScope } from '../core/i18n/i18n';
-import { StatsPage } from './stats-page';
+import { StatsPage, preloadStats } from './stats-page';
+import { preloadYir, preloadYirYears } from './yir/yir.preload';
 
 const scope = featureScope('stats', {
   nl: () => import('./i18n/nl.json'),
@@ -12,8 +13,20 @@ export const statsRoutes: Routes = [
     path: '',
     providers: [scope],
     children: [
-      { path: '', title: 'nav.stats', component: StatsPage, data: { scope: 'personal' } },
-      { path: 'groep', title: 'nav.stats', component: StatsPage, data: { scope: 'group' } },
+      {
+        path: '',
+        title: 'nav.stats',
+        component: StatsPage,
+        data: { scope: 'personal' },
+        resolve: { ready: preloadStats },
+      },
+      {
+        path: 'groep',
+        title: 'nav.stats',
+        component: StatsPage,
+        data: { scope: 'group' },
+        resolve: { ready: preloadStats },
+      },
     ],
   },
 ];
@@ -27,16 +40,19 @@ export const yearRoutes: Routes = [
       {
         path: '',
         title: 'nav.year',
+        resolve: { ready: preloadYir },
         loadComponent: () => import('./yir/yir-page').then((m) => m.YirPage),
       },
       {
         path: 'alle',
         title: 'nav.year',
+        resolve: { ready: preloadYirYears },
         loadComponent: () => import('./yir/yir-archive').then((m) => m.YirArchive),
       },
       {
         path: ':year',
         title: 'nav.year',
+        resolve: { ready: preloadYir },
         loadComponent: () => import('./yir/yir-page').then((m) => m.YirPage),
       },
     ],

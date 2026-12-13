@@ -21,6 +21,7 @@ import type { OrderSuggestionView, TitleHit } from '../core/api/models';
 import { apiContext } from '../core/http/api-context';
 import { Language } from '../core/i18n/i18n';
 import { Notifier } from '../core/notify/notifier';
+import { Preload, preloadedFor } from '../core/preload';
 import { valueOr } from '../core/resource';
 import { RelativeTimePipe } from '../shared/ui/relative-time.pipe';
 import { TMDB } from '../shared/ui/tmdb';
@@ -130,10 +131,13 @@ export class OrderSection {
   private readonly transloco = inject(TranslocoService);
   protected readonly tmdb = TMDB;
 
+  private readonly preload = inject(Preload);
   protected readonly suggestions = resource({
-    loader: () => this.api.invoke(adminListEpisodeOrderSuggestions),
+    loader: () => this.preload.take(adminListEpisodeOrderSuggestions, {}),
   });
-  protected readonly list = computed(() => valueOr(this.suggestions, []));
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly first = preloadedFor(() => [adminListEpisodeOrderSuggestions, {}] as const);
+  protected readonly list = computed(() => valueOr(this.suggestions, null) ?? this.first() ?? []);
 
   protected readonly query = signal('');
   protected readonly showId = signal<number | null>(null);

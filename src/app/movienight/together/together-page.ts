@@ -11,11 +11,11 @@ import {
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { Api } from '../../core/api/api';
 import { watchTogether } from '../../core/api/fn/movie-night/watch-together';
 import type { UserRef } from '../../core/api/models';
 import { Auth } from '../../core/auth/auth';
 import { CurrentGroup } from '../../core/auth/current-group';
+import { Preload, preloadedFor } from '../../core/preload';
 import { valueOr } from '../../core/resource';
 import { FilmStore } from '../../films/data/film-store';
 import { memberColor } from '../../films/list/cells';
@@ -236,7 +236,7 @@ import { VENN, combos, membersOf, regionLabels } from '../data/night-calc';
   `,
 })
 export class TogetherPage {
-  private readonly api = inject(Api);
+  private readonly preload = inject(Preload);
   private readonly auth = inject(Auth);
   private readonly store = inject(FilmStore);
   private readonly group = inject(CurrentGroup);
@@ -251,11 +251,14 @@ export class TogetherPage {
     this.store.members().filter((m) => m.id !== this.auth.me()?.id),
   );
 
+  private readonly params = computed(() => ({ users: this.picked() }));
   protected readonly data = resource({
-    params: () => ({ users: this.picked() }),
-    loader: ({ params }) => this.api.invoke(watchTogether, params),
+    params: () => this.params(),
+    loader: ({ params }) => this.preload.take(watchTogether, params),
   });
-  protected readonly view = computed(() => valueOr(this.data, null));
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly preloaded = preloadedFor(() => [watchTogether, this.params()] as const);
+  protected readonly view = computed(() => valueOr(this.data, null) ?? this.preloaded() ?? null);
   /** You first, then the others as asked: bit i of a mask is `people()[i]`. */
   protected readonly people = computed<UserRef[]>(() => this.view()?.users ?? []);
   protected readonly titles = computed(() => this.view()?.titles ?? []);

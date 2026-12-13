@@ -15,6 +15,7 @@ import { startMovieNight } from '../../core/api/fn/movie-night/start-movie-night
 import { voteMovieNight } from '../../core/api/fn/movie-night/vote-movie-night';
 import type { Answers, FilmCard, Night } from '../../core/api/models';
 import { apiContext } from '../../core/http/api-context';
+import { Preload, preloadAll } from '../../core/preload';
 import { normalizeCode } from './night-calc';
 
 /** Cards fetched per deck page; the next page loads when you get within this many of the end. */
@@ -25,6 +26,15 @@ const POLL_MS = 3000;
 
 const tokenKey = (code: string) => `lijstr:night:${code}`;
 
+/** Members and unknown codes both answer 404 in place (join first / no such night). */
+const quiet404 = () => apiContext({ inline: ['not_found'], noRecovery: true });
+
+/** `/filmavond/:code` opens on the night (logged in: no guest token in the call). */
+export const preloadNight = preloadAll((preload, route) => {
+  const code = normalizeCode(route.paramMap.get('code') ?? '');
+  return code ? [preload.start(movieNight, { code }, quiet404())] : [];
+});
+
 /**
  * One movie night as this tab sees it: the live `Night` (SSE, polling when the stream drops),
  * who you are in it (`me` from the first event, or the guest token's join), and the shared deck.
@@ -33,6 +43,7 @@ const tokenKey = (code: string) => `lijstr:night:${code}`;
 @Injectable()
 export class NightSession {
   private readonly api = inject(Api);
+  private readonly preload = inject(Preload);
 
   readonly code = signal<string | null>(null);
   readonly night = signal<Night | null>(null);
@@ -74,7 +85,7 @@ export class NightSession {
     this.code.set(code);
     this.guestToken.set(sessionStorage.getItem(tokenKey(code)));
     try {
-      const night = await this.api.invoke(movieNight, this.with({ code }), this.quiet404());
+      const night = await this.preload.take(movieNight, this.with({ code }), this.quiet404());
       this.take(night);
       if (night.me !== null && night.me !== undefined) this.connect();
       return night;
@@ -241,7 +252,7 @@ export class NightSession {
   }
 
   private quiet404(): HttpContext {
-    return apiContext({ inline: ['not_found'], noRecovery: true });
+    return quiet404();
   }
 
   private mustCode(): string {

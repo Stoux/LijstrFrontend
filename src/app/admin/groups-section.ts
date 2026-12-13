@@ -23,6 +23,7 @@ import { adminUpdateGroup } from '../core/api/fn/admin/admin-update-group';
 import type { AdminUser, Group, UpdateGroupRequest } from '../core/api/models';
 import { apiContext } from '../core/http/api-context';
 import { problemOf, submitErrors } from '../core/http/problem';
+import { Preload, preloadedFor } from '../core/preload';
 import { valueOr } from '../core/resource';
 import { Avatar, initialsOf } from '../shared/ui/avatar';
 import { FieldErrors, FormError } from '../shared/ui/form-errors';
@@ -209,11 +210,17 @@ export class GroupsSection {
   private readonly api = inject(Api);
   protected readonly flags: readonly Flag[] = ['moviesEnabled', 'showsEnabled', 'public'];
 
-  protected readonly groups = resource({ loader: () => this.api.invoke(adminListGroups) });
-  private readonly users = resource({ loader: () => this.api.invoke(adminListUsers) });
-  protected readonly groupList = computed(() => valueOr(this.groups, []));
+  private readonly preload = inject(Preload);
+  protected readonly groups = resource({ loader: () => this.preload.take(adminListGroups, {}) });
+  private readonly users = resource({ loader: () => this.preload.take(adminListUsers, {}) });
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly firstGroups = preloadedFor(() => [adminListGroups, {}] as const);
+  private readonly firstUsers = preloadedFor(() => [adminListUsers, {}] as const);
+  protected readonly groupList = computed(
+    () => valueOr(this.groups, null) ?? this.firstGroups() ?? [],
+  );
   private readonly activeUsers = computed(() =>
-    valueOr(this.users, []).filter((u) => !u.deactivated),
+    (valueOr(this.users, null) ?? this.firstUsers() ?? []).filter((u) => !u.deactivated),
   );
 
   protected readonly renaming = signal<number | null>(null);

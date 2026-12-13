@@ -118,7 +118,11 @@ export class SocialApi {
   }
 
   notifications() {
-    return this.api.invoke(myNotifications);
+    return this.preload.take(...this.notificationsCall());
+  }
+
+  notificationsCall() {
+    return [myNotifications, {}] as const;
   }
 
   saveNotifications(body: NotificationSettings) {
@@ -153,10 +157,18 @@ export class SocialApi {
   }
 
   compareList() {
-    return this.api.invoke(comparePeople);
+    return this.preload.take(...this.compareListCall());
+  }
+
+  compareListCall() {
+    return [comparePeople, {}] as const;
   }
 
   compare(username: string) {
-    return this.api.invoke(compareWith, { username });
+    return this.preload.take(...this.compareCall(username));
+  }
+
+  compareCall(username: string) {
+    return [compareWith, { username }] as const;
   }
 }

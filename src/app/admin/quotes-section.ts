@@ -20,6 +20,7 @@ import { adminMemes } from '../core/api/fn/admin/admin-memes';
 import { adminQuotes } from '../core/api/fn/admin/admin-quotes';
 import type { Quote } from '../core/api/models';
 import { Notifier } from '../core/notify/notifier';
+import { Preload, preloadedFor } from '../core/preload';
 import { valueOr } from '../core/resource';
 
 /** An image's real size, which the meme rows store (for layout without reflow). */
@@ -146,10 +147,18 @@ export class QuotesSection {
   private readonly notifier = inject(Notifier);
   private readonly transloco = inject(TranslocoService);
 
-  private readonly quotes = resource({ loader: () => this.api.invoke(adminQuotes) });
-  private readonly memes = resource({ loader: () => this.api.invoke(adminMemes) });
-  protected readonly quoteList = computed(() => valueOr(this.quotes, []));
-  protected readonly memeList = computed(() => valueOr(this.memes, []));
+  private readonly preload = inject(Preload);
+  private readonly quotes = resource({ loader: () => this.preload.take(adminQuotes, {}) });
+  private readonly memes = resource({ loader: () => this.preload.take(adminMemes, {}) });
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly firstQuotes = preloadedFor(() => [adminQuotes, {}] as const);
+  private readonly firstMemes = preloadedFor(() => [adminMemes, {}] as const);
+  protected readonly quoteList = computed(
+    () => valueOr(this.quotes, null) ?? this.firstQuotes() ?? [],
+  );
+  protected readonly memeList = computed(
+    () => valueOr(this.memes, null) ?? this.firstMemes() ?? [],
+  );
 
   protected readonly newQuote = signal('');
   protected readonly editing = signal<number | null>(null);

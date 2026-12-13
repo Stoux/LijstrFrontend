@@ -10,6 +10,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBell, lucideCheck } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { preloadedFor } from '../../core/preload';
 import { valueOr } from '../../core/resource';
 import { PushDevice } from '../data/push-device';
 import { SocialApi } from '../data/social-api';
@@ -265,8 +266,10 @@ export class NotificationSettingsSection {
   protected readonly ios = /iPhone|iPad/.test(navigator.userAgent);
 
   private readonly res = resource({ loader: () => this.api.notifications() });
-  protected readonly value = linkedSignal<NotificationSettings | null>(() =>
-    valueOr(this.res, null),
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly first = preloadedFor(() => this.api.notificationsCall());
+  protected readonly value = linkedSignal<NotificationSettings | null>(
+    () => valueOr(this.res, null) ?? this.first() ?? null,
   );
   protected readonly previewHtml = signal<string | null>(null);
 

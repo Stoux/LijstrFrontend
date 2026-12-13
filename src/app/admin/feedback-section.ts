@@ -14,6 +14,7 @@ import { adminFeedbackScreenshot } from '../core/api/fn/admin/admin-feedback-scr
 import { adminFeedbackStatus } from '../core/api/fn/admin/admin-feedback-status';
 import type { FeedbackItem } from '../core/api/models';
 import { Language } from '../core/i18n/i18n';
+import { Preload, preloadedFor } from '../core/preload';
 import { valueOr } from '../core/resource';
 import { Avatar } from '../shared/ui/avatar';
 import { RelativeTimePipe } from '../shared/ui/relative-time.pipe';
@@ -105,7 +106,7 @@ const FILTERS: Filter[] = ['new', 'seen', 'done', 'all'];
           </div>
         </article>
       } @empty {
-        @if (!items.isLoading()) {
+        @if (!pending()) {
           <p class="text-muted-foreground text-sm">{{ t('none') }}</p>
         }
       }
@@ -118,12 +119,19 @@ export class FeedbackSection {
   protected readonly filters = FILTERS;
 
   protected readonly filter = signal<Filter>('new');
-  protected readonly items = resource({
-    params: () => this.filter(),
-    loader: ({ params }) =>
-      this.api.invoke(adminFeedback, params === 'all' ? {} : { status: params }),
+  private readonly preload = inject(Preload);
+  private readonly query = computed(() => {
+    const f = this.filter();
+    return f === 'all' ? {} : { status: f };
   });
-  protected readonly list = computed(() => valueOr(this.items, []));
+  protected readonly items = resource({
+    params: () => this.query(),
+    loader: ({ params }) => this.preload.take(adminFeedback, params),
+  });
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly first = preloadedFor(() => [adminFeedback, this.query()] as const);
+  protected readonly list = computed(() => valueOr(this.items, null) ?? this.first() ?? []);
+  protected readonly pending = computed(() => this.items.isLoading() && !this.first());
 
   protected shot(item: FeedbackItem): string {
     return adminFeedbackScreenshot.PATH.replace('{id}', String(item.id));

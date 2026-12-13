@@ -5,7 +5,7 @@ import { FeedPage } from './feed/feed-page';
 import { InboxPage } from './inbox/inbox-page';
 import { seriesScope } from '../series/series-scope';
 import { socialScope } from './social-scope';
-import { preloadFeed, preloadInbox } from './social.preload';
+import { preloadCompare, preloadFeed, preloadInbox } from './social.preload';
 
 export const feedRoutes: Routes = [
   {
@@ -35,8 +35,18 @@ export const compareRoutes: Routes = [
     providers: [socialScope],
     canActivate: [requirePermission('movies')],
     children: [
-      { path: '', title: 'nav.compare', component: ComparePage },
-      { path: ':username', title: 'nav.compare', component: ComparePage },
+      {
+        path: '',
+        title: 'nav.compare',
+        resolve: { ready: preloadCompare },
+        component: ComparePage,
+      },
+      {
+        path: ':username',
+        title: 'nav.compare',
+        resolve: { ready: preloadCompare },
+        component: ComparePage,
+      },
     ],
   },
 ];

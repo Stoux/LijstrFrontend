@@ -19,6 +19,7 @@ import { apiContext } from '../core/http/api-context';
 import { problemOf } from '../core/http/problem';
 import { Language } from '../core/i18n/i18n';
 import { Notifier } from '../core/notify/notifier';
+import { Preload, preloadedFor } from '../core/preload';
 import { valueOr } from '../core/resource';
 import { RelativeTimePipe } from '../shared/ui/relative-time.pipe';
 
@@ -139,8 +140,11 @@ export class JobsSection {
   protected readonly lang = inject(Language).current;
   protected readonly duration = duration;
 
-  protected readonly jobs = resource({ loader: () => this.api.invoke(adminJobs) });
-  protected readonly list = computed(() => valueOr(this.jobs, []));
+  private readonly preload = inject(Preload);
+  protected readonly jobs = resource({ loader: () => this.preload.take(adminJobs, {}) });
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly first = preloadedFor(() => [adminJobs, {}] as const);
+  protected readonly list = computed(() => valueOr(this.jobs, null) ?? this.first() ?? []);
   private readonly anyRunning = computed(() => this.list().some((j) => j.running));
 
   constructor() {

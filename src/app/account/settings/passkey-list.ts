@@ -20,6 +20,7 @@ import { Auth } from '../../core/auth/auth';
 import { PasskeyCancelled, WebAuthn } from '../../core/auth/webauthn';
 import { Language } from '../../core/i18n/i18n';
 import { Notifier } from '../../core/notify/notifier';
+import { Preload, preloadedFor } from '../../core/preload';
 import { valueOr } from '../../core/resource';
 import { ConfirmButton } from '../../shared/ui/confirm-button';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
@@ -74,7 +75,7 @@ import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
           }
         </div>
       } @empty {
-        @if (!passkeys.isLoading()) {
+        @if (!pending()) {
           <p class="text-muted-foreground">{{ t('none') }}</p>
         }
       }
@@ -102,8 +103,14 @@ export class PasskeyList {
   protected readonly webauthn = inject(WebAuthn);
   protected readonly language = inject(Language);
 
-  protected readonly passkeys = resource({ loader: () => this.api.invoke(listPasskeys) });
-  protected readonly items = computed(() => valueOr(this.passkeys, []));
+  private readonly preload = inject(Preload);
+  protected readonly passkeys = resource({ loader: () => this.preload.take(listPasskeys, {}) });
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly first = preloadedFor(() => [listPasskeys, {}] as const);
+  protected readonly items = computed(
+    () => valueOr(this.passkeys, null as Passkey[] | null) ?? this.first() ?? [],
+  );
+  protected readonly pending = computed(() => this.passkeys.isLoading() && !this.first());
   protected readonly editing = signal<number | null>(null);
   protected readonly adding = signal(false);
 

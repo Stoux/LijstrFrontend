@@ -21,6 +21,7 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { Language } from '../../core/i18n/i18n';
+import { preloadedFor } from '../../core/preload';
 import { TMDB } from '../../films/list/cells';
 import { Checkin } from '../checkin/checkin';
 import { CheckinSheet } from '../checkin/checkin-sheet';
@@ -28,6 +29,7 @@ import { epCode } from '../calc/series-display';
 import { SeriesApi } from '../data/series-api';
 import type { CalendarItem, CalendarLayer, CalendarView } from '../data/series-models';
 import { addDays, dayKey, groupByDay, itemDay, monthGrid, shiftMonth } from './calendar-days';
+import { CALENDAR_AHEAD, CALENDAR_BACK, calendarQuery } from './calendar.preload';
 import { IcalPanel } from './ical-panel';
 
 const LAYERS: { key: CalendarLayer; color: string }[] = [
@@ -36,7 +38,7 @@ const LAYERS: { key: CalendarLayer; color: string }[] = [
   { key: 'returning', color: '#f2a93b' },
   { key: 'reviewers', color: '#7c9cff' },
 ];
-const AHEAD = 45;
+const AHEAD = CALENDAR_AHEAD;
 
 /**
  * Kalender (OPEN-QUESTIONS §22): Lijst (default, opens on today with the last days above, goes
@@ -69,7 +71,7 @@ export class CalendarPage {
 
   protected readonly today = signal(dayKey(new Date()));
   protected readonly view = signal<'list' | 'month'>('list');
-  protected readonly back = signal(30);
+  protected readonly back = signal(CALENDAR_BACK);
   protected readonly monthOffset = signal(0);
   protected readonly on = signal<ReadonlySet<CalendarLayer>>(new Set(LAYERS.map((l) => l.key)));
   protected readonly specials = signal(false);
@@ -103,12 +105,15 @@ export class CalendarPage {
     };
   });
 
+  private readonly query = computed(() => calendarQuery(this.range(), this.specials()));
   protected readonly data = resource({
-    params: () => ({ ...this.range(), specials: this.specials() }),
-    loader: ({ params }) => this.api.calendar({ ...params, layers: LAYERS.map((l) => l.key) }),
+    params: () => this.query(),
+    loader: ({ params }) => this.api.calendar(params),
   });
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly first = preloadedFor(() => this.api.calendarCall(this.query()));
   private readonly view$ = computed<CalendarView | null>(() =>
-    this.data.hasValue() ? (this.data.value() ?? null) : null,
+    this.data.hasValue() ? (this.data.value() ?? null) : (this.first() ?? null),
   );
   private readonly items = computed(() => this.view$()?.items ?? []);
   protected readonly visible = computed(() => {

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Api } from '../../core/api/api';
 import { myYirYears } from '../../core/api/fn/stats/my-yir-years';
+import { Preload, preloadedFor } from '../../core/preload';
 import { valueOr } from '../../core/resource';
 
 /** Every year with a Year in Review, newest first, the old-Lijstr years included. */
@@ -15,7 +15,7 @@ import { valueOr } from '../../core/resource';
     <div *transloco="let t; prefix: 'stats.yir'" class="max-w-4xl px-4 py-6 lg:px-8">
       <div class="label">Year in Review</div>
       <h1 class="h-display mb-5 text-4xl">{{ t('archive.title') }}</h1>
-      @if (years.isLoading()) {
+      @if (years.isLoading() && !first()) {
         <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4" aria-busy="true">
           @for (i of [1, 2, 3, 4]; track i) {
             <div class="skeleton aspect-[3/4]"></div>
@@ -43,9 +43,11 @@ import { valueOr } from '../../core/resource';
   `,
 })
 export class YirArchive {
-  private readonly api = inject(Api);
-  protected readonly years = resource({ loader: () => this.api.invoke(myYirYears, {}) });
-  protected readonly list = computed(() => valueOr(this.years, []));
+  private readonly preload = inject(Preload);
+  protected readonly years = resource({ loader: () => this.preload.take(myYirYears, {}) });
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  protected readonly first = preloadedFor(() => [myYirYears, {}] as const);
+  protected readonly list = computed(() => valueOr(this.years, null) ?? this.first() ?? []);
 
   /** A colour per year, from the story palette, so the grid isn't one flat block. */
   protected bg(year: number): string {

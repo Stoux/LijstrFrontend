@@ -23,6 +23,7 @@ import type { Duplicate, TitleMeta, TitleSummary } from '../core/api/models';
 import { apiContext } from '../core/http/api-context';
 import { problemOf } from '../core/http/problem';
 import { Notifier } from '../core/notify/notifier';
+import { Preload, preloadedFor } from '../core/preload';
 import { valueOr } from '../core/resource';
 import { TMDB } from '../shared/ui/tmdb';
 
@@ -85,7 +86,7 @@ const key = (d: Duplicate) => `${d.a.title.id}-${d.b.title.id}`;
             </div>
           </div>
         } @empty {
-          @if (!dupes.isLoading()) {
+          @if (!dupesPending()) {
             <p class="text-muted-foreground text-sm">{{ t('noDupes') }}</p>
           }
         }
@@ -208,8 +209,16 @@ export class TitlesSection {
   private readonly transloco = inject(TranslocoService);
   protected readonly tmdb = TMDB;
 
-  protected readonly dupes = resource({ loader: () => this.api.invoke(adminDuplicateTitles) });
-  protected readonly dupeList = computed(() => valueOr(this.dupes, []));
+  private readonly preload = inject(Preload);
+  protected readonly dupes = resource({
+    loader: () => this.preload.take(adminDuplicateTitles, {}),
+  });
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly firstDupes = preloadedFor(() => [adminDuplicateTitles, {}] as const);
+  protected readonly dupeList = computed(
+    () => valueOr(this.dupes, null) ?? this.firstDupes() ?? [],
+  );
+  protected readonly dupesPending = computed(() => this.dupes.isLoading() && !this.firstDupes());
   /** Pairs where you flipped which one stays (default: the one with more ratings). */
   private readonly swapped = signal<ReadonlySet<string>>(new Set());
 

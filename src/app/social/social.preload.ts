@@ -18,3 +18,12 @@ export const preloadFeed = preloadAll((preload, route) => {
 export const preloadInbox = preloadAll((preload) => [
   preload.start(...inject(SocialApi).inboxCall('all')),
 ]);
+
+/** Vergelijken: the people list, or the comparison with one of them. */
+export const preloadCompare = preloadAll((preload, route) => {
+  const social = inject(SocialApi);
+  const username = route.paramMap.get('username');
+  return username
+    ? [preload.start(...social.compareCall(username))]
+    : [preload.start(...social.compareListCall())];
+});

@@ -9,12 +9,12 @@ import {
   resource,
   signal,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { type ActivatedRouteSnapshot, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { CurrentGroup } from '../core/auth/current-group';
+import { Preload, preloadAll, preloadedFor } from '../core/preload';
 import { Segmented } from '../shared/ui/segmented';
-import { Api } from '../core/api/api';
 import { groupStats } from '../core/api/fn/stats/group-stats';
 import { myStats } from '../core/api/fn/stats/my-stats';
 import type { GroupStatsResponse, PersonalStatsResponse } from '../core/api/models';
@@ -28,6 +28,27 @@ const PERIOD_OF: Record<string, StatsPeriod> = { '12m': '12m', jaar: 'year', all
 const PERIOD_PARAM: Record<StatsPeriod, string> = { '12m': '12m', year: 'jaar', all: 'alles' };
 const TYPE_OF: Record<string, StatsType> = { alles: 'all', films: 'movie', series: 'show' };
 const TYPE_PARAM: Record<StatsType, string> = { all: 'alles', movie: 'films', show: 'series' };
+
+const periodOf = (periode: string | null | undefined): StatsPeriod =>
+  PERIOD_OF[periode ?? ''] ?? '12m';
+const kindOf = (type: string | null | undefined): StatsType => TYPE_OF[type ?? ''] ?? 'all';
+
+/** The page's own call for its scope and switches, so the route's preload lines up. */
+function personalCall(period: StatsPeriod, type: StatsType) {
+  return [myStats, { period, type }] as const;
+}
+function groupCall(slug: string, period: StatsPeriod, type: StatsType) {
+  return [groupStats, { slug, period, type }] as const;
+}
+
+/** Stats open complete (core/preload.ts). */
+export const preloadStats = preloadAll((preload, route: ActivatedRouteSnapshot) => {
+  const period = periodOf(route.queryParamMap.get('periode'));
+  const type = kindOf(route.queryParamMap.get('type'));
+  if (route.data['scope'] !== 'group') return [preload.start(...personalCall(period, type))];
+  const slug = inject(CurrentGroup).slug();
+  return slug ? [preload.start(...groupCall(slug, period, type))] : [];
+});
 
 /**
  * Stats, personal (`/stats`) or for the active group (`/stats/groep`): a period switch (12 mnd /
@@ -159,7 +180,7 @@ export class StatsPage {
   /** `?type=alles|films|series` */
   readonly type = input<string>();
 
-  private readonly api = inject(Api);
+  private readonly preload = inject(Preload);
   private readonly router = inject(Router);
   protected readonly group = inject(CurrentGroup);
 
@@ -168,37 +189,41 @@ export class StatsPage {
   protected readonly typeParam = TYPE_PARAM;
   protected readonly tip = signal('');
 
-  protected readonly period = computed(() => PERIOD_OF[this.periode() ?? ''] ?? '12m');
+  protected readonly period = computed(() => periodOf(this.periode()));
   /** Alles / Films / Series as the API says it. */
-  protected readonly kind = computed(() => TYPE_OF[this.type() ?? ''] ?? 'all');
+  protected readonly kind = computed(() => kindOf(this.type()));
 
+  private readonly personalParams = computed(() =>
+    this.scope() === 'personal' ? personalCall(this.period(), this.kind()) : null,
+  );
+  private readonly groupParams = computed(() => {
+    const slug = this.group.slug();
+    return this.scope() === 'group' && slug ? groupCall(slug, this.period(), this.kind()) : null;
+  });
   protected readonly personal = resource({
-    params: () =>
-      this.scope() === 'personal' ? { period: this.period(), type: this.kind() } : undefined,
-    loader: ({ params }) => this.api.invoke(myStats, params),
+    params: () => this.personalParams()?.[1],
+    loader: ({ params }) => this.preload.take(myStats, params),
   });
   protected readonly groupStats = resource({
-    params: () => {
-      const slug = this.group.slug();
-      return this.scope() === 'group' && slug
-        ? { slug, period: this.period(), type: this.kind() }
-        : undefined;
-    },
-    loader: ({ params }) => this.api.invoke(groupStats, params),
+    params: () => this.groupParams()?.[1],
+    loader: ({ params }) => this.preload.take(groupStats, params),
   });
+  /** What the route preloaded, for the first render. */
+  private readonly firstPersonal = preloadedFor(() => this.personalParams());
+  private readonly firstGroup = preloadedFor(() => this.groupParams());
   /** The last answer stays on screen (dimmed) while a switch loads, no skeleton flash. */
   protected readonly personalShown = linkedSignal<
     PersonalStatsResponse | undefined,
     PersonalStatsResponse | undefined
   >({
-    source: () => valueOr(this.personal, undefined),
+    source: () => valueOr(this.personal, undefined) ?? this.firstPersonal(),
     computation: (value, previous) => value ?? previous?.value,
   });
   protected readonly groupShown = linkedSignal<
     GroupStatsResponse | undefined,
     GroupStatsResponse | undefined
   >({
-    source: () => valueOr(this.groupStats, undefined),
+    source: () => valueOr(this.groupStats, undefined) ?? this.firstGroup(),
     computation: (value, previous) => value ?? previous?.value,
   });
 

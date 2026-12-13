@@ -15,11 +15,11 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBookmark, lucideCheck, lucidePencil, lucidePlay, lucideX } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { Api } from '../../core/api/api';
 import { getOutstanding } from '../../core/api/fn/films/get-outstanding';
 import type { Answer, OpenEntry, OutstandingView, StateRequest } from '../../core/api/models';
 import { Auth } from '../../core/auth/auth';
 import { CurrentGroup } from '../../core/auth/current-group';
+import { Preload, preloadedFor } from '../../core/preload';
 import { valueOr } from '../../core/resource';
 import type { ShowRec } from '../../series/data/show-records';
 import { ShowStore } from '../../series/data/show-store';
@@ -95,7 +95,6 @@ export class OutstandingPage {
   /** `?soort=series`: the series the group saw and you didn't answer. */
   readonly soort = input<string>();
 
-  private readonly api = inject(Api);
   private readonly router = inject(Router);
   private readonly auth = inject(Auth);
   protected readonly store = inject(FilmStore);
@@ -114,10 +113,20 @@ export class OutstandingPage {
   protected readonly genre = signal<number | null>(null);
   protected readonly focusOpen = signal(false);
 
+  private readonly preload = inject(Preload);
   protected readonly outstanding = resource({
     params: () => this.group.slug() ?? undefined,
-    loader: ({ params }) => this.api.invoke(getOutstanding, { slug: params }),
+    loader: ({ params }) => this.preload.take(getOutstanding, { slug: params }),
   });
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly first = preloadedFor(() => {
+    const slug = this.group.slug();
+    return slug ? ([getOutstanding, { slug }] as const) : null;
+  });
+  private readonly data = computed(
+    () => valueOr(this.outstanding, null as OutstandingView | null) ?? this.first() ?? null,
+  );
+  private readonly pending = computed(() => this.outstanding.isLoading() && !this.first());
 
   private readonly byId = computed(() => new Map(this.store.records().map((r) => [r.id, r])));
 
@@ -127,7 +136,7 @@ export class OutstandingPage {
    * moves a title between them live; Voor jou is the server's own list.
    */
   protected readonly open = computed(() => {
-    const data = valueOr(this.outstanding, null as OutstandingView | null);
+    const data = this.data();
     const byId = this.byId();
     const slot = this.store.viewerSlot();
     const pool = new Map<number, OpenEntry>();
@@ -168,7 +177,7 @@ export class OutstandingPage {
    * answered, no progress), so answering moves a row off live. Most seen first.
    */
   protected readonly showRows = computed<ShowRow[]>(() => {
-    const data = valueOr(this.outstanding, null as OutstandingView | null);
+    const data = this.data();
     const slot = this.shows.viewerSlot();
     if (slot < 0) return [];
     return (data?.shows ?? [])
@@ -194,9 +203,9 @@ export class OutstandingPage {
   );
   protected readonly loading = computed(() =>
     this.kind() === 'series'
-      ? this.outstanding.isLoading() || (!this.shows.loaded() && !this.shows.failed())
+      ? this.pending() || (!this.shows.loaded() && !this.shows.failed())
       : // the queues need the whole list, not the first-paint head
-        this.outstanding.isLoading() || (!this.store.complete() && !this.store.failed()),
+        this.pending() || (!this.store.complete() && !this.store.failed()),
   );
 
   constructor() {
@@ -213,7 +222,7 @@ export class OutstandingPage {
       }
     });
     effect(() => {
-      if (this.focus() && this.store.complete() && this.outstanding.hasValue()) {
+      if (this.focus() && this.store.complete() && this.data()) {
         untracked(() => this.focusOpen.set(true));
       }
     });

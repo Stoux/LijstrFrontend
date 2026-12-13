@@ -1,5 +1,6 @@
 import type { Routes } from '@angular/router';
 import { preloadPerson } from './films.preload';
+import { preloadDiscover } from './hits/discover.preload';
 import { filmsScope } from './films.routes';
 
 export const searchRoutes: Routes = [
@@ -26,6 +27,7 @@ export const discoverRoutes: Routes = [
     path: '',
     providers: [filmsScope],
     title: 'nav.discover',
+    resolve: { ready: preloadDiscover },
     loadComponent: () => import('./hits/discover-page').then((m) => m.DiscoverPage),
   },
 ];

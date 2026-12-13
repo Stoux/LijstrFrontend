@@ -22,7 +22,9 @@ import { myYirYears } from '../../core/api/fn/stats/my-yir-years';
 import { CurrentGroup } from '../../core/auth/current-group';
 import { Language } from '../../core/i18n/i18n';
 import { Notifier } from '../../core/notify/notifier';
+import { Preload, preloadedFor } from '../../core/preload';
 import { valueOr } from '../../core/resource';
+import { yirCall } from './yir.preload';
 import { TMDB } from '../../shared/ui/tmdb';
 import { formatCount, hoursOf } from '../data/stats-calc';
 import { StoryCardView } from './story-card';
@@ -381,23 +383,30 @@ export class YirPage {
   protected readonly tmdb = TMDB;
   protected readonly groupName = computed(() => this.group.group()?.name ?? '');
 
-  protected readonly years = resource({ loader: () => this.api.invoke(myYirYears, {}) });
-  private readonly yearList = computed(() => valueOr(this.years, []));
-  protected readonly noYears = computed(() => this.years.hasValue() && !this.yearList().length);
+  private readonly preload = inject(Preload);
+  protected readonly years = resource({ loader: () => this.preload.take(myYirYears, {}) });
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly firstYears = preloadedFor(() => [myYirYears, {}] as const);
+  private readonly yearList = computed(() => valueOr(this.years, null) ?? this.firstYears() ?? []);
+  protected readonly noYears = computed(
+    () => (this.years.hasValue() || !!this.firstYears()) && !this.yearList().length,
+  );
   protected readonly hasPast = computed(() => this.yearList().length > 1);
   private readonly target = computed(() => {
     const asked = Number(this.year());
     return asked > 0 ? asked : (this.yearList()[0]?.year ?? null);
   });
 
-  protected readonly yir = resource({
-    params: () => {
-      const year = this.target();
-      return year ? { year, group: this.group.slug() ?? undefined } : undefined;
-    },
-    loader: ({ params }) => this.api.invoke(myYir, params),
+  private readonly yirParams = computed(() => {
+    const year = this.target();
+    return year ? yirCall(year, this.group.slug()) : null;
   });
-  protected readonly data = computed(() => valueOr(this.yir, null));
+  protected readonly yir = resource({
+    params: () => this.yirParams()?.[1],
+    loader: ({ params }) => this.preload.take(myYir, params),
+  });
+  private readonly firstYir = preloadedFor(() => this.yirParams());
+  protected readonly data = computed(() => valueOr(this.yir, null) ?? this.firstYir() ?? null);
 
   private readonly dashboard = resource({
     params: () => (this.data()?.state === 'live' ? true : undefined),

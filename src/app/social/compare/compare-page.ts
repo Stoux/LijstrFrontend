@@ -10,6 +10,7 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { Auth } from '../../core/auth/auth';
+import { preloadedFor } from '../../core/preload';
 import { valueOr } from '../../core/resource';
 import { formatScore } from '../../shared/calc/scores';
 import { Avatar } from '../../shared/ui/avatar';
@@ -141,7 +142,7 @@ interface Story {
               </a>
             }
           </div>
-        } @else if (res.isLoading()) {
+        } @else if (pending()) {
           <div class="skeleton mt-6 h-80"></div>
         }
       } @else {
@@ -169,7 +170,7 @@ interface Story {
               }}</span>
             </a>
           } @empty {
-            @if (!list.isLoading()) {
+            @if (!listPending()) {
               <p class="text-muted-foreground py-6 text-sm">{{ t('nobody') }}</p>
             }
           }
@@ -187,12 +188,25 @@ export class ComparePage {
   protected readonly auth = inject(Auth);
 
   protected readonly list = resource({ loader: () => this.api.compareList() });
-  protected readonly rows = computed<CompareRow[]>(() => valueOr(this.list, [] as CompareRow[]));
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly firstList = preloadedFor(() => this.api.compareListCall());
+  protected readonly rows = computed<CompareRow[]>(
+    () => valueOr(this.list, null as CompareRow[] | null) ?? this.firstList() ?? [],
+  );
   protected readonly res = resource({
     params: () => this.username(),
     loader: ({ params }) => this.api.compare(params),
   });
-  protected readonly view = computed<CompareView | null>(() => valueOr(this.res, null));
+  private readonly firstView = preloadedFor(() => {
+    const username = this.username();
+    return username ? this.api.compareCall(username) : null;
+  });
+  protected readonly view = computed<CompareView | null>(
+    () => valueOr(this.res, null) ?? this.firstView() ?? null,
+  );
+  /** Still waiting with nothing preloaded: the skeleton. */
+  protected readonly pending = computed(() => this.res.isLoading() && !this.firstView());
+  protected readonly listPending = computed(() => this.list.isLoading() && !this.firstList());
 
   protected readonly stories = computed<Story[]>(() => {
     const v = this.view();

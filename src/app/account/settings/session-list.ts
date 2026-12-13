@@ -9,6 +9,7 @@ import { Auth } from '../../core/auth/auth';
 import { apiContext } from '../../core/http/api-context';
 import { Language } from '../../core/i18n/i18n';
 import { Notifier } from '../../core/notify/notifier';
+import { Preload, preloadedFor } from '../../core/preload';
 import { valueOr } from '../../core/resource';
 import { ConfirmButton } from '../../shared/ui/confirm-button';
 import { ShortDatePipe } from '../../shared/ui/short-date.pipe';
@@ -81,7 +82,7 @@ export function deviceLabel(agent: string | null | undefined): string | null {
           </app-confirm-button>
         </div>
       } @empty {
-        @if (!sessions.isLoading()) {
+        @if (!pending()) {
           <p class="text-muted-foreground">{{ t('none') }}</p>
         }
       }
@@ -96,8 +97,14 @@ export class SessionList {
   private readonly transloco = inject(TranslocoService);
   protected readonly language = inject(Language);
 
-  protected readonly sessions = resource({ loader: () => this.api.invoke(mySessions) });
-  protected readonly items = computed(() => valueOr(this.sessions, [] as SessionInfo[]));
+  private readonly preload = inject(Preload);
+  protected readonly sessions = resource({ loader: () => this.preload.take(mySessions, {}) });
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly first = preloadedFor(() => [mySessions, {}] as const);
+  protected readonly items = computed(
+    () => valueOr(this.sessions, null as SessionInfo[] | null) ?? this.first() ?? [],
+  );
+  protected readonly pending = computed(() => this.sessions.isLoading() && !this.first());
 
   protected label(s: SessionInfo): string | null {
     return deviceLabel(s.device);

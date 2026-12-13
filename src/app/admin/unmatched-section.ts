@@ -18,7 +18,9 @@ import { search } from '../core/api/fn/films/search';
 import type { Candidate, UnmatchedTitle } from '../core/api/models';
 import { apiContext } from '../core/http/api-context';
 import { Notifier } from '../core/notify/notifier';
+import { Preload, preloadedFor } from '../core/preload';
 import { valueOr } from '../core/resource';
+import { UNMATCHED_OPEN } from './admin.preload';
 
 /** Old-Lijstr titles TMDB didn't match by itself: pick a candidate, search, skip or discard. */
 @Component({
@@ -53,7 +55,7 @@ import { valueOr } from '../core/resource';
       </div>
       <p class="text-muted-foreground mb-4 text-sm">{{ t('intro') }}</p>
 
-      @if (!open().length && !list.isLoading()) {
+      @if (!open().length && !pending()) {
         <div class="card p-6 text-center">
           <div class="text-3xl" aria-hidden="true">🎉</div>
           <div class="mt-1 font-semibold">{{ t('doneTitle') }}</div>
@@ -185,12 +187,18 @@ export class UnmatchedSection {
   private readonly transloco = inject(TranslocoService);
 
   protected readonly queue = signal(false);
+  private readonly preload = inject(Preload);
   protected readonly list = resource({
-    loader: () => this.api.invoke(adminListUnmatchedTitles, { open: true }),
+    loader: () => this.preload.take(adminListUnmatchedTitles, UNMATCHED_OPEN),
   });
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly first = preloadedFor(() => [adminListUnmatchedTitles, UNMATCHED_OPEN] as const);
+  protected readonly pending = computed(() => this.list.isLoading() && !this.first());
   /** Still to do, oldest first (the API's order); skipped ones stay, at the back. */
   protected readonly open = computed(() => {
-    const all = valueOr(this.list, []).filter((x) => !x.resolvedAt && !x.discarded);
+    const all = (valueOr(this.list, null) ?? this.first() ?? []).filter(
+      (x) => !x.resolvedAt && !x.discarded,
+    );
     return [...all.filter((x) => !x.skipped), ...all.filter((x) => x.skipped)];
   });
 

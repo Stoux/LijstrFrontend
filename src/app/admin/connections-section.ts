@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, resource } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Api } from '../core/api/api';
 import { adminConnections } from '../core/api/fn/admin/admin-connections';
 import { Language } from '../core/i18n/i18n';
+import { Preload, preloadedFor } from '../core/preload';
 import { valueOr } from '../core/resource';
 import { RelativeTimePipe } from '../shared/ui/relative-time.pipe';
 
@@ -44,7 +44,7 @@ import { RelativeTimePipe } from '../shared/ui/relative-time.pipe';
             </span>
           </div>
         } @empty {
-          @if (!data.isLoading()) {
+          @if (!pending()) {
             <p class="text-muted-foreground text-sm">{{ t('none') }}</p>
           }
         }
@@ -53,9 +53,13 @@ import { RelativeTimePipe } from '../shared/ui/relative-time.pipe';
   `,
 })
 export class ConnectionsSection {
-  private readonly api = inject(Api);
+  private readonly preload = inject(Preload);
   protected readonly lang = inject(Language).current;
-  protected readonly data = resource({ loader: () => this.api.invoke(adminConnections) });
-  protected readonly list = computed(() => valueOr(this.data, null)?.connections ?? []);
-  protected readonly users = computed(() => valueOr(this.data, null)?.users ?? {});
+  protected readonly data = resource({ loader: () => this.preload.take(adminConnections, {}) });
+  /** What the route preloaded (core/preload.ts), for the first render. */
+  private readonly first = preloadedFor(() => [adminConnections, {}] as const);
+  private readonly shown = computed(() => valueOr(this.data, null) ?? this.first() ?? null);
+  protected readonly pending = computed(() => this.data.isLoading() && !this.first());
+  protected readonly list = computed(() => this.shown()?.connections ?? []);
+  protected readonly users = computed(() => this.shown()?.users ?? {});
 }

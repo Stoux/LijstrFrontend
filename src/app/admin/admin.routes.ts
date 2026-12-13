@@ -2,6 +2,7 @@ import type { Routes } from '@angular/router';
 import { requirePermission } from '../core/auth/guards';
 import { featureScope } from '../core/i18n/i18n';
 import { AdminPage } from './admin-page';
+import { preloadAdmin } from './admin.preload';
 
 export default [
   {
@@ -14,8 +15,13 @@ export default [
       }),
     ],
     children: [
-      { path: '', title: 'nav.admin', component: AdminPage },
-      { path: ':section', title: 'nav.admin', component: AdminPage },
+      { path: '', title: 'nav.admin', resolve: { ready: preloadAdmin }, component: AdminPage },
+      {
+        path: ':section',
+        title: 'nav.admin',
+        resolve: { ready: preloadAdmin },
+        component: AdminPage,
+      },
     ],
   },
 ] satisfies Routes;
