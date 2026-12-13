@@ -1,6 +1,22 @@
 import { expect, test } from './fixtures';
 import { MockApi } from './mock-api';
 
+test.describe('home blocks', () => {
+  test('recent reviews, the feed and what is coming up', async ({ page, consoleErrors }) => {
+    await page.goto('/');
+    const reviews = page.getByTestId('home-reviews');
+    await expect(reviews.getByTestId('home-review')).toHaveCount(1);
+    await expect(reviews.getByTestId('home-review')).toContainText('Fleur');
+    await expect(reviews.getByTestId('home-rating')).toHaveCount(2);
+    await expect(page.getByTestId('home-feed-row').first()).toContainText('De Stille Rivier');
+    await expect(page.getByTestId('agenda-row').first()).toBeVisible();
+
+    await reviews.getByRole('link', { name: /Alle reviews en ratings/ }).click();
+    await expect(page).toHaveURL('/feed?types=ratings,reviews');
+    expect(consoleErrors).toEqual([]);
+  });
+});
+
 test.describe('feed', () => {
   test('bundles, gates, reactions and an inline reply', async ({ page, api }) => {
     await page.goto('/feed');
