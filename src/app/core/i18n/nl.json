@@ -62,6 +62,8 @@
     "invite": "Ik heb een uitnodiging",
     "viewGroup": "Bekijk {{ name }}",
     "publicList": "Publieke lijst",
+    "films": "{{ n }} films",
+    "shows": "{{ n }} series",
     "inviteOnly": "Alleen op uitnodiging. Geen open registratie.",
     "about": "Over · TMDB"
   },

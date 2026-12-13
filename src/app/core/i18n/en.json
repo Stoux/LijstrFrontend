@@ -62,6 +62,8 @@
     "invite": "I have an invite",
     "viewGroup": "View {{ name }}",
     "publicList": "Public list",
+    "films": "{{ n }} films",
+    "shows": "{{ n }} series",
     "inviteOnly": "Invite only. No open sign-up.",
     "about": "About · TMDB"
   },

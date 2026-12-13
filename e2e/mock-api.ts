@@ -958,6 +958,16 @@ export class MockApi {
       const group = this.groups.find((g) => g.slug === m?.[1] && (g.public || this.me));
       return group ?? fail(404, 'not_found');
     }
+    if ((m = path.match(/^\/groups\/([^/]+)\/counts$/))) {
+      const group = this.groups.find((g) => g.slug === m?.[1] && (g.public || this.me));
+      if (!group) return fail(404, 'not_found');
+      return {
+        members: group.members.length,
+        films: this.films.rows.length,
+        filmsScored: this.films.rows.filter((r) => r.groupN > 0).length,
+        shows: this.series.world.length,
+      };
+    }
 
     if (path.startsWith('/admin/')) {
       if (!this.me?.permissions.includes('admin')) return fail(403, 'forbidden');
