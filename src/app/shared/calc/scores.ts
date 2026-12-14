@@ -97,7 +97,10 @@ export interface Verdict<K> {
   youVsThem: number | null;
 }
 
-export const SPLIT_SPREAD = 3.5;
+/** Tuned on the real scores (median 6.9): ~5 % Verdeeld, ~22 % Afrader. Same as the backend. */
+export const SPLIT_SPREAD = 3;
+const LOVED = 8;
+const SOLID = 6;
 
 /** The verdict line over your reviewers' latest scores (calculations.md §9). */
 export function verdictOf<K>(scores: ReadonlyMap<K, number>, mine?: number | null): Verdict<K> {
@@ -110,9 +113,9 @@ export function verdictOf<K>(scores: ReadonlyMap<K, number>, mine?: number | nul
   const kind: VerdictKind =
     spread >= SPLIT_SPREAD
       ? 'split'
-      : avg.value >= 8
+      : avg.value >= LOVED
         ? 'loved'
-        : avg.value >= 6.5
+        : avg.value >= SOLID
           ? 'solid'
           : 'avoid';
   const entries = [...scores.entries()];

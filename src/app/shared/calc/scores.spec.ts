@@ -76,4 +76,18 @@ describe('scores', () => {
     expect(split.youVsThem).toBe(-0.6);
     expect(verdictOf(new Map()).kind).toBe('none');
   });
+
+  it('splits from a spread of 3 and calls a 6 average solid', () => {
+    const kind = (a: number, b: number) =>
+      verdictOf(
+        new Map([
+          ['a', a],
+          ['b', b],
+        ]),
+      ).kind;
+    expect(kind(5, 8)).toBe('split');
+    expect(kind(5.1, 8)).toBe('solid');
+    expect(kind(5.8, 6.2)).toBe('solid');
+    expect(kind(5.5, 6)).toBe('avoid');
+  });
 });
